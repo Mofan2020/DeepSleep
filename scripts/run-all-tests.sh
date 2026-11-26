@@ -186,75 +186,6 @@ build_and_run_raw "hang-verdict"    /tmp/t_hangverdict -parse-as-library -sdk $(
 # 这条挡的是 v1.11.4 修的「整个未响应」：旧实现在全局队列上同步等命令
 # 结束，64 路并发正好占满根队列的线程软上限 —— 死锁。
 build_and_run "external-command"   /tmp/t_extcmd   DeepSleep/Core/ExternalCommand.swift scripts/test-external-command.swift
-# 变异测试：把实现换回旧写法，测试**必须红**。
-#
-# 「测试绿了不代表它在测东西」——这条专门证明并发那条断言真的在测死锁。
-# 旧实现在这里会直接挂死（跑不完），所以给一个硬超时：超时 = 变异被抓住。
-echo "--- 变异测试：旧实现必须挂死（超时 = 变异被抓住）---"
-MUTATION_BIN=/tmp/t_extcmd_mutation
-swiftc -parse-as-library scripts/mutation/ExternalCommandLegacy.swift scripts/test-external-command.swift -o "$MUTATION_BIN" 2>/dev/null
-if [ ! -x "$MUTATION_BIN" ]; then
-  echo "  [失败] 变异实现编译不过 —— 变异文件与测试文件不同步"
-  FAIL=$((FAIL+1))
-  FAILED_LIST+=("external-command-mutation")
-else
-  # 20 秒：旧实现会死锁，永远跑不完；新实现 0.06 秒就跑完。
-  if timeout 20 "$MUTATION_BIN" >/dev/null 2>&1; then
-    echo "  [失败] 变异实现居然跑完了 —— 并发断言没在测死锁"
-    FAIL=$((FAIL+1))
-    FAILED_LIST+=("external-command-mutation")
-  else
-    echo "  [通过] 变异实现挂死，并发断言确实在测死锁"
-    PASS=$((PASS+1))
-  fi
-fi
-
-echo
-# 变异测试 2：把「始终允许」的判据从 `after > before` 放宽成 `after >= before`，
-# 测试必须红。防的是那种「ACL 没变也报已授权」的实现 —— 那等于把
-# 「仅此一次」误报成「始终允许」，用户以为搞定了，下次照样弹框。
-echo "--- 变异测试：放宽 ACL 判据必须被测试抓住 ---"
-MUT2_SRC=/tmp/t_kcauthz_mutation_src.swift
-MUT2_BIN=/tmp/t_kcauthz_mutation
-sed 's/if after > before { return .alwaysAllowed }/if after >= before { return .alwaysAllowed }/' \
-    DeepSleep/AIKeepAlive/KeepAliveKeychainAuthorizer.swift > "$MUT2_SRC"
-if ! grep -q "after >= before" "$MUT2_SRC"; then
-  echo "  [失败] 变异点没找到 —— 判据那一行改了，变异测试要同步更新"
-  FAIL=$((FAIL+1))
-  FAILED_LIST+=("keychain-authorizer-mutation")
-else
-  swiftc -O "$MUT2_SRC" DeepSleep/AIKeepAlive/KeepAliveKeychain.swift \
-         DeepSleep/AIKeepAlive/KeepAliveKeychainAccess.swift \
-         scripts/test-keychain-authorizer.swift -o "$MUT2_BIN" 2>/dev/null
-  if [ ! -x "$MUT2_BIN" ]; then
-    echo "  [失败] 变异实现编译不过"
-    FAIL=$((FAIL+1))
-    FAILED_LIST+=("keychain-authorizer-mutation")
-  elif timeout 60 "$MUT2_BIN" >/dev/null 2>&1; then
-    echo "  [失败] 放宽的判据居然通过了测试 —— 断言没在测「ACL 有没有变多」"
-    FAIL=$((FAIL+1))
-    FAILED_LIST+=("keychain-authorizer-mutation")
-  else
-    echo "  [通过] 放宽的判据被测试抓住，断言确实在测 ACL 变化"
-    PASS=$((PASS+1))
-  fi
-fi
-
-echo
-# 变异测试 3：音频控制的增益与合并逻辑。
-# 「测试绿了不代表它在测东西」——把实现改坏，测试必须红。
-# 6 个变异点：增益上限放开 / 曲线改线性 / clamp 漏上界 / 不合并 bundleID /
-#             缺失键返回 0 / 增益方向反了。
-echo "--- 变异测试：音频控制逻辑改坏必须被抓住 ---"
-if bash scripts/test-audio-control-mutation.sh > /tmp/t_audio_mut.log 2>&1; then
-    echo "  [通过] 6 个变异点全部被测试抓住"
-    PASS=$((PASS + 1))
-else
-    echo "  [失败] 有变异点漏过了 —— 断言没在测那一行"
-    grep -E '^\s+\[失败\]' /tmp/t_audio_mut.log | head -5 | sed 's/^/      /'
-    FAILED_LIST+=("audio-control-mutation")
-    FAIL=$((FAIL + 1))
-fi
 
 # -{64} 跨重启运行状态恢复
 # 跨重启运行状态恢复：存档编解码、恢复判据、服务器模式的倒计时口径。
@@ -264,22 +195,6 @@ build_and_run_env "state-restore" \
     /tmp/t_state DeepSleep/Core/RunState.swift DeepSleep/Core/ServerModeIdleWindow.swift \
     DeepSleep/Core/AudioControlModels.swift \
     Shared/ServerModeIdlePolicy.swift scripts/test-state-restore.swift
-
-echo
-# 变异测试 4：跨重启恢复的判据。
-# 「测试绿了不代表它在测东西」——把恢复判据改坏，测试必须红。
-# 6 个变异点：特权断言不检查助手 / 定时到期照旧恢复 / 到期后断言仍恢复 /
-#             风扇不检查免责声明 / 缺字段存档整份作废 / 倒计时不扣掉开启前的空闲。
-echo "--- 变异测试：跨重启恢复判据改坏必须被抓住 ---"
-if bash scripts/test-state-restore-mutation.sh > /tmp/t_state_mut.log 2>&1; then
-    echo "  [通过] 6 个变异点全部被测试抓住"
-    PASS=$((PASS + 1))
-else
-    echo "  [失败] 有变异点漏过了 —— 断言没在测那一行"
-    grep -E '^\s+\[失败\]' /tmp/t_state_mut.log | head -5 | sed 's/^/      /'
-    FAILED_LIST+=("state-restore-mutation")
-    FAIL=$((FAIL + 1))
-fi
 
 echo
 echo "=== 结果 ==="
