@@ -61,6 +61,7 @@
 		5300CE2ED6BF8AEF9051A9A9 /* FanWriteFailureTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB9386B873800E6F1ADCEFDB /* FanWriteFailureTracker.swift */; };
 		54E4BE87EB3245B63EACF75B /* AutomationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB733FD825537CF3DA93F8A /* AutomationView.swift */; };
 		55F671363B5B444E79AD7D65 /* NicePageSize.swift in Sources */ = {isa = PBXBuildFile; fileRef = 397AFF18E2E49FCA4EF4C9B6 /* NicePageSize.swift */; };
+		5906ED8502250E4ACB84D572 /* HermesWebApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B66E76855C302E87EFB8C29A /* HermesWebApp.swift */; };
 		5CBBFE252FA1FF06D00A3222 /* TerminationReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4977ACA618E906FAE14B97C0 /* TerminationReport.swift */; };
 		5CF047FA11D64F6D5A7CF6FB /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68F588C53CC45F52D04A434B /* AppDelegate.swift */; };
 		5D4E0D12589875B3246CCEFE /* ScheduledWakeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6577DBB50BCE48AD868CB0EE /* ScheduledWakeManager.swift */; };
@@ -314,6 +315,7 @@
 		B4F0B4163E1F57C80031517F /* UninstallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UninstallView.swift; sourceTree = "<group>"; };
 		B512BF901C7EBC8852FA3219 /* DiagnosticsExtras.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsExtras.swift; sourceTree = "<group>"; };
 		B527587ED1D0F7A77206BE2C /* AlertWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertWindowController.swift; sourceTree = "<group>"; };
+		B66E76855C302E87EFB8C29A /* HermesWebApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HermesWebApp.swift; sourceTree = "<group>"; };
 		B977BD301346F61F48D15CDB /* EmailChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailChannel.swift; sourceTree = "<group>"; };
 		BB9386B873800E6F1ADCEFDB /* FanWriteFailureTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanWriteFailureTracker.swift; sourceTree = "<group>"; };
 		BD00E9A548D69A57CA1D30D5 /* QuarantineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuarantineView.swift; sourceTree = "<group>"; };
@@ -429,6 +431,7 @@
 				3A800BD799143A7C30442FF0 /* HangDetectionConfig.swift */,
 				ADF8BD245306888F8A3A0AB6 /* HangDetector.swift */,
 				3E1D45DC75AB25D3BC5214F5 /* HelperVersionManager.swift */,
+				B66E76855C302E87EFB8C29A /* HermesWebApp.swift */,
 				F06EA4DBBBFC1FF8CA6C6DF4 /* HostsService.swift */,
 				4431D12CF19A38F75CBFE8F4 /* ImageUpscaler.swift */,
 				9B115A0DDB6BDEF6504E291C /* LsofService.swift */,
@@ -807,6 +810,7 @@
 				48A8411A91BC1725A62EAE46 /* HelperInstaller.swift in Sources */,
 				B49E2B674BE4C8DBA32A22F6 /* HelperProtocol.swift in Sources */,
 				02FA7C7E50BA9D94C198223D /* HelperVersionManager.swift in Sources */,
+				5906ED8502250E4ACB84D572 /* HermesWebApp.swift in Sources */,
 				F94F4441C4428155BBB5435D /* HostsAllowedEditors.swift in Sources */,
 				CCCB439545F8F500A6E18842 /* HostsService.swift in Sources */,
 				7199FB5E6E665788C67B22C3 /* HostsView.swift in Sources */,
@@ -1133,11 +1137,11 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				INFOPLIST_FILE = DeepSleep/Resources/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				MARKETING_VERSION = 1.14.1;
+				MARKETING_VERSION = 1.15.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.skyc8266.deepsleep;
 				PRODUCT_NAME = "Deep Sleep";
 				SDKROOT = macosx;
@@ -1150,11 +1154,11 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				INFOPLIST_FILE = DeepSleep/Resources/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				MARKETING_VERSION = 1.14.1;
+				MARKETING_VERSION = 1.15.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.skyc8266.deepsleep;
 				PRODUCT_NAME = "Deep Sleep";
 				SDKROOT = macosx;

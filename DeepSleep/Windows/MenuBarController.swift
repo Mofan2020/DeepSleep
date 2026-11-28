@@ -185,7 +185,12 @@ final class MenuBarController: NSObject {
         menu.addItem(.separator())
         menu.addItem(quickQuitItem())
 
-        // 8. 窗口与退出
+        // 8. Hermes 的 Web 面板
+        menu.addItem(.separator())
+        menu.addItem(makeItem(title: "打开 Hermes Web Dashboard", action: #selector(openHermesWebApp)))
+        menu.addItem(makeItem(title: "创建 Hermes Web 快捷方式", action: #selector(createHermesWebShortcut)))
+
+        // 9. 窗口与退出
         menu.addItem(.separator())
         menu.addItem(makeItem(title: "打开 Deep Sleep…", action: #selector(openMainWindow)))
         menu.addItem(makeItem(title: "退出 Deep Sleep", action: #selector(quit), keyEquivalent: "q"))
@@ -480,6 +485,43 @@ final class MenuBarController: NSObject {
 
     @objc private func openMainWindow() {
         WindowCoordinator.shared.showMainWindow()
+    }
+
+    // MARK: - Hermes Web 面板
+
+    /// 打开面板。**每次点都重新跑一遍** `hermes webapp`，不缓存状态。
+    @objc private func openHermesWebApp() {
+        Task { @MainActor in
+            do {
+                let binary = try await HermesWebApp.openDashboard()
+                SleepController.shared.appendLog("已启动 Hermes Web：\(binary.path)")
+            } catch {
+                presentAlert(title: "打不开 Hermes Web", message: error.localizedDescription)
+            }
+        }
+    }
+
+    /// 在 ~/Applications 放一个 .app，双击就能打开面板。
+    @objc private func createHermesWebShortcut() {
+        Task { @MainActor in
+            do {
+                let url = try HermesWebApp.createShortcut()
+                SleepController.shared.appendLog("已创建 \(url.path)")
+                presentAlert(title: "快捷方式已创建",
+                             message: "可以在访达里双击它打开 Hermes Web。\n\n\(url.path)")
+            } catch {
+                presentAlert(title: "创建不了快捷方式", message: error.localizedDescription)
+            }
+        }
+    }
+
+    /// 弹个提示。
+    private func presentAlert(title: String, message: String) {
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = message
+        alert.addButton(withTitle: "好")
+        alert.runModal()
     }
 
     // MARK: - 未响应应用提示
