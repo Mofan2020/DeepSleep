@@ -38,6 +38,7 @@
 		3657D5DF6AC5D265032C1E81 /* FanDisclaimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BA10B3137070A97BD3D9B30 /* FanDisclaimer.swift */; };
 		365CEDF5A71D7986CD1E975B /* ImageUpscaler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4431D12CF19A38F75CBFE8F4 /* ImageUpscaler.swift */; };
 		373014038B076AA90C1FA300 /* HelperProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE3295E35F8D28B69A629A8F /* HelperProtocol.swift */; };
+		37C1B1FC9BE42098D07AF3BC /* HermesWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90F4203FC695DAAAD8BE99BC /* HermesWebView.swift */; };
 		3A1481D80852929319D7370D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7C643740D2392EB1F876E8BA /* Assets.xcassets */; };
 		3B1F3F21CD88DEA9B8881CA2 /* FanControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73544675806A1C9BE67304B3 /* FanControlView.swift */; };
 		3DD32746C4046DE4C01B1BC6 /* ProcessStatsProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED60BFA7B2D37DD4613795ED /* ProcessStatsProvider.swift */; };
@@ -286,6 +287,7 @@
 		89356118F72CE61E9F6D68AC /* AudioControlModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioControlModels.swift; sourceTree = "<group>"; };
 		8D28D1837B362CAF3FC59D63 /* FanMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanMode.swift; sourceTree = "<group>"; };
 		8F1CCE72967AB0DD99C9E36F /* KeepAliveStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepAliveStore.swift; sourceTree = "<group>"; };
+		90F4203FC695DAAAD8BE99BC /* HermesWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HermesWebView.swift; sourceTree = "<group>"; };
 		9280BE0F52069F606CA7D220 /* ProcessStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessStats.swift; sourceTree = "<group>"; };
 		93466523D815E2238BF5E8FA /* MonitorConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonitorConfig.swift; sourceTree = "<group>"; };
 		93C5E4B4358BF400FACC53DC /* SleepController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepController.swift; sourceTree = "<group>"; };
@@ -606,6 +608,7 @@
 				73544675806A1C9BE67304B3 /* FanControlView.swift */,
 				67C207BF7C749859AE2ADA38 /* GlassDesign.swift */,
 				3130E8550A6C4DAEC39000B0 /* HangDetectionView.swift */,
+				90F4203FC695DAAAD8BE99BC /* HermesWebView.swift */,
 				A84DDB9E0CFBF5F7269C34B8 /* HostsView.swift */,
 				5DAF3C6A60D4EA7E2A137094 /* ImageUpscaleView.swift */,
 				E329CAE64699407C2EF03425 /* LogView.swift */,
@@ -811,6 +814,7 @@
 				B49E2B674BE4C8DBA32A22F6 /* HelperProtocol.swift in Sources */,
 				02FA7C7E50BA9D94C198223D /* HelperVersionManager.swift in Sources */,
 				5906ED8502250E4ACB84D572 /* HermesWebApp.swift in Sources */,
+				37C1B1FC9BE42098D07AF3BC /* HermesWebView.swift in Sources */,
 				F94F4441C4428155BBB5435D /* HostsAllowedEditors.swift in Sources */,
 				CCCB439545F8F500A6E18842 /* HostsService.swift in Sources */,
 				7199FB5E6E665788C67B22C3 /* HostsView.swift in Sources */,
@@ -1141,7 +1145,7 @@
 				INFOPLIST_FILE = DeepSleep/Resources/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				MARKETING_VERSION = 1.15.0;
+				MARKETING_VERSION = 1.16.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.skyc8266.deepsleep;
 				PRODUCT_NAME = "Deep Sleep";
 				SDKROOT = macosx;
@@ -1158,7 +1162,7 @@
 				INFOPLIST_FILE = DeepSleep/Resources/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				MARKETING_VERSION = 1.15.0;
+				MARKETING_VERSION = 1.16.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.skyc8266.deepsleep;
 				PRODUCT_NAME = "Deep Sleep";
 				SDKROOT = macosx;

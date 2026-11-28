@@ -36,6 +36,7 @@ extension ToolboxTool {
         case .wakeOnLAN:      return .wakeOnLAN
         case .processScheduling: return .processScheduling
         case .plistEditor:    return .plistEditor
+        case .hermesWeb:      return .hermesWeb
         }
     }
 }
@@ -143,7 +144,7 @@ struct ToolboxView: View {
             return ToolCard.Status(text: L10n.t("可用"), isActive: true, color: DS.Tone.good)
         case .audioControl:
             return ToolCard.Status(text: L10n.t("实验性"), isActive: true, color: DS.Tone.info)
-        case .imageUpscale, .shellConfig, .deviceDiagnostics, .plistEditor:
+        case .imageUpscale, .shellConfig, .deviceDiagnostics, .plistEditor, .hermesWeb:
             // 纯本地能力：不依赖助手，也不依赖网络。
             return ToolCard.Status(text: L10n.t("可用"), isActive: true, color: DS.Tone.good)
         case .wakeOnLAN:
@@ -184,7 +185,7 @@ struct ToolboxView: View {
             return L10n.f("共 {0} 个进程", ToolboxProcessCounter.count)
         case .hosts, .quarantine, .audioControl:
             return nil
-        case .imageUpscale, .lsof, .shellConfig, .deviceDiagnostics, .wakeOnLAN, .plistEditor:
+        case .imageUpscale, .lsof, .shellConfig, .deviceDiagnostics, .wakeOnLAN, .plistEditor, .hermesWeb:
             // 这几个工具不做常驻采样，卡片上不放数字（工具箱页不触发任何重 IO）。
             return nil
         case .processScheduling:

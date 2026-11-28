@@ -4534,5 +4534,27 @@ Top 3: %@</string>
 	<string>This key does not exist</string>
 	<key>已经有同名的键了</key>
 	<string>A key with that name already exists</string>
+	<key>Hermes Web 面板</key>
+	<string>Hermes Web panel</string>
+	<key>每次点击都会自动定位 hermes 可执行文件，执行 hermes webapp 打开面板。旧的 hermes 没有这个子命令，会明确提示。</key>
+	<string>Each click locates the hermes executable and runs hermes webapp to open the panel. Older hermes builds have no such subcommand and are reported as unsupported.</string>
+	<key>打开 Hermes Web Dashboard</key>
+	<string>Open Hermes Web Dashboard</string>
+	<key>创建 Hermes Web 快捷方式</key>
+	<string>Create Hermes Web shortcut</string>
+	<key>已执行 {0}，面板会在浏览器里打开。</key>
+	<string>Ran {0}. The panel opens in your browser.</string>
+	<key>已创建 {0}</key>
+	<string>Created {0}</string>
+	<key>找不到 hermes 可执行文件。</key>
+	<string>Could not find the hermes executable.</string>
+	<key>这个 hermes 没有 webapp 子命令，请升级到新版。</key>
+	<string>This hermes has no webapp subcommand. Please upgrade.</string>
+	<key>启动失败：{0}</key>
+	<string>Launch failed: {0}</string>
+	<key>自动定位 hermes 并执行 webapp，打开工作台面板。</key>
+	<string>Locate hermes and run webapp to open the workspace panel.</string>
+	<key>hermes webapp dashboard 面板 打开</key>
+	<string>hermes webapp dashboard panel open</string>
 </dict>
 </plist>

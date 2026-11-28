@@ -40,6 +40,8 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
     case processScheduling
     /// Plist 编辑器：树形浏览、键解释、可视化编辑。
     case plistEditor
+    /// Hermes Web 面板：执行 hermes webapp 打开工作台。
+    case hermesWeb
 
     var id: String { rawValue }
 
@@ -57,6 +59,7 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .wakeOnLAN:      return L10n.t("网络唤醒")
         case .processScheduling: return L10n.t("智能进程调度")
         case .plistEditor:    return L10n.t("Plist 编辑器")
+        case .hermesWeb:      return L10n.t("Hermes Web 面板")
         }
     }
 
@@ -75,6 +78,7 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .wakeOnLAN:      return L10n.t("扫描局域网设备，向选定设备发送 WOL 魔术包（需对方开启网络唤醒）。")
         case .processScheduling: return L10n.t("按「用户规则 > 安全规则 > 智能规则」自动调整进程优先级。")
         case .plistEditor:    return L10n.t("树形浏览 plist，逐键解释含义，可可视化修改与保存。")
+        case .hermesWeb:      return L10n.t("自动定位 hermes 并执行 webapp，打开工作台面板。")
         }
     }
 
@@ -93,6 +97,7 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .wakeOnLAN:      return "bolt.horizontal.circle"
         case .processScheduling: return "speedometer"
         case .plistEditor:    return "list.bullet.rectangle"
+        case .hermesWeb:      return "safari"
         }
     }
 }

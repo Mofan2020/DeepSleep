@@ -72,6 +72,8 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case processScheduling
     /// Plist 编辑器：树形浏览与可视化编辑。从工具箱进入。
     case plistEditor
+    /// Hermes Web 面板：执行 hermes webapp 打开工作台。
+    case hermesWeb
 
     var id: String { rawValue }
 
@@ -106,6 +108,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .wakeOnLAN:      return L10n.t("网络唤醒")
         case .processScheduling: return L10n.t("智能进程调度")
         case .plistEditor:    return L10n.t("Plist 编辑器")
+        case .hermesWeb:      return L10n.t("Hermes Web 面板")
         }
     }
 
@@ -140,6 +143,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .wakeOnLAN:      return "bolt.horizontal.circle"
         case .processScheduling: return "speedometer"
         case .plistEditor:    return "list.bullet.rectangle"
+        case .hermesWeb:      return "safari"
         }
     }
 
@@ -174,7 +178,8 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .hangDetection:  return L10n.t("卡死 无响应 假死 应用")
         case .wakeOnLAN:      return L10n.t("网络唤醒 wol 局域网 魔术包")
         case .processScheduling: return L10n.t("智能 进程 调度 优先级 nice 自动")
-        case .plistEditor:    return L10n.t("plist 属性列表 编辑 解释 launchd info")
+        case .plistEditor:    return "plist 属性列表 编辑 解释 launchd info"
+        case .hermesWeb:      return "hermes webapp dashboard 面板 打开"
         }
     }
 }
@@ -376,6 +381,7 @@ struct ContentView: View {
         case .wakeOnLAN:      WakeOnLANView()
         case .processScheduling: ProcessSchedulingView()
         case .plistEditor:    PlistView()
+        case .hermesWeb:      HermesWebView()
         }
     }
 }
