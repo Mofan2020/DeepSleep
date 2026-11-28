@@ -79,12 +79,37 @@ final class AutomationEngine: ObservableObject {
         let newlySatisfied = satisfied.subtracting(satisfiedRuleIDs)
         if !newlySatisfied.isEmpty {
             sendSatisfiedEmails(for: newlySatisfied)
+            runSchedulingIfRequested(for: newlySatisfied)
         }
 
         if satisfied != satisfiedRuleIDs {
             satisfiedRuleIDs = satisfied
         }
         publishDesired(desired)
+    }
+
+    /// 规则触发时顺带跑一轮智能进程调度。
+    ///
+    /// 只在「规则刚被满足」这一个边沿上跑 —— 不是每次求值都跑。
+    /// 求值每 5 秒一次，每轮都抓进程快照（4~5 秒）会把机器拖住；
+    /// 而用户的意图是「这个条件出现时调整一下」，条件持续存在不等于要反复调整。
+    private func runSchedulingIfRequested(for ids: Set<UUID>) {
+        let matched = rules.filter { ids.contains($0.id) && $0.runsScheduling }
+        guard !matched.isEmpty else { return }
+        // 调度器自己带总开关：用户在调度页关掉自动调度时，
+        // 自动化规则不应该把它偷偷打开。
+        guard SchedulingStore.shared.isEnabled else {
+            SleepController.shared.appendLog(
+                "自动化规则要求触发智能调度，但智能调度总开关是关的，已跳过"
+            )
+            return
+        }
+        Task { @MainActor in
+            SleepController.shared.appendLog(
+                "自动化规则触发智能调度：\(matched.map(\.name).joined(separator: "、"))"
+            )
+            await ProcessScheduler.shared.runOnce()
+        }
     }
 
     /// 给一组「刚被满足」的规则发邮件。失败只记日志。

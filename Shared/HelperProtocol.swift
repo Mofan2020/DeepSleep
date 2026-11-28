@@ -169,6 +169,51 @@ public enum HelperCommand: String, Codable, CaseIterable, Sendable {
     /// 不允许系统进程、bundle id 在保护名单里的应用。
     case setProcessNice
 
+    /// **批量**改一组进程的 nice 值（智能进程调度用）。
+    ///
+    /// 参数 `assignments` = `pid=value` 列表，逗号分隔，例如
+    /// `1234=5,5678=10`。
+    ///
+    /// 为什么不复用 `setProcessNice` 一条条发：一次调度可能涉及十几个进程，
+    /// 一条条发就是十几个 socket 往返；而助手这边每次都要重新抓一遍进程快照
+    /// （3~5 秒），十几次就是几十秒，用户会以为界面卡住了。
+    /// 批量命令只抓一次快照，逐条校验，逐条执行。
+    ///
+    /// 返回 payload：
+    ///   `applied:<pid>=<value>`  改成功（value 是回读到的真实值）
+    ///   `skipped:<pid>`         拒绝或读不到，没改
+    ///   `reason:<pid>=<理由>`    附带的理由
+    case setProcessNiceBatch
+
+    // MARK: - Plist 特权读写（v1.15 起）
+
+    /// 读一个**只有 root 能读**的 plist 原始字节。
+    ///
+    /// 为什么需要单独一条命令：`/Library/LaunchDaemons/*.plist` 里有些是
+    /// `-rw------- root:wheel`，普通用户连读都读不到。应用侧要展示它们，
+    /// 就只能请助手代读。
+    ///
+    /// **路径受限**：只接受 `/Library/LaunchDaemons/` 与
+    /// `/Library/LaunchAgents/` 两个目录下的 `.plist`。其它路径一律拒绝，
+    /// 免得这条命令变成「以 root 读任意文件」的后门。
+    ///
+    /// 参数 `path` = 绝对路径。
+    /// 返回 payload `data` = base64 编码的原始字节，`bytes` = 字节数。
+    case readPrivilegedPlist
+
+    /// 写一个**只有 root 能写**的 plist。
+    ///
+    /// 参数 `path` = 绝对路径，`data` = base64 编码的完整新内容。
+    ///
+    /// 写之前助手自己做三件事：
+    ///   1. 路径必须在白名单目录里；
+    ///   2. 内容必须能被 `PropertyListSerialization` 解析成字典
+    ///      （写坏了 launchd 会拒绝加载，等于把那台机器上的服务弄挂）；
+    ///   3. 备份原文件到 `<path>.deepsleep.bak` 再原子替换，失败回滚。
+    ///
+    /// **不信任应用侧说「这个 plist 没问题」** —— 契约在助手这边重验。
+    case writePrivilegedPlist
+
     // MARK: - Hosts 文件（v1.7 起）
 
     /// 读取 `/etc/hosts` 的当前内容。返回 payload `content=<原文>`。

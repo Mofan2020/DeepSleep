@@ -36,6 +36,10 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
     case deviceDiagnostics
     /// WOL：扫描局域网设备，向选定设备发送唤醒魔术包。
     case wakeOnLAN
+    /// 智能进程调度：按三层规则自动调整进程优先级。
+    case processScheduling
+    /// Plist 编辑器：树形浏览、键解释、可视化编辑。
+    case plistEditor
 
     var id: String { rawValue }
 
@@ -51,6 +55,8 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .shellConfig:    return "Shell 配置"
         case .deviceDiagnostics: return "设备诊断"
         case .wakeOnLAN:      return "网络唤醒"
+        case .processScheduling: return "智能进程调度"
+        case .plistEditor:    return "Plist 编辑器"
         }
     }
 
@@ -67,6 +73,8 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .shellConfig:    return "编辑 .zshrc / .zprofile 等启动文件，保存前语法检查并自动备份。"
         case .deviceDiagnostics: return "全面检查硬件、系统与配置，给出每一项的结论和处理建议。"
         case .wakeOnLAN:      return "扫描局域网设备，向选定设备发送 WOL 魔术包（需对方开启网络唤醒）。"
+        case .processScheduling: return "按「用户规则 > 安全规则 > 智能规则」自动调整进程优先级。"
+        case .plistEditor:    return "树形浏览 plist，逐键解释含义，可可视化修改与保存。"
         }
     }
 
@@ -83,6 +91,8 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .shellConfig:    return "terminal"
         case .deviceDiagnostics: return "stethoscope"
         case .wakeOnLAN:      return "bolt.horizontal.circle"
+        case .processScheduling: return "speedometer"
+        case .plistEditor:    return "list.bullet.rectangle"
         }
     }
 }

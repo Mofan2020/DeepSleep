@@ -68,6 +68,10 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case hangDetection
     /// WOL：扫描局域网设备并发送唤醒魔术包。从工具箱进入。
     case wakeOnLAN
+    /// 智能进程调度：三层规则自动调整优先级。从工具箱进入。
+    case processScheduling
+    /// Plist 编辑器：树形浏览与可视化编辑。从工具箱进入。
+    case plistEditor
 
     var id: String { rawValue }
 
@@ -100,6 +104,8 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .deviceDiagnostics: return "设备诊断"
         case .hangDetection:  return "未响应应用"
         case .wakeOnLAN:      return "网络唤醒"
+        case .processScheduling: return "智能进程调度"
+        case .plistEditor:    return "Plist 编辑器"
         }
     }
 
@@ -132,6 +138,8 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .deviceDiagnostics: return "stethoscope"
         case .hangDetection:  return "app.badge"
         case .wakeOnLAN:      return "bolt.horizontal.circle"
+        case .processScheduling: return "speedometer"
+        case .plistEditor:    return "list.bullet.rectangle"
         }
     }
 
@@ -165,6 +173,8 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .deviceDiagnostics: return "诊断 体检 硬件 检查"
         case .hangDetection:  return "卡死 无响应 假死 应用"
         case .wakeOnLAN:      return "网络唤醒 wol 局域网 魔术包"
+        case .processScheduling: return "智能 进程 调度 优先级 nice 自动"
+        case .plistEditor:    return "plist 属性列表 编辑 解释 launchd info"
         }
     }
 }
@@ -208,6 +218,8 @@ struct ContentView: View {
     /// 订阅 `revision` 而不是 `page`：连续两次请求同一个页面时
     /// 目标值没变，订阅 `page` 不会被唤醒。
     @ObservedObject private var router = PageRouter.shared
+    /// 语言设置。切语言时整个界面重建（见 body 上的 `.id`）。
+    @ObservedObject private var l10n = L10n.shared
 
     var body: some View {
         NavigationSplitView {
@@ -215,6 +227,15 @@ struct ContentView: View {
         } detail: {
             detail
         }
+        // 语言切换：
+        //
+        //   - `environment(\.locale)` 决定 SwiftUI 字面量查哪个 .lproj，
+        //     实测运行中改它，界面文字立刻跟着变，不用重启。
+        //   - `.id(language)` 强制重建整棵视图树，让 `L10n.t` / `L10n.f`
+        //     这些自己查表的地方也重新求值 —— 它们不读 environment，
+        //     没有这一步就还是旧语言的字符串。
+        .environment(\.locale, l10n.language.locale)
+        .id(l10n.language)
         .onAppear {
             // 窗口被 SwiftUI 销毁重建时，新建的视图要回到用户最后看的那一页。
             selection = router.page
@@ -312,7 +333,8 @@ struct ContentView: View {
     private var showsBackToToolbox: Bool {
         switch selection {
         case .nice, .hosts, .quarantine, .aiKeepAlive, .audioControl,
-             .imageUpscale, .lsof, .shellConfig, .deviceDiagnostics, .wakeOnLAN:
+             .imageUpscale, .lsof, .shellConfig, .deviceDiagnostics, .wakeOnLAN,
+             .processScheduling, .plistEditor:
             return true
         default:
             return false
@@ -352,6 +374,8 @@ struct ContentView: View {
         case .deviceDiagnostics: DiagnosticsView()
         case .hangDetection:  HangDetectionView()
         case .wakeOnLAN:      WakeOnLANView()
+        case .processScheduling: ProcessSchedulingView()
+        case .plistEditor:    PlistView()
         }
     }
 }
@@ -404,6 +428,7 @@ struct SidebarSearchField: View {
 /// 其余状态（各项生效数、服务器模式）都在总览页说，这里不重复。
 struct SidebarFooter: View {
     @EnvironmentObject private var controller: SleepController
+    @ObservedObject private var l10n = L10n.shared
 
     private var isHolding: Bool { !controller.activeAssertions.isEmpty }
 
@@ -435,10 +460,48 @@ struct SidebarFooter: View {
                     .font(.caption2)
                     .foregroundStyle(DS.Tone.caution)
             }
+
+            // 语言切换放在侧边栏底部：它是个「全局设置」，不属于任何一页，
+            // 而用户找它的时候多半是「整个界面看不懂了」，得随手够得着。
+            languagePicker
         }
         .padding(.horizontal, DS.Space.md)
         .padding(.bottom, DS.Space.md)
         .padding(.top, DS.Space.xs)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// 语言选择。
+    ///
+    /// 用 Menu 而不是 Picker：侧边栏底部只有一行高，
+    /// 两个语言并排放会把「保持清醒中」那行挤掉。
+    private var languagePicker: some View {
+        Menu {
+            ForEach(AppLanguage.allCases) { language in
+                Button {
+                    l10n.setLanguage(language)
+                } label: {
+                    if l10n.language == language {
+                        Label(language.selfName, systemImage: "checkmark")
+                    } else {
+                        Text(language.selfName)
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: DS.Space.xs) {
+                Image(systemName: "globe")
+                    .font(.caption2)
+                Text(l10n.language.selfName)
+                    .font(.caption2)
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(.secondary)
+            .contentShape(Rectangle())
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize(horizontal: false, vertical: true)
+        .help("界面语言")
     }
 }

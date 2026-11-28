@@ -34,6 +34,8 @@ extension ToolboxTool {
         case .shellConfig:    return .shellConfig
         case .deviceDiagnostics: return .deviceDiagnostics
         case .wakeOnLAN:      return .wakeOnLAN
+        case .processScheduling: return .processScheduling
+        case .plistEditor:    return .plistEditor
         }
     }
 }
@@ -45,6 +47,7 @@ struct ToolboxView: View {
 
     @EnvironmentObject private var controller: SleepController
     @ObservedObject private var keepAlive = KeepAliveEngine.shared
+    @ObservedObject private var store = SchedulingStore.shared
 
     /// 选中某个工具。调用方（ContentView）负责切 selection。
     let onSelect: (ToolboxTool) -> Void
@@ -140,12 +143,19 @@ struct ToolboxView: View {
             return ToolCard.Status(text: "可用", isActive: true, color: DS.Tone.good)
         case .audioControl:
             return ToolCard.Status(text: "实验性", isActive: true, color: DS.Tone.info)
-        case .imageUpscale, .shellConfig, .deviceDiagnostics:
+        case .imageUpscale, .shellConfig, .deviceDiagnostics, .plistEditor:
             // 纯本地能力：不依赖助手，也不依赖网络。
             return ToolCard.Status(text: "可用", isActive: true, color: DS.Tone.good)
         case .wakeOnLAN:
             // WOL 要往局域网广播，只在同一网段内有效。
             return ToolCard.Status(text: "可用", isActive: true, color: DS.Tone.good)
+        case .processScheduling:
+            // 调度裁决是本地算的，但改 nice 要 root。
+            return controller.helperState.isReady
+                ? ToolCard.Status(text: store.isEnabled ? "运行中" : "已关闭",
+                                  isActive: store.isEnabled,
+                                  color: store.isEnabled ? DS.Tone.good : DS.Tone.idle)
+                : ToolCard.Status(text: "助手未就绪", isActive: false, color: DS.Tone.caution)
         case .lsof:
             // lsof 本身任何权限都能跑，但非 root 只能看到自己进程的文件与端口。
             return ToolCard.Status(text: "可用", isActive: true, color: DS.Tone.good)
@@ -174,9 +184,13 @@ struct ToolboxView: View {
             return "共 \(ToolboxProcessCounter.count) 个进程"
         case .hosts, .quarantine, .audioControl:
             return nil
-        case .imageUpscale, .lsof, .shellConfig, .deviceDiagnostics, .wakeOnLAN:
+        case .imageUpscale, .lsof, .shellConfig, .deviceDiagnostics, .wakeOnLAN, .plistEditor:
             // 这几个工具不做常驻采样，卡片上不放数字（工具箱页不触发任何重 IO）。
             return nil
+        case .processScheduling:
+            // 已存的用户规则条数是个纯内存读，不触发任何 IO。
+            let count = store.userRules.count
+            return count == 0 ? nil : "\(count) 条用户规则"
         case .aiKeepAlive:
             if case .unavailable = keepAlive.status { return nil }
             return "\(keepAlive.tasks.count) 个任务"

@@ -85,6 +85,8 @@ struct MonitoringView: View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
             liveStatusCard
 
+            insightCard
+
             trendCard
 
             if !snapshot.perCoreCPUPercent.isEmpty {
@@ -413,6 +415,130 @@ struct MonitoringView: View {
                         .frame(height: 60)
                 }
             }
+        }
+    }
+
+    // MARK: - 智能洞察
+
+    /// 当前这一轮算出来的洞察。
+    ///
+    /// 每次 body 求值都重算 —— 输入就是 `snapshot` + `history`，
+    /// 两者变了才可能变，而它们一秒才变一次，这点计算量可以忽略。
+    /// **不缓存**：缓存意味着要处理失效，而这里的输入本来每次都是新的。
+    private var insights: [SystemInsight] {
+        SystemInsightEngine.analyze(InsightInput(
+            history: history.samples,
+            cpuPercent: currentCPUPercent,
+            memoryPercent: currentMemoryPercent,
+            memoryDetail: snapshot.memoryDetail,
+            perCoreCPU: snapshot.perCoreCPUPercent,
+            volumes: snapshot.volumes,
+            network: snapshot.networkRate,
+            loadAverage: snapshot.loadAverage.first,
+            coreCount: ProcessInfo.processInfo.activeProcessorCount,
+            cpuTempCelsius: snapshot.cpuTempC,
+            uptimeSeconds: snapshot.uptimeSeconds
+        ))
+    }
+
+    private var currentCPUPercent: Double? {
+        if let local = snapshot.localCPUPercent { return local }
+        guard !snapshot.isStale else { return nil }
+        return snapshot.cpuPercent
+    }
+
+    private var currentMemoryPercent: Double? {
+        if let detail = snapshot.memoryDetail { return detail.usedPercent }
+        guard !snapshot.isStale else { return nil }
+        return snapshot.ramPercent
+    }
+
+    /// 洞察卡。
+    ///
+    /// 没有洞察时**不显示这张卡**，而不是显示一个「一切正常」的空框 ——
+    /// 一张永远在的空卡会训练用户忽略它，真出问题时也不会看。
+    /// 但「读不到数据」与「一切正常」要分开：前者说明采集没跑起来，
+    /// 那是一个值得说的问题。
+    @ViewBuilder
+    private var insightCard: some View {
+        let items = insights
+
+        if !items.isEmpty {
+            SectionCard(
+                title: "洞察",
+                subtitle: "从最近的采样里看出来的变化，带判断依据。",
+                symbol: "sparkle.magnifyingglass",
+                accent: DS.Tone.info,
+                accessory: AnyView(
+                    Tag(text: "\(items.count) 条", color: DS.Tone.info)
+                )
+            ) {
+                VStack(alignment: .leading, spacing: DS.Space.md) {
+                    ForEach(items) { insight in
+                        insightRow(insight)
+                        if insight.id != items.last?.id {
+                            Divider()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func insightRow(_ insight: SystemInsight) -> some View {
+        HStack(alignment: .top, spacing: DS.Space.md) {
+            Image(systemName: symbol(for: insight))
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(tone(for: insight.severity))
+                .frame(width: 18)
+                .padding(.top, 1)
+
+            VStack(alignment: .leading, spacing: DS.Space.xxs) {
+                Text(insight.title)
+                    .font(.callout.weight(.medium))
+                    .fixedSize(horizontal: false, vertical: true)
+
+                // 依据必须有，而且带数字。用户不信的时候这是他能核对的东西。
+                Text(insight.evidence)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                if let suggestion = insight.suggestion {
+                    HStack(alignment: .top, spacing: DS.Space.xxs) {
+                        Image(systemName: "arrow.turn.down.right")
+                            .font(.system(size: 8))
+                            .foregroundStyle(.tertiary)
+                            .padding(.top, 3)
+                        Text(suggestion)
+                            .font(.caption)
+                            .foregroundStyle(DS.Tone.info)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.top, DS.Space.xxs)
+                }
+            }
+
+            Spacer(minLength: DS.Space.sm)
+        }
+        .padding(.vertical, DS.Space.xxs)
+    }
+
+    private func symbol(for insight: SystemInsight) -> String {
+        switch insight.kind {
+        case .fact:    return "info.circle"
+        case .trend:   return "chart.line.uptrend.xyaxis"
+        case .advice:  return "lightbulb"
+        case .warning: return "exclamationmark.triangle"
+        }
+    }
+
+    private func tone(for severity: SystemInsight.Severity) -> Color {
+        switch severity {
+        case .info:      return DS.Tone.idle
+        case .notice:    return DS.Tone.info
+        case .attention: return DS.Tone.caution
+        case .critical:  return DS.Tone.critical
         }
     }
 

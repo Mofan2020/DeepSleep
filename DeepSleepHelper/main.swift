@@ -478,6 +478,15 @@ private final class CommandHandler {
         case .setProcessNice:
             return setProcessNice(request)
 
+        case .setProcessNiceBatch:
+            return setProcessNiceBatch(request)
+
+        case .readPrivilegedPlist:
+            return readPrivilegedPlist(request)
+
+        case .writePrivilegedPlist:
+            return writePrivilegedPlist(request)
+
         case .readHosts:
             return readHosts(request)
 
@@ -800,6 +809,226 @@ private final class CommandHandler {
             logLine("setProcessNice 失败 pid=\(pid) \(process.name)：\(reason)")
             return .failure("改 nice 失败：\(reason)")
         }
+    }
+
+    /// **批量**改一组进程的 nice（智能进程调度用）。
+    ///
+    /// 参数 `assignments` = `pid=value` 列表，逗号分隔。
+    ///
+    /// 校验流程与单条版**完全一致**，逐条独立判断：
+    ///   1. 自己重新抓快照（只抓一次，不是每个 pid 抓一次）；
+    ///   2. 逐条走 `ProcessGuard.niceRefusalReason`；
+    ///   3. 逐条 `ProcessPriority.setNice`，失败不影响其它条目。
+    ///
+    /// 为什么**不信**调用方给的裁决结果：应用侧的规则引擎已经把结论算好了，
+    /// 但调用方是可以被伪造的 —— 别人可以直接构造协议包打这个 socket。
+    /// 所以「能不能改」必须在**执行点**重新判一次，用助手自己看到的进程状态。
+    /// 助手是 root，它看到的东西比应用多（比如 `/proc` 之外的 uid）。
+    ///
+    /// 返回 payload：
+    ///   `applied:<pid>=<value>`   改成功（value 是回读到的真实值）
+    ///   `skipped:<pid>`          拒绝或读不到，没改
+    ///   `reason:<pid>=<理由>`     附带的理由
+    private func setProcessNiceBatch(_ request: HelperRequest) -> HelperResponse {
+        guard let raw = request.arguments["assignments"] else {
+            return .failure("缺少 assignments 参数")
+        }
+
+        // 解析 `pid=value` 列表。解析不出来的条目直接丢，不让它影响别的条目。
+        var assignments: [(pid: pid_t, value: Int)] = []
+        for piece in raw.split(separator: ",") {
+            let trimmed = piece.trimmingCharacters(in: .whitespaces)
+            guard let separator = trimmed.lastIndex(of: "=") else { continue }
+            let pidText = String(trimmed[trimmed.startIndex..<separator])
+            let valueText = String(trimmed[trimmed.index(after: separator)...])
+            guard let pid = pid_t(pidText), let value = NiceLevel.parse(valueText) else { continue }
+            assignments.append((pid: pid, value: value))
+        }
+
+        guard !assignments.isEmpty else {
+            return .failure("assignments 为空或无法解析")
+        }
+        guard assignments.count <= ProcessGuard.maximumRootCount else {
+            return .failure("一次最多接受 \(ProcessGuard.maximumRootCount) 个 pid")
+        }
+
+        // 快照只抓一次 —— 每个 pid 抓一次的话，十几条就要十几秒。
+        let snapshot = ProcessInventory.snapshot()
+        let byPID = Dictionary(snapshot.map { ($0.pid, $0) }, uniquingKeysWith: { first, _ in first })
+
+        var payload: [String: String] = [:]
+        var applied = 0
+        var skipped = 0
+
+        for assignment in assignments {
+            let pid = assignment.pid
+
+            guard let process = byPID[pid] else {
+                payload["skipped:\(pid)"] = "1"
+                payload["reason:\(pid)"] = "找不到 pid \(pid)（可能已退出）"
+                skipped += 1
+                continue
+            }
+
+            if let reason = ProcessGuard.niceRefusalReason(for: process) {
+                logLine("setProcessNiceBatch 拒绝 pid=\(pid) \(process.name)：\(reason)")
+                payload["skipped:\(pid)"] = "1"
+                payload["reason:\(pid)"] = reason
+                skipped += 1
+                continue
+            }
+
+            switch ProcessPriority.setNice(assignment.value, of: pid) {
+            case .success(let verified):
+                logLine("setProcessNiceBatch pid=\(pid) \(process.name) → \(verified)")
+                payload["applied:\(pid)"] = String(verified)
+                applied += 1
+            case .failure(let reason):
+                logLine("setProcessNiceBatch 失败 pid=\(pid) \(process.name)：\(reason)")
+                payload["skipped:\(pid)"] = "1"
+                payload["reason:\(pid)"] = reason.description
+                skipped += 1
+            }
+        }
+
+        payload["appliedCount"] = String(applied)
+        payload["skippedCount"] = String(skipped)
+        return .ok("已改 \(applied) 个进程，跳过 \(skipped) 个", payload: payload)
+    }
+
+    // MARK: - Plist 特权读写（v1.15 起）
+
+    /// 特权 plist 允许读写的目录白名单。
+    ///
+    /// 只有这两个目录。加目录等于放宽 root 权限的边界，要单独审。
+    private static let privilegedPlistDirectories = [
+        "/Library/LaunchDaemons/",
+        "/Library/LaunchAgents/"
+    ]
+
+    /// 校验一个路径是否可以走特权读写。
+    ///
+    /// 三件事一起查：
+    ///   1. 是绝对路径且已规范化（`standardizedFileURL` 把 `..` 解析掉，
+    ///      防止 `/Library/LaunchDaemons/../../etc/passwd` 这类穿越）；
+    ///   2. 落在白名单目录里；
+    ///   3. 扩展名是 `.plist`。
+    private func privilegedPlistURL(_ raw: String) -> (url: URL, reason: String)? {
+        guard raw.hasPrefix("/") else {
+            return (URL(fileURLWithPath: "/"), "路径必须是绝对路径")
+        }
+        let url = URL(fileURLWithPath: raw).standardizedFileURL
+        let path = url.path
+
+        guard path.hasSuffix(".plist") else {
+            return (url, "只接受 .plist 文件")
+        }
+        guard Self.privilegedPlistDirectories.contains(where: { path.hasPrefix($0) }) else {
+            return (url, "路径不在允许的目录里（只允许 /Library/LaunchDaemons 与 /Library/LaunchAgents）")
+        }
+        // 规范化之后再确认一次没有跑出白名单（`standardizedFileURL` 已经
+        // 解析掉 `..`，这一步是防止大小写/符号链接层面的花招）。
+        let resolved = url.resolvingSymlinksInPath().path
+        guard Self.privilegedPlistDirectories.contains(where: { resolved.hasPrefix($0) }) else {
+            return (url, "路径解析后不在允许的目录里")
+        }
+        return nil
+    }
+
+    /// 读一个特权 plist 的原始字节。
+    private func readPrivilegedPlist(_ request: HelperRequest) -> HelperResponse {
+        guard let raw = request.arguments["path"] else {
+            return .failure("缺少 path 参数")
+        }
+        if let rejection = privilegedPlistURL(raw) {
+            logLine("readPrivilegedPlist 拒绝 \(raw)：\(rejection.reason)")
+            return .failure("读取被拒绝：\(rejection.reason)")
+        }
+        let url = URL(fileURLWithPath: raw).standardizedFileURL
+
+        guard let data = try? Data(contentsOf: url) else {
+            logLine("readPrivilegedPlist 读不到 \(url.path)")
+            return .failure("读取失败：读不到 \(url.path)（可能不存在或权限不足）")
+        }
+        logLine("readPrivilegedPlist ok \(url.path) bytes=\(data.count)")
+        return .ok("已读取 \(data.count) 字节", payload: [
+            "data": data.base64EncodedString(),
+            "bytes": String(data.count)
+        ])
+    }
+
+    /// 写一个特权 plist。
+    private func writePrivilegedPlist(_ request: HelperRequest) -> HelperResponse {
+        guard let raw = request.arguments["path"] else {
+            return .failure("缺少 path 参数")
+        }
+        guard let encoded = request.arguments["data"],
+              let data = Data(base64Encoded: encoded) else {
+            return .failure("缺少或非法的 data 参数（应为 base64）")
+        }
+        if let rejection = privilegedPlistURL(raw) {
+            logLine("writePrivilegedPlist 拒绝 \(raw)：\(rejection.reason)")
+            return .failure("写入被拒绝：\(rejection.reason)")
+        }
+        let url = URL(fileURLWithPath: raw).standardizedFileURL
+
+        // 内容必须是一个合法的 plist 字典。
+        //
+        // 为什么必须在助手侧再验一遍：写坏的 launchd plist 会让服务起不来，
+        // 而且用户多半不会立刻发现。应用侧说「这是合法 plist」不作数。
+        guard let root = try? PropertyListSerialization.propertyList(
+            from: data, options: [], format: nil
+        ) as? [String: Any] else {
+            logLine("writePrivilegedPlist 拒绝 \(url.path)：内容不是合法的 plist 字典")
+            return .failure("写入被拒绝：内容不是合法的 plist 字典")
+        }
+        // launchd 作业必须有 Label，否则加载时会报错。
+        if url.path.hasPrefix("/Library/Launch") {
+            guard let label = root["Label"] as? String, !label.isEmpty else {
+                logLine("writePrivilegedPlist 拒绝 \(url.path)：缺少 Label")
+                return .failure("写入被拒绝：launchd 作业必须有非空的 Label")
+            }
+        }
+
+        let fm = FileManager.default
+        let original = fm.fileExists(atPath: url.path) ? (try? Data(contentsOf: url)) ?? Data() : Data()
+
+        // 备份。
+        let backup = URL(fileURLWithPath: url.path + ".deepsleep.bak")
+        try? original.write(to: backup)
+
+        // 同目录临时文件 + rename（rename 在同一卷内是原子的）。
+        let tmp = url.deletingLastPathComponent()
+            .appendingPathComponent(".\(url.lastPathComponent).deepsleep.tmp.\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: tmp) }
+
+        guard fm.createFile(atPath: tmp.path, contents: data) else {
+            logLine("writePrivilegedPlist 无法创建临时文件 \(tmp.path)")
+            return .failure("写入失败：无法创建临时文件")
+        }
+        // launchd 要求 plist 属主 root:wheel、权限 0644，否则拒绝加载。
+        try? fm.setAttributes([
+            .posixPermissions: NSNumber(value: 0o644),
+            .ownerAccountName: "root",
+            .groupOwnerAccountName: "wheel"
+        ], ofItemAtPath: tmp.path)
+
+        guard rename(tmp.path, url.path) == 0 else {
+            let detail = String(cString: strerror(errno))
+            logLine("writePrivilegedPlist rename 失败 \(url.path)：\(detail)")
+            return .failure("写入失败：替换文件出错（\(detail)）")
+        }
+
+        // 回读校验。不一致就把原内容写回去。
+        guard let written = try? Data(contentsOf: url), written == data else {
+            try? original.write(to: url)
+            try? fm.setAttributes([.posixPermissions: NSNumber(value: 0o644)], ofItemAtPath: url.path)
+            logLine("writePrivilegedPlist 回读不一致，已回滚 \(url.path)")
+            return .failure("写入后校验不一致，已回滚原文件")
+        }
+
+        logLine("writePrivilegedPlist ok \(url.path) bytes=\(data.count)")
+        return .ok("已写入并校验 \(data.count) 字节", payload: ["bytes": String(data.count)])
     }
 
     /// 读一次 CPU 温度。算法与事实借鉴自 dkorunic/iSMC（GPL-3.0），

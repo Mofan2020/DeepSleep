@@ -580,6 +580,9 @@ struct RuleRow: View {
         if rule.notifyOnSatisfied {
             text += "（触发时发邮件）"
         }
+        if rule.runsScheduling {
+            text += "（触发时跑智能调度）"
+        }
         return text
     }
 
@@ -742,6 +745,7 @@ struct RuleEditorView: View {
     @State private var selectedApp: String = ""
     @State private var selectedAssertions: Set<AssertionKind> = [.preventIdleSystemSleep]
     @State private var notifyOnSatisfied: Bool = false
+    @State private var triggerScheduling: Bool = false
 
     private var applications: [(bundleIdentifier: String, name: String)] {
         AutomationEngine.runningApplications()
@@ -799,6 +803,18 @@ struct RuleEditorView: View {
                 VStack(alignment: .leading, spacing: DS.Space.xxs) {
                     Text("触发时发邮件").font(.body)
                     Text("规则从未满足变为满足时，发一封邮件到「完全控制」页配置的收件人。需要邮件告警渠道已配置好。")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .toggleStyle(.switch)
+            .controlSize(.small)
+
+            Toggle(isOn: $triggerScheduling) {
+                VStack(alignment: .leading, spacing: DS.Space.xxs) {
+                    Text("触发时跑一次智能进程调度").font(.body)
+                    Text("规则从未满足变为满足时，按「智能进程调度」页的规则评估一次。需要那一页的总开关已打开。")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -889,6 +905,7 @@ struct RuleEditorView: View {
         name = rule.name
         selectedAssertions = rule.assertions
         notifyOnSatisfied = rule.notifyOnSatisfied
+        triggerScheduling = rule.runsScheduling
         switch rule.trigger {
         case .timeWindow(let start, let end, let days):
             triggerType = .time
@@ -934,7 +951,8 @@ struct RuleEditorView: View {
             isEnabled: rule?.isEnabled ?? true,
             trigger: trigger,
             assertions: selectedAssertions,
-            notifyOnSatisfied: notifyOnSatisfied
+            notifyOnSatisfied: notifyOnSatisfied,
+            triggerScheduling: triggerScheduling
         )
         onSave(result)
     }

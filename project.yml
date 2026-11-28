@@ -52,6 +52,11 @@ targets:
           # 还没定。当前状态是「隐藏」：界面没有任何入口，产物里也没有这
           # 段代码，用户完全看不到它。源码仍在仓库里，随时可以拿回来。
           - "LLMGateway"
+      # 英文译文。`en.lproj` 目录整体作为资源拷进 bundle：
+      # SwiftUI 的字面量按 environment 的 locale 到这里查表，
+      # `L10n.t` 也读同一份文件。两者共用一张表，不许有第二份译文。
+      - path: DeepSleep/Resources/en.lproj
+        buildPhase: resources
       - path: DeepSleep/Resources/install-helper.sh
         buildPhase: resources
       - path: DeepSleep/Resources/uninstall-helper.sh

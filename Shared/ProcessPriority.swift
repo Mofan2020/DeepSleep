@@ -52,6 +52,14 @@ public enum NiceLevel {
     public static func format(_ value: Int) -> String {
         "\(value >= 0 ? "+" : "")\(value)"
     }
+
+    /// 把任意整数夹到合法范围里。
+    ///
+    /// 规则里的目标 nice 值是用户输入的，越界时不该静默变成 0
+    /// （那会让「我想设 30」看起来像「设成了 0」），而是夹到最近的合法值。
+    public static func clamp(_ value: Int) -> Int {
+        min(maxValue, max(minValue, value))
+    }
 }
 
 /// POSIX nice 操作封装。`which` 限定为 `PRIO_PROCESS`（单进程），

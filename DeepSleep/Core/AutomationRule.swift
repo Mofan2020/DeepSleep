@@ -71,12 +71,29 @@ struct AutomationRule: Identifiable, Codable, Equatable {
     /// 只有用户主动勾选才会发，且与邮件告警的全局开关独立。
     var notifyOnSatisfied: Bool = false
 
+    /// 规则触发时是否顺便跑一轮智能进程调度评估。
+    ///
+    /// 为什么是 `Bool?` 而不是 `Bool`：`AutomationRule` 的 Codable 是合成的，
+    /// 加一个非可选字段会让所有老存档解不出来（缺 key → decode 失败 →
+    /// 用户的全部自动化规则静默消失）。可选字段走 `decodeIfPresent`，
+    /// 老存档照常读，缺失时按 false 处理。
+    var triggerScheduling: Bool?
+
+    /// 便于读的封装。
+    var runsScheduling: Bool { triggerScheduling ?? false }
+
     var summary: String {
-        if assertions.isEmpty { return "未选择动作" }
-        return assertions
-            .sorted { $0.rawValue < $1.rawValue }
-            .map(\.title)
-            .joined(separator: " + ")
+        var parts: [String] = []
+        if !assertions.isEmpty {
+            parts.append(assertions
+                .sorted { $0.rawValue < $1.rawValue }
+                .map(\.title)
+                .joined(separator: " + "))
+        }
+        if runsScheduling {
+            parts.append("跑一次智能调度")
+        }
+        return parts.isEmpty ? "未选择动作" : parts.joined(separator: " + ")
     }
 }
 
