@@ -8,17 +8,17 @@ import Foundation
 /// 不支持就明说版本太旧，而不是闷头跑出一个「未知命令」。
 enum HermesWebAppError: LocalizedError {
     case notFound
-    case unsupportedVersion(path: String, detail: String)
+    case unsupportedVersion
     case launchFailed(String)
 
     var errorDescription: String? {
         switch self {
         case .notFound:
-            return "没找到 hermes 可执行文件"
-        case .unsupportedVersion(let path, let detail):
-            return "这个 hermes 不支持 webapp（需要新版）：\(path)\n\(detail)"
-        case .launchFailed(let detail):
-            return "启动 hermes 失败：\(detail)"
+            return L10n.t("没找到 hermes 可执行文件")
+        case .unsupportedVersion:
+            return L10n.t("这个 hermes 版本太旧，不支持 webapp，请升级到新版")
+        case .launchFailed:
+            return L10n.t("启动 hermes 失败")
         }
     }
 }
@@ -88,8 +88,7 @@ enum HermesWebApp {
             throw HermesWebAppError.notFound
         }
         guard supportsWebApp(at: binary) else {
-            throw HermesWebAppError.unsupportedVersion(path: binary.path,
-                                                       detail: "hermes webapp --help 没有正常返回")
+            throw HermesWebAppError.unsupportedVersion
         }
 
         let process = Process()
@@ -141,8 +140,7 @@ enum HermesWebApp {
             throw HermesWebAppError.notFound
         }
         guard supportsWebApp(at: binary) else {
-            throw HermesWebAppError.unsupportedVersion(path: binary.path,
-                                                       detail: "hermes webapp --help 没有正常返回")
+            throw HermesWebAppError.unsupportedVersion
         }
 
         let app = shortcutURL()

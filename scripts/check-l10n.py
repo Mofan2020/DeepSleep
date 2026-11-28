@@ -177,6 +177,7 @@ def main():
     table = load_table(STRINGS)
 
     keys = {}
+    plist_keys = set()
     for directory in TARGET_DIRS:
         for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, directory)):
             dirnames[:] = [x for x in dirnames if x not in {".git", "build"}]
@@ -186,10 +187,16 @@ def main():
                 path = os.path.join(dirpath, name)
                 rel = os.path.relpath(path, ROOT)
                 for text in lex_strings(open(path, encoding="utf-8").read()):
-                    keys.setdefault(text, rel)
+                    # PlistKnowledge 自带中英双份解释（chinese / english 两个
+                    # 字段），它的中文不经过 L10n 表：既不算漏译，
+                    # 表里对应的条目也不算多余。
+                    if name == "PlistKnowledge.swift":
+                        plist_keys.add(text)
+                    else:
+                        keys.setdefault(text, rel)
 
     missing = [k for k in keys if k not in table]
-    unused = [k for k in table if k not in keys]
+    unused = [k for k in table if k not in keys and k not in plist_keys]
     empty = [k for k, v in table.items() if not str(v).strip()]
     mismatch = []
     for k, v in table.items():

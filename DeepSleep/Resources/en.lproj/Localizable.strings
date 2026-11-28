@@ -4518,5 +4518,15 @@ Top 3: %@</string>
 	<string>🌀 Fans handed back to the system</string>
 	<key>🌡️ CPU 温度过高</key>
 	<string>🌡️ CPU temperature too high</string>
+	<key>没找到 hermes 可执行文件</key>
+	<string>No hermes executable found</string>
+	<key>这个 hermes 版本太旧，不支持 webapp，请升级到新版</key>
+	<string>This hermes is too old for webapp. Upgrade to a newer version.</string>
+	<key>启动 hermes 失败</key>
+	<string>Failed to start hermes</string>
+	<key>打开 Hermes Web Dashboard</key>
+	<string>Open Hermes Web Dashboard</string>
+	<key>创建 Hermes Web 快捷方式</key>
+	<string>Create Hermes Web Shortcut</string>
 </dict>
 </plist>
