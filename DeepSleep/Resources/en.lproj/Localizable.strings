@@ -4524,5 +4524,15 @@ Top 3: %@</string>
 	<string>This hermes is too old for webapp. Upgrade to a newer version.</string>
 	<key>启动 hermes 失败</key>
 	<string>Failed to start hermes</string>
+	<key>改键名</key>
+	<string>Rename key</string>
+	<key>新键名</key>
+	<string>New key name</string>
+	<key>把「{0}」改成新的键名，值不变。</key>
+	<string>Rename "{0}" to a new key. The value stays the same.</string>
+	<key>这个键不存在</key>
+	<string>This key does not exist</string>
+	<key>已经有同名的键了</key>
+	<string>A key with that name already exists</string>
 </dict>
 </plist>

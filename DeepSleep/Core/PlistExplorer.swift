@@ -134,6 +134,31 @@ final class PlistExplorer: ObservableObject {
         return await save(root: root, original: document)
     }
 
+    /// 改顶层键的名字。值不变。
+    ///
+    /// 顶层键改名不能拆成「加新键 + 删旧键」两次保存 —— 中间那一步
+    /// 落盘就会有一个键名错误的状态。一次性改完再写。
+    @discardableResult
+    func renameTopLevelKey(from oldKey: String, to newKey: String) async -> Bool {
+        guard let document else { return false }
+        let old = oldKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        let new = newKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !old.isEmpty, !new.isEmpty, old != new else { return false }
+        guard document.root[old] != nil else {
+            statusMessage = L10n.t("这个键不存在")
+            return false
+        }
+        guard document.root[new] == nil else {
+            statusMessage = L10n.t("已经有同名的键了")
+            return false
+        }
+        var root = document.root
+        let value = root[old]
+        root.removeValue(forKey: old)
+        root[new] = value
+        return await save(root: root, original: document)
+    }
+
     /// 把改好的顶层字典写回去。
     ///
     /// 分两种情况：

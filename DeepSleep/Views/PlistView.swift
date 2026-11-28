@@ -45,6 +45,10 @@ struct PlistView: View {
     @State private var newKeyDetail: PlistValueKind = .string
     /// 待删除的顶层键。
     @State private var pendingDeleteKey: String?
+    /// 改键名的弹窗。
+    @State private var isRenamingKey = false
+    @State private var renameKeyName = ""
+    @State private var renameKeyValue = ""
     /// 改 .app 内 Info.plist 的确认。
     @State private var pendingSignatureWarning = false
     /// 待应用的编辑（用户确认签名警告后落地）。
@@ -67,6 +71,7 @@ struct PlistView: View {
         .onAppear { reloadFiles() }
         .onChange(of: selectedLocation) { _, _ in reloadFiles() }
         .sheet(isPresented: $isAddingKey) { addKeySheet }
+        .sheet(isPresented: $isRenamingKey) { renameKeySheet }
         .alert("修改这个文件会破坏代码签名", isPresented: $pendingSignatureWarning) {
             Button("仍然修改", role: .destructive) {
                 if let edit = pendingEdit {
@@ -308,6 +313,21 @@ struct PlistView: View {
 
             Divider()
 
+            // 改键名。只对顶层键开放：嵌套键改名要连带改父节点的
+            // 整棵子树，一次性写回去容易写坏。
+            if let key = node.key, node.path == key {
+                HStack(spacing: DS.Space.sm) {
+                    Button {
+                        renameKeyName = key
+                        renameKeyValue = key
+                        isRenamingKey = true
+                    } label: {
+                        Label(L10n.t("改键名"), systemImage: "pencil")
+                    }
+                    .buttonStyle(.bordered)
+                }
+            }
+
             // 解释。知识库里没有的键就老实说没有。
             if let key = node.key {
                 if let explanation = PlistKnowledge.explanation(for: key) {
@@ -483,6 +503,34 @@ struct PlistView: View {
     }
 
     // MARK: - 新增键
+
+    private var renameKeySheet: some View {
+        VStack(alignment: .leading, spacing: DS.Space.lg) {
+            Text(L10n.t("改键名"))
+                .font(.title3.weight(.semibold))
+            Text(L10n.f("把「{0}」改成新的键名，值不变。", renameKeyName))
+                .font(.callout)
+                .foregroundStyle(.secondary)
+            TextField(L10n.t("新键名"), text: $renameKeyValue)
+                .textFieldStyle(.roundedBorder)
+            HStack {
+                Spacer()
+                Button(L10n.t("取消")) { isRenamingKey = false }
+                    .keyboardShortcut(.cancelAction)
+                Button(L10n.t("保存")) {
+                    let old = renameKeyName
+                    let new = renameKeyValue
+                    isRenamingKey = false
+                    Task { await explorer.renameTopLevelKey(from: old, to: new) }
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(renameKeyValue.trimmingCharacters(in: .whitespaces).isEmpty
+                          || renameKeyValue == renameKeyName)
+            }
+        }
+        .padding(DS.Space.xl)
+        .frame(width: 420)
+    }
 
     private var addKeySheet: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
