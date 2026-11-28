@@ -31,6 +31,12 @@
 #  找不到就失败退出，不会退回 ad-hoc —— 静默签成 ad-hoc 比不签更糟，
 #  因为产物看起来正常，问题要等用户升级后重新授权才发现。
 #
+#  例外：CI 上没有签名证书（runner 的钥匙串里没有这张证书，私钥也不适合
+#  放进仓库）。这时 workflow 显式设置 DEEPSLEEP_ALLOW_ADHOC=1，
+#  脚本会**打印警告**并沿用构建时的 ad-hoc 签名。
+#  「显式」是关键：没有这个环境变量时，找不到身份照样失败退出。
+#  真要让 CI 也出固定签名版，得把证书私钥存进 GitHub Secrets。
+#
 
 set -eu
 
@@ -50,6 +56,12 @@ if [ -z "$IDENTITY" ]; then
 fi
 
 if [ -z "$IDENTITY" ]; then
+    if [ "${DEEPSLEEP_ALLOW_ADHOC:-0}" = "1" ]; then
+        echo "==> 注意：没有找到固定签名身份，本次沿用构建时的 ad-hoc 签名。" >&2
+        echo "==> 产物的 designated requirement 依赖 cdhash，升级后钥匙串里的授权需要重新授权。" >&2
+        echo "==> 要让 CI 也出固定签名版，需要把证书私钥存进 GitHub Secrets。" >&2
+        exit 0
+    fi
     echo "找不到可用的签名身份 Skyc8266。" >&2
     echo "先确认证书已导入登录钥匙串，且带可用私钥：" >&2
     echo "    security find-identity -v -p codesigning" >&2

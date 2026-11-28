@@ -16,6 +16,11 @@ jobs:
         run: brew install xcodegen
 
       - name: 构建并打包
+        # runner 的钥匙串里没有签名证书，私钥也不适合放进仓库。
+        # 这里显式允许沿用 ad-hoc 签名，脚本会打印警告 —— 不是静默退回。
+        # 想要 CI 直接出固定签名版，得把证书私钥存进 GitHub Secrets。
+        env:
+          DEEPSLEEP_ALLOW_ADHOC: "1"
         run: bash scripts/build-release.sh
 
       - name: 上传产物为 workflow artifact

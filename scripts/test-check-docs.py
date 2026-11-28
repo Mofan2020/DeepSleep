@@ -138,11 +138,44 @@ CASES = [
 
     # 版本号：两份 README 都要对上。中文那份以前没人管，停在 1.11.2
     # 没人发现。
+    #
+    # 替换目标**不能写死**：写死的话每次升版本这条用例就自己失效，
+    # 失效的样子是「用例自己报错」，很容易被当成测试坏了而绕过去。
+    # 下面用占位符，实际值从 project.yml 现读。
     ("版本号：中文 README 写的版本跟 project.yml 不一致",
      "README.zh-CN.md",
-     "**当前版本**：1.14.1", "**当前版本**：1.11.2",
+     "__CURRENT_VERSION__", "__OTHER_VERSION__",
      "版本号"),
 ]
+
+
+def _current_version():
+    """从 project.yml 读当前版本号。"""
+    path = os.path.join(ROOT, "project.yml")
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            if "MARKETING_VERSION" in line:
+                return line.split('"')[1]
+    return ""
+
+
+def _resolve_version_cases(cases):
+    """把版本号用例里的占位符换成实际值。
+
+    目标版本用一个明显不可能的号（0.0.1），只要它跟 project.yml 里的
+    值不同就能触发不一致检查，不依赖仓库里其它版本号是什么。
+    """
+    current = _current_version()
+    resolved = []
+    for description, path, old, new, keyword in cases:
+        if old == "__CURRENT_VERSION__":
+            old = f"**当前版本**：{current}"
+            new = "**当前版本**：0.0.1"
+        resolved.append((description, path, old, new, keyword))
+    return resolved
+
+
+CASES = _resolve_version_cases(CASES)
 
 
 # 复制仓库时要排除的东西，**只在仓库根目录判定**。
