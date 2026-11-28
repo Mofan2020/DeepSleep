@@ -70,8 +70,8 @@ struct HangDetectionView: View {
 
     private var switchCard: some View {
         SectionCard(
-            title: "未响应应用检测",
-            subtitle: "卡死的应用会从菜单栏下方弹出提示，可以忽略、强制退出或重启。",
+            title: L10n.t("未响应应用检测"),
+            subtitle: L10n.t("卡死的应用会从菜单栏下方弹出提示，可以忽略、强制退出或重启。"),
             symbol: "exclamationmark.arrow.triangle.2.circlepath",
             accent: DS.Tone.caution
         ) {
@@ -85,7 +85,7 @@ struct HangDetectionView: View {
                             .font(.callout)
                         Picker("", selection: $config.detectionIntervalSeconds) {
                             ForEach(Self.intervalChoices, id: \.self) { value in
-                                Text("\(value) 秒").tag(value)
+                                Text(L10n.f("{0} 秒", value)).tag(value)
                             }
                         }
                         .labelsHidden()
@@ -104,8 +104,8 @@ struct HangDetectionView: View {
 
     private var scopeCard: some View {
         SectionCard(
-            title: "检测范围",
-            subtitle: "关掉「检测后台应用」之后只看当前正在用的那个应用。",
+            title: L10n.t("检测范围"),
+            subtitle: L10n.t("关掉「检测后台应用」之后只看当前正在用的那个应用。"),
             symbol: "line.3.horizontal.decrease.circle",
             accent: .accentColor
         ) {
@@ -116,7 +116,7 @@ struct HangDetectionView: View {
                     .toggleStyle(.switch)
 
                 Text("系统进程指安装在「/System」下的应用。它们极少卡死，"
-                    + "而且误报的系统进程没法处理。")
+                    + L10n.t("而且误报的系统进程没法处理。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -128,8 +128,8 @@ struct HangDetectionView: View {
 
     private var resultsCard: some View {
         SectionCard(
-            title: "检测结果",
-            subtitle: "与活动监视器、强制退出窗口同源。",
+            title: L10n.t("检测结果"),
+            subtitle: L10n.t("与活动监视器、强制退出窗口同源。"),
             symbol: "list.bullet.rectangle",
             accent: unresponsive.isEmpty ? DS.Tone.good : DS.Tone.caution,
             accessory: AnyView(
@@ -144,27 +144,27 @@ struct HangDetectionView: View {
             VStack(alignment: .leading, spacing: DS.Space.md) {
                 HStack(spacing: DS.Space.md) {
                     MetricTile(
-                        title: "本轮扫描",
+                        title: L10n.t("本轮扫描"),
                         value: scannedCountText,
-                        unit: "个应用",
+                        unit: L10n.t("个应用"),
                         status: scannedStatusText,
                         tint: detector.isProbeAvailable ? DS.Tone.good : DS.Tone.caution
                     )
                     MetricTile(
-                        title: "判定未响应",
+                        title: L10n.t("判定未响应"),
                         value: "\(hungCount)",
-                        unit: "个",
-                        status: hungCount == 0 ? "全部正常" : "需要处理",
+                        unit: L10n.t("个"),
+                        status: hungCount == 0 ? L10n.t("全部正常") : L10n.t("需要处理"),
                         tint: hungCount == 0 ? DS.Tone.good : DS.Tone.caution
                     )
                 }
 
                 if unresponsive.isEmpty {
                     EmptyStateView(
-                        title: "没有发现未响应的应用",
+                        title: L10n.t("没有发现未响应的应用"),
                         message: config.enabled
-                            ? "下一轮检测结束后，如果某个应用卡住，这里会列出它。"
-                            : "检测当前是关着的。打开上面的「启用检测」后才会开始问系统。",
+                            ? L10n.t("下一轮检测结束后，如果某个应用卡住，这里会列出它。")
+                            : L10n.t("检测当前是关着的。打开上面的「启用检测」后才会开始问系统。"),
                         systemImage: "checkmark.circle"
                     )
                 } else {
@@ -195,11 +195,11 @@ struct HangDetectionView: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer(minLength: DS.Space.sm)
-                    StatusPill(text: "未响应", isActive: true, color: DS.Tone.caution)
+                    StatusPill(text: L10n.t("未响应"), isActive: true, color: DS.Tone.caution)
                 }
 
                 HStack(spacing: DS.Space.sm) {
-                    Text("已卡 \(durationText(since: app.firstSeen, now: context.date))")
+                    Text(L10n.f("已卡 {0}", durationText(since: app.firstSeen, now: context.date)))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer(minLength: DS.Space.sm)
@@ -223,16 +223,16 @@ struct HangDetectionView: View {
 
     private var whitelistCard: some View {
         SectionCard(
-            title: "白名单",
-            subtitle: "名单里的应用永远不会被检测，也不会弹提示。",
+            title: L10n.t("白名单"),
+            subtitle: L10n.t("名单里的应用永远不会被检测，也不会弹提示。"),
             symbol: "checklist",
             accent: DS.Tone.good
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
                 if config.whitelistBundleIDs.isEmpty {
                     EmptyStateView(
-                        title: "白名单为空",
-                        message: "把容易误报的应用加进来，它就不会被检测，也不会弹提示。",
+                        title: L10n.t("白名单为空"),
+                        message: L10n.t("把容易误报的应用加进来，它就不会被检测，也不会弹提示。"),
                         systemImage: "tray"
                     )
                 } else {
@@ -281,7 +281,7 @@ struct HangDetectionView: View {
 
     private var statusCard: some View {
         SectionCard(
-            title: "当前状态",
+            title: L10n.t("当前状态"),
             subtitle: nil,
             symbol: "info.circle",
             accent: .accentColor
@@ -289,7 +289,7 @@ struct HangDetectionView: View {
             VStack(alignment: .leading, spacing: DS.Space.md) {
                 HStack(spacing: DS.Space.sm) {
                     StatusPill(
-                        text: detector.isProbeAvailable ? "系统判定可用" : "系统判定接口不可用",
+                        text: detector.isProbeAvailable ? L10n.t("系统判定可用") : L10n.t("系统判定接口不可用"),
                         isActive: detector.isProbeAvailable,
                         color: detector.isProbeAvailable ? DS.Tone.good : DS.Tone.caution
                     )
@@ -297,15 +297,15 @@ struct HangDetectionView: View {
                 }
 
                 Text("是否卡死由系统判定：跟活动监视器、强制退出窗口读的是同一份状态，"
-                    + "不经过被测应用，所以不会因为某个应用辅助功能响应慢就误报。"
-                    + "系统要等它自己的超时周期（约 15 秒）才会把应用标成未响应，刚卡住的那十几秒里不会提示。")
+                    + L10n.t("不经过被测应用，所以不会因为某个应用辅助功能响应慢就误报。")
+                    + L10n.t("系统要等它自己的超时周期（约 15 秒）才会把应用标成未响应，刚卡住的那十几秒里不会提示。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if !detector.isProbeAvailable {
                     Text("读到系统判定状态的接口没有取到，本机暂时无法检测。"
-                        + "这种情况不做任何判定，也不会弹误报的提示。")
+                        + L10n.t("这种情况不做任何判定，也不会弹误报的提示。"))
                         .font(.caption)
                         .foregroundStyle(DS.Tone.caution)
                         .fixedSize(horizontal: false, vertical: true)
@@ -314,7 +314,7 @@ struct HangDetectionView: View {
                 Divider()
 
                 LabeledContent("检测间隔") {
-                    Text(config.enabled ? "\(config.detectionIntervalSeconds) 秒" : "已停用")
+                    Text(config.enabled ? L10n.f("{0} 秒", config.detectionIntervalSeconds) : L10n.t("已停用"))
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
@@ -408,7 +408,7 @@ struct HangDetectionView: View {
             bundleID: app.bundleID,
             appName: app.name,
             detectedAt: app.firstSeen,
-            reason: "系统判定为未响应（活动监视器同源判据）"
+            reason: L10n.t("系统判定为未响应（活动监视器同源判据）")
         )
     }
 
@@ -421,8 +421,8 @@ struct HangDetectionView: View {
     }
 
     private var scannedStatusText: String {
-        guard detector.lastSummary != nil else { return "尚未检测" }
-        return detector.isProbeAvailable ? "系统判定可用" : "系统判定接口不可用"
+        guard detector.lastSummary != nil else { return L10n.t("尚未检测") }
+        return detector.isProbeAvailable ? L10n.t("系统判定可用") : L10n.t("系统判定接口不可用")
     }
 
     private var hungCount: Int {
@@ -431,14 +431,14 @@ struct HangDetectionView: View {
 
     private func durationText(since start: Date, now: Date) -> String {
         let seconds = max(Int(now.timeIntervalSince(start)), 0)
-        if seconds < 60 { return "\(seconds) 秒" }
+        if seconds < 60 { return L10n.f("{0} 秒", seconds) }
         let minutes = seconds / 60
-        if minutes < 60 { return "\(minutes) 分 \(seconds % 60) 秒" }
-        return "\(minutes / 60) 小时 \(minutes % 60) 分"
+        if minutes < 60 { return L10n.f("{0} 分 {1} 秒", minutes, seconds % 60) }
+        return L10n.f("{0} 小时 {1} 分", minutes / 60, minutes % 60)
     }
 
     private var lastResultText: String {
-        guard let summary = detector.lastSummary else { return "尚未检测" }
+        guard let summary = detector.lastSummary else { return L10n.t("尚未检测") }
         let time = summary.date.formatted(date: .omitted, time: .shortened)
         return "\(time) · \(summary.message)"
     }
@@ -581,7 +581,7 @@ struct HangAppPickerSheet: View {
                             }
                             Spacer(minLength: DS.Space.sm)
                             if app.isRunning {
-                                Tag(text: "运行中", color: DS.Tone.good)
+                                Tag(text: L10n.t("运行中"), color: DS.Tone.good)
                             }
                             Button("添加") { onPick(app) }
                                 .controlSize(.small)

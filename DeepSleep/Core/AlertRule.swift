@@ -60,13 +60,13 @@ struct AlertRule: Codable, Identifiable, Equatable {
     /// 属于「配了死设置」的防护。
     static func validationError(for rule: AlertRule) -> String? {
         if rule.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return "名称不能为空。"
+            return L10n.t("名称不能为空。")
         }
         if rule.durationSeconds < 0 {
-            return "持续时间不能为负。"
+            return L10n.t("持续时间不能为负。")
         }
         if rule.threshold < 0 {
-            return "阈值不能为负。"
+            return L10n.t("阈值不能为负。")
         }
         return nil
     }
@@ -88,11 +88,11 @@ enum AlertMetric: String, Codable, CaseIterable {
     /// 界面显示名。
     var displayName: String {
         switch self {
-        case .cpuPercent:          return "CPU 使用率"
-        case .ramPercent:          return "内存使用率"
-        case .singleProcessRAMGB:  return "单进程内存"
-        case .cpuTemperature:      return "CPU 温度"
-        case .diskUsagePercent:    return "磁盘使用率"
+        case .cpuPercent:          return L10n.t("CPU 使用率")
+        case .ramPercent:          return L10n.t("内存使用率")
+        case .singleProcessRAMGB:  return L10n.t("单进程内存")
+        case .cpuTemperature:      return L10n.t("CPU 温度")
+        case .diskUsagePercent:    return L10n.t("磁盘使用率")
         }
     }
 
@@ -114,8 +114,8 @@ enum AlertOperator: String, Codable, CaseIterable {
     /// 界面显示名。
     var displayName: String {
         switch self {
-        case .greaterThan: return "大于"
-        case .lessThan:    return "小于"
+        case .greaterThan: return L10n.t("大于")
+        case .lessThan:    return L10n.t("小于")
         }
     }
 
@@ -150,9 +150,9 @@ enum AlertAction: String, Codable, CaseIterable {
     /// 界面显示名。
     var displayName: String {
         switch self {
-        case .notification: return "通知"
-        case .email:        return "邮件"
-        case .both:         return "通知 + 邮件"
+        case .notification: return L10n.t("通知")
+        case .email:        return L10n.t("邮件")
+        case .both:         return L10n.t("通知 + 邮件")
         }
     }
 }

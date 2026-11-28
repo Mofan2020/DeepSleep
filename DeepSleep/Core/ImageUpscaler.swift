@@ -35,20 +35,20 @@ enum UpscaleMethod: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .neural:  return "神经网络超分"
+        case .neural:  return L10n.t("神经网络超分")
         case .lanczos: return "Lanczos"
-        case .bicubic: return "双三次"
-        case .nearest: return "最近邻"
+        case .bicubic: return L10n.t("双三次")
+        case .nearest: return L10n.t("最近邻")
         }
     }
 
     /// 一句话说明，给界面上的副标题用。
     var detail: String {
         switch self {
-        case .neural:  return "系统自带神经网络模型，放大后保留更多细节。只支持 4 倍，输入边长不超过 1920 像素。"
-        case .lanczos: return "经典高质量插值，边缘锐利，倍数任意。"
-        case .bicubic: return "双三次插值，比 Lanczos 平滑，倍数任意。"
-        case .nearest: return "最近邻，不做任何插值，只复制像素。适合看像素放大后的原始结构。"
+        case .neural:  return L10n.t("系统自带神经网络模型，放大后保留更多细节。只支持 4 倍，输入边长不超过 1920 像素。")
+        case .lanczos: return L10n.t("经典高质量插值，边缘锐利，倍数任意。")
+        case .bicubic: return L10n.t("双三次插值，比 Lanczos 平滑，倍数任意。")
+        case .nearest: return L10n.t("最近邻，不做任何插值，只复制像素。适合看像素放大后的原始结构。")
         }
     }
 
@@ -88,21 +88,21 @@ enum UpscaleError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .cannotDecodeImage:
-            return "读不出这张图 —— 可能不是图片文件，或者已经损坏。"
+            return L10n.t("读不出这张图 —— 可能不是图片文件，或者已经损坏。")
         case .invalidDimensions:
-            return "这张图的尺寸读不出来。"
+            return L10n.t("这张图的尺寸读不出来。")
         case .unsupportedFactor(let factor):
-            return "神经网络超分只支持 4 倍，\(factor) 倍不支持。换别的算法可以用。"
+            return L10n.f("神经网络超分只支持 4 倍，{0} 倍不支持。换别的算法可以用。", factor)
         case .inputTooLarge(let w, let h, let limit):
-            return "神经网络超分的输入边长上限是 \(limit) 像素，这张图是 \(w)×\(h)。先用别的算法缩小，或者换成 Lanczos。"
+            return L10n.f("神经网络超分的输入边长上限是 {0} 像素，这张图是 {1}×{2}。先用别的算法缩小，或者换成 Lanczos。", limit, w, h)
         case .neuralNotSupported:
-            return "这台机器的系统不支持神经网络超分。换 Lanczos 或双三次。"
+            return L10n.t("这台机器的系统不支持神经网络超分。换 Lanczos 或双三次。")
         case .modelNotReady(let percent):
-            return "神经网络模型还没下载完（\(Int(percent * 100))%）。等下载完再试。"
+            return L10n.f("神经网络模型还没下载完（{0}%）。等下载完再试。", Int(percent * 100))
         case .videoToolbox(let reason):
-            return "系统超分处理失败：\(reason)"
+            return L10n.f("系统超分处理失败：{0}", reason)
         case .coreImage(let reason):
-            return "图像处理失败：\(reason)"
+            return L10n.f("图像处理失败：{0}", reason)
         }
     }
 }

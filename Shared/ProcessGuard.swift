@@ -138,18 +138,18 @@ public enum ProcessGuard {
     public static func refusalReason(for process: RunningProcess) -> String? {
         // 内核与 pid 1 无条件拒绝。名单里也有它们，但这一条不依赖名单正确。
         if process.pid <= 1 {
-            return "内核或 launchd（pid \(process.pid)）"
+            return L10n.f("内核或 launchd（pid {0}）", process.pid)
         }
         if process.pid == getpid() {
-            return "发起请求的进程自己"
+            return L10n.t("发起请求的进程自己")
         }
 
         let name = process.name.lowercased()
         if protectedNames.contains(name) {
-            return "受保护的系统进程「\(process.name)」"
+            return L10n.f("受保护的系统进程「{0}」", process.name)
         }
         if let bundleID = process.bundleIdentifier, protectedBundleIDs.contains(bundleID) {
-            return "受保护的系统应用「\(process.name)」（\(bundleID)）"
+            return L10n.f("受保护的系统应用「{0}」（{1}）", process.name, bundleID)
         }
         return nil
     }
@@ -279,21 +279,21 @@ public enum ProcessGuard {
     public static func niceRefusalReason(for process: RunningProcess) -> String? {
         // 内核与 pid 1 无条件拒绝。名单里也有它们，但这一条不依赖名单正确。
         if process.pid <= 1 {
-            return "内核或 launchd（pid \(process.pid)）"
+            return L10n.f("内核或 launchd（pid {0}）", process.pid)
         }
 
         let name = process.name.lowercased()
         if protectedNames.contains(name) {
-            return "受保护的系统进程「\(process.name)」"
+            return L10n.f("受保护的系统进程「{0}」", process.name)
         }
         if let bundleID = process.bundleIdentifier,
            protectedBundleIDs.contains(bundleID) {
-            return "受保护的系统应用「\(process.name)」（\(bundleID)）"
+            return L10n.f("受保护的系统应用「{0}」（{1}）", process.name, bundleID)
         }
         if !process.executablePath.isEmpty {
             for prefix in protectedPathPrefixes {
                 if process.executablePath.hasPrefix(prefix) {
-                    return "受保护的系统路径「\(process.executablePath)」"
+                    return L10n.f("受保护的系统路径「{0}」", process.executablePath)
                 }
             }
         }

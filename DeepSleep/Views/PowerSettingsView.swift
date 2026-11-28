@@ -45,18 +45,18 @@ struct PowerSettingsView: View {
     }
 
     private let items: [Item] = [
-        Item(key: "sleep", title: "系统睡眠", detail: "无操作多久后进入睡眠，0 表示从不", kind: .minutes),
-        Item(key: "displaysleep", title: "显示器睡眠", detail: "无操作多久后关闭显示器，0 表示从不", kind: .minutes),
-        Item(key: "disksleep", title: "硬盘睡眠", detail: "无操作多久后让硬盘休眠，0 表示从不", kind: .minutes),
-        Item(key: "hibernatemode", title: "休眠模式", detail: "休眠时把哪些内容写回磁盘",
-             kind: .mode([("0", "仅内存"), ("3", "内存和磁盘"), ("25", "仅磁盘")])),
-        Item(key: "powernap", title: "Power Nap", detail: "睡眠中仍执行后台任务", kind: .flag),
-        Item(key: "womp", title: "网络唤醒", detail: "允许通过网络唤醒这台 Mac", kind: .flag),
-        Item(key: "ttyskeepawake", title: "远程登录保持唤醒", detail: "有活动会话时阻止睡眠", kind: .flag),
-        Item(key: "lowpowermode", title: "低电量模式", detail: "省电优先于性能", kind: .flag),
-        Item(key: "autorestart", title: "断电后自动重启", detail: "来电恢复供电后自动开机", kind: .flag),
-        Item(key: "lidwake", title: "开盖唤醒", detail: "打开盖子时唤醒", kind: .flag),
-        Item(key: "networkoversleep", title: "网络保持服务", detail: "睡眠时保持网络连接", kind: .flag)
+        Item(key: "sleep", title: L10n.t("系统睡眠"), detail: L10n.t("无操作多久后进入睡眠，0 表示从不"), kind: .minutes),
+        Item(key: "displaysleep", title: L10n.t("显示器睡眠"), detail: L10n.t("无操作多久后关闭显示器，0 表示从不"), kind: .minutes),
+        Item(key: "disksleep", title: L10n.t("硬盘睡眠"), detail: L10n.t("无操作多久后让硬盘休眠，0 表示从不"), kind: .minutes),
+        Item(key: "hibernatemode", title: L10n.t("休眠模式"), detail: L10n.t("休眠时把哪些内容写回磁盘"),
+             kind: .mode([("0", L10n.t("仅内存")), ("3", L10n.t("内存和磁盘")), ("25", L10n.t("仅磁盘"))])),
+        Item(key: "powernap", title: "Power Nap", detail: L10n.t("睡眠中仍执行后台任务"), kind: .flag),
+        Item(key: "womp", title: L10n.t("网络唤醒"), detail: L10n.t("允许通过网络唤醒这台 Mac"), kind: .flag),
+        Item(key: "ttyskeepawake", title: L10n.t("远程登录保持唤醒"), detail: L10n.t("有活动会话时阻止睡眠"), kind: .flag),
+        Item(key: "lowpowermode", title: L10n.t("低电量模式"), detail: L10n.t("省电优先于性能"), kind: .flag),
+        Item(key: "autorestart", title: L10n.t("断电后自动重启"), detail: L10n.t("来电恢复供电后自动开机"), kind: .flag),
+        Item(key: "lidwake", title: L10n.t("开盖唤醒"), detail: L10n.t("打开盖子时唤醒"), kind: .flag),
+        Item(key: "networkoversleep", title: L10n.t("网络保持服务"), detail: L10n.t("睡眠时保持网络连接"), kind: .flag)
     ]
 
     /// 分钟类与模式类的草稿值。写成功前不动系统里的真值。
@@ -76,10 +76,10 @@ struct PowerSettingsView: View {
 
     private var settingsCard: some View {
         SectionCard(
-            title: "系统电源设置",
+            title: L10n.t("系统电源设置"),
             subtitle: controller.helperState.isReady
-                ? "修改会立即写入系统。每项修改都需要 \(BiometricAuth.availableMethodDescription) 确认。"
-                : "当前为只读模式。启用完全控制后才能修改这些设置。",
+                ? L10n.f("修改会立即写入系统。每项修改都需要 {0} 确认。", BiometricAuth.availableMethodDescription)
+                : L10n.t("当前为只读模式。启用完全控制后才能修改这些设置。"),
             symbol: "slider.horizontal.3",
             accessory: AnyView(
                 Button {
@@ -91,26 +91,26 @@ struct PowerSettingsView: View {
             )
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
-                SubsectionHeader(title: "时间类（分钟）", symbol: "clock")
+                SubsectionHeader(title: L10n.t("时间类（分钟）"), symbol: "clock")
                 ForEach(items.filter { isMinutes($0) }) { item in
                     minuteRow(item)
                 }
 
                 // 这两条说的是「睡眠设为 0」和「只想临时保持清醒」——
                 // 放在时间类后面，用户改「系统睡眠」时正好会看到。
-                BulletLine("系统睡眠设为 0 后不会自动休眠，重启后依然有效。")
-                BulletLine("只想临时保持清醒，用总览页的「阻止睡眠的请求」，退出应用即自动恢复。")
+                BulletLine(L10n.t("系统睡眠设为 0 后不会自动休眠，重启后依然有效。"))
+                BulletLine(L10n.t("只想临时保持清醒，用总览页的「阻止睡眠的请求」，退出应用即自动恢复。"))
 
                 Divider()
 
-                SubsectionHeader(title: "开关类（0 / 1）", symbol: "switch.2")
+                SubsectionHeader(title: L10n.t("开关类（0 / 1）"), symbol: "switch.2")
                 ForEach(items.filter { isFlag($0) }) { item in
                     flagRow(item)
                 }
 
                 Divider()
 
-                SubsectionHeader(title: "模式类", symbol: "slider.vertical.3")
+                SubsectionHeader(title: L10n.t("模式类"), symbol: "slider.vertical.3")
                 ForEach(items.filter { isMode($0) }) { item in
                     modeRow(item)
                 }
@@ -218,7 +218,7 @@ struct PowerSettingsView: View {
 
     private var advancedCard: some View {
         SectionCard(
-            title: "高级选项",
+            title: L10n.t("高级选项"),
             subtitle: nil,
             symbol: "gearshape.2"
         ) {
@@ -278,10 +278,10 @@ struct PowerSettingsView: View {
     private func currentValueText(_ item: Item) -> String {
         let value = currentValue(item.key)
         if isMinutes(item) {
-            guard value != "—", let minutes = Int(value) else { return "当前 —" }
-            return minutes == 0 ? "当前 0 分钟（从不）" : "当前 \(minutes) 分钟"
+            guard value != "—", let minutes = Int(value) else { return L10n.t("当前 —") }
+            return minutes == 0 ? L10n.t("当前 0 分钟（从不）") : L10n.f("当前 {0} 分钟", minutes)
         }
-        return "当前 \(value)"
+        return L10n.f("当前 {0}", value)
     }
 
     private func minutesFromCurrent(_ key: String) -> Int {

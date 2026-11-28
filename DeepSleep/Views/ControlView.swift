@@ -43,7 +43,7 @@ struct ControlView: View {
 
     private var helperCard: some View {
         SectionCard(
-            title: "特权助手",
+            title: L10n.t("特权助手"),
             subtitle: helperStateSubtitle,
             symbol: helperState.isReady ? "lock.shield.fill" : "lock.shield",
             accent: helperStatusColor,
@@ -59,7 +59,7 @@ struct ControlView: View {
                 // 协议版本 / 安装中的进度提示。
                 HStack(spacing: DS.Space.sm) {
                     if case .ready(let version) = helperState {
-                        Tag(text: "协议 v\(version)", color: DS.Tone.good)
+                        Tag(text: L10n.f("协议 v{0}", version), color: DS.Tone.good)
                     }
                     if isWorking {
                         ProgressView()
@@ -73,7 +73,7 @@ struct ControlView: View {
 
                 // 失败原因：单独一行醒目显示，不塞在副标题里被弱化。
                 if case .failed(let reason) = helperState {
-                    Label("安装失败：\(reason)", systemImage: "exclamationmark.triangle.fill")
+                    Label(L10n.f("安装失败：{0}", reason), systemImage: "exclamationmark.triangle.fill")
                         .font(.callout)
                         .foregroundStyle(DS.Tone.critical)
                         .fixedSize(horizontal: false, vertical: true)
@@ -116,7 +116,7 @@ struct ControlView: View {
                 }
 
                 if helperState.isReady {
-                    Text("后续所有提权操作都只需 \(BiometricAuth.availableMethodDescription) 确认，不会再要求输入管理员密码。")
+                    Text(L10n.f("后续所有提权操作都只需 {0} 确认，不会再要求输入管理员密码。", BiometricAuth.availableMethodDescription))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -139,14 +139,14 @@ struct ControlView: View {
 
     /// 助手状态词。颜色之外必须带文字 —— 状态不能只靠颜色区分。
     private var helperStatusText: String {
-        if isWorking { return "安装中…" }
+        if isWorking { return L10n.t("安装中…") }
         switch helperState {
-        case .unknown:             return "正在检测…"
-        case .notInstalled:        return "未安装"
-        case .installedNotRunning: return "已安装但未运行"
-        case .ready:               return "已就绪"
-        case .versionMismatch:     return "版本不匹配"
-        case .failed:              return "安装失败"
+        case .unknown:             return L10n.t("正在检测…")
+        case .notInstalled:        return L10n.t("未安装")
+        case .installedNotRunning: return L10n.t("已安装但未运行")
+        case .ready:               return L10n.t("已就绪")
+        case .versionMismatch:     return L10n.t("版本不匹配")
+        case .failed:              return L10n.t("安装失败")
         }
     }
 
@@ -172,8 +172,8 @@ struct ControlView: View {
 
     private var disableSleepCard: some View {
         SectionCard(
-            title: "完全禁止系统睡眠",
-            subtitle: "写入系统级设置，合上盖子也不会睡眠。",
+            title: L10n.t("完全禁止系统睡眠"),
+            subtitle: L10n.t("写入系统级设置，合上盖子也不会睡眠。"),
             symbol: "exclamationmark.octagon",
             accent: DS.Tone.caution
         ) {
@@ -220,7 +220,7 @@ struct ControlView: View {
 
     private var exitBehaviourCard: some View {
         SectionCard(
-            title: "退出 Deep Sleep 时的行为",
+            title: L10n.t("退出 Deep Sleep 时的行为"),
             subtitle: nil,
             symbol: "arrow.uturn.down.circle",
             accent: .accentColor
@@ -240,7 +240,7 @@ struct ControlView: View {
                 if controller.preservesStateOnExit {
                     Label(
                         "退出后 Deep Sleep 无法再纠正外部的改动。"
-                        + "需要手动停用「完全控制」或重启系统来恢复。",
+                        + L10n.t("需要手动停用「完全控制」或重启系统来恢复。"),
                         systemImage: "exclamationmark.triangle"
                     )
                     .font(.caption)
@@ -258,7 +258,7 @@ struct ControlView: View {
 
     private var emailCard: some View {
         SectionCard(
-            title: "邮件告警",
+            title: L10n.t("邮件告警"),
             subtitle: emailSubtitle,
             symbol: "envelope",
             accent: .accentColor
@@ -310,16 +310,16 @@ struct ControlView: View {
 
                         LabeledContent("密码") {
                             HStack(spacing: DS.Space.sm) {
-                                SecureField("SMTP 密码 / app password", text: $emailPassword)
+                                SecureField(L10n.t("SMTP 密码 / app password"), text: $emailPassword)
                                     .textFieldStyle(.roundedBorder)
                                 Button("保存密码") {
                                     Task {
                                         do {
                                             try await EmailChannel.shared.savePassword(emailPassword)
-                                            emailLastSummary = "密码已写入 Keychain"
+                                            emailLastSummary = L10n.t("密码已写入 Keychain")
                                             emailLastError = nil
                                         } catch {
-                                            emailLastError = "保存失败：\(error.localizedDescription)"
+                                            emailLastError = L10n.f("保存失败：{0}", error.localizedDescription)
                                         }
                                     }
                                 }
@@ -366,8 +366,8 @@ struct ControlView: View {
                             .disabled(emailIsWorking || !emailConfig.isConfigured)
 
                             Text(emailConfig.isConfigured
-                                 ? "配置就绪。"
-                                 : "还需填 host / 用户名 / 发件人 / 收件人才能发邮件。")
+                                 ? L10n.t("配置就绪。")
+                                 : L10n.t("还需填 host / 用户名 / 发件人 / 收件人才能发邮件。"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -396,20 +396,20 @@ struct ControlView: View {
 
     private var permissionCard: some View {
         SectionCard(
-            title: "权限与确认",
+            title: L10n.t("权限与确认"),
             subtitle: nil,
             symbol: "key.horizontal"
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
                 PermissionStep(
                     index: 1,
-                    title: "一次性管理员授权",
-                    detail: "启用时系统会弹一次授权框。"
+                    title: L10n.t("一次性管理员授权"),
+                    detail: L10n.t("启用时系统会弹一次授权框。")
                 )
                 PermissionStep(
                     index: 2,
-                    title: "此后仅需本地确认",
-                    detail: "需要提权的操作只要求 \(BiometricAuth.availableMethodDescription) 确认。"
+                    title: L10n.t("此后仅需本地确认"),
+                    detail: L10n.f("需要提权的操作只要求 {0} 确认。", BiometricAuth.availableMethodDescription)
                 )
 
                 Divider()
@@ -437,11 +437,11 @@ struct ControlView: View {
     private var emailSubtitle: String {
         if emailConfig.enabled {
             if emailConfig.isConfigured {
-                return "已启用，告警将发到 \(emailConfig.toAddress)"
+                return L10n.f("已启用，告警将发到 {0}", emailConfig.toAddress)
             }
-            return "已启用，但配置不完整。下方填完后才能发送。"
+            return L10n.t("已启用，但配置不完整。下方填完后才能发送。")
         }
-        return "未启用。监控告警可同时通过邮件渠道通知（独立于 macOS 通知）。"
+        return L10n.t("未启用。监控告警可同时通过邮件渠道通知（独立于 macOS 通知）。")
     }
 
     private func sendTestEmail() async {
@@ -452,9 +452,9 @@ struct ControlView: View {
         let result = await EmailChannel.shared.sendTest()
         switch result {
         case .success:
-            emailLastSummary = "已发送测试邮件，请到 \(emailConfig.toAddress) 收件箱查收"
+            emailLastSummary = L10n.f("已发送测试邮件，请到 {0} 收件箱查收", emailConfig.toAddress)
         case .failure(let reason):
-            emailLastError = "发送失败：\(reason)"
+            emailLastError = L10n.f("发送失败：{0}", reason)
         }
     }
 }

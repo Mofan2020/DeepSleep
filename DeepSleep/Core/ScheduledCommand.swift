@@ -221,8 +221,8 @@ final class ScheduledCommand {
         case invalid(String)
         var description: String {
             switch self {
-            case .fieldCount(let n):  return "需要 5 个字段，当前 \(n) 个"
-            case .invalid(let m):     return "cron 表达式无效：\(m)"
+            case .fieldCount(let n):  return L10n.f("需要 5 个字段，当前 {0} 个", n)
+            case .invalid(let m):     return L10n.f("cron 表达式无效：{0}", m)
             }
         }
     }
@@ -242,7 +242,7 @@ struct CronExpression {
         case invalid(String)
         var description: String {
             switch self {
-            case .invalid(let m): return "cron 表达式无效：\(m)"
+            case .invalid(let m): return L10n.f("cron 表达式无效：{0}", m)
             }
         }
     }

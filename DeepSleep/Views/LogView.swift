@@ -57,16 +57,16 @@ struct LogView: View {
 
     private var retentionCard: some View {
         SectionCard(
-            title: "日志保留策略",
-            subtitle: "本页日志只保存在内存中，不写磁盘。按条数与天数双重裁剪，"
-                + "即使某个循环把日志刷爆，占用也有上限。",
+            title: L10n.t("日志保留策略"),
+            subtitle: L10n.t("本页日志只保存在内存中，不写磁盘。按条数与天数双重裁剪，")
+                + L10n.t("即使某个循环把日志刷爆，占用也有上限。"),
             symbol: "internaldrive",
             accent: .blue
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
                 stepperRow(
-                    title: "最多保留条数",
-                    detail: "超出后从最旧的开始丢弃（50 – 5000）",
+                    title: L10n.t("最多保留条数"),
+                    detail: L10n.t("超出后从最旧的开始丢弃（50 – 5000）"),
                     value: Binding(
                         get: { controller.logRetentionCount },
                         set: { controller.logRetentionCount = $0 }
@@ -78,8 +78,8 @@ struct LogView: View {
                 Divider()
 
                 stepperRow(
-                    title: "最多保留天数",
-                    detail: "早于这个天数的记录会被清除，0 表示不限",
+                    title: L10n.t("最多保留天数"),
+                    detail: L10n.t("早于这个天数的记录会被清除，0 表示不限"),
                     value: Binding(
                         get: { controller.logRetentionDays },
                         set: { controller.logRetentionDays = $0 }
@@ -104,12 +104,12 @@ struct LogView: View {
     }
 
     private var trimSummary: String {
-        var parts = ["当前 \(controller.log.count) 条"]
+        var parts = [L10n.f("当前 {0} 条", controller.log.count)]
         if let oldest = controller.log.first?.date {
-            parts.append("最早 \(Self.dayFormatter.string(from: oldest))")
+            parts.append(L10n.f("最早 {0}", Self.dayFormatter.string(from: oldest)))
         }
         if controller.trimmedLogCount > 0 {
-            parts.append("已自动清除 \(controller.trimmedLogCount) 条")
+            parts.append(L10n.f("已自动清除 {0} 条", controller.trimmedLogCount))
         }
         return parts.joined(separator: " · ")
     }
@@ -138,16 +138,16 @@ struct LogView: View {
 
     private var logCard: some View {
         SectionCard(
-            title: "运行日志",
-            subtitle: "记录本应用的全部电源操作。助手侧的日志位于 "
-                + "\(HelperConstants.logPath)（按天归档，超期自动清理）。",
+            title: L10n.t("运行日志"),
+            subtitle: L10n.t("记录本应用的全部电源操作。助手侧的日志位于 ")
+                + L10n.f("{0}（按天归档，超期自动清理）。", HelperConstants.logPath),
             symbol: "text.alignleft",
             accessory: AnyView(
                 Button {
                     pendingClear = TlDeleteRequest(
-                        title: "清空日志？",
-                        message: "\(controller.log.count) 条运行日志会被删掉，删掉之后没法恢复。",
-                        confirmTitle: "清空",
+                        title: L10n.t("清空日志？"),
+                        message: L10n.f("{0} 条运行日志会被删掉，删掉之后没法恢复。", controller.log.count),
+                        confirmTitle: L10n.t("清空"),
                         perform: { controller.clearLog() }
                     )
                 } label: {
@@ -175,21 +175,21 @@ struct LogView: View {
                 }
 
                 LabeledContent("显示") {
-                    Text("\(filteredEntries.count) / \(controller.log.count) 条")
+                    Text(L10n.f("{0} / {1} 条", filteredEntries.count, controller.log.count))
                         .foregroundStyle(.secondary)
                 }
                 .font(.caption)
 
                 if controller.log.isEmpty {
                     EmptyStateView(
-                        title: "暂无日志",
-                        message: "应用产生的电源操作会记录在这里。",
+                        title: L10n.t("暂无日志"),
+                        message: L10n.t("应用产生的电源操作会记录在这里。"),
                         systemImage: "text.alignleft"
                     )
                 } else if filteredEntries.isEmpty {
                     EmptyStateView(
-                        title: "没有匹配的日志",
-                        message: "换个关键词，或把等级切回「全部」。",
+                        title: L10n.t("没有匹配的日志"),
+                        message: L10n.t("换个关键词，或把等级切回「全部」。"),
                         systemImage: "magnifyingglass"
                     )
                 } else {
@@ -216,7 +216,7 @@ struct LogView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 if entry.isError {
-                    Tag(text: "错误", color: DS.Tone.critical)
+                    Tag(text: L10n.t("错误"), color: DS.Tone.critical)
                 }
             }
         }

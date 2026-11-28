@@ -180,7 +180,7 @@ public enum SystemInsightEngine {
                     id: "cpu.all-cores-saturated",
                     kind: .warning,
                     severity: .attention,
-                    title: "所有 CPU 核心都接近满载",
+                    title: L10n.t("所有 CPU 核心都接近满载"),
                     evidence: "\(total) 个核心中 \(saturated) 个超过 90%，整机占用 \(formatPercent(cpu))。",
                     suggestion: "如果有不急着跑的任务，可以先暂停；否则说明当前负载已经超出这台机器的算力。"
                 ))
@@ -189,7 +189,7 @@ public enum SystemInsightEngine {
                     id: "cpu.some-cores-saturated",
                     kind: .fact,
                     severity: .notice,
-                    title: "\(saturated) 个核心接近满载",
+                    title: L10n.f("{0} 个核心接近满载", saturated),
                     evidence: "\(total) 个核心里有 \(saturated) 个超过 90%，整机占用 \(formatPercent(cpu))。",
                     suggestion: "整机不高但个别核心打满，通常说明有个任务无法并行化（单线程瓶颈）。"
                 ))
@@ -223,7 +223,7 @@ public enum SystemInsightEngine {
             id: "cpu.sustained-high",
             kind: .trend,
             severity: .attention,
-            title: "CPU 已经持续满载",
+            title: L10n.t("CPU 已经持续满载"),
             evidence: "最近 \(seconds) 次采样里有 \(high.count) 次超过 80%，平均 \(formatPercent(average))。",
             suggestion: "到下面的进程排行看看谁在占 CPU。如果是长期跑的任务，可以用「智能进程调度」把它降一档。"
         )
@@ -247,7 +247,7 @@ public enum SystemInsightEngine {
                     id: "memory.compression-high",
                     kind: .warning,
                     severity: .attention,
-                    title: "系统在用压缩内存腾空间",
+                    title: L10n.t("系统在用压缩内存腾空间"),
                     evidence: "压缩内存占物理内存的 \(formatPercent(compressed))（\(SystemMetrics.formatMemoryBytes(detail.compressedBytes))），内存总使用率 \(formatPercent(memory))。",
                     suggestion: "压缩内存升高说明物理内存已经开始紧张。关掉几个不用的应用，或者检查有没有应用在持续变大。"
                 ))
@@ -258,7 +258,7 @@ public enum SystemInsightEngine {
                     id: "memory.swap-high",
                     kind: .warning,
                     severity: .critical,
-                    title: "交换分区使用率偏高",
+                    title: L10n.t("交换分区使用率偏高"),
                     evidence: "swap 已用 \(formatPercent(swap))。走到 swap 说明物理内存不够，读写会明显变慢。",
                     suggestion: "这是性能下降最直接的原因。先关不用的应用；长期如此说明这台机器的内存对当前用法偏小。"
                 ))
@@ -314,7 +314,7 @@ public enum SystemInsightEngine {
             id: "memory.rising",
             kind: .trend,
             severity: .attention,
-            title: "内存占用在持续上涨",
+            title: L10n.t("内存占用在持续上涨"),
             evidence: "最近 \(seconds) 次采样里，平均值从 \(formatPercent(firstAverage)) 涨到 \(formatPercent(secondAverage))，中间几乎没有回落。",
             suggestion: "持续上涨且不回落通常是内存泄漏的特征。看看进程排行里谁的内存在变大。"
         )
@@ -331,7 +331,7 @@ public enum SystemInsightEngine {
                 id: "thermal.critical",
                 kind: .warning,
                 severity: .critical,
-                title: "CPU 温度过高",
+                title: L10n.t("CPU 温度过高"),
                 evidence: "当前 \(String(format: "%.1f", temp))°C。长时间在这个温度上系统会主动降频。",
                 suggestion: "确认散热口没被挡住。如果一直这么高，检查风扇是否正常转动。"
             ))
@@ -340,7 +340,7 @@ public enum SystemInsightEngine {
                 id: "thermal.high",
                 kind: .fact,
                 severity: .notice,
-                title: "CPU 温度偏高",
+                title: L10n.t("CPU 温度偏高"),
                 evidence: "当前 \(String(format: "%.1f", temp))°C。属于重负载下的正常范围，但已经接近降频线。",
                 suggestion: nil
             ))
@@ -362,7 +362,7 @@ public enum SystemInsightEngine {
                 id: "disk.\(volume.mountPath)",
                 kind: .warning,
                 severity: percent >= 95 ? .critical : .attention,
-                title: "「\(volume.name)」空间不足",
+                title: L10n.f("「{0}」空间不足", volume.name),
                 evidence: "已用 \(formatPercent(percent))，只剩 \(freeText)。",
                 suggestion: "磁盘剩余空间低于 10% 时，系统的虚拟内存与缓存都会受影响。清一些不用的文件。"
             )

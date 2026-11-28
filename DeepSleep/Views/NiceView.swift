@@ -184,7 +184,7 @@ struct NiceView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
             SectionCard(
-                title: "进程优先级（nice）",
+                title: L10n.t("进程优先级（nice）"),
                 subtitle: helperSubtitle,
                 symbol: "gauge.with.dots.needle.bottom.50percent",
                 accent: .accentColor
@@ -250,7 +250,7 @@ struct NiceView: View {
                         title: emptyTitle,
                         message: emptyMessage,
                         systemImage: "magnifyingglass",
-                        actionTitle: "刷新进程列表",
+                        actionTitle: L10n.t("刷新进程列表"),
                         action: { Task { await refresh() } }
                     )
                 } else {
@@ -310,7 +310,7 @@ struct NiceView: View {
             onDismiss: { pendingPid = nil }
         ) {
             NiceAdjustSheet(
-                title: "调整 \(pendingLabel) 的 nice",
+                title: L10n.f("调整 {0} 的 nice", pendingLabel),
                 initialValue: pendingInitialValue,
                 onApply: { newValue in
                     if let pid = pendingPid {
@@ -362,7 +362,7 @@ struct NiceView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
                 if entry.systemProcess {
-                    Tag(text: "系统", color: DS.Tone.idle)
+                    Tag(text: L10n.t("系统"), color: DS.Tone.idle)
                 }
             }
             Text(subtitle(for: entry))
@@ -397,7 +397,7 @@ struct NiceView: View {
             Stepper("", value: niceStepperBinding(entry), in: NiceLevel.minValue...NiceLevel.maxValue)
                 .labelsHidden()
                 .controlSize(.small)
-                .accessibilityLabel("调整 \(entry.name) 的 nice")
+                .accessibilityLabel(L10n.f("调整 {0} 的 nice", entry.name))
                 .disabled(!canAdjust(entry))
         }
     }
@@ -436,46 +436,46 @@ struct NiceView: View {
 
     /// 助手没就绪时的一行说明（不是错误，是「还没开权限」）。
     private var helperUnavailableReason: String {
-        "助手未就绪（\(controller.helperState.title)）：可以查看，改 nice 需要先在「完全控制」页启用。"
+        L10n.f("助手未就绪（{0}）：可以查看，改 nice 需要先在「完全控制」页启用。", controller.helperState.title)
     }
 
     private var helperSubtitle: String {
         if !controller.helperState.isReady {
-            return "助手未就绪：当前只能看，改 nice 需要先启用「完全控制」。"
+            return L10n.t("助手未就绪：当前只能看，改 nice 需要先启用「完全控制」。")
         }
         if entries.isEmpty {
-            return "点击「刷新」拉取进程列表。"
+            return L10n.t("点击「刷新」拉取进程列表。")
         }
-        return "共 \(entries.count) 个用户态进程可调整 nice。"
+        return L10n.f("共 {0} 个用户态进程可调整 nice。", entries.count)
     }
 
     private var pageTitle: String {
         filteredEntries.isEmpty
-            ? "可选进程"
-            : "可选进程（第 \(currentPage) / \(totalPages) 页）"
+            ? L10n.t("可选进程")
+            : L10n.f("可选进程（第 {0} / {1} 页）", currentPage, totalPages)
     }
 
     private var pageSubtitle: String {
         if filteredEntries.isEmpty {
-            return "系统进程与保护名单里的应用已过滤掉。改 nice 需要先启用「完全控制」。"
+            return L10n.t("系统进程与保护名单里的应用已过滤掉。改 nice 需要先启用「完全控制」。")
         }
         let showing = pagedEntries.count
         let first = (currentPage - 1) * pageSize + 1
         let last = first + showing - 1
-        return "本页 \(first)–\(last)，共 \(filteredEntries.count) 个匹配。"
+        return L10n.f("本页 {0}–{1}，共 {2} 个匹配。", first, last, filteredEntries.count)
     }
 
     private var emptyTitle: String {
         query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            ? "没有可调整的进程"
-            : "没有匹配的进程"
+            ? L10n.t("没有可调整的进程")
+            : L10n.t("没有匹配的进程")
     }
 
     private var emptyMessage: String {
         if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return "系统进程与保护名单里的应用已被过滤掉，点「刷新」重新拉一次进程列表。"
+            return L10n.t("系统进程与保护名单里的应用已被过滤掉，点「刷新」重新拉一次进程列表。")
         }
-        return "没有匹配「\(query)」的进程，换个关键字试试。"
+        return L10n.f("没有匹配「{0}」的进程，换个关键字试试。", query)
     }
 
     /// 过滤后的全量条目（不分页）。纯计算，不写状态。
@@ -564,11 +564,11 @@ struct NiceView: View {
 
     /// nice 的语义词。状态永远「颜色 + 文字」双编码，不能只靠颜色。
     private func niceStatus(_ entry: Entry) -> String {
-        guard let n = entry.nice else { return "未知" }
+        guard let n = entry.nice else { return L10n.t("未知") }
         switch n {
-        case ..<0:  return "抢 CPU"
-        case 0:     return "默认"
-        default:    return "让出 CPU"
+        case ..<0:  return L10n.t("抢 CPU")
+        case 0:     return L10n.t("默认")
+        default:    return L10n.t("让出 CPU")
         }
     }
 
@@ -683,10 +683,10 @@ struct NiceView: View {
         lastError = nil
         if value <= -10 || value >= 15 {
             let suffix = label.isEmpty ? "" : "（\(label)）"
-            let message = "目标 nice = \(NiceLevel.format(value)) \(suffix)。"
+            let message = L10n.f("目标 nice = {0} {1}。", NiceLevel.format(value), suffix)
                 + (value < 0
-                   ? "\n负值会跟系统进程抢 CPU，可能让 macOS 整体变卡。"
-                   : "\n正值会让进程几乎拿不到 CPU 时间片，长时间运行可能假死。")
+                   ? L10n.t("\n负值会跟系统进程抢 CPU，可能让 macOS 整体变卡。")
+                   : L10n.t("\n正值会让进程几乎拿不到 CPU 时间片，长时间运行可能假死。"))
             pendingExtreme = ExtremePrompt(pid: pid, value: value, message: message, token: token)
             return
         }
@@ -752,8 +752,8 @@ private struct NiceAdjustSheet: View {
                 Spacer()
             }
 
-            Text("合法范围 [\(NiceLevel.minValue), \(NiceLevel.maxValue)]。"
-                 + "负值会让进程抢更多 CPU，请确认无误后再应用。")
+            Text(L10n.f("合法范围 [{0}, {1}]。", NiceLevel.minValue, NiceLevel.maxValue)
+                 + L10n.t("负值会让进程抢更多 CPU，请确认无误后再应用。"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -767,7 +767,7 @@ private struct NiceAdjustSheet: View {
                     Text(hintText)
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Text("起点：\(NiceLevel.format(initialValue))")
+                    Text(L10n.f("起点：{0}", NiceLevel.format(initialValue)))
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                 }
@@ -837,13 +837,13 @@ private struct NiceAdjustSheet: View {
     private var hintText: String {
         switch value {
         case ..<0:
-            return "负值会跟系统进程抢 CPU。"
+            return L10n.t("负值会跟系统进程抢 CPU。")
         case 0:
-            return "默认值，不争不抢。"
+            return L10n.t("默认值，不争不抢。")
         case 1...10:
-            return "轻度让出 CPU，对前台用户无感。"
+            return L10n.t("轻度让出 CPU，对前台用户无感。")
         case 11...:
-            return "让出大量 CPU，长时间运行可能假死。"
+            return L10n.t("让出大量 CPU，长时间运行可能假死。")
         default:
             return ""
         }

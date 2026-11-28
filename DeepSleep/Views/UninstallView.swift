@@ -23,19 +23,19 @@ struct UninstallView: View {
 
     /// 卸载会清掉的东西。顺序与实际清理顺序一致。
     private let cleanupItems: [(title: String, detail: String)] = [
-        ("撤销所有 assertion", "含 pmset disablesleep"),
-        ("卸载特权助手（Helper）", "/Library 下的文件与 launchd 任务"),
-        ("清理应用配置", "Preferences / Caches / Saved State / Logs"),
-        ("删除开机自启 LaunchAgent plist", "~/Library/LaunchAgents"),
-        ("删除 /Applications/Deep Sleep.app", "本应用本体"),
-        ("退出应用", "卸载完成后自动退出")
+        (L10n.t("撤销所有 assertion"), L10n.t("含 pmset disablesleep")),
+        (L10n.t("卸载特权助手（Helper）"), L10n.t("/Library 下的文件与 launchd 任务")),
+        (L10n.t("清理应用配置"), "Preferences / Caches / Saved State / Logs"),
+        (L10n.t("删除开机自启 LaunchAgent plist"), "~/Library/LaunchAgents"),
+        (L10n.t("删除 /Applications/Deep Sleep.app"), L10n.t("本应用本体")),
+        (L10n.t("退出应用"), L10n.t("卸载完成后自动退出"))
     ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
             SectionCard(
-                title: "卸载",
-                subtitle: "下面每一步都会真的删掉东西，没有撤销。",
+                title: L10n.t("卸载"),
+                subtitle: L10n.t("下面每一步都会真的删掉东西，没有撤销。"),
                 symbol: "trash",
                 accent: DS.Tone.critical
             ) {

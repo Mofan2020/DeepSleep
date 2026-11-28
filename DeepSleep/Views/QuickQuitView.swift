@@ -64,9 +64,9 @@ struct QuickQuitView: View {
 
     private var mainCard: some View {
         SectionCard(
-            title: "快速退出",
-            subtitle: "按下快捷键，把名单里的应用连同它们的全部子进程一起强制结束。"
-                + "受保护的系统进程会被跳过，不会因为按错键而失去界面或会话。",
+            title: L10n.t("快速退出"),
+            subtitle: L10n.t("按下快捷键，把名单里的应用连同它们的全部子进程一起强制结束。")
+                + L10n.t("受保护的系统进程会被跳过，不会因为按错键而失去界面或会话。"),
             symbol: "bolt.horizontal.circle",
             accessory: AnyView(
                 StatusPill(
@@ -78,7 +78,7 @@ struct QuickQuitView: View {
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
                 StatusPill(
-                    text: engine.targets.isEmpty ? "名单为空" : "名单 \(engine.targets.count) 个应用",
+                    text: engine.targets.isEmpty ? L10n.t("名单为空") : L10n.f("名单 {0} 个应用", engine.targets.count),
                     isActive: !engine.targets.isEmpty,
                     color: engine.targets.isEmpty ? DS.Tone.idle : DS.Tone.info
                 )
@@ -99,12 +99,12 @@ struct QuickQuitView: View {
                     // deleteConfirmation：确认按钮是 destructive 样式，
                     // 用户一眼看得出这是不可逆的操作。
                     pendingDelete = TlDeleteRequest(
-                        title: "立即退出全部？",
-                        message: "会结束名单里 \(engine.targets.count) 个应用及其全部子进程。"
-                            + "这个操作不可撤销，尚未保存的工作会丢失。",
-                        confirmTitle: "退出全部",
+                        title: L10n.t("立即退出全部？"),
+                        message: L10n.f("会结束名单里 {0} 个应用及其全部子进程。", engine.targets.count)
+                            + L10n.t("这个操作不可撤销，尚未保存的工作会丢失。"),
+                        confirmTitle: L10n.t("退出全部"),
                         perform: {
-                            Task { _ = await engine.run(dryRun: false, trigger: "界面按钮") }
+                            Task { _ = await engine.run(dryRun: false, trigger: L10n.t("界面按钮")) }
                         }
                     )
                 } label: {
@@ -121,7 +121,7 @@ struct QuickQuitView: View {
 
                 HStack(spacing: DS.Space.sm) {
                     Button {
-                        Task { _ = await engine.run(dryRun: true, trigger: "界面演练") }
+                        Task { _ = await engine.run(dryRun: true, trigger: L10n.t("界面演练")) }
                     } label: {
                         Label("演练一次", systemImage: "eye")
                     }
@@ -160,7 +160,7 @@ struct QuickQuitView: View {
     // MARK: - 快捷键
 
     private var hotkeyCard: some View {
-        SectionCard(title: "快捷键", subtitle: nil, symbol: "keyboard") {
+        SectionCard(title: L10n.t("快捷键"), subtitle: nil, symbol: "keyboard") {
             HStack(spacing: DS.Space.md) {
                 HotkeyRecorderField()
                 Spacer(minLength: DS.Space.sm)
@@ -172,10 +172,10 @@ struct QuickQuitView: View {
 
     private var appsCard: some View {
         SectionCard(
-            title: "选定的应用",
+            title: L10n.t("选定的应用"),
             subtitle: engine.targets.isEmpty
-                ? "还没有选定任何应用。按下快捷键或点「立即退出全部」时不会结束任何东西。"
-                : "勾选若干行可以只移除选中的那几条。",
+                ? L10n.t("还没有选定任何应用。按下快捷键或点「立即退出全部」时不会结束任何东西。")
+                : L10n.t("勾选若干行可以只移除选中的那几条。"),
             symbol: "app.dashed",
             accessory: AnyView(
                 Button {
@@ -188,10 +188,10 @@ struct QuickQuitView: View {
             VStack(alignment: .leading, spacing: DS.Space.md) {
                 if engine.targets.isEmpty {
                     EmptyStateView(
-                        title: "名单为空",
-                        message: "把想一键关掉的应用加进来，按下快捷键就会连同它们的子进程一起结束。",
+                        title: L10n.t("名单为空"),
+                        message: L10n.t("把想一键关掉的应用加进来，按下快捷键就会连同它们的子进程一起结束。"),
                         systemImage: "app.dashed",
-                        actionTitle: "添加应用"
+                        actionTitle: L10n.t("添加应用")
                     ) {
                         showPicker = true
                     }
@@ -201,8 +201,8 @@ struct QuickQuitView: View {
 
                     if filteredTargets.isEmpty {
                         EmptyStateView(
-                            title: "没有匹配的应用",
-                            message: "换个关键词再搜一次。",
+                            title: L10n.t("没有匹配的应用"),
+                            message: L10n.t("换个关键词再搜一次。"),
                             systemImage: "magnifyingglass"
                         )
                     } else {
@@ -220,7 +220,7 @@ struct QuickQuitView: View {
                             }
                             TableColumn("状态") { target in
                                 Tag(
-                                    text: engine.isRunning(target) ? "运行中" : "未运行",
+                                    text: engine.isRunning(target) ? L10n.t("运行中") : L10n.t("未运行"),
                                     color: engine.isRunning(target) ? DS.Tone.good : DS.Tone.idle
                                 )
                             }
@@ -260,9 +260,9 @@ struct QuickQuitView: View {
                         if !engine.targets.isEmpty {
                             Button(role: .destructive) {
                                 pendingDelete = TlDeleteRequest(
-                                    title: "清空名单？",
-                                    message: "名单里的 \(engine.targets.count) 个应用都会被移出，之后「立即退出全部」不再结束它们。",
-                                    confirmTitle: "清空名单",
+                                    title: L10n.t("清空名单？"),
+                                    message: L10n.f("名单里的 {0} 个应用都会被移出，之后「立即退出全部」不再结束它们。", engine.targets.count),
+                                    confirmTitle: L10n.t("清空名单"),
                                     perform: {
                                         engine.removeAll()
                                         selection.removeAll()
@@ -284,8 +284,8 @@ struct QuickQuitView: View {
 
     private var protectedCard: some View {
         SectionCard(
-            title: "不会结束的进程",
-            subtitle: "下面这些进程连同它们的子进程永远不会被结束。名单写死在代码里，开关绕不过去。",
+            title: L10n.t("不会结束的进程"),
+            subtitle: L10n.t("下面这些进程连同它们的子进程永远不会被结束。名单写死在代码里，开关绕不过去。"),
             symbol: "hand.raised"
         ) {
             VStack(alignment: .leading, spacing: DS.Space.xs) {
@@ -306,8 +306,8 @@ struct QuickQuitView: View {
 
     private func outcomeCard(_ outcome: QuickQuitOutcome) -> some View {
         SectionCard(
-            title: outcome.dryRun ? "最近一次演练" : "最近一次结果",
-            subtitle: "\(Self.formatter.string(from: outcome.date))，触发方式：\(outcome.usedHelper ? "特权助手" : "本进程权限")",
+            title: outcome.dryRun ? L10n.t("最近一次演练") : L10n.t("最近一次结果"),
+            subtitle: L10n.f("{0}，触发方式：{1}", Self.formatter.string(from: outcome.date), outcome.usedHelper ? "特权助手" : "本进程权限"),
             symbol: "list.bullet.clipboard",
             accent: outcome.report.isClean ? DS.Tone.good : DS.Tone.caution
         ) {
@@ -324,9 +324,9 @@ struct QuickQuitView: View {
     }
 
     private var shortcutStatusText: String {
-        if !engine.isTriggerEnabled { return "快捷键已停用" }
-        if engine.isHotkeyLive { return "快捷键生效中（\(engine.hotkey.displayText)）" }
-        return "快捷键未生效"
+        if !engine.isTriggerEnabled { return L10n.t("快捷键已停用") }
+        if engine.isHotkeyLive { return L10n.f("快捷键生效中（{0}）", engine.hotkey.displayText) }
+        return L10n.t("快捷键未生效")
     }
 
     private static let formatter: DateFormatter = {
@@ -447,7 +447,7 @@ struct QuickQuitAppPicker: View {
                     }
                     Spacer(minLength: DS.Space.sm)
                     if candidate.isRunning {
-                        Tag(text: "运行中", color: DS.Tone.good)
+                        Tag(text: L10n.t("运行中"), color: DS.Tone.good)
                     }
                     Button("添加") { onPick(candidate) }
                         .buttonStyle(.bordered)

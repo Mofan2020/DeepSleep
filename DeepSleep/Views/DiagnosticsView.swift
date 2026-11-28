@@ -70,7 +70,7 @@ struct DiagnosticsView: View {
 
     private var headerCard: some View {
         SectionCard(
-            title: "设备诊断",
+            title: L10n.t("设备诊断"),
             subtitle: headerSubtitle,
             symbol: "stethoscope",
             accent: headlineColor
@@ -86,10 +86,10 @@ struct DiagnosticsView: View {
                             .foregroundStyle(headlineColor)
                         Spacer(minLength: DS.Space.sm)
                         if report.problemCount > 0 {
-                            Tag(text: "严重 \(report.criticalCount)", color: DS.Tone.critical)
-                            Tag(text: "注意 \(report.warningCount)", color: DS.Tone.caution)
+                            Tag(text: L10n.f("严重 {0}", report.criticalCount), color: DS.Tone.critical)
+                            Tag(text: L10n.f("注意 {0}", report.warningCount), color: DS.Tone.caution)
                         } else {
-                            Tag(text: "全部正常", color: DS.Tone.good)
+                            Tag(text: L10n.t("全部正常"), color: DS.Tone.good)
                         }
                     }
 
@@ -123,10 +123,10 @@ struct DiagnosticsView: View {
                     }
                 } else if !isRunning {
                     EmptyStateView(
-                        title: "还没有检测结果",
-                        message: "跑一次只读体检，看看硬件、系统、能耗与配置有没有问题。",
+                        title: L10n.t("还没有检测结果"),
+                        message: L10n.t("跑一次只读体检，看看硬件、系统、能耗与配置有没有问题。"),
                         systemImage: "stethoscope",
-                        actionTitle: "开始检测",
+                        actionTitle: L10n.t("开始检测"),
                         action: { Task { await runDiagnostics() } }
                     )
                 }
@@ -135,11 +135,11 @@ struct DiagnosticsView: View {
     }
 
     private var headerSubtitle: String {
-        if isRunning { return "正在采集本机状态，请稍候……" }
-        guard let report else { return "只读检查硬件、系统、能耗与配置，不会改动任何设置。" }
+        if isRunning { return L10n.t("正在采集本机状态，请稍候……") }
+        guard let report else { return L10n.t("只读检查硬件、系统、能耗与配置，不会改动任何设置。") }
         let f = DateFormatter()
         f.dateFormat = "yyyy-MM-dd HH:mm:ss"
-        return "检测完成于 \(f.string(from: report.generatedAt)) · 共 \(report.allItems.count) 项检查 · 只读，不会改动任何设置。"
+        return L10n.f("检测完成于 {0} · 共 {1} 项检查 · 只读，不会改动任何设置。", f.string(from: report.generatedAt), report.allItems.count)
     }
 
     private var headlineColor: Color {
@@ -160,8 +160,8 @@ struct DiagnosticsView: View {
 
     private var runningCard: some View {
         SectionCard(
-            title: "检测中",
-            subtitle: "正在读取硬件、系统、能耗与安全配置状态……",
+            title: L10n.t("检测中"),
+            subtitle: L10n.t("正在读取硬件、系统、能耗与安全配置状态……"),
             symbol: "hourglass",
             accent: .accentColor
         ) {
@@ -202,7 +202,7 @@ struct DiagnosticsView: View {
                 if !normal.isEmpty {
                     if showHealthyItems {
                         Divider()
-                        SubsectionHeader(title: "正常项", symbol: "checkmark.circle")
+                        SubsectionHeader(title: L10n.t("正常项"), symbol: "checkmark.circle")
                         ForEach(normal) { item in
                             DiagnosticItemRow(item: item)
                         }
@@ -212,7 +212,7 @@ struct DiagnosticsView: View {
                                 showHealthyItems = true
                             }
                         } label: {
-                            Label("展开 \(normal.count) 项正常检查", systemImage: "chevron.down")
+                            Label(L10n.f("展开 {0} 项正常检查", normal.count), systemImage: "chevron.down")
                                 .font(.caption)
                         }
                         .buttonStyle(.plain)
@@ -225,9 +225,9 @@ struct DiagnosticsView: View {
 
     private func sectionSubtitle(problems: Int, normal: Int) -> String {
         if problems == 0 {
-            return "\(normal) 项检查全部正常。"
+            return L10n.f("{0} 项检查全部正常。", normal)
         }
-        return "\(problems) 项需要处理 · \(normal) 项正常"
+        return L10n.f("{0} 项需要处理 · {1} 项正常", problems, normal)
     }
 
     private func sectionAccent(_ problems: [DiagnosticItem]) -> Color {

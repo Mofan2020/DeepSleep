@@ -227,12 +227,12 @@ enum RestoreSkipReason: Equatable {
     /// 面向用户的一句话说明。
     var explanation: String {
         switch self {
-        case .helperUnavailable:          return "需要先启用完全控制"
-        case .disclaimerNotAccepted:      return "未同意风扇控制免责声明"
-        case .appNotRunning:              return "目标应用当前没有在运行"
-        case .unknownType:                return "当前版本不认识这个保持类型"
-        case .holdExpired:                return "定时的保持已经到期"
-        case .accessibilityNotAuthorized: return "缺少辅助功能授权"
+        case .helperUnavailable:          return L10n.t("需要先启用完全控制")
+        case .disclaimerNotAccepted:      return L10n.t("未同意风扇控制免责声明")
+        case .appNotRunning:              return L10n.t("目标应用当前没有在运行")
+        case .unknownType:                return L10n.t("当前版本不认识这个保持类型")
+        case .holdExpired:                return L10n.t("定时的保持已经到期")
+        case .accessibilityNotAuthorized: return L10n.t("缺少辅助功能授权")
         }
     }
 }
@@ -268,11 +268,11 @@ enum RestoreItem: Equatable {
     /// 面向用户的一句话说明。
     var description: String {
         switch self {
-        case .fanControl:         return "风扇控制"
-        case .assertion(let raw): return "保持「\(raw)」"
-        case .sleepDisabled:      return "完全禁止系统睡眠"
-        case .serverMode:         return "服务器模式"
-        case .holdDeadline:       return "定时保持"
+        case .fanControl:         return L10n.t("风扇控制")
+        case .assertion(let raw): return L10n.f("保持「{0}」", raw)
+        case .sleepDisabled:      return L10n.t("完全禁止系统睡眠")
+        case .serverMode:         return L10n.t("服务器模式")
+        case .holdDeadline:       return L10n.t("定时保持")
         }
     }
 }

@@ -21,14 +21,14 @@ public enum SocketError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .creationFailed(let m):   return "无法创建 socket：\(m)"
-        case .bindFailed(let m):       return "无法绑定 socket：\(m)"
-        case .listenFailed(let m):     return "无法监听 socket：\(m)"
-        case .connectFailed(let m):    return "无法连接助手：\(m)"
-        case .timeout:                 return "等待助手响应超时"
-        case .peerClosed:              return "助手连接被关闭"
-        case .malformedFrame(let m):   return "数据帧格式错误：\(m)"
-        case .encodingFailed(let m):   return "数据编码失败：\(m)"
+        case .creationFailed(let m):   return L10n.f("无法创建 socket：{0}", m)
+        case .bindFailed(let m):       return L10n.f("无法绑定 socket：{0}", m)
+        case .listenFailed(let m):     return L10n.f("无法监听 socket：{0}", m)
+        case .connectFailed(let m):    return L10n.f("无法连接助手：{0}", m)
+        case .timeout:                 return L10n.t("等待助手响应超时")
+        case .peerClosed:              return L10n.t("助手连接被关闭")
+        case .malformedFrame(let m):   return L10n.f("数据帧格式错误：{0}", m)
+        case .encodingFailed(let m):   return L10n.f("数据编码失败：{0}", m)
         }
     }
 }

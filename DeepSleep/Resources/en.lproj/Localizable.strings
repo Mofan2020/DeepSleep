@@ -1,2 +1,4522 @@
-/* Deep Sleep 英文译文。key 是中文原文。 */
-"进程优先级" = "Process Priority";
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>
+
+确认要继续吗？</key>
+	<string>
+
+Are you sure you want to continue?</string>
+	<key>
+SPUSBDataType 没有输出（这台机器没读到直连 USB 设备，配件多半挂在雷雳总线上）。</key>
+	<string>
+SPUSBDataType returned nothing (this Mac shows no directly attached USB devices, so accessories are probably on the Thunderbolt bus).</string>
+	<key>
+正值会让进程几乎拿不到 CPU 时间片，长时间运行可能假死。</key>
+	<string>
+Positive values leave the process with almost no CPU time, so long-running work may appear to hang.</string>
+	<key>
+负值会跟系统进程抢 CPU，可能让 macOS 整体变卡。</key>
+	<string>
+Negative values compete with system processes for CPU and can make macOS sluggish overall.</string>
+	<key> · MDM 下发</key>
+	<string> · Pushed by MDM</string>
+	<key> · 统一内存（无独立插槽）</key>
+	<string> · Unified memory (no separate slots)</string>
+	<key>%.0f 秒</key>
+	<string>%.0f s</string>
+	<key>(空)</key>
+	<string>(empty)</string>
+	<key>/Library 下的文件与 launchd 任务</key>
+	<string>Files and launchd jobs under /Library</string>
+	<key>/bin/sh 风格的命令字符串</key>
+	<string>/bin/sh-style command string</string>
+	<key>/dev/console 的登录用户</key>
+	<string>Login user of /dev/console</string>
+	<key>/etc/hosts（{0} 字节）：
+{1}</key>
+	<string>/etc/hosts ({0} bytes):
+{1}</string>
+	<key>/etc/localtime 不是指向 zoneinfo 的软链接</key>
+	<string>/etc/localtime isn’t a symlink into zoneinfo</string>
+	<key>0 秒</key>
+	<string>0s</string>
+	<key>1 分钟</key>
+	<string>1 minute</string>
+	<key>1. 清除 quarantine</key>
+	<string>1. Clear quarantine</string>
+	<key>10 分钟</key>
+	<string>10 minutes</string>
+	<key>15 秒</key>
+	<string>15 seconds</string>
+	<key>2 分钟</key>
+	<string>2 minutes</string>
+	<key>2. 自签名（ad-hoc）</key>
+	<string>2. Ad-hoc sign</string>
+	<key>3. 清除所有 xattr</key>
+	<string>3. Clear all xattrs</string>
+	<key>30 秒</key>
+	<string>30 seconds</string>
+	<key>4. 手动从「系统设置」打开</key>
+	<string>4. Open manually from System Settings</string>
+	<key>5 分钟</key>
+	<string>5 minutes</string>
+	<key>AI 保活</key>
+	<string>AI Keep-Alive</string>
+	<key>APFS 本地快照</key>
+	<string>APFS local snapshots</string>
+	<key>Anthropic 格式</key>
+	<string>Anthropic format</string>
+	<key>App Transport Security 配置：是否允许明文 HTTP、是否允许任意载入。</key>
+	<string>App Transport Security settings: whether plain HTTP and arbitrary loads are allowed.</string>
+	<key>Apple Silicon 机型没有 SMC 温度传感器，温度读数来自系统自带的热压传感器。</key>
+	<string>Apple Silicon Macs have no SMC temperature sensors; readings come from the built-in thermal pressure sensors.</string>
+	<key>CPU 使用率</key>
+	<string>CPU usage</string>
+	<key>CPU 偏高</key>
+	<string>CPU high</string>
+	<key>CPU 占用 Top 5</key>
+	<string>Top 5 by CPU usage</string>
+	<key>CPU 占用（%）</key>
+	<string>CPU usage (%)</string>
+	<key>CPU 已经持续满载</key>
+	<string>CPU has been maxed out for a while</string>
+	<key>CPU 核心构成</key>
+	<string>CPU core layout</string>
+	<key>CPU 温度</key>
+	<string>CPU Temperature</string>
+	<key>CPU 温度偏高</key>
+	<string>CPU temperature is high</string>
+	<key>CPU 温度告警</key>
+	<string>CPU temperature alerts</string>
+	<key>CPU 温度超标只告警，不冻结进程。</key>
+	<string>CPU temperature overruns only raise an alert and never freeze processes.</string>
+	<key>CPU 温度过高</key>
+	<string>CPU temperature too high</string>
+	<key>CPU 温度过高：%.1f°C（阈值 %.0f°C）</key>
+	<string>CPU temperature too high: %.1f°C (threshold %.0f°C)</string>
+	<key>CPU 温度阈值</key>
+	<string>CPU temperature threshold</string>
+	<key>CPU 满载时降低最占 CPU 的进程</key>
+	<string>Deprioritize the top CPU process when CPU is maxed</string>
+	<key>CPU 物理核与逻辑核</key>
+	<string>CPU physical vs. logical cores</string>
+	<key>Cisco Meraki 客户端</key>
+	<string>Cisco Meraki Client</string>
+	<key>DNS 配置</key>
+	<string>DNS configuration</string>
+	<key>Deep Sleep 不会去关掉它，但会把设置纠正回你要的状态。</key>
+	<string>Deep Sleep won’t turn it off, but it will correct the settings back to what you want.</string>
+	<key>Deep Sleep 不会自动杀进程来降温。</key>
+	<string>Deep Sleep won’t kill processes to cool things down.</string>
+	<key>Deep Sleep 本体与特权助手</key>
+	<string>Deep Sleep itself and the privileged helper</string>
+	<key>Deep Sleep 自己的也在里面，方便对照。</key>
+	<string>Deep Sleep’s own assertions are included for comparison.</string>
+	<key>Deep Sleep 设备诊断报告</key>
+	<string>Deep Sleep device diagnostics report</string>
+	<key>Deep Sleep 退出，已释放全部 assertion</key>
+	<string>Deep Sleep quit; all assertions released</string>
+	<key>ESET 终端防护</key>
+	<string>ESET Endpoint</string>
+	<key>Esc 取消</key>
+	<string>Esc to cancel</string>
+	<key>FileVault 没开时，机器丢了硬盘上的数据可以直接被读走。在「系统设置 → 隐私与安全性 → FileVault」打开即可（会要求设置恢复密钥）。</key>
+	<string>With FileVault off, data on a lost machine's drive can be read directly. Turn it on in System Settings → Privacy &amp; Security → FileVault (you'll be asked to set a recovery key).</string>
+	<key>FileVault 状态</key>
+	<string>FileVault status</string>
+	<key>FileVault 磁盘加密</key>
+	<string>FileVault disk encryption</string>
+	<key>GPU 最高</key>
+	<string>GPU peak</string>
+	<key>Gatekeeper 状态</key>
+	<string>Gatekeeper status</string>
+	<key>Gatekeeper 评估</key>
+	<string>Gatekeeper assessment</string>
+	<key>Gatekeeper 评估已关闭，未签名、未公证的程序可以直接运行。建议执行 spctl --enable 恢复，或在「系统设置 → 隐私与安全性」里检查相关开关。</key>
+	<string>Gatekeeper assessment is off, so unsigned and unnotarized programs can run directly. Run spctl --enable to restore it, or check the relevant switches in System Settings → Privacy &amp; Security.</string>
+	<key>Homebrew 全局包</key>
+	<string>Homebrew global packages</string>
+	<key>Hosts 文件</key>
+	<string>Hosts File</string>
+	<key>Hosts 编辑</key>
+	<string>Hosts Editor</string>
+	<key>IO 失败：{0}</key>
+	<string>IO failed: {0}</string>
+	<key>IP 地址</key>
+	<string>IP address</string>
+	<key>Info.plist 自身的格式版本，通常是 6.0，不用改。</key>
+	<string>Format version of Info.plist itself, usually 6.0; no need to change it.</string>
+	<key>Keychain 中的 [{0}] 数据损坏</key>
+	<string>Keychain data for [{0}] is corrupted</string>
+	<key>Keychain 操作失败 [{0}]：{1}</key>
+	<string>Keychain operation failed [{0}]: {1}</string>
+	<key>MAC 地址</key>
+	<string>MAC address</string>
+	<key>MAC 地址不能为空。</key>
+	<string>MAC address can’t be empty.</string>
+	<key>MAC 地址格式不对：{0}。支持 AA:BB:CC:DD:EE:FF、AA-BB-CC-DD-EE-FF、AABBCCDDEEFF 三种写法。</key>
+	<string>Invalid MAC address format: {0}. Supported: AA:BB:CC:DD:EE:FF, AA-BB-CC-DD-EE-FF, AABBCCDDEEFF.</string>
+	<key>MAC 要 12 位十六进制，比如 AA:BB:CC:DD:EE:FF。</key>
+	<string>MAC must be 12 hex digits, e.g. AA:BB:CC:DD:EE:FF.</string>
+	<key>Node 全局包</key>
+	<string>Node global packages</string>
+	<key>OpenAI 格式</key>
+	<string>OpenAI format</string>
+	<key>PID 必须是正整数。</key>
+	<string>PID must be a positive integer.</string>
+	<key>PID 必须是正整数（收到 {0}）。</key>
+	<string>PID must be a positive integer (got {0}).</string>
+	<key>Plist 编辑器</key>
+	<string>Plist Editor</string>
+	<key>Python 环境</key>
+	<string>Python environments</string>
+	<key>Quarantine 属性管理</key>
+	<string>Quarantine Attribute Management</string>
+	<key>RAM %.0f%% / 累计 CPU %.0f%%</key>
+	<string>RAM %.0f%% / cumulative CPU %.0f%%</string>
+	<key>RAM %.0f%% / 累计 CPU %.0f%%
+Top 3：%@</key>
+	<string>RAM %.0f%% / total CPU %.0f%%
+Top 3: %@</string>
+	<key>RAM 使用率阈值</key>
+	<string>RAM usage threshold</string>
+	<key>Release 信息无法解析</key>
+	<string>Couldn't parse Release information</string>
+	<key>SHA-256 校验不通过，已放弃安装</key>
+	<string>SHA-256 verification failed; install abandoned</string>
+	<key>SIP 关闭后任何程序都能改系统文件，系统不再保护关键目录。恢复方法：关机 → 长按电源键进入恢复模式 → 选「选项」进入系统设置 → 打开「启动安全性实用工具」→ 勾选「系统完整性保护」→ 重启。</key>
+	<string>With SIP off, any program can modify system files and macOS stops protecting key directories. To restore: shut down → hold the power button to enter Recovery → choose Options to open System Settings → open Startup Security Utility → enable System Integrity Protection → restart.</string>
+	<key>SIP 状态</key>
+	<string>SIP status</string>
+	<key>SMART 自检没通过通常意味着这块盘快要坏了。立刻备份重要数据，并到「磁盘工具」里跑一次「急救」；仍不通过就要换盘了。</key>
+	<string>A failed SMART self-test usually means the drive is about to die. Back up important data now and run First Aid in Disk Utility; if it still fails, replace the drive.</string>
+	<key>SMC 温度传感器</key>
+	<string>SMC temperature sensors</string>
+	<key>SMC 的温度读数要靠特权助手拿（见「硬件」组里的「最高传感器温度」）。</key>
+	<string>SMC temperature readings need the privileged helper (see “Peak sensor temperature” in the Hardware group).</string>
+	<key>SMC 读数：</key>
+	<string>SMC readings:</string>
+	<key>SMTP 密码 / app password</key>
+	<string>SMTP password / app password</string>
+	<key>SMTP 服务器</key>
+	<string>SMTP server</string>
+	<key>Shell 启动文件</key>
+	<string>Shell Startup Files</string>
+	<key>Shell 配置</key>
+	<string>Shell Config</string>
+	<key>Shell 配置与 PATH</key>
+	<string>Shell config &amp; PATH</string>
+	<key>Siri 与快捷指令</key>
+	<string>Siri &amp; Shortcuts</string>
+	<key>SoC 最高</key>
+	<string>SoC peak</string>
+	<key>Sophos 终端防护</key>
+	<string>Sophos Endpoint</string>
+	<key>Spotlight 索引（mds / mdworker）</key>
+	<string>Spotlight indexing (mds / mdworker)</string>
+	<key>System Firmware Version（Apple Silicon 机型由它决定可安装的系统版本）</key>
+	<string>System Firmware Version (on Apple Silicon it determines which macOS versions can be installed)</string>
+	<key>TCC 授权数据库</key>
+	<string>TCC authorization database</string>
+	<key>TCP 网络缓冲区</key>
+	<string>TCP network buffers</string>
+	<key>Time Machine 备份</key>
+	<string>Time Machine backups</string>
+	<key>Top 3 占用者：</key>
+	<string>Top 3 consumers:</string>
+	<key>VPN 配置</key>
+	<string>VPN configuration</string>
+	<key>XProtect 是 macOS 自带的恶意软件识别库。版本偏旧说明很久没更新过系统了。</key>
+	<string>XProtect is the malware signature database built into macOS. An old version means the system hasn’t been updated in a long time.</string>
+	<key>XProtect 版本</key>
+	<string>XProtect version</string>
+	<key>Zscaler 客户端</key>
+	<string>Zscaler Client</string>
+	<key>[DeepSleep] 助手不支持温度命令（旧版本），温度监控已降级</key>
+	<string>[DeepSleep] Helper doesn't support the temperature command (old version); temperature monitoring degraded</string>
+	<key>[DeepSleep] 助手不支持邻居表命令（旧版本），MAC 兜底已降级</key>
+	<string>[DeepSleep] Helper doesn't support the neighbor table command (old version); MAC fallback degraded</string>
+	<key>[DeepSleep] 告警规则编码失败，本次改动未落盘</key>
+	<string>[DeepSleep] Failed to encode alert rules; this change was not saved</string>
+	<key>[DeepSleep] 已注册系统电源事件监听（睡前拦截 + 唤醒对账）</key>
+	<string>[DeepSleep] Registered system power event listener (pre-sleep interception + wake reconciliation)</string>
+	<key>[DeepSleep] 温度监控暂不可用（助手不可达）：%@</key>
+	<string>[DeepSleep] Temperature monitoring unavailable (helper unreachable): %@</string>
+	<key>[DeepSleep] 特权助手不可用（读取邻居表失败）：%@</key>
+	<string>[DeepSleep] Privileged helper unavailable (neighbor table read failed): %@</string>
+	<key>[DeepSleep] 电源事件注册失败：IORegisterForSystemPower 未返回有效端口</key>
+	<string>[DeepSleep] Power event registration failed: IORegisterForSystemPower returned no valid port</string>
+	<key>[DeepSleep] 系统即将睡眠，但用户要求保持清醒 —— 尝试重建防护</key>
+	<string>[DeepSleep] System is about to sleep but Keep Awake is on — attempting to rebuild protection</string>
+	<key>[DeepSleep] 系统已唤醒，触发对账</key>
+	<string>[DeepSleep] System woke up, triggering reconciliation</string>
+	<key>[DeepSleep] 读取温度失败：%@</key>
+	<string>[DeepSleep] Failed to read temperature: %@</string>
+	<key>[DeepSleep] 运行状态编码失败，本次改动未落盘</key>
+	<string>[DeepSleep] Failed to encode run state; this change wasn't saved</string>
+	<key>[DeepSleep] 通过助手读取邻居表失败：%@</key>
+	<string>[DeepSleep] Failed to read the neighbor table via helper: %@</string>
+	<key>[DeepSleep] 防护已重建，放行本次睡眠等待；powerd 应据此取消睡眠</key>
+	<string>[DeepSleep] Protection rebuilt; allowing this sleep request through, so powerd should cancel the sleep</string>
+	<key>[DeepSleep] 防护重建失败，放行本次睡眠</key>
+	<string>[DeepSleep] Failed to rebuild protection; allowing this sleep</string>
+	<key>[DeepSleep] 风扇模式编码失败，本次改动未落盘</key>
+	<string>[DeepSleep] Failed to encode fan mode; this change was not saved</string>
+	<key>[{0} 项]</key>
+	<string>[{0} items]</string>
+	<key>brew 的全局包会往 PATH 里塞自己的 bin 目录；装得太多时 PATH 会变得很长，命令到底跑的是哪一个就不确定了。</key>
+	<string>Brew’s global packages add their own bin directories to PATH; install too many and PATH gets long, until it’s unclear which copy a command actually runs.</string>
+	<key>coreaudiod 重启</key>
+	<string>coreaudiod restarted</string>
+	<key>cpu 内存 ram 负载 进程 监控 温度</key>
+	<string>cpu memory ram load process monitor temperature</string>
+	<key>cron 表达式无效：{0}</key>
+	<string>Invalid cron expression: {0}</string>
+	<key>cron 表达式（5 字段：分 时 日 月 周）</key>
+	<string>cron expression (5 fields: min hour day month weekday)</string>
+	<key>deepsleep://hosts-write?content=...（需 URL 编码）</key>
+	<string>deepsleep://hosts-write?content=... (URL-encode the content)</string>
+	<key>host_statistics64 读取失败</key>
+	<string>host_statistics64 read failed</string>
+	<key>hosts 域名 屏蔽 改写</key>
+	<string>hosts domain block rewrite</string>
+	<key>hosts 生效条目</key>
+	<string>Active hosts entries</string>
+	<key>hosts 白名单 IO 失败：{0}</key>
+	<string>hosts allowlist I/O failed: {0}</string>
+	<key>hosts 白名单已更新</key>
+	<string>hosts whitelist updated</string>
+	<key>hosts 白名单已清空：任何 uid 都可改 hosts</key>
+	<string>hosts allowlist cleared: any uid can edit hosts</string>
+	<key>hosts 白名单格式非法：{0}</key>
+	<string>Invalid hosts allowlist format: {0}</string>
+	<key>ioreg 读取 SMC 超时</key>
+	<string>ioreg timed out reading SMC</string>
+	<key>ioreg 读取电池信息超时</key>
+	<string>ioreg timed out reading battery info</string>
+	<key>kern.boottime 没有返回可解析的时间</key>
+	<string>kern.boottime returned no parseable time</string>
+	<key>kern.boottime 解析出的开机时间在未来</key>
+	<string>kern.boottime parses to a boot time in the future</string>
+	<key>kern.boottime 里的秒数无法解析</key>
+	<string>The seconds in kern.boottime can’t be parsed</string>
+	<key>launchctl list 超时</key>
+	<string>launchctl list timed out</string>
+	<key>launchctl 里退出码非 0 的第三方自启项（自启项写错路径、依赖缺失、权限不足都会这样）。</key>
+	<string>Third-party startup items in launchctl with a non-zero exit code (wrong path, missing dependency, or insufficient permissions all cause this).</string>
+	<key>launchd 作业</key>
+	<string>launchd job</string>
+	<key>lsof 报错：{0}</key>
+	<string>lsof reported an error: {0}</string>
+	<key>lsof 查询</key>
+	<string>lsof Lookup</string>
+	<key>lsof 超时（{0} 秒）未返回，已终止。</key>
+	<string>lsof didn’t return within {0} seconds and was terminated.</string>
+	<key>macOS 版本</key>
+	<string>macOS version</string>
+	<key>memory_pressure 报告系统可用内存 %.0f%%</key>
+	<string>memory_pressure reports %.0f%% memory available</string>
+	<key>memory_pressure 没有返回可用内存百分比</key>
+	<string>memory_pressure returned no available-memory percentage</string>
+	<key>memory_pressure 的可用内存百分比无法解析</key>
+	<string>memory_pressure’s available-memory percentage can’t be parsed</string>
+	<key>memory_pressure 超时</key>
+	<string>memory_pressure timed out</string>
+	<key>nice 值 {0} 超出范围 [{1}, {2}]</key>
+	<string>nice value {0} is out of range [{1}, {2}]</string>
+	<key>nice 值步进调节</key>
+	<string>nice value stepper</string>
+	<key>osascript 读取登录项超时</key>
+	<string>osascript timed out reading login items</string>
+	<key>plist 属性列表 编辑 解释 launchd info</key>
+	<string>plist property list edit explain launchd info</string>
+	<key>pmset -g assertions 没有输出</key>
+	<string>pmset -g assertions produced no output</string>
+	<key>pmset -g assertions 超时</key>
+	<string>pmset -g assertions timed out</string>
+	<key>pmset -g assertions 里没有正在生效的断言</key>
+	<string>No active assertions in pmset -g assertions</string>
+	<key>pmset -g custom 没有返回电源配置</key>
+	<string>pmset -g custom returned no power configuration</string>
+	<key>pmset -g custom 超时</key>
+	<string>pmset -g custom timed out</string>
+	<key>pmset -g custom 里没有可展示的节能项</key>
+	<string>No power settings to show in pmset -g custom</string>
+	<key>pmset 电池 电源 休眠</key>
+	<string>pmset battery power sleep</string>
+	<key>preventDiskIdle 不需要特权，不该调用 privilegeKind(for:)</key>
+	<string>preventDiskIdle doesn't need privileges; it shouldn't call privilegeKind(for:)</string>
+	<key>response 不是 HTTPURLResponse</key>
+	<string>response isn't HTTPURLResponse</string>
+	<key>root 所有</key>
+	<string>Owned by root</string>
+	<key>scutil --proxy 没有返回代理开关状态</key>
+	<string>scutil --proxy returned no proxy on/off state</string>
+	<key>scutil --proxy 超时</key>
+	<string>scutil --proxy timed out</string>
+	<key>setpriority 失败（errno {0}：{1}）</key>
+	<string>setpriority failed (errno {0}: {1})</string>
+	<key>shell zshrc 终端 启动文件</key>
+	<string>shell zshrc terminal startup file</string>
+	<key>sw_vers 超时</key>
+	<string>sw_vers timed out</string>
+	<key>sysctl CPU 参数</key>
+	<string>sysctl CPU parameters</string>
+	<key>sysctl TCP 参数</key>
+	<string>sysctl TCP parameters</string>
+	<key>sysctl kern.boottime 超时</key>
+	<string>sysctl kern.boottime timed out</string>
+	<key>sysctl vm.loadavg 超时</key>
+	<string>sysctl vm.loadavg timed out</string>
+	<key>sysctl vm.swapusage 没有返回可解析的数值</key>
+	<string>sysctl vm.swapusage returned no parseable values</string>
+	<key>sysctl vm.swapusage 超时</key>
+	<string>sysctl vm.swapusage timed out</string>
+	<key>sysctl 内核参数</key>
+	<string>sysctl kernel parameters</string>
+	<key>system_profiler SPNetworkDataType 超时</key>
+	<string>system_profiler SPNetworkDataType timed out</string>
+	<key>system_profiler SPThunderboltDataType 超时</key>
+	<string>system_profiler SPThunderboltDataType timed out</string>
+	<key>system_profiler 没有返回固件版本</key>
+	<string>system_profiler returned no firmware version</string>
+	<key>systemsetup 没有返回时间同步状态</key>
+	<string>systemsetup returned no time sync state</string>
+	<key>systemsetup 超时</key>
+	<string>systemsetup timed out</string>
+	<key>systemsetup 需要管理员权限，诊断不请求提权</key>
+	<string>systemsetup needs admin rights, and diagnostics never requests elevation</string>
+	<key>tmutil 没有返回任何备份记录</key>
+	<string>tmutil returned no backup records</string>
+	<key>true 或 false</key>
+	<string>true or false</string>
+	<key>uid（逗号分隔）</key>
+	<string>uid (comma-separated)</string>
+	<key>vm.loadavg 没有返回可解析的负载值</key>
+	<string>vm.loadavg returned no parseable load values</string>
+	<key>vm.loadavg 里的数值无法解析</key>
+	<string>The values in vm.loadavg can’t be parsed</string>
+	<key>v{0}（已就绪）</key>
+	<string>v{0} (ready)</string>
+	<key>v{0}（需要更新）</key>
+	<string>v{0} (update required)</string>
+	<key>wake 需要 in=&lt;分钟&gt; 或 at=&lt;HH:mm&gt;</key>
+	<string>wake requires in=&lt;minutes&gt; or at=&lt;HH:mm&gt;</string>
+	<key>x-api-key: *** + anthropic-version，端点 /v1/messages</key>
+	<string>x-api-key: *** + anthropic-version, endpoint /v1/messages</string>
+	<key>{0} / {1} 条</key>
+	<string>{0} / {1} entries</string>
+	<key>{0} / {1} 条规则条件成立</key>
+	<string>{0} / {1} rules matching</string>
+	<key>{0} {1} 分钟</key>
+	<string>{0} {1} min</string>
+	<key>{0} · {1} 个顶层键 · {2}</key>
+	<string>{0} · {1} top-level keys · {2}</string>
+	<key>{0} · 可用量不可用</key>
+	<string>{0} · available space unavailable</string>
+	<key>{0} · 持续 {1} 秒</key>
+	<string>{0} · for {1} sec</string>
+	<key>{0} 个任务</key>
+	<string>{0} tasks</string>
+	<key>{0} 个工具</key>
+	<string>{0} tools</string>
+	<key>{0} 个核心接近满载</key>
+	<string>{0} cores are near full load</string>
+	<key>{0} 倍</key>
+	<string>{0}×</string>
+	<key>{0} 分</key>
+	<string>{0} min</string>
+	<key>{0} 分 {1} 秒</key>
+	<string>{0} min {1} sec</string>
+	<key>{0} 分钟</key>
+	<string>{0} minutes</string>
+	<key>{0} 分钟后睡眠</key>
+	<string>Sleep in {0} minutes</string>
+	<key>{0} 号核心 {1}%</key>
+	<string>Core {0} {1}%</string>
+	<key>{0} 含「{1}」→ nice {2}{3}</key>
+	<string>{0} contains "{1}" → nice {2}{3}</string>
+	<key>{0} 天 {1} 小时</key>
+	<string>{0}d {1}h</string>
+	<key>{0} 天 {1} 小时 {2} 分</key>
+	<string>{0}d {1}h {2}m</string>
+	<key>{0} 字符 · {1} 行</key>
+	<string>{0} characters · {1} lines</string>
+	<key>{0} 字节</key>
+	<string>{0} bytes</string>
+	<key>{0} 字节 · {1} 行</key>
+	<string>{0} bytes · {1} lines</string>
+	<key>{0} 安装失败：{1}</key>
+	<string>Failed to install {0}: {1}</string>
+	<key>{0} 小时 {1} 分</key>
+	<string>{0} hr {1} min</string>
+	<key>{0} 已就绪，可立即安装</key>
+	<string>{0} is ready to install</string>
+	<key>{0} 已被其他应用占用，请换一个组合</key>
+	<string>{0} is already taken by another app; pick a different combination</string>
+	<key>{0} 条</key>
+	<string>{0} entries</string>
+	<key>{0} 条任务的授权都已就绪，后续定时运行不会再弹框。</key>
+	<string>All {0} tasks are authorized; scheduled runs won't prompt again.</string>
+	<key>{0} 条已就绪，还有 {1} 条需要再点一次。</key>
+	<string>{0} ready, {1} still need another click.</string>
+	<key>{0} 条生效</key>
+	<string>{0} active</string>
+	<key>{0} 条用户规则</key>
+	<string>{0} user rules</string>
+	<key>{0} 条运行日志会被删掉，删掉之后没法恢复。</key>
+	<string>{0} log entries will be deleted and can’t be recovered.</string>
+	<key>{0} 核</key>
+	<string>{0} cores</string>
+	<key>{0} 核（{1} 性能 + {2} 能效）</key>
+	<string>{0} cores ({1} performance + {2} efficiency)</string>
+	<key>{0} 正在运行时</key>
+	<string>While {0} is running</string>
+	<key>{0} 的加载顺序</key>
+	<string>Load order for {0}</string>
+	<key>{0} 秒</key>
+	<string>{0} sec</string>
+	<key>{0} 秒前更新</key>
+	<string>Updated {0} seconds ago</string>
+	<key>{0} 通道</key>
+	<string>{0} channels</string>
+	<key>{0} 项检查全部正常。</key>
+	<string>All {0} checks passed.</string>
+	<key>{0} 项需要处理 · {1} 项正常</key>
+	<string>{0} need attention · {1} passing</string>
+	<key>{0}（保存后新建）</key>
+	<string>{0} (created on save)</string>
+	<key>{0}（按天归档，超期自动清理）。</key>
+	<string>{0} (archived daily, purged when old).</string>
+	<key>{0}，触发方式：{1}</key>
+	<string>{0}, triggered by {1}</string>
+	<key>{{0} 项}</key>
+	<string>{{0} items}</string>
+	<key>• 关闭页面不停止功能；关闭上方开关才会拆除所有引擎并恢复原状。</key>
+	<string>• Closing the page doesn’t stop the feature; turning off the switch above tears down all engines and restores the original state.</string>
+	<key>• 每个应用的音量范围是 0%–100%，不放大（避免削波）。</key>
+	<string>• Each app’s volume ranges from 0%–100%, with no amplification (to avoid clipping).</string>
+	<key>• 蓝牙设备、AirPlay 等非内置输出可能不被支持。</key>
+	<string>• Non-built-in outputs such as Bluetooth devices and AirPlay may not be supported.</string>
+	<key>• 遇到无声、噪音、崩溃请关闭开关并反馈。</key>
+	<string>• If you get silence, noise, or crashes, turn the switch off and report it.</string>
+	<key>⚠️ 系统过载</key>
+	<string>⚠️ System overloaded</string>
+	<key>⚠️ 风扇控制失败</key>
+	<string>⚠️ Fan control failed</string>
+	<key>「{0}」不再被监听，它退出后 Deep Sleep 不会再按命令重启它。</key>
+	<string>“{0}” will no longer be watched; Deep Sleep won’t relaunch it with your command after it quits.</string>
+	<key>「{0}」会被删掉。规则正在生效时，删除它会立刻释放对应的保持状态。</key>
+	<string>“{0}” will be deleted. If the rule is active, deleting it releases its assertion immediately.</string>
+	<key>「{0}」会被删掉，之后这条条件不再触发告警。</key>
+	<string>“{0}” will be deleted, and this condition will no longer trigger alerts.</string>
+	<key>「{0}」会被删掉，系统里对应的定时任务也会一起取消。</key>
+	<string>“{0}” will be deleted, and the matching scheduled task is removed from the system as well.</string>
+	<key>「{0}」会被删掉，钥匙串里对应的 API Key 也会一并删除。</key>
+	<string>“{0}” will be deleted, along with its API key in the Keychain.</string>
+	<key>「{0}」删除后不再参与调度。已经改过的 nice 值不会自动恢复。</key>
+	<string>Once "{0}" is deleted it no longer takes part in scheduling. nice values already changed are not restored automatically.</string>
+	<key>「{0}」正由自动化规则维持，请到「自动化」页调整对应规则</key>
+	<string>“{0}” is being held by an automation rule; adjust that rule on the Automations page</string>
+	<key>「{0}」由「完全禁止系统睡眠」加固维持，请在「完全控制」页关闭该功能</key>
+	<string>“{0}” is held by the Fully Prevent System Sleep safeguard; turn that feature off on the Full Control page</string>
+	<key>「{0}」空间不足</key>
+	<string>“{0}” is low on space</string>
+	<key>「{0}」需要先启用完全控制</key>
+	<string>“{0}” requires Full Control to be enabled first</string>
+	<key>「事件监听」模式需要在「系统设置 → 隐私与安全性 → 辅助功能」里勾选 Deep Sleep，</key>
+	<string>Event Monitoring mode needs Deep Sleep checked in System Settings → Privacy &amp; Security → Accessibility,</string>
+	<key>一</key>
+	<string>Mon</string>
+	<key>一次性</key>
+	<string>One-time</string>
+	<key>一次性管理员授权</key>
+	<string>One-time admin authorization</string>
+	<key>一次调度最多改动这么多个进程，避免同时动一大片。</key>
+	<string>A single pass changes at most this many processes, so it doesn't hit a large batch at once.</string>
+	<key>一键授权 Key</key>
+	<string>Authorize Keys</string>
+	<key>三</key>
+	<string>Wed</string>
+	<key>上一次快速退出还没结束，本次已忽略</key>
+	<string>The previous Quick Quit hasn't finished; this one was ignored</string>
+	<key>上一次更新失败</key>
+	<string>Last update failed</string>
+	<key>上一次更新成功</key>
+	<string>Last update succeeded</string>
+	<key>上一次更新没成功</key>
+	<string>The last update didn’t succeed</string>
+	<key>上一次清除：{0} / {1}</key>
+	<string>Last clear: {0} / {1}</string>
+	<key>上次执行：{0}</key>
+	<string>Last run: {0}</string>
+	<key>上次扫描</key>
+	<string>Last scan</string>
+	<key>上次更新：{0}</key>
+	<string>Last update: {0}</string>
+	<key>上次的部分设置未能恢复：{0}</key>
+	<string>Some settings from last time couldn't be restored: {0}</string>
+	<key>上次：{0}</key>
+	<string>Last: {0}</string>
+	<key>上面两个都不存在时才读它</key>
+	<string>Read only if neither of the two above exists</string>
+	<key>上面的 CPU / 内存 / 磁盘来自本机实时采样。</key>
+	<string>The CPU / memory / disk figures above come from live local sampling.</string>
+	<key>上面那个不存在时才读它</key>
+	<string>Read only if the one above doesn't exist</string>
+	<key>下一次动作</key>
+	<string>Next Action</string>
+	<key>下一轮检测结束后，如果某个应用卡住，这里会列出它。</key>
+	<string>After the next check, any hung app will be listed here.</string>
+	<key>下次任务运行时会再问一次。请重新点一次，并在弹出框里选「始终允许」。</key>
+	<string>It'll ask again the next time the task runs. Click it again and choose Always Allow in the dialog.</string>
+	<key>下次执行</key>
+	<string>Next run</string>
+	<key>下载中</key>
+	<string>Downloading</string>
+	<key>下载到的文件是空的</key>
+	<string>The downloaded file is empty</string>
+	<key>下载包 SHA-256 校验通过</key>
+	<string>Downloaded package passed SHA-256 verification</string>
+	<key>下载目录中被隔离的文件</key>
+	<string>Quarantined files in Downloads</string>
+	<key>下面每一步都会真的删掉东西，没有撤销。</key>
+	<string>Every step below really deletes things, and there is no undo.</string>
+	<key>下面这些进程连同它们的子进程永远不会被结束。名单写死在代码里，开关绕不过去。</key>
+	<string>These processes and their child processes are never quit. The list is hard-coded, and no toggle can bypass it.</string>
+	<key>不会结束的进程</key>
+	<string>Processes that are never quit</string>
+	<key>不允许</key>
+	<string>Not allowed</string>
+	<key>不可用</key>
+	<string>Unavailable</string>
+	<key>不可用 · 系统没有公开 NPU 使用率</key>
+	<string>Unavailable · the system does not expose NPU usage</string>
+	<key>不可用 · 还没有采到加速器数据</key>
+	<string>Unavailable · no accelerator data collected yet</string>
+	<key>不可用 · 这台机器没有 GPU 性能计数器</key>
+	<string>Unavailable · this machine has no GPU performance counters</string>
+	<key>不可用 · 这台机器没有 NPU 硬件</key>
+	<string>Unavailable · this machine has no NPU hardware</string>
+	<key>不可用（读不到 kern.boottime）</key>
+	<string>Unavailable (cannot read kern.boottime)</string>
+	<key>不存在</key>
+	<string>Does not exist</string>
+	<key>不想开新窗口，在当前窗口执行 `source ~/&lt;文件名&gt;` 立刻生效。</key>
+	<string>To avoid a new window, run `source ~/&lt;filename&gt;` in the current one to apply it immediately.</string>
+	<key>不是目录：{0}</key>
+	<string>Not a directory: {0}</string>
+	<key>不经过被测应用，所以不会因为某个应用辅助功能响应慢就误报。</key>
+	<string>without going through the app being checked, so a slow accessibility response won’t cause a false positive.</string>
+	<key>不运行</key>
+	<string>Don't run</string>
+	<key>不阻止系统睡眠，也不能阻止电池耗尽时关机。</key>
+	<string>Doesn’t prevent system sleep, and won’t stop a shutdown when the battery runs out.</string>
+	<key>不需要你点任何按钮。</key>
+	<string>no button presses needed.</string>
+	<key>不需要更新</key>
+	<string>No update needed</string>
+	<key>与 90°C 风扇兜底同一份数据。
+</key>
+	<string>the same data the 90°C fan fallback uses.
+</string>
+	<key>与内置版本一致（{0}）</key>
+	<string>Matches the bundled version ({0})</string>
+	<key>与内置版本不同（已装 {0} → 内置 {1}）</key>
+	<string>Differs from the bundled version (installed {0} → bundled {1})</string>
+	<key>与活动监视器、强制退出窗口同源。</key>
+	<string>Same source as Activity Monitor and the Force Quit window.</string>
+	<key>两个数字相等说明这台机器没有超线程 —— 满载时能用的并行度就是物理核数。</key>
+	<string>Equal numbers mean this Mac has no hyper-threading — under full load the parallelism available is just the physical core count.</string>
+	<key>两次启动之间的最小间隔（秒）。作业反复崩溃时 launchd 靠它退避，防止无限重启风暴。</key>
+	<string>Minimum interval between starts (seconds). When a job keeps crashing, launchd uses it to back off and avoid a restart storm.</string>
+	<key>严重</key>
+	<string>Serious</string>
+	<key>严重 {0}</key>
+	<string>Critical {0}</string>
+	<key>个</key>
+	<string>apps</string>
+	<key>个应用</key>
+	<string>apps</string>
+	<key>中优先级。参数可调，但「哪些进程根本不能碰」由系统保护名单决定，不在这里放开。</key>
+	<string>Medium priority. Parameters are adjustable, but which processes must never be touched is decided by the system protection list and cannot be relaxed here.</string>
+	<key>为每个正在输出音频的应用创建独立音频引擎，可单独调节音量。不改变系统主音量。</key>
+	<string>Creates a separate audio engine for each app outputting audio so its volume can be adjusted independently. The system master volume is unchanged.</string>
+	<key>主对象类名（一般是 NSApplication）。极少需要改。</key>
+	<string>Principal class name (usually NSApplication). Rarely needs changing.</string>
+	<key>主机名</key>
+	<string>Hostname</string>
+	<key>主程序是 0 字节</key>
+	<string>Main executable is 0 bytes</string>
+	<key>主题前缀</key>
+	<string>Subject prefix</string>
+	<key>事件监听模式启动失败：无法创建 CGEvent tap。可改用「内核空闲计时」模式。</key>
+	<string>Failed to start event monitoring: couldn't create a CGEvent tap. Try the Kernel Idle Timer mode instead.</string>
+	<key>事件监听（实验）</key>
+	<string>Event monitoring (experimental)</string>
+	<key>二</key>
+	<string>Tue</string>
+	<key>五</key>
+	<string>Fri</string>
+	<key>交互式 shell 启动时</key>
+	<string>When an interactive shell starts</string>
+	<key>交回系统</key>
+	<string>Hand back to system</string>
+	<key>交回风扇控制权</key>
+	<string>Return fan control</string>
+	<key>交换分区使用率偏高</key>
+	<string>Swap usage is high</string>
+	<key>交换空间</key>
+	<string>Swap</string>
+	<key>交换空间使用率</key>
+	<string>Swap usage</string>
+	<key>交换空间几乎被用光，内存已经不够用，程序随时可能被系统杀掉。重启一次能立刻释放交换空间；长期这样要查是哪个程序在吃内存。</key>
+	<string>Swap is nearly exhausted, memory is no longer enough, and apps may be killed at any moment. A restart frees swap immediately; if this keeps happening, find out what's eating memory.</string>
+	<key>交换空间容量</key>
+	<string>Swap capacity</string>
+	<key>交换空间总量不到 1 GB，内存不够用时系统很快就会开始杀进程。</key>
+	<string>Total swap is under 1 GB, so the system starts killing processes soon after memory runs short.</string>
+	<key>交换空间用得比较多，内存已经不够用。重启一次能清空交换空间；顺带查一下「进程与负载」里内存占用最高的进程。</key>
+	<string>Swap use is fairly high and memory is no longer enough. A restart clears swap; also check the top memory process in Processes &amp; Load.</string>
+	<key>交流电</key>
+	<string>AC power</string>
+	<key>交给系统</key>
+	<string>Hand to System</string>
+	<key>仅内存</key>
+	<string>Memory only</string>
+	<key>仅磁盘</key>
+	<string>Disk only</string>
+	<key>仅错误</key>
+	<string>Errors only</string>
+	<key>仅阻止屏幕睡眠</key>
+	<string>Prevent display sleep only</string>
+	<key>仍然保存</key>
+	<string>Save anyway</string>
+	<key>仍然修改</key>
+	<string>Edit anyway</string>
+	<key>仍然继续</key>
+	<string>Continue anyway</string>
+	<key>从名单里移除这个应用</key>
+	<string>Remove this app from the list</string>
+	<key>从备份恢复 hosts</key>
+	<string>Restore hosts from backup</string>
+	<key>从备份还原</key>
+	<string>Restore from Backup</string>
+	<key>从左边挑一个，或者点「打开其它文件」。也可以直接选一个 .app，会读它里面的 Info.plist。</key>
+	<string>Pick one on the left, or click Open another file. You can also select an .app directly and its Info.plist will be read.</string>
+	<key>从左边选一个启动文件开始改。</key>
+	<string>Pick a startup file on the left to start editing.</string>
+	<key>从最近的采样里看出来的变化，带判断依据。</key>
+	<string>Changes spotted in recent samples, with the reasoning behind them.</string>
+	<key>从模板添加</key>
+	<string>Add from Template</string>
+	<key>从正在运行的应用选择</key>
+	<string>Choose from Running Apps</string>
+	<key>从正在运行的应用里挑一个，被监听的应用退出后会自动按命令重启。</key>
+	<string>Pick one of the running apps; when a watched app quits, it’s relaunched with your command.</string>
+	<key>以哪个用户身份运行。写错或用户不存在，作业会加载失败。</key>
+	<string>User to run as. A typo or a nonexistent user makes the job fail to load.</string>
+	<key>以哪个组身份运行。</key>
+	<string>Group to run as.</string>
+	<key>任一传感器达到阈值就告警。温度读数来自 IOHID 私有温度事件通道，</key>
+	<string>Alert when any sensor reaches the threshold. Temperature readings come from the private IOHID temperature event channel,</string>
+	<key>任务开始排队等 CPU</key>
+	<string>Tasks are starting to queue for CPU</string>
+	<key>休眠</key>
+	<string>Sleep</string>
+	<key>休眠时把哪些内容写回磁盘</key>
+	<string>What gets written to disk when hibernating</string>
+	<key>休眠模式</key>
+	<string>Hibernate mode</string>
+	<key>优先级 nice 进程 调度</key>
+	<string>priority nice process scheduling</string>
+	<key>会一并结束名单里这些应用的全部子进程（受保护的系统进程除外）。先点「演练一次」看看会动哪些。</key>
+	<string>It also ends all child processes of the listed apps (protected system processes excepted). Click Dry run first to see what it would affect.</string>
+	<key>会执行以下操作：</key>
+	<string>The following will be done:</string>
+	<key>会扫描 {0} 下的所有文件并逐个去掉 quarantine 属性。</key>
+	<string>Every file under {0} will be scanned and have its quarantine attribute removed one by one.</string>
+	<key>会改电源设置</key>
+	<string>Changes power settings</string>
+	<key>会结束名单里 {0} 个应用及其全部子进程。</key>
+	<string>This will quit {0} apps on the list and all of their child processes.</string>
+	<key>传感器</key>
+	<string>Sensor</string>
+	<key>传给作业的环境变量字典。</key>
+	<string>Environment variables dictionary passed to the job.</string>
+	<key>传给可执行文件的参数数组，第 0 项是程序路径。写了这项就用它，不再看 Program。</key>
+	<string>Argument array passed to the executable; item 0 is the program path. When set, it's used instead of Program.</string>
+	<key>位置</key>
+	<string>Location</string>
+	<key>低电量模式</key>
+	<string>Low power mode</string>
+	<key>作业收到停止信号后，允许它自行退出的时间（秒）。超时后 launchd 会 SIGKILL。</key>
+	<string>Time (seconds) the job gets to exit on its own after a stop signal. After that, launchd sends SIGKILL.</string>
+	<key>作业注册的 mach 服务名。别的进程通过这个名字找它。</key>
+	<string>Mach service name the job registers. Other processes find it by this name.</string>
+	<key>作业的 chroot 根目录（macOS 不支持这项，会被忽略）。</key>
+	<string>The job's chroot directory (not supported on macOS; ignored).</string>
+	<key>作业的初始 nice 值（-20 到 19）。负值会抢 CPU，正值让出 CPU。</key>
+	<string>The job's initial nice value (-20 to 19). Negative values grab CPU, positive values give it up.</string>
+	<key>作业的唯一标识符，全小写反向 DNS 形式。launchd 用它认作业，重复的 Label 会互相顶掉。</key>
+	<string>The job's unique identifier, all-lowercase reverse-DNS form. launchd identifies jobs by it; duplicate Labels override each other.</string>
+	<key>作业的工作目录。作业自己 chdir 到这里。</key>
+	<string>The job's working directory. The job chdirs here itself.</string>
+	<key>作业的调度类别：Standard、Background、Interactive、Adaptive。Background 会被系统降权。</key>
+	<string>The job's scheduling class: Standard, Background, Interactive, Adaptive. Background gets deprioritized by the system.</string>
+	<key>作业被认为挂起之前的超时时间（秒）。超时后 launchd 会杀掉它。</key>
+	<string>Timeout (seconds) before the job is considered hung. After that, launchd kills it.</string>
+	<key>使用摄像头时的用途说明。</key>
+	<string>Purpose string for camera use.</string>
+	<key>使用电池</key>
+	<string>On battery</string>
+	<key>使用电池时</key>
+	<string>On battery</string>
+	<key>使用风扇控制需先阅读免责声明</key>
+	<string>Read the disclaimer before using fan control</string>
+	<key>使用风扇控制需先阅读并同意免责声明</key>
+	<string>Read and accept the disclaimer before using fan control</string>
+	<key>使用麦克风时的用途说明。</key>
+	<string>Purpose string for microphone use.</string>
+	<key>例如 501, 502</key>
+	<string>e.g. 501, 502</string>
+	<key>例如 mofan, alice</key>
+	<string>e.g. mofan, alice</string>
+	<key>例如：/Applications/SomeApp.app/Contents/MacOS/</key>
+	<string>e.g. /Applications/SomeApp.app/Contents/MacOS/</string>
+	<key>例如：CPU 温度高于 85°C 持续 30 秒就通知。</key>
+	<string>For example: notify when the CPU temperature stays above 85°C for 30 seconds.</string>
+	<key>例如：CPU 过热</key>
+	<string>For example: CPU overheating</string>
+	<key>例如：Claude Code</key>
+	<string>e.g. Claude Code</string>
+	<key>例如：Dropbox</key>
+	<string>e.g. Dropbox</string>
+	<key>例如：LSUIElement</key>
+	<string>e.g. LSUIElement</string>
+	<key>例如：com.example.app</key>
+	<string>e.g. com.example.app</string>
+	<key>例如：后台同步让出 CPU</key>
+	<string>e.g. Background sync yields CPU</string>
+	<key>例如：工作时间保持在线</key>
+	<string>For example: stay awake during work hours</string>
+	<key>保存</key>
+	<string>Save</string>
+	<key>保存…</key>
+	<string>Save…</string>
+	<key>保存会写入家目录下的 {0}，并在同目录留一份 {1}.deepsleep.bak。</key>
+	<string>Saving writes {0} in your home directory and leaves a {1}.deepsleep.bak copy alongside it.</string>
+	<key>保存会新建家目录下的 {0}，并在同目录留一份 {1}.deepsleep.bak。</key>
+	<string>Saving creates {0} in your home directory and leaves a {1}.deepsleep.bak copy alongside it.</string>
+	<key>保存到 /etc/hosts</key>
+	<string>Save to /etc/hosts</string>
+	<key>保存到 ~/{0}</key>
+	<string>Save to ~/{0}</string>
+	<key>保存失败：{0}</key>
+	<string>Save failed: {0}</string>
+	<key>保存密码</key>
+	<string>Save password</string>
+	<key>保存放大后的图片</key>
+	<string>Save upscaled image</string>
+	<key>保存白名单</key>
+	<string>Save Whitelist</string>
+	<key>保护前台应用</key>
+	<string>Protect the frontmost app</string>
+	<key>保持「{0}」</key>
+	<string>Keep “{0}” awake</string>
+	<key>保持屏幕常亮</key>
+	<string>Keep display awake</string>
+	<key>保持时间到，自动释放全部保持</key>
+	<string>Keep-awake time is up; releasing all keep-awakes</string>
+	<key>保持清醒</key>
+	<string>Keep Awake</string>
+	<key>保持清醒。kind 逗号分隔（idle-system / display / system / lid / all），minutes 为可选时长</key>
+	<string>Keep Awake. kind is comma-separated (idle-system / display / system / lid / all); minutes is optional</string>
+	<key>保持清醒中</key>
+	<string>Keeping awake</string>
+	<key>保活 ai 模型 接口 心跳</key>
+	<string>keep alive ai model api heartbeat</string>
+	<key>保活任务</key>
+	<string>Keep-Alive Tasks</string>
+	<key>信息</key>
+	<string>Messages</string>
+	<key>修复「.app 损坏」</key>
+	<string>Fix "damaged .app"</string>
+	<key>修改为</key>
+	<string>Change to</string>
+	<key>修改会立即写入系统。每项修改都需要 {0} 确认。</key>
+	<string>Changes are written to the system immediately. Every change requires {0} confirmation.</string>
+	<key>修改失败：{0}</key>
+	<string>Change failed: {0}</string>
+	<key>修改电源设置需要先启用完全控制</key>
+	<string>Changing power settings requires Full Control to be enabled first</string>
+	<key>修改这个文件会破坏代码签名</key>
+	<string>Editing this file breaks its code signature</string>
+	<key>倍数</key>
+	<string>Scale</string>
+	<key>倒计时睡眠</key>
+	<string>Sleep Timer</string>
+	<key>倒计时进行中</key>
+	<string>Countdown running</string>
+	<key>候选清单是空的，稍后重进这一页再试。</key>
+	<string>The candidate list is empty; come back to this page and try again.</string>
+	<key>值</key>
+	<string>Value</string>
+	<key>值「{0}」不是合法的{1}</key>
+	<string>The value "{0}" is not a valid {1}</string>
+	<key>偏好写入代理（cfprefsd）</key>
+	<string>cfprefsd</string>
+	<key>偏高</key>
+	<string>High</string>
+	<key>偏高 · {0}</key>
+	<string>High · {0}</string>
+	<key>停用完全控制？</key>
+	<string>Disable Full Control?</string>
+	<key>停用并卸载</key>
+	<string>Disable and Uninstall</string>
+	<key>健康度 %.0f%%</key>
+	<string>Health %.0f%%</string>
+	<key>允许 Deep Sleep 完全禁止系统睡眠</key>
+	<string>Allow Deep Sleep to fully prevent system sleep</string>
+	<key>允许 Deep Sleep 开启服务器模式</key>
+	<string>Allow Deep Sleep to turn on server mode</string>
+	<key>允许 Deep Sleep 恢复系统睡眠</key>
+	<string>Allow Deep Sleep to restore system sleep</string>
+	<key>允许 Deep Sleep 排定一次唤醒</key>
+	<string>Allow Deep Sleep to schedule a wake</string>
+	<key>允许 {0} 修改 Hosts</key>
+	<string>Allow {0} to modify Hosts</string>
+	<key>允许修改 Hosts</key>
+	<string>Allow Hosts Modification</string>
+	<key>允许正常睡眠</key>
+	<string>Allow normal sleep</string>
+	<key>允许通过网络唤醒这台 Mac</key>
+	<string>Allow this Mac to be woken over the network</string>
+	<key>兜底判定依赖温度读取，读不到温度时无法生效</key>
+	<string>The fallback depends on temperature readings and cannot act when they are unavailable</string>
+	<key>兜底生效中：风扇正被强制拉到最大转速，此时交回会被系统拒绝。</key>
+	<string>Fallback is active: fans are being forced to maximum speed, and the system will refuse a hand-back right now.</string>
+	<key>全不选</key>
+	<string>Deselect All</string>
+	<key>全选</key>
+	<string>Select all</string>
+	<key>全部</key>
+	<string>All</string>
+	<key>全部正常</key>
+	<string>All good</string>
+	<key>全面检查硬件、系统与配置，给出每一项的结论和处理建议。</key>
+	<string>Check hardware, system and configuration thoroughly, with a verdict and suggested fix for each item.</string>
+	<key>六</key>
+	<string>Sat</string>
+	<key>共 {0} 个传感器读数</key>
+	<string>{0} sensor readings</string>
+	<key>共 {0} 个候选文件，其中 {1} 个已存在。按 shell 的加载顺序排列。</key>
+	<string>{0} candidate files, {1} of which already exist. Ordered by the shell's load order.</string>
+	<key>共 {0} 个文件带 quarantine 属性，已选 {1} 个。</key>
+	<string>{0} files carry the quarantine attribute; {1} selected.</string>
+	<key>共 {0} 个用户态进程可调整 nice。</key>
+	<string>{0} user-space processes can have their nice adjusted.</string>
+	<key>共 {0} 个进程</key>
+	<string>{0} processes</string>
+	<key>共 {0} 台，其中 {1} 台有 MAC 可以唤醒，{2} 台没拿到 MAC，已勾选 {3} 台。</key>
+	<string>{0} devices in total, {1} of them have a MAC and can be woken, {2} without a MAC, {3} selected.</string>
+	<key>共 {0} 台，其中 {1} 台有 MAC 可以唤醒，已勾选 {2} 台。</key>
+	<string>{0} devices in total, {1} of them have a MAC and can be woken, {2} selected.</string>
+	<key>共 {0} 条</key>
+	<string>{0} results</string>
+	<key>共 {0} 条 · 与「系统监控」页的阈值互不影响，两边都生效</key>
+	<string>{0} total · Independent of the thresholds on the System Monitor page; both take effect</string>
+	<key>共 {0} 条，启用 {1} 条</key>
+	<string>{0} total, {1} enabled</string>
+	<key>共 {0} 条，启用 {1} 条。</key>
+	<string>{0} total, {1} enabled.</string>
+	<key>共 {0} 条，已截断，只显示前 {1} 条。</key>
+	<string>{0} results total, truncated; showing only the first {1}.</string>
+	<key>共检查 {0} 项，全部正常，没有发现需要处理的问题。</key>
+	<string>Checked {0} items; all normal, nothing needs attention.</string>
+	<key>共检查 {0} 项，发现 {1} 个需要处理的问题（{2}），</key>
+	<string>Checked {0} items; found {1} issues ({2}),</string>
+	<key>关</key>
+	<string>Off</string>
+	<key>关于窗口里显示的版权声明。</key>
+	<string>Copyright notice shown in the About window.</string>
+	<key>关掉「检测后台应用」之后只看当前正在用的那个应用。</key>
+	<string>With “Check background apps” off, only the app you’re currently using is checked.</string>
+	<key>关掉之后不会开始新一轮，已经改过的 nice 值保持现状。</key>
+	<string>Turning it off stops new rounds; nice values already changed stay as they are.</string>
+	<key>关掉之后只有你在下面点「立即检查」才会去看有没有新版本。</key>
+	<string>When off, it only looks for a new version when you click Check Now below.</string>
+	<key>关掉之后快捷键不再响应，名单与设置保留。</key>
+	<string>Turning it off makes the shortcut stop responding; the list and settings are kept.</string>
+	<key>关掉服务器模式或退出 Deep Sleep 会恢复系统原来的睡眠设置</key>
+	<string>Turning off Server Mode or quitting Deep Sleep restores the system's original sleep settings</string>
+	<key>关闭</key>
+	<string>Close</string>
+	<key>关闭 Deep Sleep 的风扇控制，所有风扇交回系统自动控制。</key>
+	<string>Turn off Deep Sleep's fan control and hand all fans back to automatic system control.</string>
+	<key>关闭后下面所有阈值都不生效。</key>
+	<string>When off, none of the thresholds below apply.</string>
+	<key>关闭后提权操作将直接执行，不再弹出确认。</key>
+	<string>When off, privileged operations run immediately with no confirmation prompt.</string>
+	<key>关闭时所有风扇立即交回系统自动控制。</key>
+	<string>Turning this off returns all fans to automatic system control immediately.</string>
+	<key>关闭时风扇完全由系统管理。</key>
+	<string>When off, fans are fully managed by the system.</string>
+	<key>其中 {0} 个是输入法 / 特殊键盘。输入法异常（打不出字、候选框不弹）时先在这里看有没有被禁用的输入源。</key>
+	<string>{0} of them are input methods or special keyboards. When an input method misbehaves (nothing types, the candidate window won’t appear), check here first for disabled input sources.</string>
+	<key>其中 {0} 个装在当前用户目录（~/Library/Fonts）。字体缺失会让排版错乱、PDF 变成方块 —— 打开别人的文件前先确认字体齐不齐。</key>
+	<string>{0} of them are installed in the current user’s folder (~/Library/Fonts). Missing fonts break layout and turn PDFs into boxes — check that fonts are complete before opening someone else’s file.</string>
+	<key>其它</key>
+	<string>Other</string>
+	<key>内存</key>
+	<string>Memory</string>
+	<key>内存 RSS</key>
+	<string>Memory RSS</string>
+	<key>内存使用率</key>
+	<string>Memory usage</string>
+	<key>内存占用 Top 10</key>
+	<string>Top 10 by memory</string>
+	<key>内存占用偏高。检查「进程与负载」里内存占用前几名的应用是不是还需要常驻，关掉不用的可以立刻腾出内存。</key>
+	<string>Memory use is high. Check whether the top memory apps in Processes &amp; Load really need to stay resident; quitting unused ones frees memory right away.</string>
+	<key>内存占用只涨不落的进程自动降权</key>
+	<string>Auto-deprioritize processes whose memory only grows</string>
+	<key>内存占用在持续上涨</key>
+	<string>Memory use keeps climbing</string>
+	<key>内存占用（%）</key>
+	<string>Memory usage (%)</string>
+	<key>内存吃紧时降低最占内存的进程</key>
+	<string>Deprioritize the top memory process when memory is tight</string>
+	<key>内存和磁盘</key>
+	<string>Memory and disk</string>
+	<key>内存容量</key>
+	<string>Memory size</string>
+	<key>内存已经用满，系统会频繁压缩内存甚至开始大量使用交换空间，表现为卡顿。关掉占用最大的应用（见「进程与负载」），或直接重启。</key>
+	<string>Memory is full, so the system compresses memory constantly and may start swapping heavily, which shows up as stutter. Quit the biggest apps (see Processes &amp; Load) or just restart.</string>
+	<key>内存明细</key>
+	<string>Memory breakdown</string>
+	<key>内存构成</key>
+	<string>Memory layout</string>
+	<key>内存超限</key>
+	<string>Memory over limit</string>
+	<key>内存（已用）</key>
+	<string>Memory (used)</string>
+	<key>内容</key>
+	<string>Contents</string>
+	<key>内容必须是合法 UTF-8</key>
+	<string>Content must be valid UTF-8</string>
+	<key>内容编码错误：{0}</key>
+	<string>Content encoding error: {0}</string>
+	<key>内核与系统配置</key>
+	<string>Kernel &amp; System Configuration</string>
+	<key>内核任务（kernel_task）</key>
+	<string>kernel_task</string>
+	<key>内核或 launchd（pid {0}）</key>
+	<string>Kernel or launchd (pid {0})</string>
+	<key>内核版本</key>
+	<string>Kernel version</string>
+	<key>内核空闲计时</key>
+	<string>Kernel idle timer</string>
+	<key>内核资源上限</key>
+	<string>Kernel resource limits</string>
+	<key>内置安全规则</key>
+	<string>Built-in Safety Rules</string>
+	<key>再确认时两边已经一致</key>
+	<string>Both sides already matched on recheck</string>
+	<key>写入 hosts 失败：{0}</key>
+	<string>Failed to write hosts: {0}</string>
+	<key>写入 ~/Library/LaunchAgents/com.skyc8266.deepsleep.plist；</key>
+	<string>Writes ~/Library/LaunchAgents/com.skyc8266.deepsleep.plist;</string>
+	<key>写入后校验不一致，已还原原文件：{0}</key>
+	<string>Verification mismatch after write; original file restored: {0}</string>
+	<key>写入后校验不一致：{0}</key>
+	<string>Verification mismatch after write: {0}</string>
+	<key>写入失败：{0}</key>
+	<string>Write failed: {0}</string>
+	<key>写入系统级设置，合上盖子也不会睡眠。</key>
+	<string>Writes a system-wide setting so the Mac won’t sleep even with the lid closed.</string>
+	<key>写入输出文件失败。</key>
+	<string>Failed to write the output file.</string>
+	<key>写入风扇需要特权助手：{0}</key>
+	<string>Writing fan speed requires the privileged helper: {0}</string>
+	<key>写入风扇需要特权助手：尚未启用「完全控制」，写风扇的指令发不出去。</key>
+	<string>Writing fan speed requires the privileged helper: Full Control isn’t enabled, so fan write commands can’t be sent.</string>
+	<key>写入风扇需要特权助手：正在与特权助手握手，稍候再试。</key>
+	<string>Writing fan speed requires the privileged helper: handshaking with the helper, try again shortly.</string>
+	<key>冷却结束前风扇保持最大转速。</key>
+	<string>Fans stay at maximum speed until cooling ends.</string>
+	<key>冻结进程</key>
+	<string>Freeze process</string>
+	<key>列出所有 TCP 监听端口（等价于 lsof -nP -iTCP -sTCP:LISTEN）。</key>
+	<string>List all TCP listening ports (equivalent to lsof -nP -iTCP -sTCP:LISTEN).</string>
+	<key>列表包含正在运行的应用与常见安装位置里的应用；受保护的系统应用不在其中。</key>
+	<string>The list includes running apps and apps in common install locations; protected system apps are not among them.</string>
+	<key>刚刚更新</key>
+	<string>Updated just now</string>
+	<key>创建 UDP socket 失败：{0}</key>
+	<string>Failed to create UDP socket: {0}</string>
+	<key>创建音频回调失败</key>
+	<string>Failed to create audio callback</string>
+	<key>创建音频捕获失败</key>
+	<string>Failed to create audio capture</string>
+	<key>创建音频聚合设备失败</key>
+	<string>Failed to create audio aggregate device</string>
+	<key>删掉之后想恢复，只能重新填一次 Key。</key>
+	<string>Once deleted, the only way back is to enter the key again.</string>
+	<key>删掉这个时刻</key>
+	<string>Remove this time</string>
+	<key>删除</key>
+	<string>Delete</string>
+	<key>删除 .app 失败</key>
+	<string>Failed to delete .app</string>
+	<key>删除 /Applications/Deep Sleep.app</key>
+	<string>Delete /Applications/Deep Sleep.app</string>
+	<key>删除保活任务？</key>
+	<string>Delete keep-alive task?</string>
+	<key>删除告警规则？</key>
+	<string>Delete alert rule?</string>
+	<key>删除定时命令？</key>
+	<string>Delete scheduled command?</string>
+	<key>删除开机自启 LaunchAgent plist</key>
+	<string>Delete the launch-at-login LaunchAgent plist</string>
+	<key>删除监听目标？</key>
+	<string>Delete watched target?</string>
+	<key>删除自启 plist 失败</key>
+	<string>Failed to delete launch plist</string>
+	<key>删除规则？</key>
+	<string>Delete rule?</string>
+	<key>删除这个监听目标</key>
+	<string>Delete this watched target</string>
+	<key>删除这个键？</key>
+	<string>Delete this key?</string>
+	<key>删除这个顶层键</key>
+	<string>Delete this top-level key</string>
+	<key>删除这条定时命令</key>
+	<string>Delete this scheduled command</string>
+	<key>删除这条规则</key>
+	<string>Delete this rule</string>
+	<key>删除这条规则？</key>
+	<string>Delete this rule?</string>
+	<key>判定未响应</key>
+	<string>marked unresponsive</string>
+	<key>别名、提示符写这里</key>
+	<string>Aliases and the prompt go here</string>
+	<key>到下面的进程排行看看谁在占 CPU。如果是长期跑的任务，可以用「智能进程调度」把它降一档。</key>
+	<string>Check the process ranking below to see what's using CPU. If it's a long-running task, drop it one step with Smart Process Scheduling.</string>
+	<key>到点会直接重启 Mac，届时请先保存工作。</key>
+	<string>The Mac restarts right on time, so save your work first.</string>
+	<key>到点后最多 15 秒内发出。时刻按本机时区算。</key>
+	<string>Sent within 15 seconds of the set time. Times use this Mac's time zone.</string>
+	<key>到点把 Mac 从睡眠中唤醒。需要完全控制权限。</key>
+	<string>Wakes the Mac from sleep at the set time. Requires Full Control.</string>
+	<key>到点自动进入睡眠。</key>
+	<string>Puts the Mac to sleep at the set time.</string>
+	<key>刷新</key>
+	<string>Refresh</string>
+	<key>刷新列表</key>
+	<string>Refresh list</string>
+	<key>刷新模型列表</key>
+	<string>Refresh model list</string>
+	<key>刷新进程列表</key>
+	<string>Refresh process list</string>
+	<key>剩余 %.1f%%（%@ 可用 / %@）</key>
+	<string>%.1f%% free (%@ available / %@)</string>
+	<key>剩余 %02d:%02d</key>
+	<string>%02d:%02d remaining</string>
+	<key>剩余 {0}</key>
+	<string>{0} free</string>
+	<key>加一个时刻</key>
+	<string>Add a time</string>
+	<key>动作</key>
+	<string>Action</string>
+	<key>动作（条件成立时要保持的状态）</key>
+	<string>Action (the state to hold while conditions are met)</string>
+	<key>助手不支持风扇命令（旧版本），风扇控制静默降级</key>
+	<string>The helper doesn’t support fan commands (old version), so fan control silently degraded</string>
+	<key>助手代码没变就不会重装。这种更新不需要再输密码。</key>
+	<string>If the helper code hasn’t changed it isn’t reinstalled. These updates need no password.</string>
+	<key>助手协议</key>
+	<string>Helper protocol</string>
+	<key>助手协议 v{0} 与应用协议 v{1} 不一致，请重新安装</key>
+	<string>Helper protocol v{0} doesn't match app protocol v{1}; reinstall</string>
+	<key>助手安装后未能就绪，请查看 /var/log/com.skyc8266.deepsleep.helper.log</key>
+	<string>Helper didn't become ready after install; check /var/log/com.skyc8266.deepsleep.helper.log</string>
+	<key>助手已写入但未能就绪：{0}</key>
+	<string>Helper was written but didn't become ready: {0}</string>
+	<key>助手已更新</key>
+	<string>Helper updated</string>
+	<key>助手已替换为内置的那一份</key>
+	<string>The helper was replaced with the bundled copy</string>
+	<key>助手拒绝：{0}</key>
+	<string>Helper refused: {0}</string>
+	<key>助手文件已就位但进程未响应：{0}</key>
+	<string>Helper files are in place but the process isn't responding: {0}</string>
+	<key>助手更新后未能确认新摘要，本次不再重试（下次启动会再检查）</key>
+	<string>Couldn’t confirm the new digest after the helper update; not retrying this time (it checks again at next launch)</string>
+	<key>助手未回报 content 字段</key>
+	<string>The helper didn’t report a content field</string>
+	<key>助手未回报新 nice 值</key>
+	<string>The helper didn’t report a new nice value</string>
+	<key>助手未就绪</key>
+	<string>Helper not ready</string>
+	<key>助手未就绪时读不到</key>
+	<string>Unreadable while the helper is not ready</string>
+	<key>助手未就绪（{0}）：可以查看，改 nice 需要先在「完全控制」页启用。</key>
+	<string>Helper not ready ({0}): you can view, but changing nice requires enabling it on the Full Control page first.</string>
+	<key>助手未就绪，无法改优先级</key>
+	<string>Helper not ready, cannot change priorities</string>
+	<key>助手未就绪：{0}</key>
+	<string>Helper not ready: {0}</string>
+	<key>助手未就绪：当前只能看，改 nice 需要先启用「完全控制」。</key>
+	<string>Helper not ready: you can only view for now; changing nice requires enabling Full Control first.</string>
+	<key>助手未就绪：需要先在「完全控制」页启用（首次启用需要管理员授权）。</key>
+	<string>Helper not ready: enable it on the Full Control page first (the first enable needs admin authorization).</string>
+	<key>助手没有响应</key>
+	<string>Helper isn’t responding</string>
+	<key>助手没有回应，更新没有开始。</key>
+	<string>The helper didn’t respond, so the update never started.</string>
+	<key>助手版本不支持该能力。</key>
+	<string>This helper version doesn’t support that capability.</string>
+	<key>助手版本不支持风扇控制，需要更新助手</key>
+	<string>This helper version doesn’t support fan control; update the helper</string>
+	<key>助手版本与内置的不同</key>
+	<string>Helper version differs from the bundled one</string>
+	<key>助手状态</key>
+	<string>Helper status</string>
+	<key>助手装上了但没回应，卡在 launchd 那一层，</key>
+	<string>The helper installed but stays silent, stuck at the launchd layer,</string>
+	<key>助手返回异常：{0}</key>
+	<string>Helper returned an error: {0}</string>
+	<key>助手连接被关闭</key>
+	<string>Helper connection closed</string>
+	<key>勾完后重新点「开启」。不想授权可改用「内核空闲计时」模式。</key>
+	<string>then click Turn On again. If you'd rather not grant it, use Kernel Idle Timer mode instead.</string>
+	<key>勾选若干行可以只移除选中的那几条。</key>
+	<string>Check individual rows to remove only those entries.</string>
+	<key>勾选要清除的文件，或点「清除全部」。</key>
+	<string>Check the files to clear, or click Clear all.</string>
+	<key>包内另有 {0} 个</key>
+	<string>{0} more inside the bundle</string>
+	<key>包含子目录</key>
+	<string>Include subdirectories</string>
+	<key>包含隐藏文件</key>
+	<string>Include hidden files</string>
+	<key>包括 Pre-release 版本（仓库当前发布习惯是标 Pre-release）。</key>
+	<string>Includes Pre-release versions (this repo marks releases as Pre-release by habit).</string>
+	<key>匹配值</key>
+	<string>Match value</string>
+	<key>匹配方式</key>
+	<string>Match by</string>
+	<key>区间 {0}–{1} RPM</key>
+	<string>Range {0}–{1} RPM</string>
+	<key>协议 v{0}</key>
+	<string>Protocol v{0}</string>
+	<key>单个进程 RAM 超标立刻提示；</key>
+	<string>Alert immediately when a single process exceeds the RAM threshold;</string>
+	<key>单核 CPU 占用</key>
+	<string>Per-core CPU usage</string>
+	<key>单进程 RAM 上限（任一进程达到即立刻告警）</key>
+	<string>Per-process RAM cap (alert immediately when any process reaches it)</string>
+	<key>单进程内存</key>
+	<string>Per-process memory</string>
+	<key>单进程占用过高</key>
+	<string>Single process using too much</string>
+	<key>单进程过高：%@ (%.2f GB)</key>
+	<string>Single process too high: %@ (%.2f GB)</string>
+	<key>占用率</key>
+	<string>Usage</string>
+	<key>卡死 无响应 假死 应用</key>
+	<string>hung unresponsive frozen app</string>
+	<key>卡死的应用会从菜单栏下方弹出提示，可以忽略、强制退出或重启。</key>
+	<string>Hung apps raise a banner below the menu bar; you can ignore them, force quit, or relaunch.</string>
+	<key>危急</key>
+	<string>Critical</string>
+	<key>危险开关：开启后系统不再睡眠，合上盖子也不睡，电量会一直掉。</key>
+	<string>Dangerous switch: once on, the system never sleeps, even with the lid closed, and the battery keeps draining.</string>
+	<key>即使某个循环把日志刷爆，占用也有上限。</key>
+	<string>so even a runaway loop spamming the log stays within a fixed limit.</string>
+	<key>卸载</key>
+	<string>Uninstall</string>
+	<key>卸载 Deep Sleep</key>
+	<string>Uninstall Deep Sleep</string>
+	<key>卸载 清理 移除</key>
+	<string>uninstall clean up remove</string>
+	<key>卸载助手失败</key>
+	<string>Failed to uninstall helper</string>
+	<key>卸载完成后自动退出</key>
+	<string>Quit automatically when done</string>
+	<key>卸载特权助手（Helper）</key>
+	<string>Uninstall the privileged helper</string>
+	<key>压缩</key>
+	<string>Compressed</string>
+	<key>压缩内存升高说明物理内存已经开始紧张。关掉几个不用的应用，或者检查有没有应用在持续变大。</key>
+	<string>Rising compressed memory means physical memory is getting tight. Quit a few unused apps, or check whether an app keeps growing.</string>
+	<key>压缩包版本（{0}）与 Release 声称的（{1}）不一致</key>
+	<string>Archive version ({0}) doesn't match what the Release claims ({1})</string>
+	<key>压缩包里没有找到 .app</key>
+	<string>No .app found in the archive</string>
+	<key>压缩包里的应用不是 Deep Sleep</key>
+	<string>The app in the archive isn't Deep Sleep</string>
+	<key>原图</key>
+	<string>Original</string>
+	<key>原文备份在 `/etc/hosts.deepsleep.bak`，下次写入会覆盖。</key>
+	<string>The original is backed up at `/etc/hosts.deepsleep.bak`; the next save overwrites it.</string>
+	<key>原有的断言与设置会自动重建。</key>
+	<string>existing assertions and settings are rebuilt automatically.</string>
+	<key>去系统设置</key>
+	<string>Open System Settings</string>
+	<key>双三次</key>
+	<string>Bicubic</string>
+	<key>双三次插值，比 Lanczos 平滑，倍数任意。</key>
+	<string>Bicubic interpolation, smoother than Lanczos, any scale factor.</string>
+	<key>发件人</key>
+	<string>From</string>
+	<key>发更新命令也不会有结果。到「完全控制」页停用再启用一次试试。</key>
+	<string>so update commands go nowhere. Try disabling and re-enabling it on the Full Control page.</string>
+	<key>发现 {0} 个需要注意的问题（{1}）</key>
+	<string>Found {0} issues ({1})</string>
+	<key>发现新版本 {0}</key>
+	<string>New version {0} found</string>
+	<key>发行版本号（用户看到的 1.2.3）。</key>
+	<string>Release version (the 1.2.3 users see).</string>
+	<key>发起请求的进程自己</key>
+	<string>The requesting process itself</string>
+	<key>发送</key>
+	<string>Send</string>
+	<key>发送失败：{0}</key>
+	<string>Send failed: {0}</string>
+	<key>发送时刻</key>
+	<string>Send times</string>
+	<key>发送测试邮件</key>
+	<string>Send Test Email</string>
+	<key>发送魔术包</key>
+	<string>Send magic packet</string>
+	<key>发送魔术包给选中的 {0} 台</key>
+	<string>Send magic packets to {0} selected</string>
+	<key>取消</key>
+	<string>Cancel</string>
+	<key>取消中</key>
+	<string>Canceling</string>
+	<key>取消倒计时</key>
+	<string>Cancel timer</string>
+	<key>取消全选</key>
+	<string>Deselect all</string>
+	<key>取消唤醒需要先启用完全控制</key>
+	<string>Canceling a wake requires Full Control to be enabled first</string>
+	<key>取消已排定的唤醒</key>
+	<string>Cancel the scheduled wake</string>
+	<key>取消置顶</key>
+	<string>Unpin</string>
+	<key>取消置顶「{0}」</key>
+	<string>Unpin "{0}"</string>
+	<key>取消这一条（只取消 Deep Sleep 自己排的那一条）</key>
+	<string>Cancel this one (only the entry Deep Sleep itself scheduled)</string>
+	<key>取消静音</key>
+	<string>Unmute</string>
+	<key>受保护的系统应用「{0}」（{1}）</key>
+	<string>Protected system app “{0}” ({1})</string>
+	<key>受保护的系统路径「{0}」</key>
+	<string>Protected system path “{0}”</string>
+	<key>受保护的系统进程「{0}」</key>
+	<string>Protected system process “{0}”</string>
+	<key>受保护的系统进程会被跳过，不会因为按错键而失去界面或会话。</key>
+	<string>Protected system processes are skipped, so a wrong keypress will not cost you your interface or session.</string>
+	<key>受保护目录访问概览</key>
+	<string>Protected folder access overview</string>
+	<key>另外：pid 1（launchd）、内核任务、以及 Deep Sleep 自己一律拒绝。</key>
+	<string>In addition, pid 1 (launchd), kernel tasks and Deep Sleep itself are always refused.</string>
+	<key>另有 {0} 个</key>
+	<string>{0} more</string>
+	<key>只做这一次，之后更新不会再问。在这之前这些任务不会发请求，也不会再弹授权框。</key>
+	<string>Just this once; later updates won't ask again. Until then these tasks won't send requests or show the prompt again.</string>
+	<key>只决定面板上的颜色，不参与告警。改动立刻保存。</key>
+	<string>Only affects the colors on the panel, not alerts. Changes save immediately.</string>
+	<key>只列出当前正在运行的应用。规则保存后按 bundle id 匹配，与应用启动顺序无关。</key>
+	<string>Only running apps are listed. After saving, rules match by bundle id regardless of app launch order.</string>
+	<key>只列用户可见的卷与根卷，系统内部卷不展开。</key>
+	<string>Only user-visible volumes and the root volume are listed; internal system volumes are not expanded.</string>
+	<key>只升级版本号严格更高且不是 Pre-release 的 Release。</key>
+	<string>Only upgrades to Releases with a strictly higher version that aren’t marked Pre-release.</string>
+	<key>只在选中的日子发送。</key>
+	<string>Sends only on the selected days.</string>
+	<key>只想临时保持清醒，用总览页的「阻止睡眠的请求」，退出应用即自动恢复。</key>
+	<string>To keep awake only temporarily, use Sleep-blocking requests on the Overview page; quitting the app restores the original settings.</string>
+	<key>只授权了一次</key>
+	<string>Allowed once</string>
+	<key>只装正式版（跳过预发布）</key>
+	<string>Stable releases only (skip pre-releases)</string>
+	<key>只让出 CPU</key>
+	<string>Yield only</string>
+	<key>只读检查硬件、系统、能耗与配置，不会改动任何设置。</key>
+	<string>Read-only checks of hardware, system, power, and configuration; no settings are changed.</string>
+	<key>只跑一次的初始化</key>
+	<string>One-time initialization</string>
+	<key>只需一次管理员授权。</key>
+	<string>one admin authorization is all it takes.</string>
+	<key>可以直接对 Siri 说。</key>
+	<string>You can talk to Siri directly.</string>
+	<key>可尝试在「完全控制」页停用再启用一次。</key>
+	<string>Try disabling and re-enabling it on the Full Control page.</string>
+	<key>可执行文件名（相对 Contents/MacOS/）。改错会导致应用起不来。</key>
+	<string>Executable file name (relative to Contents/MacOS/). Getting it wrong keeps the app from launching.</string>
+	<key>可执行文件路径</key>
+	<string>Executable path</string>
+	<key>可更新</key>
+	<string>Update available</string>
+	<key>可用</key>
+	<string>Available</string>
+	<key>可移除</key>
+	<string>Removable</string>
+	<key>可能争夺电源控制的程序</key>
+	<string>Apps That May Compete for Power Control</string>
+	<key>可能是这台机器不提供 IOHID 温度通道，或特权助手尚未就绪。</key>
+	<string>This machine may not provide IOHID temperature channels, or the privileged helper is not ready.</string>
+	<key>可能是这台机器没有可读风扇，或特权助手尚未就绪。</key>
+	<string>This machine may have no readable fans, or the privileged helper isn’t ready.</string>
+	<key>可选进程</key>
+	<string>Available processes</string>
+	<key>可选进程（第 {0} / {1} 页）</key>
+	<string>Available processes (page {0} of {1})</string>
+	<key>合上盖子也不会睡眠。</key>
+	<string>Won’t sleep even with the lid closed.</string>
+	<key>合法范围 [{0}, {1}]。</key>
+	<string>Valid range [{0}, {1}].</string>
+	<key>合盖状态下通常不会被定时唤醒。</key>
+	<string>A scheduled wake usually will not fire while the lid is closed.</string>
+	<key>同一个应用装在多个位置时，系统只会认其中一个，另一个会变成「打不开」或者打开的是旧版本。删掉多余的副本，只留一份。</key>
+	<string>When the same app is installed in several places, the system only recognizes one; the other either won’t open or opens an old version. Delete the extra copies and keep a single one.</string>
+	<key>同名通道显示最高值。</key>
+	<string>Channels with the same name show the highest value.</string>
+	<key>名单 {0} 个应用</key>
+	<string>{0} apps on the list</string>
+	<key>名单为空</key>
+	<string>List is empty</string>
+	<key>名单里的 {0} 个应用都会被移出，之后「立即退出全部」不再结束它们。</key>
+	<string>All {0} apps will be removed from the list, and Quit all now will no longer quit them.</string>
+	<key>名单里的应用永远不会被检测，也不会弹提示。</key>
+	<string>Apps on the list are never checked and never raise a banner.</string>
+	<key>名称</key>
+	<string>Name</string>
+	<key>名称不能为空。</key>
+	<string>Name can’t be empty.</string>
+	<key>后续所有提权操作都只需 {0} 确认，不会再要求输入管理员密码。</key>
+	<string>All further privileged operations only need confirmation in {0} and won’t ask for the admin password again.</string>
+	<key>含 pmset disablesleep</key>
+	<string>Includes pmset disablesleep</string>
+	<key>启动失败</key>
+	<string>Failed to start</string>
+	<key>启动模式</key>
+	<string>Boot mode</string>
+	<key>启用</key>
+	<string>Enable</string>
+	<key>启用全局快捷键</key>
+	<string>Enable global shortcut</string>
+	<key>启用完全控制</key>
+	<string>Enable Full Control</string>
+	<key>启用时系统会弹一次授权框。</key>
+	<string>The system shows one authorization prompt when you enable it.</string>
+	<key>启用检测</key>
+	<string>Enable detection</string>
+	<key>启用系统监控</key>
+	<string>Enable System Monitor</string>
+	<key>启用自动调度</key>
+	<string>Enable automatic scheduling</string>
+	<key>启用逐应用音量控制</key>
+	<string>Enable Per-App Volume Control</string>
+	<key>启用逐应用音量控制（实验性）</key>
+	<string>Enable per-app volume control (experimental)</string>
+	<key>启用邮件告警</key>
+	<string>Enable email alerts</string>
+	<key>启用风扇控制</key>
+	<string>Enable Fan Control</string>
+	<key>告警 规则 阈值 提醒</key>
+	<string>alert rules threshold notify</string>
+	<key>告警时只发通知与邮件，不会冻结进程。</key>
+	<string>Alerts only send notifications and email; no processes are frozen.</string>
+	<key>告警规则</key>
+	<string>Alert Rules</string>
+	<key>周</key>
+	<string>Week</string>
+	<key>周一</key>
+	<string>Mon</string>
+	<key>周一至周五</key>
+	<string>Mon–Fri</string>
+	<key>周三</key>
+	<string>Wed</string>
+	<key>周二</key>
+	<string>Tue</string>
+	<key>周五</key>
+	<string>Fri</string>
+	<key>周六</key>
+	<string>Sat</string>
+	<key>周四</key>
+	<string>Thu</string>
+	<key>周日</key>
+	<string>Sun</string>
+	<key>周重启已停用</key>
+	<string>Weekly restart is off</string>
+	<key>命令以当前用户身份运行，不走特权助手。退出 Deep Sleep 后定时任务失效。</key>
+	<string>Commands run as the current user, not through the privileged helper. Scheduled tasks stop working after Deep Sleep quits.</string>
+	<key>命令以当前用户身份运行，没有沙箱。写错 `rm -rf /` 真的会删。请先在终端试跑。</key>
+	<string>Commands run as the current user with no sandbox. A mistaken `rm -rf /` really does delete. Test it in Terminal first.</string>
+	<key>命令（以当前用户身份跑）</key>
+	<string>Command (runs as the current user)</string>
+	<key>和 .bash_login、.profile 三选一，只读第一个存在的</key>
+	<string>One of three with .bash_login and .profile; only the first that exists is read</string>
+	<key>响应不是 JSON 对象</key>
+	<string>Response isn't a JSON object</string>
+	<key>唤醒时间</key>
+	<string>Wake time</string>
+	<key>四</key>
+	<string>Thu</string>
+	<key>四字符签名，遗留字段，现代应用基本不用。</key>
+	<string>Four-character signature, a legacy field modern apps rarely use.</string>
+	<key>固定 {0} RPM</key>
+	<string>Fixed at {0} RPM</string>
+	<key>固定值</key>
+	<string>Fixed value</string>
+	<key>固定转速</key>
+	<string>Fixed speed</string>
+	<key>图像处理失败：{0}</key>
+	<string>Image processing failed: {0}</string>
+	<key>图片 放大 超分 清晰度</key>
+	<string>image enlarge upscale sharpness</string>
+	<key>图片超分</key>
+	<string>Image Upscaling</string>
+	<key>在左边的树里点一个键，这里会说明它是做什么的、当前值是什么。</key>
+	<string>Click a key in the tree on the left to see what it does and its current value.</string>
+	<key>在菜单栏中管理</key>
+	<string>Manage in Menu Bar</string>
+	<key>在菜单栏中管理音频</key>
+	<string>Manage Audio in Menu Bar</string>
+	<key>地址无效</key>
+	<string>Invalid URL</string>
+	<key>均值 {0}</key>
+	<string>Average {0}</string>
+	<key>声明是否使用非豁免加密。设为 false 可以免去出口合规问卷。</key>
+	<string>Declares whether non-exempt encryption is used. Setting it to false skips the export compliance questionnaire.</string>
+	<key>处理</key>
+	<string>Address</string>
+	<key>处理中</key>
+	<string>Processing</string>
+	<key>处理中，放大在本机算。神经网络超分可能要等模型下载。</key>
+	<string>Processing; upscaling runs on this Mac. Neural upscaling may wait on a model download.</string>
+	<key>处理参数创建失败。</key>
+	<string>Failed to create processing parameters.</string>
+	<key>备份目标挂载失败（备份盘可能没插上或已损坏）</key>
+	<string>Failed to mount the backup destination (the backup drive may be unplugged or failing)</string>
+	<key>备注（可选）</key>
+	<string>Note (optional)</string>
+	<key>复制报告全文</key>
+	<string>Copy Full Report</string>
+	<key>复制路径</key>
+	<string>Copy path</string>
+	<key>外接供电</key>
+	<string>AC power</string>
+	<key>外置硬盘不会因空闲而转入低功耗态，避免传输中断与唤醒延迟。</key>
+	<string>External drives won’t drop into low-power mode when idle, avoiding interrupted transfers and slow wake.</string>
+	<key>外置硬盘不进入低功耗态，避免传输中断。</key>
+	<string>External drives stay out of low-power mode so transfers are not interrupted.</string>
+	<key>外设与输入</key>
+	<string>Peripherals &amp; Input</string>
+	<key>外部改动</key>
+	<string>External changes</string>
+	<key>外部活动</key>
+	<string>External Activity</string>
+	<key>多半是这台 App 读不到本地网络的设备记录。到「系统设置 → 隐私与安全性 → 本地网络」里允许 Deep Sleep，再重新扫描一次。</key>
+	<string>It’s most likely that this app can’t read the local network device table. Allow Deep Sleep under System Settings → Privacy &amp; Security → Local Network, then scan again.</string>
+	<key>大于</key>
+	<string>Above</string>
+	<key>大小未知</key>
+	<string>Size unknown</string>
+	<key>失败</key>
+	<string>Failed</string>
+	<key>失败：{0}</key>
+	<string>Failed: {0}</string>
+	<key>失败：先填 API Key</key>
+	<string>Failed: enter an API key first</string>
+	<key>好</key>
+	<string>OK</string>
+	<key>如 /tmp</key>
+	<string>e.g. /tmp</string>
+	<key>如 5 / -10</key>
+	<string>e.g. 5 / -10</string>
+	<key>如 501</key>
+	<string>e.g. 501</string>
+	<key>如 8080</key>
+	<string>e.g. 8080</string>
+	<key>如 me@example.com</key>
+	<string>e.g. me@example.com</string>
+	<key>如 noreply@qq.com</key>
+	<string>e.g. noreply@qq.com</string>
+	<key>如 smtp.qq.com</key>
+	<string>e.g. smtp.qq.com</string>
+	<key>如 user@qq.com</key>
+	<string>e.g. user@qq.com</string>
+	<key>如果有不急着跑的任务，可以先暂停；否则说明当前负载已经超出这台机器的算力。</key>
+	<string>If any tasks aren't urgent, pause them; otherwise the current load is beyond what this machine can deliver.</string>
+	<key>如：清理下载目录</key>
+	<string>e.g. clean up Downloads</string>
+	<key>字典</key>
+	<string>Dictionary</string>
+	<key>字符串</key>
+	<string>String</string>
+	<key>存储</key>
+	<string>Storage</string>
+	<key>存储与电池</key>
+	<string>Storage &amp; Battery</string>
+	<key>它们会直接改系统电源设置，和 Deep Sleep 互相覆盖。 它们自己不拦睡眠，所以不会出现在下面那张表里。</key>
+	<string>They change system power settings directly and override Deep Sleep. They don’t block sleep themselves, so they don’t appear in the table below.</string>
+	<key>安全 / MDM 客户端</key>
+	<string>Security / MDM clients</string>
+	<key>安全兜底 · {0}°C</key>
+	<string>Safety floor · {0}°C</string>
+	<key>安全启动（Safe Mode）</key>
+	<string>Safe Mode</string>
+	<key>安全虚拟内存</key>
+	<string>Secure virtual memory</string>
+	<key>安全虚拟内存（交换空间加密）没开，睡眠时内存里的内容会以明文落在硬盘上。打开「系统设置 → 隐私与安全性 → 文件保险箱」旁边的安全虚拟内存开关。</key>
+	<string>Secure virtual memory (encrypted swap) is off, so while asleep the contents of memory can land on the drive in plain text. Turn on the Secure Virtual Memory switch next to FileVault in System Settings → Privacy &amp; Security.</string>
+	<key>安全规则</key>
+	<string>Safety Rules</string>
+	<key>安装中</key>
+	<string>Installing</string>
+	<key>安装中…</key>
+	<string>Installing…</string>
+	<key>安装失败</key>
+	<string>Installation failed</string>
+	<key>安装失败：{0}</key>
+	<string>Installation failed: {0}</string>
+	<key>安装没有完成，也没有留下结果</key>
+	<string>Install didn't finish and left no result</string>
+	<key>安装键盘事件处理器失败（OSStatus {0}）</key>
+	<string>Failed to install the keyboard event handler (OSStatus {0})</string>
+	<key>完全控制</key>
+	<string>Full Control</string>
+	<key>完全控制中的助手版本太旧，不支持系统监控相关命令。请在「完全控制」页重新启用以更新助手。</key>
+	<string>The helper in Full Control is too old and doesn’t support System Monitor commands. Re-enable it on the Full Control page to update the helper.</string>
+	<key>完全控制功能尚未启用，安装后无需再次输入管理员密码</key>
+	<string>Full Control isn't enabled yet; after installing you won't need the admin password again</string>
+	<key>完全控制已停用，系统文件已清理</key>
+	<string>Full Control is off; system files cleaned up</string>
+	<key>完全控制已启用，后续操作只需 {0} 确认</key>
+	<string>Full Control is on; later operations only need {0} confirmation</string>
+	<key>完全控制已就绪</key>
+	<string>Full Control is ready</string>
+	<key>完全控制：{0}</key>
+	<string>Full Control: {0}</string>
+	<key>完全禁止系统睡眠</key>
+	<string>Fully Disable System Sleep</string>
+	<key>完全禁止系统睡眠（未能生效）</key>
+	<string>Fully prevent system sleep (didn't take effect)</string>
+	<key>完全禁止（value=1）或恢复（value=0）系统睡眠，需要完全控制</key>
+	<string>Fully prevent (value=1) or restore (value=0) system sleep; requires Full Control</string>
+	<key>完成</key>
+	<string>Done</string>
+	<key>定时</key>
+	<string>Scheduled</string>
+	<key>定时 唤醒 倒计时 睡眠计划 wake</key>
+	<string>schedule wake countdown sleep plan wake</string>
+	<key>定时与唤醒</key>
+	<string>Schedule &amp; Wake</string>
+	<key>定时保持</key>
+	<string>Timed keep-awake</string>
+	<key>定时唤醒</key>
+	<string>Scheduled Wake</string>
+	<key>定时唤醒计划</key>
+	<string>Scheduled wake events</string>
+	<key>定时执行终端命令</key>
+	<string>Run Terminal Commands on Schedule</string>
+	<key>定时的保持已经到期</key>
+	<string>The timed keep-awake has expired</string>
+	<key>定期自动检查更新</key>
+	<string>Check for updates automatically</string>
+	<key>实验性</key>
+	<string>Experimental</string>
+	<key>实验性：独立调节不同应用的音量（不改系统主音量）。</key>
+	<string>Experimental: adjust the volume of individual apps (without changing the system volume).</string>
+	<key>容器运行时</key>
+	<string>Container runtimes</string>
+	<key>容量 · {0}</key>
+	<string>Capacity · {0}</string>
+	<key>密码</key>
+	<string>Password</string>
+	<key>密码已写入 Keychain</key>
+	<string>Password saved to Keychain</string>
+	<key>将把风扇交回系统自动控制</key>
+	<string>This hands the fans back to automatic system control</string>
+	<key>将新建</key>
+	<string>Will be created</string>
+	<key>将移除特权助手与对应的 launchd 任务，/Library 下的相关文件会被清理，系统回到安装前状态。</key>
+	<string>The privileged helper and its launchd job will be removed, related files under /Library will be cleaned up, and the system returns to its pre-install state.</string>
+	<key>小于</key>
+	<string>Below</string>
+	<key>小数</key>
+	<string>Real</string>
+	<key>小数，例如 1.5</key>
+	<string>Real number, e.g. 1.5</string>
+	<key>尚未启用完全控制</key>
+	<string>Full Control isn’t enabled yet</string>
+	<key>尚未检查</key>
+	<string>Not checked yet</string>
+	<key>尚未检测</key>
+	<string>Not checked yet</string>
+	<key>尚未检测到电源设置被改动</key>
+	<string>No power setting changes detected yet</string>
+	<key>尚未读取</key>
+	<string>Not loaded yet</string>
+	<key>尚未采样</key>
+	<string>Not sampled yet</string>
+	<key>展开 {0} 项正常检查</key>
+	<string>Show {0} passing checks</string>
+	<key>属性列表</key>
+	<string>Property list</string>
+	<key>峰值 %.1f°C</key>
+	<string>Peak %.1f°C</string>
+	<key>峰值 {0}</key>
+	<string>Peak {0}</string>
+	<key>崩溃与内核转储报告</key>
+	<string>Crash &amp; kernel dump reports</string>
+	<key>工作日</key>
+	<string>Weekdays</string>
+	<key>工作时间保持在线</key>
+	<string>Stay online during work hours</string>
+	<key>工具</key>
+	<string>Tools</string>
+	<key>工具 全部 实用</key>
+	<string>tools all utilities</string>
+	<key>工具箱</key>
+	<string>Toolbox</string>
+	<key>已从备份恢复 {0}。新开终端窗口或执行 source ~/{1} 后生效。</key>
+	<string>Restored {0} from backup. Open a new terminal window or run source ~/{1} for it to take effect.</string>
+	<key>已从备份恢复：{0}</key>
+	<string>Restored from backup: {0}</string>
+	<key>已保存 {0}。新开终端窗口或执行 source ~/{1} 后生效。</key>
+	<string>Saved {0}. Open a new terminal window or run source ~/{1} for it to take effect.</string>
+	<key>已停止</key>
+	<string>Stopped</string>
+	<key>已停用</key>
+	<string>Disabled</string>
+	<key>已关闭</key>
+	<string>Off</string>
+	<key>已关闭（时间由本机时钟维护）</key>
+	<string>Off (time kept by the local clock)</string>
+	<key>已关闭：系统按正常的电源设置睡眠。</key>
+	<string>Off: the system sleeps according to the normal power settings.</string>
+	<key>已写入 /etc/hosts</key>
+	<string>Written to /etc/hosts</string>
+	<key>已创建 {0}。新开终端窗口或执行 source ~/{1} 后生效。</key>
+	<string>Created {0}. Open a new terminal window or run source ~/{1} for it to take effect.</string>
+	<key>已占用 {0} 个</key>
+	<string>{0} in use</string>
+	<key>已卡 {0}</key>
+	<string>Hung for {0}</string>
+	<key>已发送</key>
+	<string>Sent</string>
+	<key>已发送 SIGKILL 但进程仍未退出</key>
+	<string>SIGKILL sent but the process still hasn't exited</string>
+	<key>已发送测试邮件，请到 {0} 收件箱查收</key>
+	<string>Test email sent; check the inbox at {0}</string>
+	<key>已取消排定的唤醒</key>
+	<string>Scheduled wake canceled</string>
+	<key>已取消睡眠倒计时</key>
+	<string>Sleep countdown canceled</string>
+	<key>已取消管理员授权，没有改动任何文件</key>
+	<string>Admin authorization canceled; no files were changed</string>
+	<key>已取消该唤醒排定</key>
+	<string>Wake schedule canceled</string>
+	<key>已取消：未通过身份确认</key>
+	<string>Canceled: authentication failed</string>
+	<key>已同意风扇控制免责声明</key>
+	<string>Fan control disclaimer accepted</string>
+	<key>已启用</key>
+	<string>Enabled</string>
+	<key>已启用「保留退出态」，跳过释放 assertion 与禁用 disablesleep（应用退出后 Deep Sleep 无法再纠正外部改动）</key>
+	<string>Preserve Exit State is on; skipping assertion release and the disablesleep reset (after the app quits, Deep Sleep can no longer correct external changes)</string>
+	<key>已启用，但配置不完整。下方填完后才能发送。</key>
+	<string>Enabled, but the configuration is incomplete. Email is sent once you fill in the fields below.</string>
+	<key>已启用，告警将发到 {0}</key>
+	<string>Enabled; alerts go to {0}</string>
+	<key>已启用，每 {0} 秒采样一次；</key>
+	<string>Enabled, sampling every {0} seconds;</string>
+	<key>已启用，等待第一次采样。</key>
+	<string>Enabled, waiting for the first sample.</string>
+	<key>已启用：每周{0} {1} 自动重启 Mac。</key>
+	<string>Enabled: restarts the Mac automatically every {0} at {1}.</string>
+	<key>已复制</key>
+	<string>Copied</string>
+	<key>已存在</key>
+	<string>Exists</string>
+	<key>已安装</key>
+	<string>Installed</string>
+	<key>已安装但未运行</key>
+	<string>Installed but not running</string>
+	<key>已安装但没有响应（可能正在重启；也可能是 launchd 层面的问题，可稍等几秒再点一次）</key>
+	<string>Installed but not responding (it may be restarting, or there’s a launchd-level problem; wait a few seconds and click again)</string>
+	<key>已安装字体</key>
+	<string>Installed fonts</string>
+	<key>已安装应用</key>
+	<string>Installed apps</string>
+	<key>已安装的助手与内置的那一份内容一致</key>
+	<string>The installed helper matches the bundled copy</string>
+	<key>已安装的助手摘要 {0}，</key>
+	<string>Installed helper digest {0},</string>
+	<key>已安装软件</key>
+	<string>Installed Software</string>
+	<key>已安装软件包收据</key>
+	<string>Installed package receipts</string>
+	<key>已完全禁止睡眠</key>
+	<string>Sleep fully disabled</string>
+	<key>已完全禁止系统睡眠</key>
+	<string>System sleep fully prevented</string>
+	<key>已完全禁止系统睡眠（合盖也不休眠）</key>
+	<string>System sleep fully prevented (no sleep on lid close either)</string>
+	<key>已完成</key>
+	<string>Completed</string>
+	<key>已将 pid {0} 的 nice 设为 {1}</key>
+	<string>Set nice of pid {0} to {1}</string>
+	<key>已就绪</key>
+	<string>Ready</string>
+	<key>已开启</key>
+	<string>On</string>
+	<key>已开启（与网络时间同步）</key>
+	<string>On (synced with network time)</string>
+	<key>已开机（自上次开机）</key>
+	<string>Uptime (since last boot)</string>
+	<key>已恢复备份</key>
+	<string>Backup restored</string>
+	<key>已恢复系统正常睡眠</key>
+	<string>Normal system sleep restored</string>
+	<key>已打开 Deep Sleep 主界面</key>
+	<string>Opened the Deep Sleep main window</string>
+	<key>已拒绝</key>
+	<string>Denied</string>
+	<key>已授权</key>
+	<string>Authorized</string>
+	<key>已排定</key>
+	<string>Scheduled</string>
+	<key>已排定唤醒</key>
+	<string>Wake scheduled</string>
+	<key>已排定循环唤醒</key>
+	<string>Repeating wake scheduled</string>
+	<key>已接入</key>
+	<string>Connected to power</string>
+	<key>已接电源</key>
+	<string>On power</string>
+	<key>已是最新</key>
+	<string>Up to date</string>
+	<key>已是最新版本（{0}）</key>
+	<string>Up to date ({0})</string>
+	<key>已暂停</key>
+	<string>Paused</string>
+	<key>已检测到 SMC 控制器</key>
+	<string>SMC controller detected</string>
+	<key>已清空全部扩展属性</key>
+	<string>All extended attributes cleared</string>
+	<key>已清除 {0} / {1} 个文件</key>
+	<string>Cleared {0} / {1} files</string>
+	<key>已清除 {0} 个文件的 quarantine 属性</key>
+	<string>Removed the quarantine attribute from {0} files</string>
+	<key>已清除 {0} 个（另有 {1} 个失败）</key>
+	<string>Cleared {0} (plus {1} failed)</string>
+	<key>已熄屏锁定</key>
+	<string>Screen off and locked</string>
+	<key>已熄屏锁定；倒计时保持归零，你回来操作后重新计时</key>
+	<string>Screen off and locked; the countdown keep-awake reset to zero and restarts when you come back</string>
+	<key>已用</key>
+	<string>Used</string>
+	<key>已用 / 物理内存</key>
+	<string>Used / physical memory</string>
+	<key>已用 = 应用 + 联动 + 压缩。</key>
+	<string>Used = app + wired + compressed.</string>
+	<key>已用 {0}</key>
+	<string>Used {0}</string>
+	<key>已用 {0} / 共 {1} 个文件节点</key>
+	<string>{0} of {1} inodes used</string>
+	<key>已用临时签名重新签名</key>
+	<string>Re-signed with an ad-hoc signature</string>
+	<key>已经是最新</key>
+	<string>Already up to date</string>
+	<key>已自动清除 {0} 条</key>
+	<string>Auto-purged {0} entries</string>
+	<key>已设为始终允许</key>
+	<string>Set to Always Allow</string>
+	<key>已请求系统睡眠</key>
+	<string>System sleep requested</string>
+	<key>已请求进入睡眠</key>
+	<string>Sleep requested</string>
+	<key>已读数</key>
+	<string>Reading available</string>
+	<key>已读数 · 渲染 {0}% · 分块 {1}%</key>
+	<string>Reading available · render {0}% · tile {1}%</string>
+	<key>已调整 {0} 个进程</key>
+	<string>Adjusted {0} processes</string>
+	<key>已超过 %.0f°C</key>
+	<string>Above %.0f°C</string>
+	<key>已达 {0}°C 安全阈值。</key>
+	<string>The {0}°C safety threshold has been reached.</string>
+	<key>已选 {0} / {1}</key>
+	<string>Selected {0} / {1}</string>
+	<key>已选中</key>
+	<string>Selected</string>
+	<key>已选中的应用按 bundle id 匹配，与应用从哪启动无关。</key>
+	<string>Selected apps are matched by bundle id, regardless of where they were launched from.</string>
+	<key>已配置 {0} 个目标应用。</key>
+	<string>{0} target apps configured.</string>
+	<key>已释放全部保持</key>
+	<string>All keep-awakes released</string>
+	<key>已隔离</key>
+	<string>Quarantined</string>
+	<key>已隔离（包内 {0} 个）</key>
+	<string>Quarantined ({0} inside the bundle)</string>
+	<key>布尔</key>
+	<string>Boolean</string>
+	<key>常见的电源管理工具都没有在运行。</key>
+	<string>None of the common power management tools are running.</string>
+	<key>广播地址不对：{0}。要填 IPv4 点分地址，比如 255.255.255.255。</key>
+	<string>Invalid broadcast address: {0}. Enter a dotted IPv4 address, e.g. 255.255.255.255.</string>
+	<key>应用</key>
+	<string>Apps</string>
+	<key>应用 Info.plist</key>
+	<string>App Info.plist</string>
+	<key>应用产生的电源操作会记录在这里。</key>
+	<string>Power operations from the app are recorded here.</string>
+	<key>应用内置的助手缺失，请重新安装应用</key>
+	<string>The helper bundled in the app is missing; reinstall the app</string>
+	<key>应用内置的是 {0}。
+
+</key>
+	<string>the app bundles {0}.
+
+</string>
+	<key>应用分类，决定在「关于本机 → 屏幕使用时间」等地方归到哪一类。</key>
+	<string>App category, which decides where it's grouped in About This Mac → Screen Time and similar places.</string>
+	<key>应用占用</key>
+	<string>App</string>
+	<key>应用启动清理残留</key>
+	<string>Cleared leftovers at app launch</string>
+	<key>应用声明支持的 NSUserActivity 类型，供 Handoff 与 Spotlight 使用。</key>
+	<string>NSUserActivity types the app declares support for, used by Handoff and Spotlight.</string>
+	<key>应用更新</key>
+	<string>App Updates</string>
+	<key>应用更新之后，系统钥匙串会认不出这是同一个应用，于是拒绝读取。</key>
+	<string>After an app update, the system Keychain no longer recognizes it as the same app and denies access.</string>
+	<key>应用注册的 URL scheme，例如把 myapp:// 交给这个应用处理。</key>
+	<string>URL schemes the app registers, e.g. handing myapp:// to this app.</string>
+	<key>应用的唯一标识符。反向 DNS 形式，由开发者自己定，跨版本必须保持不变 —— 改掉之后钥匙串里的授权、偏好设置都会对不上，系统会当成另一个应用。</key>
+	<string>The app's unique identifier. Reverse-DNS form, set by the developer, and it must stay the same across versions — change it and the Keychain authorizations and preferences no longer line up, and the system treats it as a different app.</string>
+	<key>应用能打开的文档类型声明（扩展名、UTI、角色）。</key>
+	<string>Document types the app can open (extensions, UTIs, roles).</string>
+	<key>应用装在当前用户写不进去的目录里</key>
+	<string>The app lives in a folder the current user can’t write to</string>
+	<key>应用要修改系统级设置时显示的用途说明。</key>
+	<string>Purpose string shown when the app changes system-level settings.</string>
+	<key>应用要发送 Apple 事件（控制别的 app）时显示的用途说明。缺这一句，系统会直接拒绝发送。</key>
+	<string>Purpose string shown when the app sends Apple events (to control other apps). Without it, the system denies the send outright.</string>
+	<key>应用要访问局域网时显示的用途说明。macOS 15 之后不写就会弹「未授权」。</key>
+	<string>Purpose string shown when the app accesses the local network. On macOS 15 and later, omitting it triggers an “unauthorized” prompt.</string>
+	<key>应用规则</key>
+	<string>Apply Rule</string>
+	<key>应用运行中</key>
+	<string>App Running</string>
+	<key>应用运行时保持</key>
+	<string>Keep awake while app runs</string>
+	<key>应用退出交回系统</key>
+	<string>Handed back to the system when the app quit</string>
+	<key>应用退出即重启</key>
+	<string>Relaunch App on Quit</string>
+	<key>应用防火墙</key>
+	<string>Application firewall</string>
+	<key>应用防火墙是关闭的，机器上开放的端口不会被系统拦截。在「系统设置 → 网络 → 防火墙」打开即可。</key>
+	<string>The application firewall is off, so open ports on this Mac aren't blocked. Turn it on in System Settings → Network → Firewall.</string>
+	<key>开</key>
+	<string>On</string>
+	<key>开关类（0 / 1）</key>
+	<string>Switches (0 / 1)</string>
+	<key>开发工具路径</key>
+	<string>Dev tool paths</string>
+	<key>开发版本号（构建号）。每次构建都会变。</key>
+	<string>Developer version (build number). Changes with every build.</string>
+	<key>开发环境</key>
+	<string>Development</string>
+	<key>开启中…</key>
+	<string>Turning on…</string>
+	<key>开启中……</key>
+	<string>Turning on…</string>
+	<key>开启后系统永不睡眠；空闲 {0} 分钟后自动关屏锁屏，你回来操作后重新计时。</key>
+	<string>Once on, the system never sleeps; after {0} minutes idle the screen turns off and locks, and the timer restarts when you come back and use it.</string>
+	<key>开启后菜单栏多一个喇叭图标，点开就能调每个正在出声的应用的音量。</key>
+	<string>When on, a speaker icon appears in the menu bar; click it to adjust the volume of each app that is playing sound.</string>
+	<key>开启时，已经比目标更温和的进程不会被反向拉回。关掉则严格设成目标值。</key>
+	<string>When on, processes already gentler than the target are not pulled back. When off, the target value is applied exactly.</string>
+	<key>开启服务器模式不会立刻关屏。空闲按最后一次键盘或鼠标操作计时，</key>
+	<string>Turning on Server Mode does not turn the screen off right away. Idle time counts from the last keyboard or mouse input,</string>
+	<key>开启（value=1）或关闭（value=0）服务器模式，需要完全控制</key>
+	<string>Turn server mode on (value=1) or off (value=0); requires Full Control</string>
+	<key>开始</key>
+	<string>Start</string>
+	<key>开始检测</key>
+	<string>Start Check</string>
+	<key>开机自动启动 Deep Sleep</key>
+	<string>Launch Deep Sleep at login</string>
+	<key>开机自启项</key>
+	<string>Login items</string>
+	<key>开盖唤醒</key>
+	<string>Wake on lid open</string>
+	<key>异常</key>
+	<string>Exception</string>
+	<key>引擎未就绪</key>
+	<string>Engine not ready</string>
+	<key>引擎未就绪：{0}</key>
+	<string>Engine not ready: {0}</string>
+	<key>引擎运行中 ({0} 回调)</key>
+	<string>Engine running ({0} callbacks)</string>
+	<key>强制退出</key>
+	<string>Force Quit</string>
+	<key>强制退出选定的应用</key>
+	<string>Force quit the selected apps</string>
+	<key>强制退出选定的应用。加 dry-run=1 只演练不执行</key>
+	<string>Force quit the selected apps. Add dry-run=1 to simulate only</string>
+	<key>当前</key>
+	<string>Current</string>
+	<key>当前 %.2f GB，已超过阈值 %.2f GB</key>
+	<string>Currently %.2f GB, above the %.2f GB threshold</string>
+	<key>当前 /etc/hosts 共 {0} 行、{1} 字节。</key>
+	<string>The current /etc/hosts has {0} lines and {1} bytes.</string>
+	<key>当前 0 分钟（从不）</key>
+	<string>Currently 0 minutes (never)</string>
+	<key>当前 {0}</key>
+	<string>Current {0}</string>
+	<key>当前 {0} 分钟</key>
+	<string>Currently {0} minutes</string>
+	<key>当前 {0} 条</key>
+	<string>{0} entries now</string>
+	<key>当前 —</key>
+	<string>Current: —</string>
+	<key>当前为只读模式。启用完全控制后才能修改这些设置。</key>
+	<string>Currently in read-only mode. Enable Full Control to change these settings.</string>
+	<key>当前值</key>
+	<string>Current value</string>
+	<key>当前占用：%.2f GB</key>
+	<string>Current usage: %.2f GB</string>
+	<key>当前文件</key>
+	<string>Current file</string>
+	<key>当前显示 {0} 的进程快照。</key>
+	<string>Currently showing the process snapshot from {0}.</string>
+	<key>当前最高 %.1f°C，已超过阈值 %.0f°C</key>
+	<string>Peak now %.1f°C, above the %.0f°C threshold</string>
+	<key>当前最高温与 {0}°C 安全兜底状态。</key>
+	<string>Current peak temperature and the state of the {0}°C safety fallback.</string>
+	<key>当前没有可以弹授权框的界面</key>
+	<string>No UI is available to show the authorization prompt</string>
+	<key>当前没有可用的工具</key>
+	<string>No tools available</string>
+	<key>当前没有外部进程阻止睡眠</key>
+	<string>No external processes are preventing sleep</string>
+	<key>当前没有断言</key>
+	<string>No assertions right now</string>
+	<key>当前没有规则在维持保持状态</key>
+	<string>No rules are holding assertions right now</string>
+	<key>当前没有阻止睡眠的请求</key>
+	<string>No sleep-blocking requests right now</string>
+	<key>当前版本</key>
+	<string>Current version</string>
+	<key>当前版本不认识这个保持类型</key>
+	<string>This version doesn't recognize that keep-awake type</string>
+	<key>当前状态</key>
+	<string>Current status</string>
+	<key>当前用户</key>
+	<string>Current user</string>
+	<key>当前用户与权限组</key>
+	<string>Current user &amp; permission groups</string>
+	<key>当前目录</key>
+	<string>Current directory</string>
+	<key>当前转速</key>
+	<string>Current speed</string>
+	<key>当前阻止睡眠的请求</key>
+	<string>Current sleep-blocking requests</string>
+	<key>录制快捷键</key>
+	<string>Record shortcut</string>
+	<key>待处理</key>
+	<string>Pending</string>
+	<key>待机</key>
+	<string>Standby</string>
+	<key>循环唤醒</key>
+	<string>Repeating wake</string>
+	<key>必须显式开启；否则只会弹对话框让用户决定</key>
+	<string>Must be turned on explicitly; otherwise it only shows a dialog and lets the user decide</string>
+	<key>快捷键</key>
+	<string>Shortcut</string>
+	<key>快捷键已停用</key>
+	<string>Shortcut disabled</string>
+	<key>快捷键未生效</key>
+	<string>Shortcut not active</string>
+	<key>快捷键生效中（{0}）</key>
+	<string>Shortcut active ({0})</string>
+	<key>快捷键至少要有一个修饰键（⌘⌥⌃⇧ 之一）</key>
+	<string>A shortcut needs at least one modifier key (⌘⌥⌃⇧)</string>
+	<key>快速修复</key>
+	<string>Quick Fix</string>
+	<key>快速访问</key>
+	<string>Quick Access</string>
+	<key>快速退出</key>
+	<string>Quick Quit</string>
+	<key>快速退出演练</key>
+	<string>Quick Quit dry run</string>
+	<key>忽略</key>
+	<string>Ignore</string>
+	<key>忽略系统进程</key>
+	<string>Skip system processes</string>
+	<key>性能核负责重活，能效核负责后台，省电模式主要靠能效核。</key>
+	<string>Performance cores do the heavy lifting, efficiency cores handle background work, and Low Power Mode leans on the efficiency cores.</string>
+	<key>总览</key>
+	<string>Overview</string>
+	<key>恢复 disablesleep 失败</key>
+	<string>Failed to restore disablesleep</string>
+	<key>恢复备份</key>
+	<string>Restore backup</string>
+	<key>恢复被调整的进程</key>
+	<string>Restore adjusted processes</string>
+	<key>恢复默认值</key>
+	<string>Restore defaults</string>
+	<key>恢复默认模板</key>
+	<string>Restore default template</string>
+	<key>恢复默认请求内容</key>
+	<string>Restore default request body</string>
+	<key>恢复默认顺序</key>
+	<string>Restore default order</string>
+	<key>恢复默认顺序并清空置顶</key>
+	<string>Restore default order and clear pins</string>
+	<key>成功</key>
+	<string>Success</string>
+	<key>我已阅读并同意</key>
+	<string>I have read and agree</string>
+	<key>或直接输入：</key>
+	<string>Or type a value:</string>
+	<key>所有 CPU 核心都接近满载</key>
+	<string>All CPU cores are near full load</string>
+	<key>所有 shell 都会读，包括脚本</key>
+	<string>Read by every shell, including scripts</string>
+	<key>所有工具都已被移除。点右上角「恢复默认顺序」把它们放回来。</key>
+	<string>All tools have been removed. Click Restore default order in the top right to bring them back.</string>
+	<key>所有风扇已被强制拉到最大转速。</key>
+	<string>All fans have been forced to maximum speed.</string>
+	<key>手动刷新</key>
+	<string>Refresh Now</string>
+	<key>手动指定</key>
+	<string>Manual entry</string>
+	<key>手动指定 MAC</key>
+	<string>Enter MAC manually</string>
+	<key>手动控制中</key>
+	<string>Manual control</string>
+	<key>手动模式：风扇转速由本应用接管。</key>
+	<string>Manual mode: this app controls fan speed.</string>
+	<key>手动触发</key>
+	<string>Manual</string>
+	<key>打不开这个文件</key>
+	<string>Cannot open this file</string>
+	<key>打印机</key>
+	<string>Printers</string>
+	<key>打开</key>
+	<string>Open</string>
+	<key>打开{0}工具</key>
+	<string>Open {0}</string>
+	<key>打开「快捷指令」</key>
+	<string>Open Shortcuts</string>
+	<key>打开主界面</key>
+	<string>Open the main window</string>
+	<key>打开其它文件</key>
+	<string>Open another file</string>
+	<key>打开后按提示在「仍要打开」按钮上点确认。这是 Gatekeeper 拒绝任何修复方案时的最后兜底。</key>
+	<string>After it opens, confirm on the Open Anyway button when prompted. This is the last resort when Gatekeeper rejects every repair option.</string>
+	<key>打开盖子时唤醒</key>
+	<string>Wake when the lid is opened</string>
+	<key>执行前需要 Touch ID 确认</key>
+	<string>Require Touch ID before running</string>
+	<key>扩展与加固</key>
+	<string>Extensions &amp; Hardening</string>
+	<key>扫到 {0} 台，没拿到 MAC</key>
+	<string>Found {0}, no MACs retrieved</string>
+	<key>扫描</key>
+	<string>Scan</string>
+	<key>扫描 quarantine 失败：{0}</key>
+	<string>Failed to scan quarantine: {0}</string>
+	<key>扫描 {0}：{1} 个带 quarantine 的文件
+{2}{3}</key>
+	<string>Scanned {0}: {1} quarantined files
+{2}{3}</string>
+	<key>扫描 {0}：没有带 quarantine 属性的文件</key>
+	<string>Scanned {0}: no files with the quarantine attribute</string>
+	<key>扫描中</key>
+	<string>Scanning</string>
+	<key>扫描中…</key>
+	<string>Scanning…</string>
+	<key>扫描完成，共 {0} 台</key>
+	<string>Scan complete, {0} devices</string>
+	<key>扫描完成，共 {0} 台设备。</key>
+	<string>Scan complete, {0} devices.</string>
+	<key>扫描完成，共 {0} 台设备，{1} 台没拿到 MAC。</key>
+	<string>Scan complete, {0} devices, {1} without a MAC.</string>
+	<key>扫描完成，正在整理设备…</key>
+	<string>Scan complete, organizing devices…</string>
+	<key>扫描完成，正在读取 ARP 表…</key>
+	<string>Scan complete, reading the ARP table…</string>
+	<key>扫描完成，正在通过特权助手补齐设备 MAC…</key>
+	<string>Scan complete, filling in device MACs via the privileged helper…</string>
+	<key>扫描局域网设备，向选定设备发送 WOL 魔术包（需对方开启网络唤醒）。</key>
+	<string>Scan the local network and send a WOL magic packet to selected devices (wake-on-LAN must be enabled on them).</string>
+	<key>扫描局域网里的设备，给选中的设备发唤醒包。</key>
+	<string>Scan the devices on your LAN and send wake packets to the ones you pick.</string>
+	<key>扫描并清除 macOS 的 quarantine 扩展属性。</key>
+	<string>Scan for and clear macOS quarantine extended attributes.</string>
+	<key>扫描目录下所有带 quarantine 属性的文件</key>
+	<string>Scan all files in the directory for the quarantine attribute</string>
+	<key>扫描结果</key>
+	<string>Scan results</string>
+	<key>扫描结果（{0}）</key>
+	<string>Scan results ({0})</string>
+	<key>扫描过程中会逐个读取扩展属性，稍等。</key>
+	<string>The scan reads extended attributes one by one; this may take a moment.</string>
+	<key>找不到这条排定</key>
+	<string>That schedule wasn't found</string>
+	<key>把 pid 的 nice 设为 value（[-20, 19]）；系统进程会被助手拒绝</key>
+	<string>Set the nice value of pid to value ([-20, 19]); the helper rejects system processes</string>
+	<key>把作业与某些 bundle id 关联起来，登录该应用时一并启动。</key>
+	<string>Associates the job with certain bundle IDs, starting it when that app logs in.</string>
+	<key>把容易误报的应用加进来，它就不会被检测，也不会弹提示。</key>
+	<string>Add apps that tend to false-positive and they won’t be checked or flagged.</string>
+	<key>把当前状态显示在界面上</key>
+	<string>Show the current state in the UI</string>
+	<key>把想一键关掉的应用加进来，按下快捷键就会连同它们的子进程一起结束。</key>
+	<string>Add the apps you want to kill in one go; pressing the shortcut quits them along with their child processes.</string>
+	<key>抢 CPU</key>
+	<string>Grab CPU</string>
+	<key>拉到 {0} 个模型</key>
+	<string>Fetched {0} models</string>
+	<key>拉到 {0} 个模型，可直接选。</key>
+	<string>Fetched {0} models; pick one directly.</string>
+	<key>拒绝</key>
+	<string>Denied</string>
+	<key>持续</key>
+	<string>For</string>
+	<key>持续上涨且不回落通常是内存泄漏的特征。看看进程排行里谁的内存在变大。</key>
+	<string>Steady growth that never comes back down usually means a memory leak. Check the process ranking to see whose memory is growing.</string>
+	<key>持续占用 CPU 的进程自动降权</key>
+	<string>Auto-deprioritize processes that keep using CPU</string>
+	<key>持续时间不能为负。</key>
+	<string>Duration can’t be negative.</string>
+	<key>持续超过阈值才告警</key>
+	<string>Alerts only after the threshold is exceeded continuously</string>
+	<key>指标</key>
+	<string>Metric</string>
+	<key>按 macOS 版本分别指定最低版本。少见。</key>
+	<string>Sets a minimum version per macOS release. Rare.</string>
+	<key>按「包含」匹配。写一个目录前缀就能命中这一类进程。</key>
+	<string>Matches by "contains". A directory prefix is enough to hit that whole family of processes.</string>
+	<key>按「包含」匹配，最精确。可以从「进程优先级」页选中某个应用后看到它的 bundle id。</key>
+	<string>Matches by "contains"; the most precise option. Select an app on the Process Priority page to see its bundle id.</string>
+	<key>按「用户规则 &gt; 安全规则 &gt; 智能规则」自动调整进程优先级。</key>
+	<string>Automatically adjust process priority by User Rules &gt; Safety Rules &gt; Smart Rules.</string>
+	<key>按下快捷键，把名单里的应用连同它们的全部子进程一起强制结束。</key>
+	<string>Press the shortcut to force-quit every app on the list together with all of its child processes.</string>
+	<key>按下新的组合…</key>
+	<string>Press a new combination…</string>
+	<key>按优先级自动调整用户进程的 nice 值，让该让出 CPU 的进程让出来。规则层级：用户规则 &gt; 内置安全规则 &gt; 智能调度规则。</key>
+	<string>Automatically adjusts the nice value of user processes by priority so that processes which should yield CPU do so. Rule precedence: User Rules &gt; Built-in Safety Rules &gt; Smart Scheduling Rules.</string>
+	<key>按名字或路径过滤</key>
+	<string>Filter by name or path</string>
+	<key>按文件</key>
+	<string>By File</string>
+	<key>按日历定时启动。值是字典（分、时、日、星期、月）或字典数组（多次触发）。</key>
+	<string>Starts on a calendar schedule. The value is a dictionary (minute, hour, day, weekday, month) or an array of dictionaries (multiple triggers).</string>
+	<key>按端口</key>
+	<string>By Port</string>
+	<key>按计划给指定接口发一次请求，避免会话闲置失效。</key>
+	<string>Send a request to a given endpoint on a schedule so sessions do not idle out.</string>
+	<key>按进程</key>
+	<string>By Process</string>
+	<key>换个关键词再搜一次。</key>
+	<string>Try a different keyword.</string>
+	<key>换个关键词，或把等级切回「全部」。</key>
+	<string>Try another keyword, or set the level back to “All”.</string>
+	<key>授权失败：{0}</key>
+	<string>Authorization failed: {0}</string>
+	<key>排定唤醒</key>
+	<string>Schedule wake</string>
+	<key>排定唤醒失败：需要完全控制</key>
+	<string>Failed to schedule wake: Full Control required</string>
+	<key>排定唤醒需要先启用完全控制</key>
+	<string>Scheduling a wake requires Full Control to be enabled first</string>
+	<key>排定定时唤醒。in 为分钟数，或 at=HH:mm</key>
+	<string>Schedule a timed wake. in is minutes, or at=HH:mm</string>
+	<key>排定循环唤醒</key>
+	<string>Schedule repeating wake</string>
+	<key>排定操作失败</key>
+	<string>Scheduling failed</string>
+	<key>接入电源时</key>
+	<string>On power adapter</string>
+	<key>接口 {0} · {1}</key>
+	<string>API {0} · {1}</string>
+	<key>接电源时不合盖睡眠</key>
+	<string>Don’t sleep on lid close while on power</string>
+	<key>接电源时保持</key>
+	<string>Keep awake on power</string>
+	<key>控制中心</key>
+	<string>Control Center</string>
+	<key>描述</key>
+	<string>Description</string>
+	<key>提示阈值</key>
+	<string>Notice threshold</string>
+	<key>提示：macOS 会自动调频。结束大程序或改善散热即可，</key>
+	<string>Note: macOS throttles on its own. Quitting heavy apps or improving cooling is enough,</string>
+	<key>提醒事项</key>
+	<string>Reminders</string>
+	<key>搜索</key>
+	<string>Search</string>
+	<key>搜索功能</key>
+	<string>Search features</string>
+	<key>搜索应用</key>
+	<string>Search apps</string>
+	<key>搜索应用名称或 Bundle ID</key>
+	<string>Search app name or Bundle ID</string>
+	<key>搜索日志内容</key>
+	<string>Search log contents</string>
+	<key>撤销所有 assertion</key>
+	<string>Release all assertions</string>
+	<key>撤销断言失败</key>
+	<string>Failed to release assertion</string>
+	<key>播放音乐、视频或系统声音后，列表会自动刷新。</key>
+	<string>The list refreshes automatically once music, video, or system sounds start playing.</string>
+	<key>操作</key>
+	<string>Action</string>
+	<key>支持 PNG、JPEG、TIFF、HEIC、BMP、GIF。放大在本机完成，不上传。</key>
+	<string>Supports PNG, JPEG, TIFF, HEIC, BMP, GIF. Upscaling happens on this Mac and nothing is uploaded.</string>
+	<key>收件人</key>
+	<string>To</string>
+	<key>改 nice 失败：{0}</key>
+	<string>Failed to change nice: {0}</string>
+	<key>改了 Hosts 后浏览器 / `ping` 没变化，运行 `sudo dscacheutil -flushcache` 刷新 DNS 缓存。</key>
+	<string>If browsers or `ping` don’t reflect a Hosts change, run `sudo dscacheutil -flushcache` to flush the DNS cache.</string>
+	<key>改动会破坏签名</key>
+	<string>Changes will break the signature</string>
+	<key>改动记录</key>
+	<string>Change Log</string>
+	<key>改完新开终端窗口生效。</key>
+	<string>Open a new terminal window for the change to take effect.</string>
+	<key>放大</key>
+	<string>Upscale</string>
+	<key>放大后是 %d×%d，超出本工具的处理上限（边长 8192、总像素 4000 万）。</key>
+	<string>Upscaled size would be %d×%d, over this tool’s limit (8192 px per edge, 40 megapixels total).</string>
+	<key>放大图片，可选神经网络超分、Lanczos、双三次、最近邻。</key>
+	<string>Upscale images with a choice of neural upscaling, Lanczos, bicubic or nearest neighbor.</string>
+	<key>放大方式</key>
+	<string>Upscale Method</string>
+	<key>散热</key>
+	<string>Cooling</string>
+	<key>数字</key>
+	<string>Number</string>
+	<key>数据</key>
+	<string>Data</string>
+	<key>数据帧格式错误：{0}</key>
+	<string>Invalid data frame format: {0}</string>
+	<key>数据未刷新：最近一次采样在 {0} 秒前，下面的读数可能已经过时。</key>
+	<string>Data is stale: the last sample was {0} seconds ago, so the readings below may be out of date.</string>
+	<key>数据未刷新：还没有拿到任何采样，下面的读数暂不可用。</key>
+	<string>Data is stale: no samples have been collected yet, so the readings below are unavailable.</string>
+	<key>数据编码失败：{0}</key>
+	<string>Data encoding failed: {0}</string>
+	<key>数组</key>
+	<string>Array</string>
+	<key>整体 RAM 或 CPU 持续超标时，提示冻结或结束占用最多的 3 个进程；</key>
+	<string>When overall RAM or CPU stays above the threshold, offer to freeze or quit the 3 processes using the most;</string>
+	<key>整数</key>
+	<string>Integer</string>
+	<key>整数，例如 30</key>
+	<string>Integer, e.g. 30</string>
+	<key>整机 CPU 占用 {0}%，该进程排在占用首位，降到 {1}</key>
+	<string>Total CPU use {0}%; this process is the top consumer, dropped to {1}</string>
+	<key>整机 CPU 占用超过阈值后，把当前最占 CPU 的用户进程降一档优先级。</key>
+	<string>When total CPU use passes the threshold, drop the top CPU user process one priority step.</string>
+	<key>整机不高但个别核心打满，通常说明有个任务无法并行化（单线程瓶颈）。</key>
+	<string>Overall load is low but some cores are maxed — usually a task that can't be parallelized (a single-thread bottleneck).</string>
+	<key>整机内存占用 {0}%，该进程占用内存最多，降到 {1}</key>
+	<string>Total memory use {0}%; this process uses the most memory, dropped to {1}</string>
+	<key>整机内存占用超过阈值后，把当前最占内存的用户进程降一档优先级。</key>
+	<string>When total memory use passes the threshold, drop the top memory user process one priority step.</string>
+	<key>整机负载回落后，把此前被自动降权的进程恢复到原来的优先级。</key>
+	<string>Once overall load drops, restore previously auto-deprioritized processes to their original priority.</string>
+	<key>文件</key>
+	<string>File</string>
+	<key>文件不存在：{0}</key>
+	<string>File doesn't exist: {0}</string>
+	<key>文件或目录路径</key>
+	<string>File or directory path</string>
+	<key>文件还不存在，保存时新建。</key>
+	<string>The file does not exist yet; it will be created on save.</string>
+	<key>文本内容</key>
+	<string>Text contents</string>
+	<key>断电后自动重启</key>
+	<string>Restart after a power failure</string>
+	<key>新值</key>
+	<string>New value</string>
+	<key>新增顶层键</key>
+	<string>Add top-level key</string>
+	<key>新建一条自定义规则，或者从模板快速开始。</key>
+	<string>Create a custom rule, or start quickly from a template.</string>
+	<key>新建一条，填上服务地址、模型名和 API Key，再定下每天要发请求的时刻。</key>
+	<string>Create one: enter the service URL, model name and API key, then set the time for the daily request.</string>
+	<key>新建任务</key>
+	<string>New Task</string>
+	<key>新建保活任务</key>
+	<string>New Keep-Alive Task</string>
+	<key>新建告警规则</key>
+	<string>New Alert Rule</string>
+	<key>新建定时命令</key>
+	<string>New Scheduled Command</string>
+	<key>新建用户规则</key>
+	<string>New user rule</string>
+	<key>新建自动化规则</key>
+	<string>New Automation Rule</string>
+	<key>新建规则</key>
+	<string>New Rule</string>
+	<key>新版本下载并校验完之后会停在这里，等你点「立即更新并重启」再换。</key>
+	<string>After the new version downloads and verifies, it stops here and waits for Update &amp; Relaunch.</string>
+	<key>新版本下载并校验完之后直接换掉并重启，中途不问你。</key>
+	<string>After the new version downloads and verifies, it swaps in and relaunches without asking.</string>
+	<key>无</key>
+	<string>None</string>
+	<key>无响应</key>
+	<string>Not responding</string>
+	<key>无备份</key>
+	<string>No backup</string>
+	<key>无操作多久后关闭显示器，0 表示从不</key>
+	<string>How long idle before the display turns off; 0 means never</string>
+	<key>无操作多久后让硬盘休眠，0 表示从不</key>
+	<string>How long idle before the disk sleeps; 0 means never</string>
+	<key>无操作多久后进入睡眠，0 表示从不</key>
+	<string>How long idle before the system sleeps; 0 means never</string>
+	<key>无数据</key>
+	<string>No data</string>
+	<key>无法写入 LaunchAgent plist：{0}</key>
+	<string>Can’t write LaunchAgent plist: {0}</string>
+	<key>无法创建 socket：{0}</key>
+	<string>Couldn't create socket: {0}</string>
+	<key>无法创建目标画布。</key>
+	<string>Can’t create the destination canvas.</string>
+	<key>无法创建输出文件。</key>
+	<string>Can’t create the output file.</string>
+	<key>无法启动 lsof：{0}</key>
+	<string>Can’t start lsof: {0}</string>
+	<key>无法启动更新器</key>
+	<string>Couldn't launch the updater</string>
+	<key>无法启动音频输出</key>
+	<string>Can’t start audio output</string>
+	<key>无法完全禁止睡眠：请先在应用内启用完全控制</key>
+	<string>Can't fully prevent sleep: enable Full Control in the app first</string>
+	<key>无法完全禁止睡眠：需要完全控制</key>
+	<string>Can't fully prevent sleep: Full Control required</string>
+	<key>无法监听 socket：{0}</key>
+	<string>Couldn't listen on socket: {0}</string>
+	<key>无法绑定 socket：{0}</key>
+	<string>Couldn't bind socket: {0}</string>
+	<key>无法获取「{0}」，系统拒绝了该请求</key>
+	<string>Couldn't acquire “{0}”; the system denied the request</string>
+	<key>无法识别的保持类型：{0}</key>
+	<string>Unrecognized keep-awake type: {0}</string>
+	<key>无法识别的命令「{0}」，可用命令见 --automation</key>
+	<string>Unrecognized command “{0}”; see --automation for available commands</string>
+	<key>无法读取备份 {0}</key>
+	<string>Can’t read backup {0}</string>
+	<key>无法读取该进程（可能刚刚退出，或由其他用户运行而需要完全控制）</key>
+	<string>Couldn't read that process (it may have just exited, or it's owned by another user and needs Full Control)</string>
+	<key>无法连接助手：{0}</key>
+	<string>Couldn't connect to helper: {0}</string>
+	<key>无读数</key>
+	<string>No reading</string>
+	<key>日</key>
+	<string>Sun</string>
+	<key>日历</key>
+	<string>Calendar</string>
+	<key>日志 log 输出</key>
+	<string>log log output</string>
+	<key>日志保留策略</key>
+	<string>Log Retention</string>
+	<key>日期</key>
+	<string>Date</string>
+	<key>旧版</key>
+	<string>Outdated</string>
+	<key>早于这个天数的记录会被清除，0 表示不限</key>
+	<string>Entries older than this are purged; 0 means no limit</string>
+	<key>时刻</key>
+	<string>Time</string>
+	<key>时区</key>
+	<string>Time zone</string>
+	<key>时长</key>
+	<string>Duration</string>
+	<key>时间段</key>
+	<string>Time Window</string>
+	<key>时间段保持</key>
+	<string>Keep awake in time window</string>
+	<key>时间类（分钟）</key>
+	<string>Timers (minutes)</string>
+	<key>星期</key>
+	<string>Day</string>
+	<key>是否卡死由系统判定：跟活动监视器、强制退出窗口读的是同一份状态，</key>
+	<string>Whether an app is hung is decided by the system: it reads the same state as Activity Monitor and the Force Quit window,</string>
+	<key>是否由 launchd 为这个作业创建一个新的引导会话。</key>
+	<string>Whether launchd creates a new bootstrap session for this job.</string>
+	<key>是否让作业一直活着。true = 永远；false = 不主动保活；字典 = 按条件保活（如 SuccessfulExit、PathState、NetworkState）。</key>
+	<string>Whether to keep the job alive. true = always; false = no keep-alive; dictionary = conditional keep-alive (e.g. SuccessfulExit, PathState, NetworkState).</string>
+	<key>是旧版助手，不认识自动更新命令，需要重新授权安装一次</key>
+	<string>Old helper that doesn’t understand the self-update command; needs one more authorization to install</string>
+	<key>显卡</key>
+	<string>GPU</string>
+	<key>显示</key>
+	<string>Show</string>
+	<key>显示「已发送」只代表包交给了系统。macOS 防火墙可能把它拦在本机，</key>
+	<string>“Sent” only means the packet reached the system. The macOS firewall may block it locally,</string>
+	<key>显示器</key>
+	<string>Display</string>
+	<key>显示器不会因为空闲而关闭，系统仍可能睡眠。</key>
+	<string>The display won’t turn off when idle, though the system may still sleep.</string>
+	<key>显示器睡眠</key>
+	<string>Display sleep</string>
+	<key>显示正常项</key>
+	<string>Show passing checks</string>
+	<key>普通应用实际拿到的上限还受它自己的 rlimit 影响；出现「Too many open files」时先看这一项。</key>
+	<string>The limit an ordinary app actually gets also depends on its own rlimit; when you see “Too many open files,” check this first.</string>
+	<key>智能 进程 调度 优先级 nice 自动</key>
+	<string>smart process scheduling priority nice automatic</string>
+	<key>智能调度</key>
+	<string>Smart Scheduling</string>
+	<key>智能调度规则</key>
+	<string>Smart Scheduling Rules</string>
+	<key>智能进程调度</key>
+	<string>Smart Process Scheduling</string>
+	<key>暂不更新</key>
+	<string>Not Now</string>
+	<key>暂无日志</key>
+	<string>No logs yet</string>
+	<key>暂无有效温度读数</key>
+	<string>No valid temperature readings yet</string>
+	<key>暂无记录</key>
+	<string>No records yet</string>
+	<key>暂时没有进程快照</key>
+	<string>No process snapshot yet</string>
+	<key>曲线只画趋势，不参与告警。</key>
+	<string>The chart only shows the trend and does not drive alerts.</string>
+	<key>更多操作</key>
+	<string>More</string>
+	<key>更新</key>
+	<string>Updates</string>
+	<key>更新准备失败</key>
+	<string>Update preparation failed</string>
+	<key>更新失败</key>
+	<string>Update failed</string>
+	<key>更新失败：{0}</key>
+	<string>Update failed: {0}</string>
+	<key>更新未完成，原因未知</key>
+	<string>Update didn’t finish, reason unknown</string>
+	<key>更新由助手就地替换自己的二进制完成（它已经是 root，不需要再输密码），</key>
+	<string>The helper updates by replacing its own binary in place (it already runs as root, so no password is needed),</string>
+	<key>替换「谁能改 hosts」白名单；空白名单 = 任何 uid 可改</key>
+	<string>Replace the allowlist of who can edit hosts; an empty list = any uid can edit</string>
+	<key>替换期间它会重启一次，随后自动恢复原有的断言与设置。
+
+</key>
+	<string>it restarts once during the swap, then restores the existing assertions and settings automatically.
+
+</string>
+	<key>最低优先级。只在前两层都没说话时生效，没有可调参数。</key>
+	<string>Lowest priority. Only applies when neither of the first two layers has a say; no adjustable parameters.</string>
+	<key>最低温度</key>
+	<string>Min temperature</string>
+	<key>最低温度必须低于最高温度。</key>
+	<string>Min temperature must be lower than max temperature.</string>
+	<key>最低系统版本。低于这个版本的 macOS 上应用不会启动。</key>
+	<string>Minimum system version. The app won't launch on older macOS versions.</string>
+	<key>最多保留天数</key>
+	<string>Max age (days)</string>
+	<key>最多保留条数</key>
+	<string>Max entries</string>
+	<key>最大容量 %.0f%%</key>
+	<string>Maximum capacity %.0f%%</string>
+	<key>最新版本</key>
+	<string>Latest version</string>
+	<key>最早 {0}</key>
+	<string>Oldest {0}</string>
+	<key>最近 60 秒</key>
+	<string>Last 60 seconds</string>
+	<key>最近一次检测</key>
+	<string>Last check</string>
+	<key>最近一次演练</key>
+	<string>Last dry run</string>
+	<key>最近一次结果</key>
+	<string>Last result</string>
+	<key>最近一次评估</key>
+	<string>Last evaluation</string>
+	<key>最近事件</key>
+	<string>Recent Events</string>
+	<key>最近的触发</key>
+	<string>Recent triggers</string>
+	<key>最近邻</key>
+	<string>Nearest neighbor</string>
+	<key>最近邻，不做任何插值，只复制像素。适合看像素放大后的原始结构。</key>
+	<string>Nearest neighbor, no interpolation at all — pixels are just copied. Good for seeing the raw structure of an enlarged pixel grid.</string>
+	<key>最高优先级。命中同一个进程时按具体程度取胜：Bundle ID &gt; 可执行文件路径 &gt; 进程名。</key>
+	<string>Highest priority. When several rules hit the same process, the more specific one wins: Bundle ID &gt; executable path &gt; process name.</string>
+	<key>最高传感器温度</key>
+	<string>Peak sensor temperature</string>
+	<key>最高传感器读数</key>
+	<string>Highest sensor reading</string>
+	<key>最高温 {0}°C，</key>
+	<string>Peak {0}°C,</string>
+	<key>最高温度</key>
+	<string>Max temperature</string>
+	<key>最高温度必须低于 {0}°C。</key>
+	<string>Max temperature must be below {0}°C.</string>
+	<key>有 {0} 台设备在线，但没拿到 MAC 地址，发不了唤醒包。</key>
+	<string>{0} devices are online, but no MAC addresses came back, so wake packets can’t be sent.</string>
+	<key>有 {0} 条任务的 API Key 需要重新授权。</key>
+	<string>{0} tasks need their API keys re-authorized.</string>
+	<key>有些设备只认端口 7，没反应时可以改端口再试。</key>
+	<string>Some devices only answer on port 7, so try another port if nothing happens.</string>
+	<key>有备份</key>
+	<string>Backup exists</string>
+	<key>有大量任务在排队等 CPU</key>
+	<string>Many tasks are queued waiting for CPU</string>
+	<key>有活动会话时阻止睡眠</key>
+	<string>Prevent sleep while a session is active</string>
+	<key>有程序持有 PreventSystemSleep 断言，系统不会自动睡眠，电量会掉得很快。详情里列出了持有者（Deep Sleep 自身的助手也在其中，属正常行为）——确认其它持有者是不是需要一直阻止睡眠。</key>
+	<string>A program holds a PreventSystemSleep assertion, so the system won't sleep automatically and the battery drains fast. Details lists the holders (Deep Sleep's own helper is among them, which is normal) — check whether the other holders really need to block sleep.</string>
+	<key>有程序持有 PreventSystemSleep 断言，系统不会自动睡眠，电量会掉得很快。详情里列出了持有者，确认这些程序是不是需要一直阻止睡眠。</key>
+	<string>A program holds a PreventSystemSleep assertion, so the system won't sleep automatically and the battery drains fast. Details lists the holders; check whether they really need to block sleep all the time.</string>
+	<key>有程序改动了系统电源设置时，这里会记录改动前后的值。</key>
+	<string>When an app changes system power settings, the before and after values are recorded here.</string>
+	<key>服务器 常驻 永不睡眠 锁屏</key>
+	<string>server always on never sleep lock screen</string>
+	<key>服务器模式</key>
+	<string>Server Mode</string>
+	<key>服务器模式已关闭</key>
+	<string>Server mode is off</string>
+	<key>服务器模式已在运行中</key>
+	<string>Server mode is already running</string>
+	<key>服务器模式已开启</key>
+	<string>Server mode is on</string>
+	<key>服务器模式已开启：冻结禁用（关闭服务器模式后可恢复）</key>
+	<string>Server Mode is on: freezing disabled (available again once Server Mode is off)</string>
+	<key>服务器模式开启后不能切换。</key>
+	<string>Cannot be changed while Server Mode is on.</string>
+	<key>服务器模式恢复：缺少辅助功能授权，已跳过</key>
+	<string>Server mode restore: Accessibility permission missing, skipped</string>
+	<key>服务器模式期间不冻结进程 —— 冻结后台服务可能造成任务失败。</key>
+	<string>No process freezing while Server Mode is on — freezing background services can cause jobs to fail.</string>
+	<key>服务器模式运行中</key>
+	<string>Server Mode is running</string>
+	<key>服务器模式需要先启用完全控制</key>
+	<string>Server mode requires Full Control to be enabled first</string>
+	<key>服务器模式（未能生效）</key>
+	<string>Server mode (didn't take effect)</string>
+	<key>服务器模式：CGEvent tap 启动失败，已回滚</key>
+	<string>Server mode: CGEvent tap failed to start; rolled back</string>
+	<key>服务器模式：未获得辅助功能授权，已取消开启</key>
+	<string>Server mode: Accessibility permission not granted; canceled</string>
+	<key>服务器模式：空闲到点，已关屏</key>
+	<string>Server mode: idle timeout reached, screen off</string>
+	<key>服务器模式：等待用户在系统设置里授予辅助功能权限……</key>
+	<string>Server mode: waiting for Accessibility permission in System Settings…</string>
+	<key>服务器模式：辅助功能授权已获得</key>
+	<string>Server mode: Accessibility permission granted</string>
+	<key>服务地址</key>
+	<string>Service URL</string>
+	<key>服务端返回了空列表</key>
+	<string>The server returned an empty list</string>
+	<key>未发现 quarantine 属性</key>
+	<string>No quarantine attribute found</string>
+	<key>未发现需要注意的问题</key>
+	<string>No issues found</string>
+	<key>未同意免责声明，风扇控制保持关闭</key>
+	<string>Disclaimer not accepted, so fan control stays off</string>
+	<key>未同意风扇控制免责声明</key>
+	<string>Fan control disclaimer not accepted</string>
+	<key>未启用</key>
+	<string>Disabled</string>
+	<key>未启用。监控告警可同时通过邮件渠道通知（独立于 macOS 通知）。</key>
+	<string>Disabled. Monitoring alerts can also be sent by email (independent of macOS notifications).</string>
+	<key>未启用。需要完全控制才能开启。</key>
+	<string>Disabled. Full Control is required to enable it.</string>
+	<key>未启用系统监控时不主动抓进程快照；打开下面的「启用系统监控」后这里会出数据。</key>
+	<string>Process snapshots are not captured while System Monitor is off; turn on Enable System Monitor below and data will appear here.</string>
+	<key>未命名</key>
+	<string>Untitled</string>
+	<key>未命名任务</key>
+	<string>Untitled task</string>
+	<key>未命名命令</key>
+	<string>Untitled command</string>
+	<key>未命名描述文件</key>
+	<string>Unnamed profile</string>
+	<key>未命名磁盘</key>
+	<string>Unnamed disk</string>
+	<key>未响应</key>
+	<string>Not Responding</string>
+	<key>未响应应用</key>
+	<string>Unresponsive Apps</string>
+	<key>未响应应用检测</key>
+	<string>Unresponsive App Detection</string>
+	<key>未在倒计时</key>
+	<string>Not counting down</string>
+	<key>未填地址</key>
+	<string>No URL</string>
+	<key>未安装</key>
+	<string>Not installed</string>
+	<key>未安装 / 不可用</key>
+	<string>Not installed / unavailable</string>
+	<key>未安装（在「完全控制」里启用即可）</key>
+	<string>Not installed (just enable it in Full Control)</string>
+	<key>未开启</key>
+	<string>Off</string>
+	<key>未扫到设备</key>
+	<string>No devices found</string>
+	<key>未扫描</key>
+	<string>Not scanned</string>
+	<key>未排期</key>
+	<string>Not scheduled</string>
+	<key>未探测</key>
+	<string>Not probed</string>
+	<key>未接电源</key>
+	<string>On battery</string>
+	<key>未检测到电池（本机为台式机）</key>
+	<string>No battery detected (this Mac is a desktop)</string>
+	<key>未知</key>
+	<string>Unknown</string>
+	<key>未知厂商</key>
+	<string>Unknown vendor</string>
+	<key>未知格式</key>
+	<string>Unknown format</string>
+	<key>未知解析错误</key>
+	<string>Unknown parse error</string>
+	<key>未知错误</key>
+	<string>Unknown error</string>
+	<key>未能生效：{0}（需要完全控制或授权被拒绝）</key>
+	<string>Didn't take effect: {0} (Full Control required or authorization denied)</string>
+	<key>未装过</key>
+	<string>Never installed</string>
+	<key>未设时刻</key>
+	<string>No time set</string>
+	<key>未运行</key>
+	<string>Not running</string>
+	<key>未选择动作</key>
+	<string>No action selected</string>
+	<key>未选择文件</key>
+	<string>No file selected</string>
+	<key>未配置</key>
+	<string>Not configured</string>
+	<key>未配置 API Key</key>
+	<string>No API key configured</string>
+	<key>未配置任务</key>
+	<string>No tasks configured</string>
+	<key>未配置模型名</key>
+	<string>No model name configured</string>
+	<key>未采集</key>
+	<string>Not collected</string>
+	<key>末尾有没有 /v1 都行，会自动补齐。</key>
+	<string>The trailing /v1 is optional; it's added automatically.</string>
+	<key>本应用本体</key>
+	<string>This app itself</string>
+	<key>本机没有 SMC 控制器</key>
+	<string>This Mac has no SMC controller</string>
+	<key>本机网段 {0}/{1}，接口 {2}，子网广播 {3}。</key>
+	<string>Local subnet {0}/{1}, interface {2}, subnet broadcast {3}.</string>
+	<key>本机网段内没有可扫的地址。</key>
+	<string>No scannable addresses in this Mac's subnet.</string>
+	<key>本轮扫描</key>
+	<string>This scan</string>
+	<key>本轮没有需要调整的进程</key>
+	<string>No processes needed adjusting this round</string>
+	<key>本进程权限</key>
+	<string>Permissions of this process</string>
+	<key>本页 {0}–{1}，共 {2} 个匹配。</key>
+	<string>Page {0}–{1} of {2} matches.</string>
+	<key>本页不提权：进程与文件只看得到当前用户自己的，监听端口不受限制。</key>
+	<string>This page does not escalate privileges: process and file results only cover the current user's own processes, while listening ports are not restricted.</string>
+	<key>本页日志只保存在内存中，不写磁盘。按条数与天数双重裁剪，</key>
+	<string>Logs on this page live in memory only and are never written to disk. They’re trimmed by both count and age,</string>
+	<key>机型</key>
+	<string>Model</string>
+	<key>机型与芯片</key>
+	<string>Model &amp; Chip</string>
+	<key>权限</key>
+	<string>Permissions</string>
+	<key>权限与确认</key>
+	<string>Permissions &amp; Confirmation</string>
+	<key>权限服务（tccd）</key>
+	<string>tccd</string>
+	<key>束名。系统各处显示文件名时用它兜底。</key>
+	<string>Bundle name. Used as the fallback wherever the system shows a file name.</string>
+	<key>束类型。APPL 表示普通应用，BNDL 是辅助工具，FMWK 是框架。</key>
+	<string>Bundle type. APPL is a regular app, BNDL a helper tool, FMWK a framework.</string>
+	<key>条件</key>
+	<string>Condition</string>
+	<key>条件成立</key>
+	<string>Conditions met</string>
+	<key>条件成立时自动保持，失效时自动释放。</key>
+	<string>Keeps awake automatically while conditions hold, releases when they stop.</string>
+	<key>条件成立时自动申请保持状态。</key>
+	<string>Requests a keep-awake assertion automatically while conditions hold.</string>
+	<key>条件未成立</key>
+	<string>Conditions not met</string>
+	<key>来源 {0}</key>
+	<string>Source {0}</string>
+	<key>来电恢复供电后自动开机</key>
+	<string>Start up automatically when power returns</string>
+	<key>极端值确认</key>
+	<string>Extreme value confirmation</string>
+	<key>某个用户进程的内存占用连续多轮上涨时，把它降一档优先级。</key>
+	<string>When a user process's memory keeps growing for several passes in a row, drop it one priority step.</string>
+	<key>某个用户进程连续多轮排在 CPU 占用首位时，把它降一档优先级。</key>
+	<string>When a user process tops CPU usage for several passes in a row, drop it one priority step.</string>
+	<key>查看免责声明</key>
+	<string>View disclaimer</string>
+	<key>查看并调整任意用户进程的优先级（nice）。</key>
+	<string>View and adjust the priority (nice) of any user process.</string>
+	<key>查端口占用、查进程打开的文件、查某个路径被谁占用。</key>
+	<string>Check port usage, see the files a process has open, or find out what’s using a path.</string>
+	<key>查端口或文件被哪个进程占用，支持按端口、PID、路径查询。</key>
+	<string>Find which process holds a port or file, by port, PID or path.</string>
+	<key>查询</key>
+	<string>Query</string>
+	<key>查询中…</key>
+	<string>Querying…</string>
+	<key>查询方式</key>
+	<string>Query Mode</string>
+	<key>标准输入从哪个文件读。</key>
+	<string>File to read stdin from.</string>
+	<key>标准输出写到哪个文件。文件由 launchd 创建，属主是 root。</key>
+	<string>File to write stdout to. launchd creates it, owned by root.</string>
+	<key>标准错误写到哪个文件。</key>
+	<string>File to write stderr to.</string>
+	<key>树形浏览 plist，逐键解释含义，可可视化修改与保存。</key>
+	<string>Browse plists as a tree, with per-key explanations and visual editing and saving.</string>
+	<key>校准参考</key>
+	<string>Calibration reference</string>
+	<key>校准基准，数值固定，不算进最高温，也不触发 90°C 兜底</key>
+	<string>Calibration reference with a fixed value; not counted in the peak and does not trigger the 90°C fallback</string>
+	<key>校验中</key>
+	<string>Verifying</string>
+	<key>校验和文件格式不对</key>
+	<string>Checksum file has the wrong format</string>
+	<key>校验通过后替换本应用并重新启动。</key>
+	<string>Once verification passes, it replaces this app and relaunches it.</string>
+	<key>核心数</key>
+	<string>Cores</string>
+	<key>核心数未知</key>
+	<string>Core count unknown</string>
+	<key>检查更新失败</key>
+	<string>Failed to check for updates</string>
+	<key>检测中</key>
+	<string>Checking</string>
+	<key>检测到 disablesleep 被外部改回，立即恢复以防系统进入睡眠</key>
+	<string>disablesleep was reverted externally; restoring it now to keep the system from sleeping</string>
+	<key>检测后台应用</key>
+	<string>Check background apps</string>
+	<key>检测完成于 {0} · 共 {1} 项检查 · 只读，不会改动任何设置。</key>
+	<string>Check completed at {0} · {1} checks · Read-only, no settings changed.</string>
+	<key>检测当前是关着的。打开上面的「启用检测」后才会开始问系统。</key>
+	<string>Detection is off. Turn on “Enable detection” above to start asking the system.</string>
+	<key>检测结果</key>
+	<string>Results</string>
+	<key>检测范围</key>
+	<string>Scope</string>
+	<key>检测间隔</key>
+	<string>Check interval</string>
+	<key>模型名</key>
+	<string>Model name</string>
+	<key>模式类</key>
+	<string>Modes</string>
+	<key>正在下载 {0}（{1}%）</key>
+	<string>Downloading {0} ({1}%)</string>
+	<key>正在与特权助手握手</key>
+	<string>Handshaking with the privileged helper</string>
+	<key>正在保持清醒</key>
+	<string>Keeping awake</string>
+	<key>正在取消：等当前这一步算完就丢弃结果，不会写盘。</key>
+	<string>Canceling: the result is discarded once the current step finishes and nothing is written to disk.</string>
+	<key>正在安装 {0}</key>
+	<string>Installing {0}</string>
+	<key>正在扫描…</key>
+	<string>Scanning…</string>
+	<key>正在授权…</key>
+	<string>Authorizing…</string>
+	<key>正在更新…</key>
+	<string>Updating…</string>
+	<key>正在更新中，请稍候</key>
+	<string>Updating, please wait</string>
+	<key>正在校验 {0}</key>
+	<string>Verifying {0}</string>
+	<key>正在检查</key>
+	<string>Checking</string>
+	<key>正在检查…</key>
+	<string>Checking…</string>
+	<key>正在检测…</key>
+	<string>Checking…</string>
+	<key>正在评估…</key>
+	<string>Evaluating…</string>
+	<key>正在请求管理员授权…</key>
+	<string>Requesting administrator authorization…</string>
+	<key>正在请求管理员授权以安装特权助手…</key>
+	<string>Requesting admin authorization to install the privileged helper…</string>
+	<key>正在读取…</key>
+	<string>Reading…</string>
+	<key>正在读取候选文件……</key>
+	<string>Reading candidate files…</string>
+	<key>正在读取本机网络信息…</key>
+	<string>Reading local network info…</string>
+	<key>正在读取硬件、系统、能耗与安全配置状态……</key>
+	<string>Reading hardware, system, power, and security configuration…</string>
+	<key>正在输出音频的应用</key>
+	<string>Apps Outputting Audio</string>
+	<key>正在运行：系统不会睡眠，到点自动关屏并锁定。</key>
+	<string>Running: the system will not sleep, and the screen turns off and locks on schedule.</string>
+	<key>正在退出服务器模式……</key>
+	<string>Exiting server mode…</string>
+	<key>正在采样</key>
+	<string>Sampling</string>
+	<key>正在采集本机状态，请稍候……</key>
+	<string>Reading this Mac’s status, please wait…</string>
+	<key>正在采集，两秒后出曲线。</key>
+	<string>Collecting; the chart appears in two seconds.</string>
+	<key>正常</key>
+	<string>Normal</string>
+	<key>正常 · {0}</key>
+	<string>Normal · {0}</string>
+	<key>正常 · 整机 0–100%（全核合计）</key>
+	<string>Normal · system-wide 0–100% (all cores combined)</string>
+	<key>正常 · 未触发</key>
+	<string>Normal · Not triggered</string>
+	<key>正常启动</key>
+	<string>Normal boot</string>
+	<key>正常睡眠</key>
+	<string>Normal sleep</string>
+	<key>正常项</key>
+	<string>Passing</string>
+	<key>此后仅需本地确认</key>
+	<string>Local confirmation only after that</string>
+	<key>步进调节</key>
+	<string>Stepper</string>
+	<key>每 30 分钟</key>
+	<string>Every 30 minutes</string>
+	<key>每 {0} 秒抓一次进程快照。</key>
+	<string>Capture a process snapshot every {0} seconds.</string>
+	<key>每个系统弹框里选「始终允许」，之后定时运行就不会再问。</key>
+	<string>Choose Always Allow in each system dialog and scheduled runs won't ask again.</string>
+	<key>每周一 9:00</key>
+	<string>Mondays at 9:00</string>
+	<key>每周固定几天在固定时刻唤醒，重启后仍然有效。</key>
+	<string>Wakes at a fixed time on selected weekdays, and survives a restart.</string>
+	<key>每周定时重启 Mac</key>
+	<string>Restart the Mac Weekly</string>
+	<key>每天</key>
+	<string>Daily</string>
+	<key>每天 0 点</key>
+	<string>Daily at midnight</string>
+	<key>每天 3:30</key>
+	<string>Daily at 3:30</string>
+	<key>每天 {0} 次</key>
+	<string>{0} times a day</string>
+	<key>每天定时给订阅制 AI 服务发一条极短请求。能否延长使用窗口由服务方决定，需要自己实测。</key>
+	<string>Sends a very short request to subscription AI services on a daily schedule. Whether it extends your usage window is up to the provider; test it yourself.</string>
+	<key>每天检查一次。发现新版本会自动把安装包下载下来并校验，</key>
+	<string>Checks once a day. When a new version shows up, it downloads and verifies the installer,</string>
+	<key>每小时整点</key>
+	<string>Hourly on the hour</string>
+	<key>每月 1 号 4:00</key>
+	<string>1st of each month at 4:00</string>
+	<key>每核心 CPU</key>
+	<string>CPU per core</string>
+	<key>每次提权操作都要求确认</key>
+	<string>Confirm every privileged operation</string>
+	<key>每次运行 zsh</key>
+	<string>Runs zsh every time</string>
+	<key>每这么多秒看一次当前的 CPU、内存与进程。</key>
+	<string>Looks at current CPU, memory and processes this often.</string>
+	<key>每隔多少秒启动一次。与 StartCalendarInterval 同时存在时 launchd 只会用其中一个。</key>
+	<string>Starts every N seconds. If StartCalendarInterval is also present, launchd uses only one of them.</string>
+	<key>每页</key>
+	<string>Per page</string>
+	<key>永不睡眠 + 定时锁屏</key>
+	<string>Never sleep + timed lock</string>
+	<key>没有 Docker / Podman / OrbStack 之类的容器运行时。</key>
+	<string>No container runtime such as Docker, Podman, or OrbStack.</string>
+	<key>没有 MAC，发不了</key>
+	<string>No MAC, can’t send</string>
+	<key>没有 SMART 状态</key>
+	<string>No SMART status</string>
+	<key>没有「下载」目录</key>
+	<string>No Downloads folder</string>
+	<key>没有写权限，而且这个文件不在助手可以代写的目录里。</key>
+	<string>No write permission, and this file isn’t in a folder the helper can write on your behalf.</string>
+	<key>没有加载第三方内核扩展 —— 虚拟磁盘、杀毒、网络过滤之类的驱动都没装。</key>
+	<string>No third-party kernel extensions loaded — no virtual disk, antivirus, or network filter drivers installed.</string>
+	<key>没有匹配「{0}」的进程，换个关键字试试。</key>
+	<string>No processes match "{0}". Try a different keyword.</string>
+	<key>没有匹配的应用</key>
+	<string>No matching apps</string>
+	<key>没有匹配的日志</key>
+	<string>No matching logs</string>
+	<key>没有匹配的进程</key>
+	<string>No matching processes</string>
+	<key>没有发现其他会修改电源设置的程序</key>
+	<string>No other apps that modify power settings were found</string>
+	<key>没有发现未响应的应用</key>
+	<string>No unresponsive apps found</string>
+	<key>没有可用于自动更新的 Release（都是草稿，或版本号无法解析）</key>
+	<string>No Release available for auto-update (all drafts, or the version can't be parsed)</string>
+	<key>没有可用的备份目标</key>
+	<string>No usable backup destination</string>
+	<key>没有可编辑的启动文件</key>
+	<string>No editable startup files</string>
+	<key>没有可调整的进程</key>
+	<string>No adjustable processes</string>
+	<key>没有启用交换空间</key>
+	<string>Swap isn’t enabled</string>
+	<key>没有备份可恢复：{0}</key>
+	<string>No backup to restore: {0}</string>
+	<key>没有安排</key>
+	<string>Nothing scheduled</string>
+	<key>没有安装任何配置描述文件</key>
+	<string>No configuration profiles installed</string>
+	<key>没有定时唤醒计划</key>
+	<string>No scheduled wake events</string>
+	<key>没有带 quarantine 的文件</key>
+	<string>No files with quarantine</string>
+	<key>没有扫到设备。</key>
+	<string>No devices found.</string>
+	<key>没有找到可用的备份记录</key>
+	<string>No usable backup records found</string>
+	<key>没有找到备份记录（这台机器可能从未成功备份过）</key>
+	<string>No backups found (this Mac may never have completed a backup)</string>
+	<key>没有找到崩溃报告目录</key>
+	<string>Crash report directory not found</string>
+	<key>没有找到常见的开发工具</key>
+	<string>No common dev tools found</string>
+	<key>没有收到 HTTP 响应</key>
+	<string>No HTTP response received</string>
+	<key>没有查到监听端口。</key>
+	<string>No listening ports found.</string>
+	<key>没有检测到 conda 环境</key>
+	<string>No conda environments detected</string>
+	<key>没有检测到可控制的风扇</key>
+	<string>No controllable fans detected</string>
+	<key>没有检测到安全或 MDM 客户端</key>
+	<string>No security or MDM clients detected</string>
+	<key>没有检测到容器运行时</key>
+	<string>No container runtime detected</string>
+	<key>没有检测到已安装的特权助手。到「完全控制」页启用之后会把它装上。</key>
+	<string>No privileged helper found. Enable it on the Full Control page and it gets installed.</string>
+	<key>没有检测到已安装的特权助手，无需更新。</key>
+	<string>No privileged helper installed, so there’s nothing to update.</string>
+	<key>没有检测到正在输出音频的应用</key>
+	<string>No apps are outputting audio</string>
+	<key>没有检测到正在运行的常规应用</key>
+	<string>No regular apps are running</string>
+	<key>没有登录项</key>
+	<string>No login items</string>
+	<key>没有登记的后台项</key>
+	<string>No registered background items</string>
+	<key>没有监听端口</key>
+	<string>No listening ports</string>
+	<key>没有目标应用。Deep Sleep 退出后该监听失效。</key>
+	<string>No target apps. This watcher stops working after Deep Sleep quits.</string>
+	<key>没有程序在阻止睡眠。</key>
+	<string>Nothing is preventing sleep.</string>
+	<key>没有程序阻止自动睡眠</key>
+	<string>No apps are preventing automatic sleep</string>
+	<key>没有第三方内核扩展</key>
+	<string>No third-party kernel extensions</string>
+	<key>没有第三方安装包收据（全是系统自带的）。</key>
+	<string>No third-party installer receipts (all of them come from the system).</string>
+	<key>没有第三方开机项</key>
+	<string>No third-party startup items</string>
+	<key>没有第三方系统扩展</key>
+	<string>No third-party system extensions</string>
+	<key>没有第三方网络扩展</key>
+	<string>No third-party network extensions</string>
+	<key>没有第三方自启项</key>
+	<string>No third-party startup items</string>
+	<key>没有被调度改动过的进程</key>
+	<string>No processes were changed by scheduling</string>
+	<key>没有读到 DNS 服务器</key>
+	<string>No DNS servers found</string>
+	<key>没有读到任何 DNS 服务器。DNS 没配好时表现为「网页打不开但别的都正常」——在「系统设置 → 网络 → DNS」里检查。</key>
+	<string>No DNS servers found. Bad DNS looks like “web pages won’t load but everything else is fine” — check System Settings → Network → DNS.</string>
+	<key>没有读到任何卷的索引状态</key>
+	<string>No volume index status available</string>
+	<key>没有读到任何已挂载卷</key>
+	<string>No mounted volumes found</string>
+	<key>没有读到任何音频设备。系统里看不到声卡时，程序没有声音却不会报错 —— 检查耳机 / 显示器是否被独占音频。</key>
+	<string>No audio devices found. When the system can’t see a sound card, apps go silent without any error — check whether headphones or a display grabbed exclusive audio.</string>
+	<key>没有读到内存信息</key>
+	<string>No memory info available</string>
+	<key>没有读到启动模式</key>
+	<string>No boot mode available</string>
+	<key>没有读到安全虚拟内存状态</key>
+	<string>No secure virtual memory status available</string>
+	<key>没有读到核心构成</key>
+	<string>No core layout available</string>
+	<key>没有读到激活锁状态</key>
+	<string>No Activation Lock status available</string>
+	<key>没有读到物理磁盘信息</key>
+	<string>No physical disk info available</string>
+	<key>没有读到负载值</key>
+	<string>No load values found</string>
+	<key>没有读到进程列表</key>
+	<string>No process list available</string>
+	<key>没有读到音频设备</key>
+	<string>No audio devices found</string>
+	<key>没有这项授权时调节不会生效，应用的声音也会被摘走。到系统设置的隐私与安全性里打开，授权后会自动恢复。</key>
+	<string>Without this permission, adjustments have no effect and the app’s audio is taken away. Turn it on in System Settings &gt; Privacy &amp; Security; audio resumes automatically once granted.</string>
+	<key>没有配置 VPN 连接</key>
+	<string>No VPN connections configured</string>
+	<key>没有配置打印机</key>
+	<string>No printers configured</string>
+	<key>没有重复安装的应用</key>
+	<string>No duplicate apps</string>
+	<key>没有需要授权的任务。</key>
+	<string>No tasks need authorization.</string>
+	<key>没有需要检测的应用</key>
+	<string>No apps to check</string>
+	<key>没有需要结束的进程</key>
+	<string>No processes to quit</string>
+	<key>没有需要退出的进程</key>
+	<string>No processes to quit</string>
+	<key>没跑起来的自启项</key>
+	<string>Startup items that failed to run</string>
+	<key>没选任何一天，这条任务不会自动发送。</key>
+	<string>No days selected; this task won't send automatically.</string>
+	<key>注册 {0} 失败（OSStatus {1}）</key>
+	<string>Failed to register {0} (OSStatus {1})</string>
+	<key>注意</key>
+	<string>Warning</string>
+	<key>注意 {0}</key>
+	<string>Warning {0}</string>
+	<key>注意 · 降温冷却中</key>
+	<string>Warning · Cooling down</string>
+	<key>洞察</key>
+	<string>Insight</string>
+	<key>测试消息，直接回复‘ping’即可</key>
+	<string>Test message; just reply ‘ping’</string>
+	<key>添加</key>
+	<string>Add</string>
+	<key>添加应用</key>
+	<string>Add App</string>
+	<key>添加循环唤醒</key>
+	<string>Add repeating wake</string>
+	<key>添加白名单</key>
+	<string>Add to Whitelist</string>
+	<key>清理应用配置</key>
+	<string>Remove app configuration</string>
+	<key>清理应用配置失败</key>
+	<string>Failed to clean up app settings</string>
+	<key>清空</key>
+	<string>Clear</string>
+	<key>清空名单</key>
+	<string>Empty list</string>
+	<key>清空名单？</key>
+	<string>Empty the list?</string>
+	<key>清空日志？</key>
+	<string>Clear logs?</string>
+	<key>清空结果</key>
+	<string>Clear results</string>
+	<key>清空记录</key>
+	<string>Clear log</string>
+	<key>清除</key>
+	<string>Clear</string>
+	<key>清除 quarantine 失败：{0}</key>
+	<string>Failed to clear quarantine: {0}</string>
+	<key>清除 quarantine 失败：扫描过程中出错</key>
+	<string>Failed to clear quarantine: an error occurred during the scan</string>
+	<key>清除 {0} 个，失败 {1} 个：{2}</key>
+	<string>Cleared {0}, failed {1}: {2}</string>
+	<key>清除 {0}：{1} / {2} 个文件</key>
+	<string>Cleared {0}: {1} / {2} files</string>
+	<key>清除全部</key>
+	<string>Clear all</string>
+	<key>清除全部？</key>
+	<string>Clear all?</string>
+	<key>清除后文件下次双击不再提示「未知开发者」。</key>
+	<string>Once cleared, double-clicking the file no longer shows the "unidentified developer" warning.</string>
+	<key>清除失败：扫描过程中出错</key>
+	<string>Clear failed: an error occurred during the scan</string>
+	<key>清除所选（{0}）</key>
+	<string>Clear selected ({0})</string>
+	<key>清除目录下所有文件的 quarantine 属性</key>
+	<string>Clear the quarantine attribute from all files in the directory</string>
+	<key>温度 %.1f°C</key>
+	<string>Temperature %.1f°C</string>
+	<key>温度 %.1f°C ≥ %.0f°C，强制所有风扇最大转速</key>
+	<string>Temperature %.1f°C ≥ %.0f°C, forcing all fans to max speed</string>
+	<key>温度 传感器 过热 散热 温度监控</key>
+	<string>temperature sensor overheating cooling temperature monitor</string>
+	<key>温度偏高。把机器移到通风处、清理出风口积灰，关掉后台持续占 CPU 的任务；长期高温会加速降频与电池老化。</key>
+	<string>Temperature is high. Move the machine somewhere ventilated, clean dust out of the vents, and quit background tasks that keep using CPU; sustained heat speeds up throttling and battery aging.</string>
+	<key>温度分档</key>
+	<string>Temperature tiers</string>
+	<key>温度到这个数时风扇强制最大转速，任何设置都不能压低它。</key>
+	<string>At this temperature fans are forced to maximum speed; no setting can lower it.</string>
+	<key>温度回落且冷却期满，恢复原风扇模式</key>
+	<string>Temperature fell back and the cooldown ended, restoring the original fan mode</string>
+	<key>温度已达 90°C，强制最大转速生效中，已拒绝降速</key>
+	<string>Temperature already at 90°C, max speed is enforced, and slowing down was refused</string>
+	<key>温度概览</key>
+	<string>Temperature Overview</string>
+	<key>温度监控</key>
+	<string>Temperature</string>
+	<key>温度读取不可用</key>
+	<string>Temperature readings unavailable</string>
+	<key>温度读取当前不可用</key>
+	<string>Temperature readings are currently unavailable</string>
+	<key>温度达到 {0}°C 就告警。</key>
+	<string>Alert when the temperature reaches {0}°C.</string>
+	<key>温度阈值可以超过 90°C。</key>
+	<string>Temperature thresholds can exceed 90°C.</string>
+	<key>渲染结果为空。</key>
+	<string>The rendered result is empty.</string>
+	<key>渲染结果转成图片失败。</key>
+	<string>Failed to convert the rendered result into an image.</string>
+	<key>源图转成像素缓冲失败。</key>
+	<string>Failed to convert the source image into a pixel buffer.</string>
+	<key>源帧创建失败。</key>
+	<string>Failed to create the source frame.</string>
+	<key>满载</key>
+	<string>Maxed out</string>
+	<key>演示时屏幕常亮</key>
+	<string>Keep display awake for demos</string>
+	<key>演练</key>
+	<string>Dry run</string>
+	<key>演练一次</key>
+	<string>Dry run</string>
+	<key>激活锁</key>
+	<string>Activation Lock</string>
+	<key>点上面的「一键授权 Key」，在每个系统弹框里选「始终允许」——</key>
+	<string>Click Authorize Keys above and choose Always Allow in each system dialog —</string>
+	<key>点上面的「扫描」开始查找局域网里的设备。</key>
+	<string>Click Scan above to look for devices on your LAN.</string>
+	<key>点击「刷新」拉取进程列表。</key>
+	<string>Click Refresh to fetch the process list.</string>
+	<key>点击「重新加载」读取 /etc/hosts。</key>
+	<string>Click “Reload” to read /etc/hosts.</string>
+	<key>点表头可按名称 / PID / RSS / CPU 排序。</key>
+	<string>Click a column header to sort by name / PID / RSS / CPU.</string>
+	<key>热力状态</key>
+	<string>Thermal Status</string>
+	<key>热压力（系统热压力等级）</key>
+	<string>Thermal pressure (system thermal pressure level)</string>
+	<key>照片</key>
+	<string>Photos</string>
+	<key>父节点既不是字典也不是数组</key>
+	<string>Parent node is neither a dictionary nor an array</string>
+	<key>版本 升级 检查 更新</key>
+	<string>version upgrade check update</string>
+	<key>版本不匹配</key>
+	<string>Version mismatch</string>
+	<key>物理内存合计</key>
+	<string>Total physical memory</string>
+	<key>特权 助手 root 管理员 禁止睡眠</key>
+	<string>privilege helper root admin prevent sleep</string>
+	<key>特权助手</key>
+	<string>Privileged Helper</string>
+	<key>特权助手不可用：{0}</key>
+	<string>Privileged helper unavailable: {0}</string>
+	<key>特权助手安装脚本执行完成</key>
+	<string>Privileged helper install script finished</string>
+	<key>特权助手已卸载</key>
+	<string>Privileged helper uninstalled</string>
+	<key>特权助手已失去响应，待其恢复后将重建断言</key>
+	<string>The privileged helper stopped responding; assertions will be rebuilt once it recovers</string>
+	<key>特权助手未运行或不支持温度快照，拿不到传感器读数</key>
+	<string>The privileged helper isn’t running or doesn’t support temperature snapshots, so sensor readings are unavailable</string>
+	<key>特权助手版本</key>
+	<string>Privileged helper version</string>
+	<key>特权助手补到了 {0} 台的 MAC 地址。</key>
+	<string>The privileged helper filled in MAC addresses for {0} devices.</string>
+	<key>特权助手运行中（协议 v{0}），提权操作只要求 {1} 确认</key>
+	<string>Privileged helper is running (protocol v{0}); privileged operations only ask for {1} confirmation</string>
+	<key>特权助手这一轮补到了 {0} 台的 MAC 地址。</key>
+	<string>The privileged helper filled in MAC addresses for {0} devices this round.</string>
+	<key>状态</key>
+	<string>Status</string>
+	<key>状态 首页 概况 概览 overview</key>
+	<string>status home summary overview overview</string>
+	<key>环境</key>
+	<string>Environment</string>
+	<key>现在是安全启动模式：第三方扩展与字体都被停用了，很多问题会「一重启就好」。查清是软件冲突还是磁盘问题后，正常重启一次。</key>
+	<string>Safe Mode is active: third-party extensions and fonts are all disabled, so many problems “go away after a restart.” Once you know whether it’s a software conflict or a disk problem, restart normally.</string>
+	<key>现在更新</key>
+	<string>Update Now</string>
+	<key>生效 {0} 项：{1}</key>
+	<string>{0} active: {1}</string>
+	<key>生效中</key>
+	<string>Active</string>
+	<key>用 content 覆盖 /etc/hosts；调用方必须在 hosts 编辑白名单内</key>
+	<string>Overwrite /etc/hosts with content; the caller must be on the hosts edit allowlist</string>
+	<key>用 cron 表达式描述时间，到点就在终端里执行你写的命令。</key>
+	<string>Describe the time with a cron expression; your command runs in the terminal when it’s due.</string>
+	<key>用户</key>
+	<string>User</string>
+	<key>用户 ID · 已在白名单</key>
+	<string>User ID · in whitelist</string>
+	<key>用户 ID · 已移出白名单</key>
+	<string>User ID · removed from whitelist</string>
+	<key>用户 LaunchAgents</key>
+	<string>User LaunchAgents</string>
+	<key>用户主动退出应用后不会被强行唤起（KeepAlive=false）。</key>
+	<string>The app isn’t relaunched after you quit it yourself (KeepAlive=false).</string>
+	<key>用户关闭</key>
+	<string>Turned off by user</string>
+	<key>用户关闭风扇控制</key>
+	<string>User turned off fan control</string>
+	<key>用户名</key>
+	<string>Username</string>
+	<key>用户名 · 已在白名单</key>
+	<string>Username · in whitelist</string>
+	<key>用户名 · 已移出白名单</key>
+	<string>Username · removed from whitelist</string>
+	<key>用户名（逗号分隔）</key>
+	<string>Usernames (comma-separated)</string>
+	<key>用户在界面上看到的名字（Finder、应用菜单）。没写就用 CFBundleName。</key>
+	<string>The name users see in the UI (Finder, app menu). Falls back to CFBundleName.</string>
+	<key>用户规则</key>
+	<string>User Rules</string>
+	<key>用这个值</key>
+	<string>Use this value</string>
+	<key>电池</key>
+	<string>Battery</string>
+	<key>电池健康</key>
+	<string>Battery health</string>
+	<key>电池属性字典里没有可解析的数值</key>
+	<string>No parseable values in the battery property dictionary</string>
+	<key>电池循环与容量（ioreg 读取）</key>
+	<string>Battery cycles &amp; capacity (read via ioreg)</string>
+	<key>电池时保持</key>
+	<string>Keep awake on battery</string>
+	<key>电源</key>
+	<string>Power</string>
+	<key>电源事件监听未注册，睡前拦截与唤醒对账不可用</key>
+	<string>Power event monitoring isn't registered; pre-sleep blocking and wake reconciliation are unavailable</string>
+	<key>电源断言</key>
+	<string>Power assertions</string>
+	<key>电源来源与电量</key>
+	<string>Power source &amp; battery level</string>
+	<key>电源状态</key>
+	<string>Power State</string>
+	<key>电源管理（powerd）</key>
+	<string>powerd</string>
+	<key>电源设置</key>
+	<string>Power Settings</string>
+	<key>电源设置的改动记录</key>
+	<string>Power Settings Change Log</string>
+	<key>界面按钮</key>
+	<string>In-app button</string>
+	<key>界面演练</key>
+	<string>In-app dry run</string>
+	<key>界面语言</key>
+	<string>Interface Language</string>
+	<key>留空表示不修改原 Key。</key>
+	<string>Leave blank to keep the existing key.</string>
+	<key>留空表示谁都能改。填了之后只有名单里的人能改。uid 和用户名可以分开填。</key>
+	<string>Leave empty to let anyone modify it. Once filled in, only listed users can. uid and username can be filled in separately.</string>
+	<key>登录 shell 启动时</key>
+	<string>When a login shell starts</string>
+	<key>登录 shell，在 .zshrc 之后</key>
+	<string>Login shell, after .zshrc</string>
+	<key>登录之后要做的事</key>
+	<string>Things to run after login</string>
+	<key>登录时 .bash_profile、.bash_login、.profile 只会读第一个存在的那个。</key>
+	<string>At login, .bash_profile, .bash_login and .profile: only the first one that exists is read.</string>
+	<key>登录时不会被自动读，要靠 .bash_profile 里 source 一次</key>
+	<string>Not read automatically at login; source it once from .bash_profile</string>
+	<key>登录时自动打开的应用</key>
+	<string>Apps that open at login</string>
+	<key>登录用户</key>
+	<string>Logged-in users</string>
+	<key>登录窗口（loginwindow）</key>
+	<string>loginwindow</string>
+	<key>白名单</key>
+	<string>Whitelist</string>
+	<key>白名单为空</key>
+	<string>Whitelist is empty</string>
+	<key>白名单已保存：uid={0}，names={1}</key>
+	<string>Whitelist saved: uid={0}, names={1}</string>
+	<key>白名单已清空：任何 uid 都可改 Hosts</key>
+	<string>Whitelist cleared: any uid can modify Hosts</string>
+	<key>白名单条目</key>
+	<string>Whitelist Entries</string>
+	<key>监听全局键盘 / 鼠标事件，需要「辅助功能」授权；未授权时不会生效。</key>
+	<string>Watches global keyboard / mouse events; needs Accessibility permission and won't work without it.</string>
+	<key>监听端口</key>
+	<string>Listening Ports</string>
+	<key>监控未启用，还没有进程数据</key>
+	<string>Monitoring is off, so there is no process data yet</string>
+	<key>监控未启用：CPU / 内存 / 磁盘等本机读数照常刷新，进程排行与告警不采样。</key>
+	<string>Monitoring is off: local readings such as CPU / memory / disk still refresh, but process ranking and alerts are not sampled.</string>
+	<key>监控这些目录；有新文件出现就启动作业。</key>
+	<string>Watch these directories; run the job when a new file appears.</string>
+	<key>监控这些路径；任何一个变化就启动作业一次（常用于轮转日志）。</key>
+	<string>Watch these paths; run the job once whenever any of them changes (often used for log rotation).</string>
+	<key>目录已选，点击「扫描」开始。</key>
+	<string>Directory chosen; click Scan to start.</string>
+	<key>目录服务（opendirectoryd）</key>
+	<string>Directory services (opendirectoryd)</string>
+	<key>目标 nice = {0} {1}。</key>
+	<string>Target nice = {0} {1}.</string>
+	<key>目标 nice 值</key>
+	<string>Target nice value</string>
+	<key>目标像素缓冲分配失败。</key>
+	<string>Failed to allocate the destination pixel buffer.</string>
+	<key>目标全部落在受保护名单内，未结束任何进程</key>
+	<string>Every target was on the protected list; no processes were quit</string>
+	<key>目标帧创建失败。</key>
+	<string>Failed to create the destination frame.</string>
+	<key>目标应用当前没有在运行</key>
+	<string>The target app isn't running</string>
+	<key>目标机需在系统或网卡设置里开启「唤醒以供网络访问」，网卡也要支持唤醒。</key>
+	<string>The target needs “Wake for network access” enabled in its system or NIC settings, and the NIC must support wake.</string>
+	<key>目标转速</key>
+	<string>Target speed</string>
+	<key>目标风扇</key>
+	<string>Target fan</string>
+	<key>省电优先于性能</key>
+	<string>Save power over performance</string>
+	<key>睡眠中仍执行后台任务</key>
+	<string>Run background tasks while asleep</string>
+	<key>睡眠加固</key>
+	<string>Sleep Hardening</string>
+	<key>睡眠已禁用</key>
+	<string>Sleep disabled</string>
+	<key>睡眠时保持网络连接</key>
+	<string>Keep the network connection alive while asleep</string>
+	<key>知道了</key>
+	<string>Got it</string>
+	<key>短语没输对，按钮还是灰的。</key>
+	<string>Phrase doesn’t match, so the button stays grayed out.</string>
+	<key>硬件</key>
+	<string>Hardware</string>
+	<key>硬件与固件</key>
+	<string>Hardware &amp; Firmware</string>
+	<key>硬盘睡眠</key>
+	<string>Hard disk sleep</string>
+	<key>确认删除</key>
+	<string>Confirm Delete</string>
+	<key>确认散热口没被挡住。如果一直这么高，检查风扇是否正常转动。</key>
+	<string>Make sure the vents aren't blocked. If it stays this high, check that the fans are spinning.</string>
+	<key>磁盘</key>
+	<string>Disk</string>
+	<key>磁盘 SMART 状态</key>
+	<string>Disk SMART status</string>
+	<key>磁盘 inode 使用</key>
+	<string>Disk inode usage</string>
+	<key>磁盘仲裁（diskarbitrationd）</key>
+	<string>Disk arbitration (diskarbitrationd)</string>
+	<key>磁盘使用率</key>
+	<string>Disk usage</string>
+	<key>磁盘剩余空间低于 10% 时，系统的虚拟内存与缓存都会受影响。清一些不用的文件。</key>
+	<string>When free disk space drops below 10%, virtual memory and caches both suffer. Delete some unused files.</string>
+	<key>磁盘容量</key>
+	<string>Disk capacity</string>
+	<key>磁盘用量</key>
+	<string>Disk usage</string>
+	<key>磁盘（根卷）</key>
+	<string>Disk (root volume)</string>
+	<key>神经网络模型还没下载完（{0}%）。等下载完再试。</key>
+	<string>The neural model hasn’t finished downloading ({0}%). Try again once it’s done.</string>
+	<key>神经网络超分</key>
+	<string>Neural upscaling</string>
+	<key>神经网络超分只支持 4 倍，{0} 倍不支持。换别的算法可以用。</key>
+	<string>Neural upscaling only supports 4×, not {0}×. Use another algorithm instead.</string>
+	<key>神经网络超分的输入边长上限是 {0} 像素，这张图是 {1}×{2}。先用别的算法缩小，或者换成 Lanczos。</key>
+	<string>Neural upscaling caps input edges at {0} px; this image is {1}×{2}. Shrink it with another algorithm first, or switch to Lanczos.</string>
+	<key>秒</key>
+	<string>sec</string>
+	<key>移动文稿</key>
+	<string>Mobile Documents</string>
+	<key>移除所选</key>
+	<string>Remove selected</string>
+	<key>程序坞（Dock）</key>
+	<string>Dock</string>
+	<key>程序里包含 pmset / 睡眠设置相关代码，可能自行修改系统电源设置。</key>
+	<string>The binary contains pmset / sleep-setting code and may change system power settings on its own.</string>
+	<key>稍后</key>
+	<string>Later</string>
+	<key>空格</key>
+	<string>Space</string>
+	<key>空白名单：任何人都能改 Hosts。</key>
+	<string>Empty whitelist: anyone can modify Hosts.</string>
+	<key>空闲</key>
+	<string>Free</string>
+	<key>空闲倒计时中</key>
+	<string>Idle countdown running</string>
+	<key>空闲到点，正在关屏……</key>
+	<string>Idle timeout reached, turning off the screen…</string>
+	<key>空闲多久后关屏</key>
+	<string>Idle time before the screen turns off</string>
+	<key>空闲检测方式</key>
+	<string>Idle detection method</string>
+	<key>窗口服务器（WindowServer）</key>
+	<string>WindowServer</string>
+	<key>立即卸载 Deep Sleep</key>
+	<string>Uninstall Deep Sleep now</string>
+	<key>立即发送一次</key>
+	<string>Send now</string>
+	<key>立即更新并重启</key>
+	<string>Update &amp; Relaunch</string>
+	<key>立即检查</key>
+	<string>Check Now</string>
+	<key>立即检查并更新</key>
+	<string>Check and Update Now</string>
+	<key>立即睡眠</key>
+	<string>Sleep Now</string>
+	<key>立即评估</key>
+	<string>Evaluate Now</string>
+	<key>立即评估一次</key>
+	<string>Evaluate now</string>
+	<key>立即进入睡眠</key>
+	<string>Sleep now</string>
+	<key>立即退出全部</key>
+	<string>Quit all now</string>
+	<key>立即退出全部？</key>
+	<string>Quit all now?</string>
+	<key>端口</key>
+	<string>Port</string>
+	<key>端口 占用 文件 句柄</key>
+	<string>port usage file handle</string>
+	<key>端口不能为空。</key>
+	<string>Port can’t be empty.</string>
+	<key>端口只能是数字。</key>
+	<string>Port must be a number.</string>
+	<key>端口号</key>
+	<string>Port number</string>
+	<key>端口号必须是 {0}–{1} 之间的整数。</key>
+	<string>Port number must be an integer between {0} and {1}.</string>
+	<key>端口号必须是 {0}–{1} 之间的整数（收到 {2}）。</key>
+	<string>Port must be an integer between {0} and {1} (got {2}).</string>
+	<key>端口要在 1–65535 之间。</key>
+	<string>Port must be between 1 and 65535.</string>
+	<key>第一次用神经网络超分，系统可能要先下载模型。</key>
+	<string>The first time you use neural upscaling, the system may need to download a model first.</string>
+	<key>第三方内核扩展</key>
+	<string>Third-party kernel extensions</string>
+	<key>第三方开机项</key>
+	<string>Third-party startup items</string>
+	<key>第三方系统扩展</key>
+	<string>Third-party system extensions</string>
+	<key>等价于 `sudo renice &lt;值&gt; &lt;PID&gt;`。</key>
+	<string>Equivalent to `sudo renice &lt;value&gt; &lt;PID&gt;`.</string>
+	<key>等待助手响应超时</key>
+	<string>Timed out waiting for the helper</string>
+	<key>等待授权</key>
+	<string>Waiting for authorization</string>
+	<key>等待管理员授权（安装 {0}）</key>
+	<string>Waiting for admin authorization (installing {0})</string>
+	<key>等级</key>
+	<string>Level</string>
+	<key>简体中文</key>
+	<string>Simplified Chinese</string>
+	<key>算法</key>
+	<string>Algorithm</string>
+	<key>算法和倍数都选好了，点上面的「放大」。</key>
+	<string>Algorithm and scale are set; click “Upscale” above.</string>
+	<key>管理员授权失败：</key>
+	<string>Admin authorization failed: </string>
+	<key>类型</key>
+	<string>Type</string>
+	<key>系统</key>
+	<string>System</string>
+	<key>系统 LaunchAgents</key>
+	<string>System LaunchAgents</string>
+	<key>系统 LaunchDaemons</key>
+	<string>System LaunchDaemons</string>
+	<key>系统不会因为长时间无操作而睡眠，合盖仍会睡眠。</key>
+	<string>The system won’t sleep from inactivity, but closing the lid still sleeps it.</string>
+	<key>系统不允许读取</key>
+	<string>The system blocked the read</string>
+	<key>系统不允许读取（多半是没给完全磁盘访问权限）</key>
+	<string>The system blocked the read (most likely Full Disk Access isn’t granted)</string>
+	<key>系统代理</key>
+	<string>System proxy</string>
+	<key>系统代理处于开启状态。如果不是你有意配的（例如代理软件退出后没清理），检查「系统设置 → 网络 → 代理」里的 HTTP / HTTPS / SOCKS 开关。</key>
+	<string>A system proxy is on. If you didn't set it up on purpose (e.g. a proxy app quit without cleaning up), check the HTTP / HTTPS / SOCKS switches in System Settings → Network → Proxies.</string>
+	<key>系统会按正常的电源设置睡眠。</key>
+	<string>The system sleeps according to the normal power settings.</string>
+	<key>系统判定为未响应（活动监视器同源判据）</key>
+	<string>Marked unresponsive by the system (same criterion as Activity Monitor)</string>
+	<key>系统判定可用</key>
+	<string>System check available</string>
+	<key>系统判定接口不可用</key>
+	<string>System check API unavailable</string>
+	<key>系统判定接口不可用，无法检测</key>
+	<string>The system reports the API as unavailable, so detection isn’t possible</string>
+	<key>系统卷（Macintosh HD）</key>
+	<string>System volume (Macintosh HD)</string>
+	<key>系统固件版本</key>
+	<string>System firmware version</string>
+	<key>系统在用压缩内存腾空间</key>
+	<string>The system is using compressed memory to free up space</string>
+	<key>系统完整性保护（SIP）</key>
+	<string>System Integrity Protection (SIP)</string>
+	<key>系统已唤醒，正在核对电源设置</key>
+	<string>System woke up; verifying power settings</string>
+	<key>系统数据卷</key>
+	<string>System Data volume</string>
+	<key>系统永不睡眠</key>
+	<string>System never sleeps</string>
+	<key>系统没给自动化权限，读不到登录项</key>
+	<string>Automation permission wasn’t granted, so login items can’t be read</string>
+	<key>系统没能完成授权，稍后重试一次。</key>
+	<string>The system couldn't complete authorization; try again in a moment.</string>
+	<key>系统状态</key>
+	<string>System Status</string>
+	<key>系统状态与日志</key>
+	<string>System status &amp; logs</string>
+	<key>系统电源设置</key>
+	<string>System Power Settings</string>
+	<key>系统界面服务（SystemUIServer）</key>
+	<string>SystemUIServer</string>
+	<key>系统登记的后台项</key>
+	<string>Background items registered by the system</string>
+	<key>系统监控</key>
+	<string>System Monitor</string>
+	<key>系统盘的「聚焦」索引被关掉了 —— 搜索框搜不到文件和应用，Spotlight 建议也会失效。在「系统设置 → Siri 与 Spotlight → Spotlight 隐私」里把它打开。</key>
+	<string>Spotlight indexing is turned off for the system volume — search finds no files or apps, and Spotlight suggestions stop working too. Turn it on in System Settings → Siri &amp; Spotlight → Spotlight Privacy.</string>
+	<key>系统盘的聚焦索引已关闭</key>
+	<string>Spotlight indexing is off for the system volume</string>
+	<key>系统睡眠</key>
+	<string>System sleep</string>
+	<key>系统睡眠已禁用</key>
+	<string>System sleep is disabled</string>
+	<key>系统睡眠设为 0 后不会自动休眠，重启后依然有效。</key>
+	<string>With system sleep set to 0 the Mac never sleeps automatically, and this survives a restart.</string>
+	<key>系统睡眠设置反复被外部改回且恢复失败，请检查是否有其他电源管理工具在同时运行。</key>
+	<string>System sleep settings keep getting reverted externally and restoring them failed. Check whether another power management tool is running at the same time.</string>
+	<key>系统空闲后自动恢复优先级</key>
+	<string>Auto-restore priority when the system goes idle</string>
+	<key>系统自动控制</key>
+	<string>Automatic (system)</string>
+	<key>系统自带神经网络模型，放大后保留更多细节。只支持 4 倍，输入边长不超过 1920 像素。</key>
+	<string>The system’s built-in neural model keeps more detail when enlarging. Only 4×, with input edges up to 1920 px.</string>
+	<key>系统要等它自己的超时周期（约 15 秒）才会把应用标成未响应，刚卡住的那十几秒里不会提示。</key>
+	<string>The system waits for its own timeout (about 15 seconds) before marking an app unresponsive, so nothing is flagged during the first dozen seconds of a hang.</string>
+	<key>系统设置</key>
+	<string>System Settings</string>
+	<key>系统负载</key>
+	<string>System load</string>
+	<key>系统负载偏高，降到 {0}</key>
+	<string>System load is high, dropped to {0}</string>
+	<key>系统负载均值超过 CPU 核数后，把最占 CPU 的用户进程降一档。</key>
+	<string>When load average passes the CPU core count, drop the top CPU user process one step.</string>
+	<key>系统负载过高时降低最占 CPU 的进程</key>
+	<string>Deprioritize the top CPU process when load is high</string>
+	<key>系统负载（1 / 5 / 15 分钟）</key>
+	<string>System load (1 / 5 / 15 min)</string>
+	<key>系统超分处理失败：{0}</key>
+	<string>System upscaling failed: {0}</string>
+	<key>系统过载</key>
+	<string>System overload</string>
+	<key>系统过载：RAM {0}% / CPU {1}%</key>
+	<string>System overloaded: RAM {0}% / CPU {1}%</string>
+	<key>系统进程与保护名单里的应用已被过滤掉，点「刷新」重新拉一次进程列表。</key>
+	<string>System processes and apps on the protection list were filtered out; click Refresh to fetch the process list again.</string>
+	<key>系统进程与保护名单里的应用已过滤掉。改 nice 需要先启用「完全控制」。</key>
+	<string>System processes and apps on the protection list have been filtered out. Changing nice requires enabling Full Control first.</string>
+	<key>系统进程指安装在「/System」下的应用。它们极少卡死，</key>
+	<string>System processes are apps installed under “/System”. They rarely hang,</string>
+	<key>系统里没有进程持有阻止睡眠的电源断言。</key>
+	<string>No process on the system holds a power assertion that prevents sleep.</string>
+	<key>紧急</key>
+	<string>Critical</string>
+	<key>紧急 · 已触发</key>
+	<string>Critical · triggered</string>
+	<key>紧急 · 正在强制降速</key>
+	<string>Emergency · Forcing max speed</string>
+	<key>紧急阈值</key>
+	<string>Critical threshold</string>
+	<key>紧急降速中：温度已达 {0}°C，</key>
+	<string>Emergency cooling: temperature reached {0}°C,</string>
+	<key>累计 CPU 阈值</key>
+	<string>Aggregate CPU threshold</string>
+	<key>经典高质量插值，边缘锐利，倍数任意。</key>
+	<string>Classic high-quality interpolation, sharp edges, any scale factor.</string>
+	<key>结束</key>
+	<string>End</string>
+	<key>结束 强杀 退出 进程 kill</key>
+	<string>end force quit quit process kill</string>
+	<key>结束时间早于开始时间表示跨零点（例如 22:00–06:00）。</key>
+	<string>An end time earlier than the start time spans midnight (for example 22:00–06:00).</string>
+	<key>结果</key>
+	<string>Result</string>
+	<key>结果保存在本地，不上传。</key>
+	<string>The result is saved locally and not uploaded.</string>
+	<key>结果转成图片失败。</key>
+	<string>Failed to convert the result into an image.</string>
+	<key>维护</key>
+	<string>Maintenance</string>
+	<key>缓存</key>
+	<string>Cached</string>
+	<key>编辑</key>
+	<string>Edit</string>
+	<key>编辑 .zshrc / .zprofile 等启动文件，保存前语法检查并自动备份。</key>
+	<string>Edit startup files such as .zshrc / .zprofile, with a syntax check and automatic backup before saving.</string>
+	<key>编辑保活任务</key>
+	<string>Edit Keep-Alive Task</string>
+	<key>编辑告警规则</key>
+	<string>Edit Alert Rule</string>
+	<key>编辑用户规则</key>
+	<string>Edit user rule</string>
+	<key>编辑自动化规则</key>
+	<string>Edit Automation Rule</string>
+	<key>编辑这条规则</key>
+	<string>Edit this rule</string>
+	<key>缺少 Contents/Info.plist</key>
+	<string>Missing Contents/Info.plist</string>
+	<key>缺少或为空的 content 参数</key>
+	<string>Missing or empty content parameter</string>
+	<key>缺少或非法的 path 参数</key>
+	<string>Missing or invalid path parameter</string>
+	<key>缺少或非法的 pid 参数</key>
+	<string>Missing or invalid pid parameter</string>
+	<key>缺少或非法的 value 参数（[-20, 19] 整数）</key>
+	<string>Missing or invalid value parameter ([-20, 19] integer)</string>
+	<key>缺少辅助功能授权</key>
+	<string>Accessibility permission is missing</string>
+	<key>网络上行（所有物理网卡合计）</key>
+	<string>Network out (all physical interfaces combined)</string>
+	<key>网络与安全</key>
+	<string>Network &amp; Security</string>
+	<key>网络保持服务</key>
+	<string>Network keep-alive</string>
+	<key>网络唤醒</key>
+	<string>Wake on LAN</string>
+	<key>网络唤醒 wol 局域网 魔术包</key>
+	<string>wake on lan wol lan magic packet</string>
+	<key>网络唤醒（WOL）</key>
+	<string>Wake-on-LAN (WOL)</string>
+	<key>网络扩展（过滤器 / 隧道）</key>
+	<string>Network extensions (filters / tunnels)</string>
+	<key>网络时间同步</key>
+	<string>Network time sync</string>
+	<key>网络服务与接口代理</key>
+	<string>Network services &amp; interface proxies</string>
+	<key>网络速率</key>
+	<string>Network throughput</string>
+	<key>网络错误：{0}</key>
+	<string>Network error: {0}</string>
+	<key>网络（下行）</key>
+	<string>Network (down)</string>
+	<key>置顶</key>
+	<string>Pin</string>
+	<key>置顶「{0}」</key>
+	<string>Pin "{0}"</string>
+	<key>置顶后这张卡会排在工具箱最前面</key>
+	<string>Once pinned, this card moves to the front of the Toolbox</string>
+	<key>而且误报的系统进程没法处理。</key>
+	<string>and a false positive on a system process can’t be acted on.</string>
+	<key>耗时 %.2f 秒</key>
+	<string>Took %.2f sec</string>
+	<key>联动（wired）</key>
+	<string>Wired</string>
+	<key>聚焦索引状态</key>
+	<string>Spotlight index status</string>
+	<key>聚焦（Spotlight）</key>
+	<string>Spotlight</string>
+	<key>能耗与电源</key>
+	<string>Energy &amp; Power</string>
+	<key>自动化</key>
+	<string>Automation</string>
+	<key>自动化引擎</key>
+	<string>Automation Engine</string>
+	<key>自动化维持</key>
+	<string>Automation Hold</string>
+	<key>自动化规则要求触发智能调度，但智能调度总开关是关的，已跳过</key>
+	<string>An automation rule asked to trigger Smart Process Scheduling, but the master switch is off, so it was skipped</string>
+	<key>自动操作、AppleScript 与 shell 脚本走 deepsleep:// 命令；`--automation` 能打印完整清单。</key>
+	<string>Automator, AppleScript, and shell scripts use deepsleep:// commands; `--automation` prints the full list.</string>
+	<key>自动调度不改动用户正在使用的前台应用。手动调整不受此限制。</key>
+	<string>Automatic scheduling leaves the frontmost app you're using alone. Manual changes aren't limited by this.</string>
+	<key>自动调度已关闭</key>
+	<string>Automatic scheduling is off</string>
+	<key>自动调度运行中</key>
+	<string>Automatic scheduling is running</string>
+	<key>自动降权最多把进程从基准值往下推这么多档，避免反复降权后进程几乎拿不到 CPU。</key>
+	<string>Automatic deprioritization moves a process at most this many steps below its base value, so repeated drops don't leave it with almost no CPU.</string>
+	<key>自启已拉起</key>
+	<string>Launch agent started</string>
+	<key>自启已重新注册</key>
+	<string>Launch agent re-registered</string>
+	<key>自启路径已更新</key>
+	<string>Launch path updated</string>
+	<key>至少要选一个星期</key>
+	<string>Select at least one weekday</string>
+	<key>节能设置</key>
+	<string>Energy settings</string>
+	<key>芯片</key>
+	<string>Chip</string>
+	<key>范围 {0} 到 {1}；数字越大越让出 CPU</key>
+	<string>Range {0} to {1}; higher numbers yield more CPU</string>
+	<key>蓝牙（bluetoothd）</key>
+	<string>Bluetooth (bluetoothd)</string>
+	<key>装之前先问我一句</key>
+	<string>Ask me before installing</string>
+	<key>装着的助手是旧版本，不认识自动更新命令，无法就地替换。</key>
+	<string>The installed helper is an old version that doesn’t understand the self-update command, so it can’t be replaced in place.</string>
+	<key>要跑几十条系统命令，通常几秒钟。温度和进程列表要特权助手配合，助手不可用时会标成「无法读取」；需要管理员权限的项目也一样，那是读不到，不是坏了。</key>
+	<string>Runs a few dozen system commands, usually in a few seconds. Temperature and the process list need the privileged helper; when it’s unavailable those items are marked “Can’t read”. The same goes for items that need admin rights — that’s unreadable, not broken.</string>
+	<key>要运行的**可执行文件绝对路径**。写相对路径或不存在的路径，作业会一直启动失败。</key>
+	<string>**Absolute path to the executable** to run. A relative or nonexistent path makes the job fail to start every time.</string>
+	<key>规则</key>
+	<string>Rules</string>
+	<key>规则 自动化 定时条件</key>
+	<string>rules automation scheduled conditions</string>
+	<key>规则「%@」触发：%@ %@ %@%@，当前 %@%@</key>
+	<string>Rule “%@” triggered: %@ %@ %@%@, currently %@%@</string>
+	<key>规则从未满足变为满足时，发一封邮件到「完全控制」页配置的收件人。需要邮件告警渠道已配置好。</key>
+	<string>Sends an email to the recipient configured on the Full Control page when the rule goes from unmet to met. The email alert channel must be set up.</string>
+	<key>规则从未满足变为满足时，按「智能进程调度」页的规则评估一次。需要那一页的总开关已打开。</key>
+	<string>Runs one evaluation with the rules on the Smart Process Scheduling page when the rule goes from unmet to met. The master switch on that page must be on.</string>
+	<key>规则内容</key>
+	<string>Rule</string>
+	<key>规则名称</key>
+	<string>Rule name</string>
+	<key>规则条件成立时自动维持保持状态。总览页的「释放全部」会连这些一起放掉。</key>
+	<string>Keeps assertions alive while rule conditions hold. “Release All” on the Overview page releases these too.</string>
+	<key>规则条件成立时，申请到的保持状态会列在这里。</key>
+	<string>Assertions requested by matching rules are listed here.</string>
+	<key>规则生效的保持项</key>
+	<string>Assertions Held by Rules</string>
+	<key>规则调速</key>
+	<string>Rule-based</string>
+	<key>规则调速参数</key>
+	<string>Rule Settings</string>
+	<key>规则：风扇 %d，%.0f–%.0f°C</key>
+	<string>Rule: fan %d, %.0f–%.0f°C</string>
+	<key>解码失败：{0}</key>
+	<string>Decode failed: {0}</string>
+	<key>触发时发邮件</key>
+	<string>Send email on trigger</string>
+	<key>触发时跑一次智能进程调度</key>
+	<string>Run Smart Process Scheduling once on trigger</string>
+	<key>触发条件</key>
+	<string>Trigger conditions</string>
+	<key>计划</key>
+	<string>Schedule</string>
+	<key>计算机名</key>
+	<string>Computer name</string>
+	<key>让出 CPU</key>
+	<string>Yield CPU</string>
+	<key>让出大量 CPU，长时间运行可能假死。</key>
+	<string>Yields most of the CPU; long-running work may appear to hang.</string>
+	<key>记录改了什么、从什么变成什么、什么时候。</key>
+	<string>Records what changed, from what to what, and when.</string>
+	<key>记录本应用的全部电源操作。助手侧的日志位于 </key>
+	<string>Records every power operation in this app. Helper-side logs are at</string>
+	<key>设为 false 表示应用不参与系统的自动终止优化。</key>
+	<string>Set to false to opt the app out of automatic termination.</string>
+	<key>设为 false 让应用保持深色外观，不跟随系统。</key>
+	<string>Set to false to keep the app in dark appearance regardless of the system.</string>
+	<key>设为 true 时作业在 launchd 载入时立刻启动一次。多数常驻服务都要开。</key>
+	<string>When true, the job runs once as soon as launchd loads it. Most long-running services need this.</string>
+	<key>设为 true 时应用纯后台运行：不显示界面、不抢焦点，但仍然占一个进程。</key>
+	<string>When true, the app runs purely in the background: no UI, no focus stealing, but it still takes up a process.</string>
+	<key>设为 true 时，launchd 退出后不带走作业的整个进程组。</key>
+	<string>When true, launchd won't take the job's whole process group down with it when it exits.</string>
+	<key>设为 true 表示支持 Retina 屏。macOS 26 之后的系统默认支持，一般不用写。</key>
+	<string>When true, indicates Retina display support. macOS 26 and later support it by default; usually omitted.</string>
+	<key>设为 true 让作业的磁盘 IO 优先级低于其他作业。</key>
+	<string>Set to true to give the job lower disk I/O priority than other jobs.</string>
+	<key>设为 true（或 1）时应用不显示在 Dock 栏、不出现在 Force Quit 窗口，只在菜单栏有图标。菜单栏应用与后台 agent 都要开。</key>
+	<string>When true (or 1), the app has no Dock icon and doesn't appear in the Force Quit window; it only shows a menu bar icon. Menu bar apps and background agents both need this.</string>
+	<key>设备</key>
+	<string>Device</string>
+	<key>设备名</key>
+	<string>Device name</string>
+	<key>设备诊断</key>
+	<string>Device Diagnostics</string>
+	<key>设置 hosts 白名单失败：{0}</key>
+	<string>Failed to set hosts allowlist: {0}</string>
+	<key>设置 socket 选项失败：{0}</key>
+	<string>Failed to set socket option: {0}</string>
+	<key>访达（Finder）</key>
+	<string>Finder</string>
+	<key>评估间隔</key>
+	<string>Evaluation interval</string>
+	<key>诊断 体检 硬件 检查</key>
+	<string>diagnostics checkup hardware check</string>
+	<key>该 Release 里没有 {0}</key>
+	<string>That Release has no {0}</string>
+	<key>该功能需要先启用完全控制</key>
+	<string>This feature requires Full Control to be enabled first</string>
+	<key>语法检查无法运行：{0}</key>
+	<string>Couldn't run syntax check: {0}</string>
+	<key>语法检查未通过（{0} 退出码 {1}）</key>
+	<string>Syntax check failed ({0} exit code {1})</string>
+	<key>语法检查没通过</key>
+	<string>Syntax check failed</string>
+	<key>说明</key>
+	<string>Notes</string>
+	<key>请先在「完全控制」页安装助手</key>
+	<string>Install the helper on the Full Control page first</string>
+	<key>请先在「完全控制」页安装助手。</key>
+	<string>Install the helper on the Full Control page first.</string>
+	<key>请到 AI 保活页面把这条任务的 API Key 重新输入一次</key>
+	<string>Re-enter this task's API key on the AI Keep-Alive page</string>
+	<key>请到 AI 保活页面把这条任务的 API Key 重新输入一次。</key>
+	<string>Re-enter this task's API key on the AI Keep-Alive page.</string>
+	<key>请到「完全控制」页先「停用并卸载」，再点「启用完全控制」——</key>
+	<string>On the Full Control page, click Disable &amp; Uninstall first, then Enable Full Control —</string>
+	<key>请到「完全控制」页先「停用并卸载」，再点「启用完全控制」。</key>
+	<string>On the Full Control page, click Disable &amp; Uninstall first, then Enable Full Control.</string>
+	<key>请填写要查的文件或目录路径。</key>
+	<string>Enter the file or directory path to query.</string>
+	<key>请填写要查询的文件或目录路径。</key>
+	<string>Enter the file or folder path to look up.</string>
+	<key>请求内容</key>
+	<string>Request body</string>
+	<key>请求很短，但仍会记进该服务的用量统计。</key>
+	<string>The request is short but still counts toward that service's usage.</string>
+	<key>请求格式</key>
+	<string>Request format</string>
+	<key>请求立即睡眠</key>
+	<string>Request immediate sleep</string>
+	<key>请选择应用</key>
+	<string>Choose an app</string>
+	<key>请重新输入一次 API Key。</key>
+	<string>Re-enter the API key.</string>
+	<key>读不出这张图 —— 可能不是图片文件，或者已经损坏。</key>
+	<string>Can’t read this image — it may not be an image file, or it’s corrupt.</string>
+	<key>读不到 /etc/hosts</key>
+	<string>Can’t read /etc/hosts</string>
+	<key>读不到 · 助手未就绪</key>
+	<string>Unavailable · helper not ready</string>
+	<key>读不到 · 可用量不可用</key>
+	<string>Unavailable · free space unavailable</string>
+	<key>读不到 · 读取失败</key>
+	<string>Unavailable · read failed</string>
+	<key>读不到应用内置的助手，请重新下载安装应用</key>
+	<string>Can’t read the helper bundled in the app; download and install the app again</string>
+	<key>读不到应用内置的助手，请重新安装应用</key>
+	<string>Can’t read the helper bundled in the app; reinstall the app</string>
+	<key>读不到时区</key>
+	<string>Can’t read the time zone</string>
+	<key>读不到本机 IPv4 地址，无法扫描。</key>
+	<string>Couldn't read this Mac's IPv4 address, so scanning isn't possible.</string>
+	<key>读不到该卷的总容量</key>
+	<string>Couldn't read the volume's total capacity</string>
+	<key>读不到这个文件（没有权限），而且它不在助手可以代读的目录里。</key>
+	<string>Can’t read this file (no permission), and it isn’t in a folder the helper can read on your behalf.</string>
+	<key>读不到钥匙串条目的访问控制信息，无法确认是否已设为始终允许</key>
+	<string>Couldn't read the Keychain item's access control info, so it's unclear whether Always Allow is set</string>
+	<key>读写 /etc/hosts，并管理「谁能改 hosts」白名单。</key>
+	<string>Read and write /etc/hosts, and manage the whitelist of who may edit hosts.</string>
+	<key>读到了 CPU 信息，但没有可用数值</key>
+	<string>CPU info was read, but it has no usable values</string>
+	<key>读到了 TCP 参数，但没有可用数值</key>
+	<string>TCP parameters were read, but they have no usable values</string>
+	<key>读到了 launchd 上限，但没有可用数值</key>
+	<string>launchd limits were read, but they have no usable values</string>
+	<key>读到了内核参数，但没有可用数值</key>
+	<string>Kernel parameters were read, but they have no usable values</string>
+	<key>读到了显卡信息，但没有可用数值</key>
+	<string>GPU info was read, but it has no usable values</string>
+	<key>读到了电池信息，但没有可用数值</key>
+	<string>Battery info was read, but it has no usable values</string>
+	<key>读到了电池，但没有可用数值</key>
+	<string>Battery found, but no usable values</string>
+	<key>读到了电源状态，但没有可用数值</key>
+	<string>Power state was read, but it has no usable values</string>
+	<key>读到了音频设备，但没有默认输出设备。没有默认输出时程序会「没声音」，但音量条还是能动。</key>
+	<string>Audio devices were read, but there’s no default output device. Without one, apps are silent even though the volume slider still moves.</string>
+	<key>读到系统判定状态的接口没有取到，本机暂时无法检测。</key>
+	<string>The API for reading system status didn’t respond, so detection is unavailable on this machine for now.</string>
+	<key>读取 /etc/hosts 当前内容，助手操作需要先启用完全控制</key>
+	<string>Read the current /etc/hosts contents; helper operations require Full Control first</string>
+	<key>读取 API Key 失败：{0}</key>
+	<string>Failed to read API key: {0}</string>
+	<key>读取 hosts 失败：{0}</key>
+	<string>Failed to read hosts: {0}</string>
+	<key>读取不可用。</key>
+	<string>Reading unavailable.</string>
+	<key>读取失败</key>
+	<string>Read failed</string>
+	<key>读取失败：{0}</key>
+	<string>Read failed: {0}</string>
+	<key>读取捕获标识失败</key>
+	<string>Failed to read capture ID</string>
+	<key>读取白名单失败：{0}</key>
+	<string>Failed to read whitelist: {0}</string>
+	<key>读取风扇状态</key>
+	<string>Read fan status</string>
+	<key>读系统内核维护的空闲时间，不需要任何授权。</key>
+	<string>Reads the idle time the kernel tracks; needs no permission.</string>
+	<key>谁在阻止休眠</key>
+	<string>What’s Preventing Sleep</string>
+	<key>谁能修改 Hosts</key>
+	<string>Who Can Modify Hosts</string>
+	<key>调度已暂停</key>
+	<string>Scheduler paused</string>
+	<key>调度未启用</key>
+	<string>Scheduling isn’t enabled</string>
+	<key>调度运行中</key>
+	<string>Scheduler running</string>
+	<key>调整 {0} 的 nice</key>
+	<string>Adjust nice for {0}</string>
+	<key>调整…</key>
+	<string>Adjust…</string>
+	<key>负值会让进程抢更多 CPU，请确认无误后再应用。</key>
+	<string>Negative values make the process grab more CPU. Make sure this is what you want before applying.</string>
+	<key>负值会跟系统进程抢 CPU。</key>
+	<string>Negative values compete with system processes for CPU.</string>
+	<key>负载倍数（相对 CPU 核数）</key>
+	<string>Load multiple (vs. CPU cores)</string>
+	<key>负载均值（1 / 5 / 15 分钟）</key>
+	<string>Load average (1 / 5 / 15 min)</string>
+	<key>负载超过核数两倍，用户操作会明显变卡。先找出占 CPU 的进程。</key>
+	<string>Load is over twice the core count, so the UI will stutter noticeably. Find the CPU-hungry processes first.</string>
+	<key>起点：{0}</key>
+	<string>Start: {0}</string>
+	<key>超出后从最旧的开始丢弃（50 – 5000）</key>
+	<string>Oldest entries are dropped first (50 – 5000)</string>
+	<key>超过阈值</key>
+	<string>Above threshold</string>
+	<key>超过阈值 · {0}</key>
+	<string>Above threshold · {0}</string>
+	<key>超过阈值 · 整机 0–100%（全核合计）</key>
+	<string>Above threshold · system-wide 0–100% (all cores combined)</string>
+	<key>跑一次只读体检，看看硬件、系统、能耗与配置有没有问题。</key>
+	<string>Run a read-only checkup to look for problems with hardware, system, power, and configuration.</string>
+	<key>跑一次智能调度</key>
+	<string>Run Smart Process Scheduling once</string>
+	<key>路径不存在：{0}</key>
+	<string>Path doesn’t exist: {0}</string>
+	<key>路径为空</key>
+	<string>Path is empty</string>
+	<key>软件与系统</key>
+	<string>Software &amp; System</string>
+	<key>轻度让出 CPU，对前台用户无感。</key>
+	<string>Yields a little CPU; unnoticeable to the foreground user.</string>
+	<key>输入 UNINSTALL 以确认</key>
+	<string>Type UNINSTALL to confirm</string>
+	<key>输入不合法</key>
+	<string>Invalid input</string>
+	<key>输入法与键盘布局</key>
+	<string>Input sources &amp; keyboard layouts</string>
+	<key>输入的内容和这个键的类型对不上（当前类型：{0}）</key>
+	<string>The input does not match this key's type (current type: {0})</string>
+	<key>输出设备变化</key>
+	<string>Output device changed</string>
+	<key>输出设备已断开</key>
+	<string>Output device disconnected</string>
+	<key>输出设备消失</key>
+	<string>Output device vanished</string>
+	<key>达到上面的时长才关屏锁屏。</key>
+	<string>and the screen only turns off and locks after the duration above.</string>
+	<key>过热阈值</key>
+	<string>Overheat threshold</string>
+	<key>过载时自动冻结 Top 3</key>
+	<string>Auto-freeze Top 3 when overloaded</string>
+	<key>过高</key>
+	<string>Critical</string>
+	<key>过高 · 阈值 {0}°C</key>
+	<string>Too high · threshold {0}°C</string>
+	<key>运行中</key>
+	<string>Running</string>
+	<key>运行日</key>
+	<string>Run days</string>
+	<key>运行日志</key>
+	<string>Logs</string>
+	<key>返回工具箱</key>
+	<string>Back to Toolbox</string>
+	<key>还原</key>
+	<string>Revert</string>
+	<key>还没扫描</key>
+	<string>Not scanned yet</string>
+	<key>还没有一次性排定</key>
+	<string>No one-time wake scheduled yet</string>
+	<key>还没有保活任务</key>
+	<string>No keep-alive tasks yet</string>
+	<key>还没有定时命令</key>
+	<string>No scheduled commands yet</string>
+	<key>还没有定时命令。点「新建定时命令」配置一个。</key>
+	<string>No scheduled commands yet. Click “New Scheduled Command” to add one.</string>
+	<key>还没有扫描结果。</key>
+	<string>No scan results yet.</string>
+	<key>还没有检测结果</key>
+	<string>No results yet</string>
+	<key>还没有用户规则。没有规则时，只有内置安全规则和智能调度会动手。</key>
+	<string>No user rules yet. Without any rules, only the built-in safety rules and smart scheduling act.</string>
+	<key>还没有监听目标</key>
+	<string>No watched targets yet</string>
+	<key>还没有结果</key>
+	<string>No result yet</string>
+	<key>还没有结果。</key>
+	<string>No results yet.</string>
+	<key>还没有装过更新</key>
+	<string>No updates installed yet</string>
+	<key>还没有规则</key>
+	<string>No rules yet</string>
+	<key>还没有触发记录。</key>
+	<string>No trigger records yet.</string>
+	<key>还没有跑过。点上面的「立即评估一次」试一下。</key>
+	<string>It has not run yet. Click Evaluate now above to try it.</string>
+	<key>还没有选图。</key>
+	<string>No image selected yet.</string>
+	<key>还没有选定任何应用。到「快速退出」页把要一键结束的应用加进名单。</key>
+	<string>No apps selected yet. On the Quick Quit page, add the apps you want to quit in one click.</string>
+	<key>还没有选定任何应用。按下快捷键或点「立即退出全部」时不会结束任何东西。</key>
+	<string>No apps selected yet. Pressing the shortcut or clicking Quit all now will not quit anything.</string>
+	<key>还没设时刻。任务不会自动发送。</key>
+	<string>No time set. The task won't send automatically.</string>
+	<key>还需填 host / 用户名 / 发件人 / 收件人才能发邮件。</key>
+	<string>Fill in host / username / from / to before email can be sent.</string>
+	<key>这一档只告警，不冻结进程 —— 温度问题不是杀进程能解决的。</key>
+	<string>This tier only alerts and never freezes processes — killing processes does not fix a temperature problem.</string>
+	<key>这一步没法撤销。</key>
+	<string>This step cannot be undone.</string>
+	<key>这一组没有采集到任何内容。</key>
+	<string>Nothing was collected for this group.</string>
+	<key>这一项不需要完全控制权限。</key>
+	<string>This one does not require Full Control.</string>
+	<key>这一项直接从内核的电池信息读，跟「存储与电池」组里的读数互相印证。</key>
+	<string>This reads the kernel’s battery data directly and cross-checks the readings in the Storage &amp; Battery group.</string>
+	<key>这个 PID 没查到打开的文件。非特权只能看到自己的进程。</key>
+	<string>No open files found for this PID. Without privileges you can only see your own processes.</string>
+	<key>这个助手是旧版本，不认识自动更新命令。</key>
+	<string>This helper is an old version and doesn’t understand the self-update command.</string>
+	<key>这个应用包里没有 Contents/Info.plist</key>
+	<string>This app bundle has no Contents/Info.plist</string>
+	<key>这个操作不可撤销，尚未保存的工作会丢失。</key>
+	<string>This cannot be undone and unsaved work will be lost.</string>
+	<key>这个目录下没有带 quarantine 属性的文件。换一个目录，或者打开「包含隐藏文件、子目录」再扫一次。</key>
+	<string>No files in this directory carry the quarantine attribute. Try another directory, or turn on Include hidden files and subdirectories and scan again.</string>
+	<key>这个目录里没有 plist 文件。</key>
+	<string>There are no plist files in this directory.</string>
+	<key>这个目录里的文件需要助手才能读。先到「完全控制」页安装助手。</key>
+	<string>Files in this directory can only be read with the helper. Install the helper on the Full Control page first.</string>
+	<key>这个端口没有占用</key>
+	<string>Nothing is using this port</string>
+	<key>这个端口确实没人占。</key>
+	<string>Nothing is actually using this port.</string>
+	<key>这个网段没扫到设备。可以手填 MAC 发送，或到「系统设置 → 隐私与安全性 → 本地网络」允许 Deep Sleep 后重扫。</key>
+	<string>No devices found on this subnet. Enter a MAC manually to send, or allow Deep Sleep under System Settings → Privacy &amp; Security → Local Network and scan again.</string>
+	<key>这个路径没有被打开</key>
+	<string>Nothing has this path open</string>
+	<key>这个路径没查到被打开的文件。非特权只能看到自己的进程。</key>
+	<string>No open files found for this path. Without privileges you can only see your own processes.</string>
+	<key>这个进程没有打开的文件</key>
+	<string>This process has no open files</string>
+	<key>这个键不在内置知识库里。它的含义由使用它的程序决定，可以看下面「原始值」自行判断。</key>
+	<string>This key is not in the built-in knowledge base. Its meaning is up to the program that reads it; check the raw value below to judge for yourself.</string>
+	<key>这些值被改过（调低）时，程序会出现「Too many open files」「系统资源不足」这类说不清的失败。</key>
+	<string>When these values are lowered, apps fail in vague ways: “Too many open files,” “insufficient system resources.”</string>
+	<key>这些文件带 macOS 的隔离标记，双击会提示「无法验证开发者」。确认来源安全后，用工具箱里的 Quarantine 清除隔离标记即可。</key>
+	<string>These files carry macOS's quarantine flag, so double-clicking shows “cannot verify the developer”. Once you trust the source, clear the flag with Quarantine in the Toolbox.</string>
+	<key>这些自启项登记了但没能正常启动（常见原因：程序被删了、路径变了、依赖缺失）。多数情况下它们每次开机都会失败一次并留下日志；在「系统设置 → 通用 → 登录项」里把对应的项关掉，或者把程序重新装一次。</key>
+	<string>These startup items are registered but never started (common causes: the app was deleted, the path changed, a dependency is missing). Most fail once at every boot and leave a log behind; turn the matching items off in System Settings → General → Login Items, or reinstall the app.</string>
+	<key>这台 App 读不到本地网络的设备记录。到「系统设置 → 隐私与安全性 → 本地网络」里允许 Deep Sleep，再重新扫描一次。</key>
+	<string>This app can’t read the local network device table. Allow Deep Sleep under System Settings → Privacy &amp; Security → Local Network, then scan again.</string>
+	<key>这台 App 读不到本地网络的设备记录，特权助手（root 身份）这一轮也没读到。到「系统设置 → 隐私与安全性 → 本地网络」里允许 Deep Sleep，再重新扫描一次；如果仍然不行，说明这台 Mac 的系统没有把邻居缓存暴露出来。</key>
+	<string>This app can’t read the local network device table, and the privileged helper (running as root) couldn’t read it this round either. Allow Deep Sleep under System Settings → Privacy &amp; Security → Local Network, then scan again; if it still fails, this Mac’s system isn’t exposing its neighbor cache.</string>
+	<key>这台机器上没有可恢复的备份。磁盘一旦出问题就找不回来了 —— 准备一块外置硬盘，在「系统设置 → 通用 → Time Machine」里设一个备份目标。</key>
+	<string>There’s no restorable backup on this Mac. If the disk fails, the data is gone for good — get an external drive and set a backup destination in System Settings → General → Time Machine.</string>
+	<key>这台机器暂时没有读到有效的温度通道。</key>
+	<string>No valid temperature channels were read on this machine.</string>
+	<key>这台机器没有交换空间。内存一紧张系统会直接杀进程，表现为应用莫名退出或系统卡死。</key>
+	<string>This Mac has no swap. When memory gets tight the system kills processes outright, which shows up as apps quitting for no reason or the system freezing.</string>
+	<key>这台机器没绑定 Apple ID。机器转手时对方可以用自己的账号激活锁住它，你的账号反而登不进去。</key>
+	<string>This Mac isn’t tied to an Apple ID. If the machine changes hands, the next owner can activation-lock it with their account and you won’t be able to sign in.</string>
+	<key>这台机器的系统不支持神经网络超分。换 Lanczos 或双三次。</key>
+	<string>This Mac’s system doesn’t support neural upscaling. Use Lanczos or Bicubic.</string>
+	<key>这张图的尺寸读不出来。</key>
+	<string>Can’t read this image’s dimensions.</string>
+	<key>这时机器不会醒。</key>
+	<string>and then the machine won’t wake.</string>
+	<key>这是不可逆操作。</key>
+	<string>This cannot be undone.</string>
+	<key>这是实验性功能，可能不稳定。开启后会为每个正在输出音频的应用创建独立的音频引擎。</key>
+	<string>This is an experimental feature and may be unstable. When enabled, a separate audio engine is created for each app currently outputting audio.</string>
+	<key>这是容器节点，展开后在它的子项上编辑。</key>
+	<string>This is a container node; expand it and edit its children.</string>
+	<key>这是应用包里的 Info.plist。改过之后 macOS 会因为签名不一致拒绝启动这个应用。原始文件会备份，可以恢复，但应用可能已经打不开了。</key>
+	<string>This is the Info.plist inside an app bundle. After editing, macOS will refuse to launch the app because the signature no longer matches. The original file is backed up and can be restored, but the app may already be unlaunchable.</string>
+	<key>这是性能下降最直接的原因。先关不用的应用；长期如此说明这台机器的内存对当前用法偏小。</key>
+	<string>This is the most direct cause of slowdowns. Quit unused apps first; if it persists, this machine has too little memory for how you use it.</string>
+	<key>这条任务的 Key 已经不在钥匙串里了，请在「编辑」里重新填一次。</key>
+	<string>This task's key is no longer in the Keychain; enter it again in Edit.</string>
+	<key>这条排定没有时间信息</key>
+	<string>This schedule has no time information</string>
+	<key>这次拒绝了访问，任务读不到 Key。请重新点一次并选「始终允许」。</key>
+	<string>Access was denied, so the task can't read the key. Click again and choose Always Allow.</string>
+	<key>这种情况不做任何判定，也不会弹误报的提示。</key>
+	<string>Nothing is judged in this case, and no false banners appear.</string>
+	<key>这类客户端会接管网络过滤、软件安装与权限审批 —— 出问题时它们常常是根因。</key>
+	<string>Clients like these take over network filtering, software installation, and permission approvals — they’re often the root cause when things break.</string>
+	<key>进程</key>
+	<string>Process</string>
+	<key>进程 PID</key>
+	<string>Process PID</string>
+	<key>进程 {0}</key>
+	<string>Process {0}</string>
+	<key>进程与整机累计读数还没有新采样（监控未启用或助手未就绪）；</key>
+	<string>No new samples for process or system-wide aggregate readings yet (monitoring is off or the helper is not ready);</string>
+	<key>进程与负载</key>
+	<string>Processes &amp; Load</string>
+	<key>进程优先级</key>
+	<string>Process Priority</string>
+	<key>进程优先级（nice）</key>
+	<string>Process Priority (nice)</string>
+	<key>进程名</key>
+	<string>Process name</string>
+	<key>进程名最多 16 个字符，按「包含」匹配。写 chrome 会同时命中所有 Chrome 相关进程。</key>
+	<string>Process names are at most 16 characters and match by "contains". Writing chrome also hits every Chrome-related process.</string>
+	<key>进程排行</key>
+	<string>Process Ranking</string>
+	<key>进程数量（个）</key>
+	<string>Process count</string>
+	<key>进程资源上限（launchd）</key>
+	<string>Process resource limits (launchd)</string>
+	<key>进程：{0}</key>
+	<string>Process: {0}</string>
+	<key>进行中</key>
+	<string>In progress</string>
+	<key>远程登录保持唤醒</key>
+	<string>Stay awake for remote login</string>
+	<key>连合上盖子也不会睡眠，需要完全控制权限。</key>
+	<string>It won’t sleep even with the lid closed, which needs Full Control.</string>
+	<key>连续运行时间</key>
+	<string>Uptime</string>
+	<key>退出 Deep Sleep 后该监听会失效。</key>
+	<string>This watcher stops working after Deep Sleep quits.</string>
+	<key>退出 Deep Sleep 时会自动恢复为关闭，避免忘记后电池被耗尽。</key>
+	<string>Resets to off when you quit Deep Sleep, so a forgotten switch doesn’t drain the battery.</string>
+	<key>退出 Deep Sleep 时的行为</key>
+	<string>Behavior When Quitting Deep Sleep</string>
+	<key>退出全部</key>
+	<string>Quit all</string>
+	<key>退出前已恢复系统睡眠设置</key>
+	<string>System sleep settings restored before quitting</string>
+	<key>退出后 Deep Sleep 无法再纠正外部的改动。</key>
+	<string>After quitting, Deep Sleep can no longer correct outside changes.</string>
+	<key>退出应用</key>
+	<string>Quit the app</string>
+	<key>退出应用时不释放阻止睡眠的请求，也不恢复「完全禁止系统睡眠」。</key>
+	<string>Leaves sleep-prevention assertions in place when you quit and doesn’t reset “Fully Disable System Sleep”.</string>
+	<key>退出时保留当前的阻止睡眠设置</key>
+	<string>Keep the current sleep-prevention settings on quit</string>
+	<key>选一个 plist 文件</key>
+	<string>Select a plist file</string>
+	<key>选一个 plist 文件，或者一个 .app 应用包</key>
+	<string>Select a plist file, or an .app bundle</string>
+	<key>选一张图片开始</key>
+	<string>Choose an image to start</string>
+	<key>选一张本地图片。放大在本地算，不联网、不需要额外权限。</key>
+	<string>Pick a local image. Upscaling runs locally — no network, no extra permissions.</string>
+	<key>选一张要放大的图片</key>
+	<string>Choose an image to upscale</string>
+	<key>选好时间后点「排定唤醒」，排好的条目会出现在这里。</key>
+	<string>Pick a time and click Schedule wake; scheduled entries appear here.</string>
+	<key>选定的应用</key>
+	<string>Selected apps</string>
+	<key>选择</key>
+	<string>Choose</string>
+	<key>选择一个 .plist，或者一个 .app（会读它里面的 Info.plist）</key>
+	<string>Pick a .plist, or an .app (its Info.plist will be read)</string>
+	<key>选择一个目录开始扫描。无需启用「完全控制」。</key>
+	<string>Choose a directory to start scanning. Full Control is not required.</string>
+	<key>选择图片…</key>
+	<string>Choose Image…</string>
+	<key>选择目录…</key>
+	<string>Choose directory…</string>
+	<key>选择目录失败：{0}</key>
+	<string>Failed to choose directory: {0}</string>
+	<key>选择要加入快速退出名单的应用</key>
+	<string>Select apps to add to the quick-quit list</string>
+	<key>逐应用音量：</key>
+	<string>Per-app volume:</string>
+	<key>逐条读取钥匙串里的 API Key（不发任何请求）。</key>
+	<string>Reads each API key from the Keychain one by one (sends no requests).</string>
+	<key>通常出现在刚升级过应用、或应用与助手的版本错开的时候。</key>
+	<string>This usually happens right after upgrading the app, or when the app and helper versions drift apart.</string>
+	<key>通用</key>
+	<string>General</string>
+	<key>通知</key>
+	<string>Notification</string>
+	<key>通知 + 邮件</key>
+	<string>Notification + Email</string>
+	<key>通知中心</key>
+	<string>Notification Center</string>
+	<key>通知总线（distnoted）</key>
+	<string>Notification bus (distnoted)</string>
+	<key>通讯录</key>
+	<string>Contacts</string>
+	<key>遗留字段，与事务系统相关，现代 launchd 不再实现。</key>
+	<string>Legacy field tied to the transaction system; modern launchd no longer implements it.</string>
+	<key>遗留字段，早期的「立即退出」支持。</key>
+	<string>Legacy field for early “quit immediately” support.</string>
+	<key>遗留字段，现代 launchd 不再实现。</key>
+	<string>Legacy field; modern launchd no longer implements it.</string>
+	<key>邮件</key>
+	<string>Email</string>
+	<key>邮件动作需要先配置好发信账号</key>
+	<string>The email action requires a configured sending account</string>
+	<key>邮件告警</key>
+	<string>Email Alerts</string>
+	<key>配置与安全</key>
+	<string>Config &amp; Security</string>
+	<key>配置就绪。</key>
+	<string>Configuration ready.</string>
+	<key>配置描述文件与 MDM</key>
+	<string>Configuration profiles &amp; MDM</string>
+	<key>采样间隔</key>
+	<string>Sample interval</string>
+	<key>释放全部</key>
+	<string>Release All</string>
+	<key>释放全部保持</key>
+	<string>Release all keep-awakes</string>
+	<key>释放全部保持项，包括由自动化规则维持的那些。</key>
+	<string>Releases all assertions, including those held by automation rules.</string>
+	<key>重复</key>
+	<string>Repeat</string>
+	<key>重复安装的应用</key>
+	<string>Duplicate apps</string>
+	<key>重新加载</key>
+	<string>Reload</string>
+	<key>重新开启一次风扇控制规则即可重新尝试接管。</key>
+	<string>Turn the fan control rule off and on to try taking over again.</string>
+	<key>重新扫描</key>
+	<string>Rescan</string>
+	<key>重新扫描正在输出音频的应用</key>
+	<string>Rescan for apps outputting audio</string>
+	<key>重新检测</key>
+	<string>Check Again</string>
+	<key>重新读取</key>
+	<string>Re-read</string>
+	<key>钥匙串</key>
+	<string>Keychain</string>
+	<key>钥匙串拒绝了访问 [{0}]：应用更新后系统认不出这是同一个应用，需要你重新授权一次</key>
+	<string>Keychain denied access [{0}]: after an app update the system no longer recognizes it as the same app; you need to authorize once more</string>
+	<key>钥匙串拒绝了访问这条 Key（应用更新后常见）。请把 API Key 重新输入一次再保存 —— 只需要这一次。</key>
+	<string>Keychain denied access to this key (common after an app update). Re-enter the API key and save — this once.</string>
+	<key>钥匙串拒绝了访问：应用更新后系统认不出这是同一个应用。</key>
+	<string>Keychain denied access: after an app update, the system no longer recognizes it as the same app.</string>
+	<key>钥匙串访问需要用户确认 [{0}]：当前没有可以弹授权框的界面</key>
+	<string>Keychain access needs your confirmation [{0}]: no UI is available to show the prompt</string>
+	<key>钥匙串里没有这条</key>
+	<string>Not in Keychain</string>
+	<key>钥匙串里的数据损坏</key>
+	<string>Keychain data is corrupted</string>
+	<key>钥匙串需要用户确认才能读取 API Key。</key>
+	<string>Keychain needs your confirmation to read the API key.</string>
+	<key>锁屏节奏</key>
+	<string>Lock schedule</string>
+	<key>锁屏需要系统设置 → 锁屏 →「立即要求密码」已勾选。</key>
+	<string>Locking requires "Require password immediately" to be checked in System Settings → Lock Screen.</string>
+	<key>错误</key>
+	<string>Error</string>
+	<key>键名</key>
+	<string>Key name</string>
+	<key>键码 {0}</key>
+	<string>Key code {0}</string>
+	<key>键说明</key>
+	<string>Key info</string>
+	<key>间隔越短越及时，也越频繁地询问其他应用</key>
+	<string>A shorter interval reacts faster but queries other apps more often</string>
+	<key>阅读全文并同意</key>
+	<string>Read and Agree</string>
+	<key>阈值</key>
+	<string>Thresholds</string>
+	<key>阈值不能为负。</key>
+	<string>Threshold can’t be negative.</string>
+	<key>阈值：%.2f GB</key>
+	<string>Threshold: %.2f GB</string>
+	<key>防火墙状态</key>
+	<string>Firewall status</string>
+	<key>阻止 抢占 外部 活动 断言</key>
+	<string>prevent preempt external activity assertion</string>
+	<key>阻止外部磁盘空闲休眠</key>
+	<string>Keep external disks from idle sleep</string>
+	<key>阻止显示器睡眠</key>
+	<string>Prevent display sleep</string>
+	<key>阻止磁盘空闲休眠</key>
+	<string>Prevent idle disk sleep</string>
+	<key>阻止空闲睡眠</key>
+	<string>Prevent idle sleep</string>
+	<key>阻止空闲系统睡眠</key>
+	<string>Prevent idle system sleep</string>
+	<key>阻止系统睡眠</key>
+	<string>Prevent system sleep</string>
+	<key>阻止系统睡眠（含合盖）</key>
+	<string>Prevent system sleep (including lid close)</string>
+	<key>阻止自动睡眠的进程</key>
+	<string>Processes preventing automatic sleep</string>
+	<key>降权幅度（档）</key>
+	<string>Deprioritization steps</string>
+	<key>降温冷却中，还剩 {0} 秒。</key>
+	<string>Cooling down, {0} seconds left.</string>
+	<key>限制作业只在哪种登录会话里运行（Aqua、Background、System）。写错会导致作业永远不被启动。</key>
+	<string>Restricts the job to one kind of login session (Aqua, Background, System). A wrong value means the job never starts.</string>
+	<key>限制单次改动的进程数量</key>
+	<string>Limit processes changed per pass</string>
+	<key>限制单次降权幅度</key>
+	<string>Limit per-step deprioritization</string>
+	<key>隐藏</key>
+	<string>Hide</string>
+	<key>隔离 解除 隔离属性 下载</key>
+	<string>quarantine remove quarantine attribute download</string>
+	<key>雷雳 / USB4 接口</key>
+	<string>Thunderbolt / USB4 ports</string>
+	<key>需先同意风扇控制免责声明</key>
+	<string>You must accept the fan control disclaimer first</string>
+	<key>需完全控制</key>
+	<string>Full Control required</string>
+	<key>需要 5 个字段，当前 {0} 个</key>
+	<string>Expected 5 fields, got {0}</string>
+	<key>需要「系统音频录制」授权</key>
+	<string>Requires “System Audio Recording” permission</string>
+	<key>需要「系统音频录制」权限</key>
+	<string>Requires System Audio Recording permission</string>
+	<key>需要先启用「完全控制」</key>
+	<string>Enable Full Control first</string>
+	<key>需要先启用完全控制</key>
+	<string>Full Control must be enabled first</string>
+	<key>需要先启用完全控制（写入 /etc/sudoers.d 需要 root）</key>
+	<string>Full Control must be enabled first (writing /etc/sudoers.d requires root)</string>
+	<key>需要助手的状态项将被跳过</key>
+	<string>Status items that need the helper will be skipped</string>
+	<key>需要助手返回进程快照（未安装 / 版本过旧 / 刚启动）。</key>
+	<string>The helper must return a process snapshot (not installed / outdated version / just started).</string>
+	<key>需要处理</key>
+	<string>Need attention</string>
+	<key>需要完全控制</key>
+	<string>Full Control required</string>
+	<key>需要手动停用「完全控制」或重启系统来恢复。</key>
+	<string>You’ll need to disable Full Control manually or restart the system to recover.</string>
+	<key>需要提权的操作只要求 {0} 确认。</key>
+	<string>Privileged operations only require confirmation in {0}.</string>
+	<key>需要特权助手才能写入</key>
+	<string>Requires the privileged helper to write</string>
+	<key>需要重新授权安装一次</key>
+	<string>Needs one more authorization to install</string>
+	<key>需重新授权</key>
+	<string>Re-authorization needed</string>
+	<key>静音</key>
+	<string>Mute</string>
+	<key>静默</key>
+	<string>Silent</string>
+	<key>非登录的交互式 shell 只读 .zshenv 和 .zshrc，.zprofile、.zlogin 都不读。</key>
+	<string>A non-login interactive shell only reads .zshenv and .zshrc; .zprofile and .zlogin are not read.</string>
+	<key>面板高亮线</key>
+	<string>Panel highlight line</string>
+	<key>音量 音频 应用 音量控制 静音</key>
+	<string>volume audio app volume control mute</string>
+	<key>音频控制</key>
+	<string>Audio Control</string>
+	<key>音频聚合设备格式无效</key>
+	<string>Invalid audio aggregate device format</string>
+	<key>音频设备</key>
+	<string>Audio devices</string>
+	<key>音频（coreaudiod）</key>
+	<string>Audio (coreaudiod)</string>
+	<key>顶层必须是字典</key>
+	<string>Top level must be a dictionary</string>
+	<key>顶层键「{0}」会从文件里删掉。原文件会备份，之后可以恢复。</key>
+	<string>The top-level key "{0}" will be removed from the file. The original is backed up and can be restored later.</string>
+	<key>颜色随占用率变化，分档说明见下方图例。</key>
+	<string>Colors follow usage; see the legend below for the bands.</string>
+	<key>风扇</key>
+	<string>Fan</string>
+	<key>风扇 {0}</key>
+	<string>Fan {0}</string>
+	<key>风扇 {0} 当前不可写（读数或转速区间无效）</key>
+	<string>Fan {0} isn’t writable right now (invalid reading or RPM range)</string>
+	<key>风扇 {0} 连交回系统控制都失败，可能处于无法控制的状态。</key>
+	<string>Fan {0} couldn’t even be returned to system control and may be in an uncontrollable state.</string>
+	<key>风扇 {0} 连续 {1} 秒写不进，已停止修改它的转速并交回系统控制。</key>
+	<string>Fan {0} rejected writes for {1} seconds; stopped changing its speed and returned it to system control.</string>
+	<key>风扇 转速 rpm 散热 降温</key>
+	<string>fan speed rpm cooling cool down</string>
+	<key>风扇已全部强制到最大转速（%.1f°C）</key>
+	<string>All fans forced to max speed (%.1f°C)</string>
+	<key>风扇已强制最大转速，此处设置暂不生效。</key>
+	<string>Fans are forced to maximum speed; this setting has no effect right now.</string>
+	<key>风扇当前由系统接管，无需交回。</key>
+	<string>Fans are already under system control; no hand-back needed.</string>
+	<key>风扇控制</key>
+	<string>Fan Control</string>
+	<key>风扇控制免责声明</key>
+	<string>Fan Control Disclaimer</string>
+	<key>风扇控制已开启</key>
+	<string>Fan control is on</string>
+	<key>风扇控制异常</key>
+	<string>Fan control error</string>
+	<key>风扇控制（未能生效）</key>
+	<string>Fan control (didn't take effect)</string>
+	<key>风扇转速通过 SMC 写入，属于苹果未公开的接口。同一条指令在不同机型上的表现可能不同。</key>
+	<string>Fan speed is written through SMC, an undocumented Apple interface. The same command may behave differently on different models.</string>
+	<key>高</key>
+	<string>High</string>
+	<key>高级选项</key>
+	<string>Advanced options</string>
+	<key>魔术包已发送（{0} 字节，端口 {1}）</key>
+	<string>Magic packet sent ({0} bytes, port {1})</string>
+	<key>魔术包没发出去：{0}</key>
+	<string>Magic packet wasn't sent: {0}</string>
+	<key>默认</key>
+	<string>Default</string>
+	<key>默认值，不争不抢。</key>
+	<string>Default; neither grabs nor yields.</string>
+	<key>默认关闭：这是应急按钮，多一步确认就慢一拍。</key>
+	<string>Off by default: this is an emergency button, and an extra confirmation costs a beat.</string>
+	<key>默认存成 PNG，{0} 倍后是 {1}×{2} → {3}×{4}</key>
+	<string>Saved as PNG by default; at {0}× it goes from {1}×{2} → {3}×{4}</string>
+	<key>默认模板：{0}</key>
+	<string>Default template: {0}</string>
+	<key>默认输出设备变化</key>
+	<string>Default output device changed</string>
+	<key>（{0} 触发）</key>
+	<string>(triggered by {0})</string>
+	<key>（只需一次，之后更新不会再问）。</key>
+	<string>(Only once; later updates won't ask again.)</string>
+	<key>（摘要 {0}）。</key>
+	<string>(digest {0}).</string>
+	<key>（摘要 {0}）并重新启动，</key>
+	<string>(digest {0}) and restarted,</string>
+	<key>（摘要 {0}），不需要更新。</key>
+	<string>(digest {0}), no update needed.</string>
+	<key>（无）</key>
+	<string>(none)</string>
+	<key>（未命名规则）</key>
+	<string>(Untitled rule)</string>
+	<key>（空字符串）</key>
+	<string>(empty string)</string>
+	<key>（空）</key>
+	<string>(empty)</string>
+	<key>（触发时发邮件）</key>
+	<string>(sends email on trigger)</string>
+	<key>（触发时跑智能调度）</key>
+	<string>(runs Smart Scheduling on trigger)</string>
+	<key>（通常是 /Applications），更新时需要一次管理员授权。</key>
+	<string>(usually /Applications), so updating needs one admin authorization.</string>
+	<key>（阈值 %.0f°C）</key>
+	<string>(threshold %.0f°C)</string>
+	<key>（除非在「完全控制」页打开了「退出时保留当前的阻止睡眠设置」）。</key>
+	<string>(unless Keep current sleep-blocking settings on quit is enabled on the Full Control page).</string>
+	<key>，双向调整</key>
+	<string>, adjust both ways</string>
+	<key>，只让出 CPU</key>
+	<string>, yield only</string>
+	<key>，耗时 %.2f 秒</key>
+	<string>, took %.2f s</string>
+	<key>🌀 风扇已交回系统控制</key>
+	<string>🌀 Fans handed back to the system</string>
+	<key>🌡️ CPU 温度过高</key>
+	<string>🌡️ CPU temperature too high</string>
+</dict>
+</plist>

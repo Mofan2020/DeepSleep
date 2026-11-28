@@ -27,10 +27,10 @@ final class HostsService {
 
         var description: String {
             switch self {
-            case .helperUnavailable(let m): return "助手未就绪：\(m)"
-            case .rejected(let m):           return "助手拒绝：\(m)"
-            case .invalidResponse(let m):    return "助手返回异常：\(m)"
-            case .encoding(let m):           return "内容编码错误：\(m)"
+            case .helperUnavailable(let m): return L10n.f("助手未就绪：{0}", m)
+            case .rejected(let m):           return L10n.f("助手拒绝：{0}", m)
+            case .invalidResponse(let m):    return L10n.f("助手返回异常：{0}", m)
+            case .encoding(let m):           return L10n.f("内容编码错误：{0}", m)
             }
         }
     }

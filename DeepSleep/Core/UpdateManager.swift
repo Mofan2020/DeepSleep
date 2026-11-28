@@ -83,20 +83,20 @@ final class UpdateManager: ObservableObject {
 
         var text: String {
             switch self {
-            case .idle:                      return "尚未检查"
-            case .checking:                  return "正在检查…"
-            case .upToDate(let current):     return "已是最新版本（\(current)）"
-            case .available(let version):    return "发现新版本 \(version)"
+            case .idle:                      return L10n.t("尚未检查")
+            case .checking:                  return L10n.t("正在检查…")
+            case .upToDate(let current):     return L10n.f("已是最新版本（{0}）", current)
+            case .available(let version):    return L10n.f("发现新版本 {0}", version)
             case .downloading(let version, let progress):
-                return "正在下载 \(version)（\(Int(progress * 100))%）"
-            case .verifying(let version):    return "正在校验 \(version)"
-            case .ready(let version):        return "\(version) 已就绪，可立即安装"
-            case .installing(let version):   return "正在安装 \(version)"
+                return L10n.f("正在下载 {0}（{1}%）", version, Int(progress * 100))
+            case .verifying(let version):    return L10n.f("正在校验 {0}", version)
+            case .ready(let version):        return L10n.f("{0} 已就绪，可立即安装", version)
+            case .installing(let version):   return L10n.f("正在安装 {0}", version)
             case .awaitingAuthorization(let version):
-                return "等待管理员授权（安装 \(version)）"
+                return L10n.f("等待管理员授权（安装 {0}）", version)
             case .installFailed(let version, let reason):
-                return "\(version) 安装失败：\(reason)"
-            case .failed(let reason):        return "失败：\(reason)"
+                return L10n.f("{0} 安装失败：{1}", version, reason)
+            case .failed(let reason):        return L10n.f("失败：{0}", reason)
             }
         }
 
@@ -572,7 +572,7 @@ final class UpdateManager: ObservableObject {
                 return UpdateFlow.LastOutcome(result)
             }
             // 没拿到结果：如实说「没成」，但别编一个原因出来。
-            return .failure(version: nil, message: "安装没有完成，也没有留下结果")
+            return .failure(version: nil, message: L10n.t("安装没有完成，也没有留下结果"))
         }
 
         if let result = UpdateFlow.InstallResult.parse(cached) {
@@ -775,27 +775,27 @@ final class UpdateManager: ObservableObject {
         var errorDescription: String? {
             switch self {
             case .malformedRelease:
-                return "Release 信息无法解析"
+                return L10n.t("Release 信息无法解析")
             case .noUsableRelease:
-                return "没有可用于自动更新的 Release（都是草稿，或版本号无法解析）"
+                return L10n.t("没有可用于自动更新的 Release（都是草稿，或版本号无法解析）")
             case .missingAsset(let name):
-                return "该 Release 里没有 \(name)"
+                return L10n.f("该 Release 里没有 {0}", name)
             case .emptyDownload:
-                return "下载到的文件是空的"
+                return L10n.t("下载到的文件是空的")
             case .badChecksumFile:
-                return "校验和文件格式不对"
+                return L10n.t("校验和文件格式不对")
             case .checksumMismatch:
-                return "SHA-256 校验不通过，已放弃安装"
+                return L10n.t("SHA-256 校验不通过，已放弃安装")
             case .noAppInArchive:
-                return "压缩包里没有找到 .app"
+                return L10n.t("压缩包里没有找到 .app")
             case .wrongBundleIdentifier:
-                return "压缩包里的应用不是 Deep Sleep"
+                return L10n.t("压缩包里的应用不是 Deep Sleep")
             case .versionMismatch(let archive, let release):
-                return "压缩包版本（\(archive)）与 Release 声称的（\(release)）不一致"
+                return L10n.f("压缩包版本（{0}）与 Release 声称的（{1}）不一致", archive, release)
             case .commandFailed(let detail):
                 return detail
             case .network(let detail):
-                return "网络错误：\(detail)"
+                return L10n.f("网络错误：{0}", detail)
             }
         }
 

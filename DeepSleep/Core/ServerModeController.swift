@@ -82,17 +82,17 @@ enum IdleDetectionMode: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .kernelIdle: return "内核空闲计时"
-        case .eventTap:   return "事件监听（实验）"
+        case .kernelIdle: return L10n.t("内核空闲计时")
+        case .eventTap:   return L10n.t("事件监听（实验）")
         }
     }
 
     var summary: String {
         switch self {
         case .kernelIdle:
-            return "读系统内核维护的空闲时间，不需要任何授权。"
+            return L10n.t("读系统内核维护的空闲时间，不需要任何授权。")
         case .eventTap:
-            return "监听全局键盘 / 鼠标事件，需要「辅助功能」授权；未授权时不会生效。"
+            return L10n.t("监听全局键盘 / 鼠标事件，需要「辅助功能」授权；未授权时不会生效。")
         }
     }
 }
@@ -228,7 +228,7 @@ final class ServerModeController: ObservableObject {
 
     private func enable(on controller: SleepController, source: StateChangeSource) async {
         guard controller.helperState.isReady else {
-            controller.banner = Banner(level: .error, text: "服务器模式需要先启用完全控制")
+            controller.banner = Banner(level: .error, text: L10n.t("服务器模式需要先启用完全控制"))
             return
         }
         guard !phase.isActive else {
@@ -260,7 +260,7 @@ final class ServerModeController: ObservableObject {
             controller.appendLog("服务器模式：CGEvent tap 启动失败，已回滚", isError: true)
             controller.banner = Banner(
                 level: .error,
-                text: "事件监听模式启动失败：无法创建 CGEvent tap。可改用「内核空闲计时」模式。")
+                text: L10n.t("事件监听模式启动失败：无法创建 CGEvent tap。可改用「内核空闲计时」模式。"))
             await controller.setSleepDisabled(false, source: derivedSource(from: source))
             phase = .off
             lastEventDescription = "启动失败"
@@ -304,7 +304,7 @@ final class ServerModeController: ObservableObject {
 
         controller.banner = Banner(
             level: .info,
-            text: "「事件监听」模式需要在「系统设置 → 隐私与安全性 → 辅助功能」里勾选 Deep Sleep，"
+            text: L10n.t("「事件监听」模式需要在「系统设置 → 隐私与安全性 → 辅助功能」里勾选 Deep Sleep，")
                 + "勾完后重新点「开启」。不想授权可改用「内核空闲计时」模式。"
         )
         controller.appendLog("服务器模式：等待用户在系统设置里授予辅助功能权限……")

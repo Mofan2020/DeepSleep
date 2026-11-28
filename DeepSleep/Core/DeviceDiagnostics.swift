@@ -413,8 +413,8 @@ enum DeviceDiagnostics {
     }
 
     private static func volumeDisplayName(path: String, rawName: String) -> String {
-        if path == "/" { return "系统卷（Macintosh HD）" }
-        if path == "/System/Volumes/Data" { return "系统数据卷" }
+        if path == "/" { return L10n.t("系统卷（Macintosh HD）") }
+        if path == "/System/Volumes/Data" { return L10n.t("系统数据卷") }
         return rawName
     }
 
@@ -771,10 +771,10 @@ enum DeviceDiagnostics {
                 guard let value = section.settings[key] else { return nil }
                 let label = labels[key] ?? key
                 if key == "sleep" || key == "displaysleep" || key == "disksleep" {
-                    return "\(label) \(value) 分钟"
+                    return L10n.f("{0} {1} 分钟", label, value)
                 }
                 if key == "lowpowermode" {
-                    return "\(label) \(value == "1" ? "开" : "关")"
+                    return L10n.f("{0} {1}", label, value == "1" ? "开" : "关")
                 }
                 return "\(label) \(value)"
             }
@@ -1300,7 +1300,7 @@ enum DeviceDiagnostics {
                 } else {
                     result.append(Dg2ProtectedDir(name: name, path: path, accessible: false,
                                                   itemCount: 0,
-                                                  note: "系统不允许读取（多半是没给完全磁盘访问权限）"))
+                                                  note: L10n.t("系统不允许读取（多半是没给完全磁盘访问权限）")))
                 }
             } else {
                 let readable = fm.isReadableFile(atPath: path)

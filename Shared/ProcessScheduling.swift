@@ -42,8 +42,8 @@ public struct SchedulingRule: Codable, Equatable, Sendable, Identifiable {
 
         public var displayName: String {
             switch self {
-            case .processName:      return "进程名"
-            case .executablePath:   return "可执行文件路径"
+            case .processName:      return L10n.t("进程名")
+            case .executablePath:   return L10n.t("可执行文件路径")
             case .bundleIdentifier: return "Bundle ID"
             }
         }
@@ -144,29 +144,29 @@ public struct SafetyRule: Codable, Equatable, Sendable, Identifiable {
 
         public var displayName: String {
             switch self {
-            case .lowerTopCPUConsumer:    return "CPU 满载时降低最占 CPU 的进程"
-            case .lowerTopMemoryConsumer:  return "内存吃紧时降低最占内存的进程"
-            case .lowerOnHighLoadAverage:  return "系统负载过高时降低最占 CPU 的进程"
-            case .protectForegroundApp:    return "保护前台应用"
-            case .limitLoweringDepth:      return "限制单次降权幅度"
-            case .limitProcessesPerRound:  return "限制单次改动的进程数量"
+            case .lowerTopCPUConsumer:    return L10n.t("CPU 满载时降低最占 CPU 的进程")
+            case .lowerTopMemoryConsumer:  return L10n.t("内存吃紧时降低最占内存的进程")
+            case .lowerOnHighLoadAverage:  return L10n.t("系统负载过高时降低最占 CPU 的进程")
+            case .protectForegroundApp:    return L10n.t("保护前台应用")
+            case .limitLoweringDepth:      return L10n.t("限制单次降权幅度")
+            case .limitProcessesPerRound:  return L10n.t("限制单次改动的进程数量")
             }
         }
 
         public var explanation: String {
             switch self {
             case .lowerTopCPUConsumer:
-                return "整机 CPU 占用超过阈值后，把当前最占 CPU 的用户进程降一档优先级。"
+                return L10n.t("整机 CPU 占用超过阈值后，把当前最占 CPU 的用户进程降一档优先级。")
             case .lowerTopMemoryConsumer:
-                return "整机内存占用超过阈值后，把当前最占内存的用户进程降一档优先级。"
+                return L10n.t("整机内存占用超过阈值后，把当前最占内存的用户进程降一档优先级。")
             case .lowerOnHighLoadAverage:
-                return "系统负载均值超过 CPU 核数后，把最占 CPU 的用户进程降一档。"
+                return L10n.t("系统负载均值超过 CPU 核数后，把最占 CPU 的用户进程降一档。")
             case .protectForegroundApp:
-                return "自动调度不改动用户正在使用的前台应用。手动调整不受此限制。"
+                return L10n.t("自动调度不改动用户正在使用的前台应用。手动调整不受此限制。")
             case .limitLoweringDepth:
-                return "自动降权最多把进程从基准值往下推这么多档，避免反复降权后进程几乎拿不到 CPU。"
+                return L10n.t("自动降权最多把进程从基准值往下推这么多档，避免反复降权后进程几乎拿不到 CPU。")
             case .limitProcessesPerRound:
-                return "一次调度最多改动这么多个进程，避免同时动一大片。"
+                return L10n.t("一次调度最多改动这么多个进程，避免同时动一大片。")
             }
         }
 
@@ -201,12 +201,12 @@ public struct SafetyRule: Codable, Equatable, Sendable, Identifiable {
     /// 阈值的单位说明。界面上要显示「85 %」还是「10 档」。
     public var thresholdMeaning: String {
         switch kind {
-        case .lowerTopCPUConsumer:    return "CPU 占用（%）"
-        case .lowerTopMemoryConsumer:  return "内存占用（%）"
-        case .lowerOnHighLoadAverage:  return "负载倍数（相对 CPU 核数）"
+        case .lowerTopCPUConsumer:    return L10n.t("CPU 占用（%）")
+        case .lowerTopMemoryConsumer:  return L10n.t("内存占用（%）")
+        case .lowerOnHighLoadAverage:  return L10n.t("负载倍数（相对 CPU 核数）")
         case .protectForegroundApp:    return ""
-        case .limitLoweringDepth:      return "降权幅度（档）"
-        case .limitProcessesPerRound:  return "进程数量（个）"
+        case .limitLoweringDepth:      return L10n.t("降权幅度（档）")
+        case .limitProcessesPerRound:  return L10n.t("进程数量（个）")
         }
     }
 }
@@ -230,20 +230,20 @@ public enum SmartSchedulingPolicy: String, Codable, Equatable, Sendable, CaseIte
 
     public var displayName: String {
         switch self {
-        case .sustainedCPUHog:        return "持续占用 CPU 的进程自动降权"
-        case .growingMemoryConsumer:  return "内存占用只涨不落的进程自动降权"
-        case .restoreWhenIdle:        return "系统空闲后自动恢复优先级"
+        case .sustainedCPUHog:        return L10n.t("持续占用 CPU 的进程自动降权")
+        case .growingMemoryConsumer:  return L10n.t("内存占用只涨不落的进程自动降权")
+        case .restoreWhenIdle:        return L10n.t("系统空闲后自动恢复优先级")
         }
     }
 
     public var explanation: String {
         switch self {
         case .sustainedCPUHog:
-            return "某个用户进程连续多轮排在 CPU 占用首位时，把它降一档优先级。"
+            return L10n.t("某个用户进程连续多轮排在 CPU 占用首位时，把它降一档优先级。")
         case .growingMemoryConsumer:
-            return "某个用户进程的内存占用连续多轮上涨时，把它降一档优先级。"
+            return L10n.t("某个用户进程的内存占用连续多轮上涨时，把它降一档优先级。")
         case .restoreWhenIdle:
-            return "整机负载回落后，把此前被自动降权的进程恢复到原来的优先级。"
+            return L10n.t("整机负载回落后，把此前被自动降权的进程恢复到原来的优先级。")
         }
     }
 }
@@ -342,9 +342,9 @@ public struct SchedulingDecision: Equatable, Sendable, Identifiable {
 
         public var displayName: String {
             switch self {
-            case .userRule:   return "用户规则"
-            case .safetyRule: return "安全规则"
-            case .smartRule:  return "智能调度"
+            case .userRule:   return L10n.t("用户规则")
+            case .safetyRule: return L10n.t("安全规则")
+            case .smartRule:  return L10n.t("智能调度")
             }
         }
     }
@@ -612,12 +612,12 @@ public enum SchedulingEngine {
     private static func reason(for pid: pid_t, target: Int, input: SchedulingInput) -> String {
         if let process = input.topCPUProcess, process.pid == pid,
            input.cpuPercent >= 80 {
-            return "整机 CPU 占用 \(Int(input.cpuPercent))%，该进程排在占用首位，降到 \(NiceLevel.format(target))"
+            return L10n.f("整机 CPU 占用 {0}%，该进程排在占用首位，降到 {1}", Int(input.cpuPercent), NiceLevel.format(target))
         }
         if let process = input.topMemoryProcess, process.pid == pid,
            input.memoryPercent >= 85 {
-            return "整机内存占用 \(Int(input.memoryPercent))%，该进程占用内存最多，降到 \(NiceLevel.format(target))"
+            return L10n.f("整机内存占用 {0}%，该进程占用内存最多，降到 {1}", Int(input.memoryPercent), NiceLevel.format(target))
         }
-        return "系统负载偏高，降到 \(NiceLevel.format(target))"
+        return L10n.f("系统负载偏高，降到 {0}", NiceLevel.format(target))
     }
 }

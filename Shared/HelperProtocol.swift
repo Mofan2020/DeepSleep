@@ -367,9 +367,9 @@ public enum PrivilegedAssertionKind: String, Codable, CaseIterable, Sendable {
 
     public var displayName: String {
         switch self {
-        case .preventSystemSleep:     return "阻止系统睡眠（含合盖）"
-        case .preventIdleSystemSleep: return "阻止空闲系统睡眠"
-        case .preventIdleDisplaySleep: return "阻止显示器睡眠"
+        case .preventSystemSleep:     return L10n.t("阻止系统睡眠（含合盖）")
+        case .preventIdleSystemSleep: return L10n.t("阻止空闲系统睡眠")
+        case .preventIdleDisplaySleep: return L10n.t("阻止显示器睡眠")
         }
     }
 }

@@ -74,7 +74,7 @@ struct DashboardView: View {
     /// 而「哪几项开着」恰恰是要一眼看出的信息。
     private var assertionGrid: some View {
         SectionCard(
-            title: "保持清醒",
+            title: L10n.t("保持清醒"),
             symbol: "moon.zzz.fill"
         ) {
             LazyVGrid(
@@ -100,14 +100,14 @@ struct DashboardView: View {
     private var bottomRow: some View {
         HStack(alignment: .top, spacing: DS.Space.lg) {
             SectionCard(
-                title: "环境",
+                title: L10n.t("环境"),
                 symbol: "info.circle"
             ) {
                 HStack(alignment: .top, spacing: DS.Space.lg) {
                     envItem(
-                        title: "电源",
-                        value: controller.batteryIsOnAC ? "已接入" : "电池",
-                        detail: controller.batteryIsOnAC ? "外接供电" : "使用电池",
+                        title: L10n.t("电源"),
+                        value: controller.batteryIsOnAC ? L10n.t("已接入") : L10n.t("电池"),
+                        detail: controller.batteryIsOnAC ? L10n.t("外接供电") : L10n.t("使用电池"),
                         tint: controller.batteryIsOnAC ? DS.Tone.good : DS.Tone.caution,
                         symbol: controller.batteryIsOnAC ? "powerplug.fill" : "battery.50"
                     )
@@ -115,9 +115,9 @@ struct DashboardView: View {
                     Divider().frame(height: DS.Space.xxl)
 
                     envItem(
-                        title: "自动化",
-                        value: "\(controller.automation.satisfiedRuleIDs.count) 条生效",
-                        detail: controller.automation.isRunning ? "运行中" : "未运行",
+                        title: L10n.t("自动化"),
+                        value: L10n.f("{0} 条生效", controller.automation.satisfiedRuleIDs.count),
+                        detail: controller.automation.isRunning ? L10n.t("运行中") : L10n.t("未运行"),
                         tint: controller.automation.isRunning ? DS.Tone.info : DS.Tone.idle,
                         symbol: "gearshape.2"
                     )
@@ -125,8 +125,8 @@ struct DashboardView: View {
                     Divider().frame(height: DS.Space.xxl)
 
                     envItem(
-                        title: "完全控制",
-                        value: controller.helperState.isReady ? "已启用" : "未启用",
+                        title: L10n.t("完全控制"),
+                        value: controller.helperState.isReady ? L10n.t("已启用") : L10n.t("未启用"),
                         detail: controller.helperState.title,
                         tint: controller.helperState.isReady ? DS.Tone.good : DS.Tone.caution,
                         symbol: controller.helperState.isReady ? "lock.shield.fill" : "lock.shield"
@@ -136,7 +136,7 @@ struct DashboardView: View {
             .frame(maxWidth: .infinity)
 
             SectionCard(
-                title: "最近事件",
+                title: L10n.t("最近事件"),
                 symbol: "clock.arrow.circlepath"
             ) {
                 if controller.log.isEmpty {
@@ -221,22 +221,22 @@ struct StatusHeroCard: View {
     }
 
     private var statusTitle: String {
-        if controller.sleepDisabled { return "系统睡眠已禁用" }
-        return isHolding ? "正在保持清醒" : "允许正常睡眠"
+        if controller.sleepDisabled { return L10n.t("系统睡眠已禁用") }
+        return isHolding ? L10n.t("正在保持清醒") : L10n.t("允许正常睡眠")
     }
 
     private var statusDetail: String {
         if controller.sleepDisabled {
-            return "合上盖子也不会睡眠。"
+            return L10n.t("合上盖子也不会睡眠。")
         }
         if isHolding {
             let names = controller.activeAssertions
                 .sorted { $0.rawValue < $1.rawValue }
                 .map(\.title)
                 .joined(separator: "、")
-            return "生效 \(controller.activeAssertions.count) 项：\(names)"
+            return L10n.f("生效 {0} 项：{1}", controller.activeAssertions.count, names)
         }
-        return "没有程序在阻止睡眠。"
+        return L10n.t("没有程序在阻止睡眠。")
     }
 
     private var tint: Color {
@@ -250,9 +250,9 @@ struct StatusHeroCard: View {
     /// 颜色在深色模式下、在色觉障碍下都可能读不出来。
     /// 文字才是可靠的那一份。
     private var gaugeCaption: String {
-        if controller.sleepDisabled { return "睡眠已禁用" }
-        if isHolding { return "保持清醒" }
-        return "正常睡眠"
+        if controller.sleepDisabled { return L10n.t("睡眠已禁用") }
+        if isHolding { return L10n.t("保持清醒") }
+        return L10n.t("正常睡眠")
     }
 
     /// 可选的倒计时时长。菜单里直接开始，不再单摆一行控件。
@@ -362,7 +362,7 @@ struct StatusHeroCard: View {
             if controller.countdownDeadline == nil {
                 Menu {
                     ForEach(countdownOptions, id: \.self) { value in
-                        Button("\(value) 分钟后睡眠") {
+                        Button(L10n.f("{0} 分钟后睡眠", value)) {
                             controller.startCountdown(minutes: value)
                         }
                     }
@@ -408,9 +408,9 @@ struct AssertionCard: View {
 
     private var badgeText: String? {
         var parts: [String] = []
-        if kind.requiresPrivilege { parts.append("需完全控制") }
-        if isRuleDriven { parts.append("自动化维持") }
-        if isSleepDisabledBacking { parts.append("睡眠加固") }
+        if kind.requiresPrivilege { parts.append(L10n.t("需完全控制")) }
+        if isRuleDriven { parts.append(L10n.t("自动化维持")) }
+        if isSleepDisabledBacking { parts.append(L10n.t("睡眠加固")) }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
@@ -423,7 +423,7 @@ struct AssertionCard: View {
     /// 卡片的状态词。开着就是「生效中」，关着就是「未启用」——
     /// 不写「正常 / 异常」，因为关掉一项不是异常，是用户自己的选择。
     private var statusText: String {
-        isOn ? "生效中" : "未启用"
+        isOn ? L10n.t("生效中") : L10n.t("未启用")
     }
 
     private var statusTint: Color {
@@ -481,7 +481,7 @@ struct CountdownLabel: View {
             let seconds = remaining % 60
             HStack(spacing: DS.Space.xs) {
                 Image(systemName: "timer").foregroundStyle(DS.Tone.caution)
-                Text(String(format: "剩余 %02d:%02d", minutes, seconds))
+                Text(String(format: L10n.t("剩余 %02d:%02d"), minutes, seconds))
                     .font(.system(.body, design: .monospaced).weight(.medium))
             }
         }

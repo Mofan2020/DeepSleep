@@ -35,9 +35,9 @@ public enum PlistKind: String, Sendable, Equatable {
 
     public var displayName: String {
         switch self {
-        case .appInfo: return "应用 Info.plist"
-        case .launchd: return "launchd 作业"
-        case .generic: return "属性列表"
+        case .appInfo: return L10n.t("应用 Info.plist")
+        case .launchd: return L10n.t("launchd 作业")
+        case .generic: return L10n.t("属性列表")
         }
     }
 
@@ -462,17 +462,17 @@ public enum PlistError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .notFound(let path):
-            return "文件不存在：\(path)"
+            return L10n.f("文件不存在：{0}", path)
         case .readFailed(let detail):
-            return "读取失败：\(detail)"
+            return L10n.f("读取失败：{0}", detail)
         case .editFailed(let detail):
-            return "修改失败：\(detail)"
+            return L10n.f("修改失败：{0}", detail)
         case .writeFailed(let detail):
-            return "写入失败：\(detail)"
+            return L10n.f("写入失败：{0}", detail)
         case .verifyFailed(let path):
-            return "写入后校验不一致，已还原原文件：\(path)"
+            return L10n.f("写入后校验不一致，已还原原文件：{0}", path)
         case .noBackup(let path):
-            return "没有备份可恢复：\(path)"
+            return L10n.f("没有备份可恢复：{0}", path)
         }
     }
 }

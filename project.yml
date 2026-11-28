@@ -11,6 +11,17 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     MACOSX_DEPLOYMENT_TARGET: "26.0"
+    # Xcode 这边保持 ad-hoc。
+    #
+    # 为什么不在这里写自签名证书：Xcode 的证书校验只接受 Apple 签发或
+    # 自签根的身份。本项目用的是 ServBay 用户 CA 中间证书签发的叶子证书，
+    # Xcode 直接报 `Signing certificate is invalid ... not valid for code
+    # signing` —— 而同一张证书 `codesign --sign` 是能签的（实测通过）。
+    #
+    # 真正给产物用的固定身份签名放在 `scripts/sign-app.sh`，由
+    # `scripts/build-release.sh` 在打包前调用。原因是那把签名要解决的是
+    # 「升级后钥匙串重新授权」，它只对**发布出去的产物**有意义，
+    # 本地 Debug 构建不需要。
     CODE_SIGN_IDENTITY: "-"
     CODE_SIGN_STYLE: Manual
     CODE_SIGNING_REQUIRED: "YES"
@@ -56,6 +67,14 @@ targets:
       # SwiftUI 的字面量按 environment 的 locale 到这里查表，
       # `L10n.t` 也读同一份文件。两者共用一张表，不许有第二份译文。
       - path: DeepSleep/Resources/en.lproj
+        buildPhase: resources
+      # 中文目录是**空的**，但它必须在。
+      #
+      # bundle 里只有 en.lproj 时，中文环境下 SwiftUI 会拿 en 当兜底 ——
+      # 界面会变成全英文（实测：只有一个 en.lproj 时，zh-Hans 也渲染英文）。
+      # 放一个空字典的 zh-Hans.lproj，等于告诉系统「这个 app 有中文」，
+      # 查不到的中文 key 就回落成 key 本身，也就是原文。
+      - path: DeepSleep/Resources/zh-Hans.lproj
         buildPhase: resources
       - path: DeepSleep/Resources/install-helper.sh
         buildPhase: resources

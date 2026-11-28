@@ -103,8 +103,8 @@ struct ThermalView: View {
     /// 同一个状态在一页里出现两次，用户会以为两处说的是不同的事。
     private var thermalStatusCard: some View {
         SectionCard(
-            title: "热力状态",
-            subtitle: "当前最高温与 \(Int(emergencyThreshold))°C 安全兜底状态。",
+            title: L10n.t("热力状态"),
+            subtitle: L10n.f("当前最高温与 {0}°C 安全兜底状态。", Int(emergencyThreshold)),
             symbol: "flame",
             accent: summaryTint
         ) {
@@ -140,7 +140,7 @@ struct ThermalView: View {
                                         color: DS.Tone.critical)
                                 }
                                 if hotSensors.count > 3 {
-                                    Tag(text: "另有 \(hotSensors.count - 3) 个", color: DS.Tone.critical)
+                                    Tag(text: L10n.f("另有 {0} 个", hotSensors.count - 3), color: DS.Tone.critical)
                                 }
                             }
                             Spacer(minLength: DS.Space.sm)
@@ -149,9 +149,9 @@ struct ThermalView: View {
                         // 触发时把「发生了什么」写出来：光一个红点不够，
                         // 用户要知道现在风扇是什么状态。
                         if monitor.isOverEmergencyThreshold {
-                            Text("最高温 \(String(format: "%.1f", monitor.hottestCelsius ?? 0))°C，"
-                                 + "已达 \(Int(emergencyThreshold))°C 安全阈值。"
-                                 + "所有风扇已被强制拉到最大转速。")
+                            Text(L10n.f("最高温 {0}°C，", String(format: "%.1f", monitor.hottestCelsius ?? 0))
+                                 + L10n.f("已达 {0}°C 安全阈值。", Int(emergencyThreshold))
+                                 + L10n.t("所有风扇已被强制拉到最大转速。"))
                                 .font(.callout)
                                 .foregroundStyle(DS.Tone.critical)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -161,8 +161,8 @@ struct ThermalView: View {
                         // 这句必须写出来，否则用户会以为温度一降下来
                         // 风扇就回到原转速了。
                         if remaining > 0 {
-                            Label("降温冷却中，还剩 \(Int(remaining.rounded())) 秒。"
-                                  + "冷却结束前风扇保持最大转速。",
+                            Label(L10n.f("降温冷却中，还剩 {0} 秒。", Int(remaining.rounded()))
+                                  + L10n.t("冷却结束前风扇保持最大转速。"),
                                   systemImage: "clock.arrow.circlepath")
                                 .font(.caption)
                                 .foregroundStyle(DS.Tone.caution)
@@ -219,19 +219,19 @@ struct ThermalView: View {
     /// 按钮旁的一句话说明：为什么可交 / 为什么不可交。
     private var handOverCaption: String {
         if fanController.isEmergencyActive {
-            return "兜底生效中：风扇正被强制拉到最大转速，此时交回会被系统拒绝。"
+            return L10n.t("兜底生效中：风扇正被强制拉到最大转速，此时交回会被系统拒绝。")
         }
         if !fanController.isEnabled {
-            return "风扇当前由系统接管，无需交回。"
+            return L10n.t("风扇当前由系统接管，无需交回。")
         }
-        return "关闭 Deep Sleep 的风扇控制，所有风扇交回系统自动控制。"
+        return L10n.t("关闭 Deep Sleep 的风扇控制，所有风扇交回系统自动控制。")
     }
 
     // MARK: - 概览
 
     private var summaryCard: some View {
         SectionCard(
-            title: "温度概览",
+            title: L10n.t("温度概览"),
             subtitle: nil,
             symbol: "thermometer.medium",
             accent: summaryTint
@@ -240,7 +240,7 @@ struct ThermalView: View {
                 metricRow
 
                 HStack(spacing: DS.Space.sm) {
-                    Text("共 \(totalSensors) 个传感器读数")
+                    Text(L10n.f("共 {0} 个传感器读数", totalSensors))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                     Spacer(minLength: DS.Space.sm)
@@ -271,16 +271,16 @@ struct ThermalView: View {
     private var metricRow: some View {
         HStack(alignment: .top, spacing: DS.Space.sm) {
             if let soc = groupMax(.soc) {
-                metricTile(title: "SoC 最高", celsius: soc, symbol: "cpu")
+                metricTile(title: L10n.t("SoC 最高"), celsius: soc, symbol: "cpu")
             }
             if let gpu = groupMax(.gpu) {
-                metricTile(title: "GPU 最高", celsius: gpu, symbol: "display")
+                metricTile(title: L10n.t("GPU 最高"), celsius: gpu, symbol: "display")
             }
             if let battery = groupMax(.battery) {
-                metricTile(title: "电池", celsius: battery, symbol: "battery.100")
+                metricTile(title: L10n.t("电池"), celsius: battery, symbol: "battery.100")
             }
             if let storage = groupMax(.storage) {
-                metricTile(title: "存储", celsius: storage, symbol: "internaldrive")
+                metricTile(title: L10n.t("存储"), celsius: storage, symbol: "internaldrive")
             }
         }
     }
@@ -307,7 +307,7 @@ struct ThermalView: View {
             title: title,
             value: celsius.map { String(format: "%.1f", $0) } ?? "—",
             unit: celsius == nil ? nil : "°C",
-            status: band?.text ?? "无读数",
+            status: band?.text ?? L10n.t("无读数"),
             tint: band?.tint,
             symbol: symbol
         )
@@ -317,17 +317,17 @@ struct ThermalView: View {
 
     private var sensorCard: some View {
         SectionCard(
-            title: "传感器",
-            subtitle: "同名通道显示最高值。",
+            title: L10n.t("传感器"),
+            subtitle: L10n.t("同名通道显示最高值。"),
             symbol: "list.bullet.rectangle",
             accent: DS.Tone.info
         ) {
             if totalSensors == 0 {
                 EmptyStateView(
-                    title: monitor.isAvailable ? "暂无有效温度读数" : "温度读取不可用",
+                    title: monitor.isAvailable ? L10n.t("暂无有效温度读数") : L10n.t("温度读取不可用"),
                     message: monitor.isAvailable
-                        ? "这台机器暂时没有读到有效的温度通道。"
-                        : "可能是这台机器不提供 IOHID 温度通道，或特权助手尚未就绪。",
+                        ? L10n.t("这台机器暂时没有读到有效的温度通道。")
+                        : L10n.t("可能是这台机器不提供 IOHID 温度通道，或特权助手尚未就绪。"),
                     systemImage: "thermometer.slash"
                 )
                 .frame(minHeight: 120)
@@ -397,7 +397,7 @@ struct ThermalView: View {
             if reading.channelCount > 1 {
                 // 合并过的通道标一下数量：用户看到一行电池温度，
                 // 得知道背后是几路通道，而不是以为只有一路。
-                Text("\(reading.channelCount) 通道")
+                Text(L10n.f("{0} 通道", reading.channelCount))
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }
@@ -421,14 +421,14 @@ struct ThermalView: View {
 
     private var bandCard: some View {
         SectionCard(
-            title: "温度分档",
+            title: L10n.t("温度分档"),
             subtitle: nil,
             symbol: "slider.horizontal.below.rectangle",
             accent: DS.Tone.caution
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
                 thresholdRow(
-                    title: "提示阈值",
+                    title: L10n.t("提示阈值"),
                     value: "\(Int(warnThreshold)) °C"
                 ) {
                     Slider(value: $warnThreshold,
@@ -437,7 +437,7 @@ struct ThermalView: View {
                 }
 
                 thresholdRow(
-                    title: "过热阈值",
+                    title: L10n.t("过热阈值"),
                     value: "\(Int(hotThreshold)) °C"
                 ) {
                     Slider(value: $hotThreshold,
@@ -450,7 +450,7 @@ struct ThermalView: View {
                         Text("\(Int(emergencyThreshold)) °C")
                             .font(.system(.body, design: .monospaced).weight(.semibold))
                             .monospacedDigit()
-                        Tag(text: "固定值", color: DS.Tone.idle)
+                        Tag(text: L10n.t("固定值"), color: DS.Tone.idle)
                     }
                 }
             }
@@ -509,12 +509,12 @@ struct ThermalView: View {
     /// 每一档都必须带一个字，光靠颜色区分不了「正在降速」和「正在冷却」。
     private func safetyStatus(remaining: TimeInterval) -> (text: String, isActive: Bool, color: Color) {
         if monitor.isOverEmergencyThreshold {
-            return ("紧急 · 已触发", true, DS.Tone.critical)
+            return (L10n.t("紧急 · 已触发"), true, DS.Tone.critical)
         }
         if remaining > 0 {
-            return ("注意 · 降温冷却中", true, DS.Tone.caution)
+            return (L10n.t("注意 · 降温冷却中"), true, DS.Tone.caution)
         }
-        return ("正常 · 未触发", false, DS.Tone.good)
+        return (L10n.t("正常 · 未触发"), false, DS.Tone.good)
     }
 
     private var summaryTint: Color {
@@ -536,10 +536,10 @@ struct ThermalView: View {
     }
 
     private func updatedText(now: Date) -> String {
-        guard let updated = monitor.lastUpdatedAt else { return "尚未采样" }
+        guard let updated = monitor.lastUpdatedAt else { return L10n.t("尚未采样") }
         let seconds = Int(now.timeIntervalSince(updated))
-        if seconds < 2 { return "刚刚更新" }
-        if seconds < 60 { return "\(seconds) 秒前更新" }
+        if seconds < 2 { return L10n.t("刚刚更新") }
+        if seconds < 60 { return L10n.f("{0} 秒前更新", seconds) }
         return updated.formatted(date: .omitted, time: .standard)
     }
 
@@ -565,11 +565,11 @@ struct ThermalView: View {
     }
 
     private func band(for celsius: Double?) -> Band {
-        guard let celsius else { return Band(text: "无读数", tint: DS.Tone.idle) }
-        if celsius >= emergencyThreshold { return Band(text: "紧急", tint: DS.Tone.critical) }
-        if celsius >= hotThreshold { return Band(text: "过高", tint: DS.Tone.caution) }
-        if celsius >= warnThreshold { return Band(text: "偏高", tint: DS.Tone.notice) }
-        return Band(text: "正常", tint: nil)
+        guard let celsius else { return Band(text: L10n.t("无读数"), tint: DS.Tone.idle) }
+        if celsius >= emergencyThreshold { return Band(text: L10n.t("紧急"), tint: DS.Tone.critical) }
+        if celsius >= hotThreshold { return Band(text: L10n.t("过高"), tint: DS.Tone.caution) }
+        if celsius >= warnThreshold { return Band(text: L10n.t("偏高"), tint: DS.Tone.notice) }
+        return Band(text: L10n.t("正常"), tint: nil)
     }
 }
 

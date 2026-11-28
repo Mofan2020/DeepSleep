@@ -43,11 +43,11 @@ struct DgCoreProfile: Equatable {
 
     /// 人话版本：「8 核（4 性能 + 4 能效）」。
     var summary: String {
-        guard let total else { return "核心数未知" }
+        guard let total else { return L10n.t("核心数未知") }
         if let performance, let efficiency {
-            return "\(total) 核（\(performance) 性能 + \(efficiency) 能效）"
+            return L10n.f("{0} 核（{1} 性能 + {2} 能效）", total, performance, efficiency)
         }
-        return "\(total) 核"
+        return L10n.f("{0} 核", total)
     }
 }
 
@@ -472,10 +472,10 @@ enum DgExtra {
         if let hardware = f.hardware.value, let firmware = hardware.firmwareVersion {
             items.append(DiagnosticItem(
                 id: "dg.firmware",
-                title: "系统固件版本",
+                title: L10n.t("系统固件版本"),
                 value: firmware,
                 severity: .info,
-                detail: "System Firmware Version（Apple Silicon 机型由它决定可安装的系统版本）"))
+                detail: L10n.t("System Firmware Version（Apple Silicon 机型由它决定可安装的系统版本）")))
         } else {
             items.append(unavailableItem("dg.firmware", "系统固件版本",
                                          f.hardware.reason ?? "system_profiler 没有返回固件版本"))
@@ -485,7 +485,7 @@ enum DgExtra {
         if let cores = f.hardware.value?.cores {
             items.append(DiagnosticItem(
                 id: "dg.cpu_cores",
-                title: "CPU 核心构成",
+                title: L10n.t("CPU 核心构成"),
                 value: cores.summary,
                 severity: .info,
                 detail: cores.performance != nil
@@ -506,7 +506,7 @@ enum DgExtra {
             }
             items.append(DiagnosticItem(
                 id: "dg.memory",
-                title: "内存构成",
+                title: L10n.t("内存构成"),
                 value: value,
                 severity: .info))
         } else {
@@ -525,7 +525,7 @@ enum DgExtra {
             if let vram = graphics.videoMemory { parts.append("显存 \(vram)") }
             items.append(DiagnosticItem(
                 id: "dg.gpu",
-                title: "显卡",
+                title: L10n.t("显卡"),
                 value: parts.isEmpty ? "读到了显卡信息，但没有可用数值" : parts.joined(separator: " · "),
                 severity: .info))
         }
@@ -542,20 +542,20 @@ enum DgExtra {
                 let detail = drives.map { drive -> String in
                     let name = drive.deviceName ?? "未命名磁盘"
                     let medium = drive.mediumType.map { "（\($0)）" } ?? ""
-                    return "\(name)\(medium)：\(drive.smartStatus ?? "没有 SMART 状态")"
+                    return L10n.f("{0}{1}：{2}", name, medium, drive.smartStatus ?? "没有 SMART 状态")
                 }.joined(separator: "\n")
                 if failed.isEmpty {
                     let verified = drives.filter(\.smartVerified).count
                     items.append(DiagnosticItem(
                         id: "dg.smart",
-                        title: "磁盘 SMART 状态",
+                        title: L10n.t("磁盘 SMART 状态"),
                         value: "\(drives.count) 块盘 · 已验证 \(verified) 块",
                         severity: .info,
                         detail: detail))
                 } else {
                     items.append(DiagnosticItem(
                         id: "dg.smart",
-                        title: "磁盘 SMART 状态",
+                        title: L10n.t("磁盘 SMART 状态"),
                         value: "\(failed.count) 块盘未通过自检",
                         severity: .warning,
                         suggestion: "SMART 自检没通过通常意味着这块盘快要坏了。立刻备份重要数据，并到「磁盘工具」里跑一次「急救」；仍不通过就要换盘了。",
@@ -571,7 +571,7 @@ enum DgExtra {
         case .value(let present):
             items.append(DiagnosticItem(
                 id: "dg.smc",
-                title: "SMC 温度传感器",
+                title: L10n.t("SMC 温度传感器"),
                 value: present ? "已检测到 SMC 控制器" : "本机没有 SMC 控制器",
                 severity: .info,
                 detail: present
@@ -579,7 +579,7 @@ enum DgExtra {
                     : "Apple Silicon 机型没有 SMC 温度传感器，温度读数来自系统自带的热压传感器。"))
         }
 
-        return DiagnosticSection(id: "hardware-extra", title: "硬件与固件", icon: "memorychip", items: items)
+        return DiagnosticSection(id: "hardware-extra", title: L10n.t("硬件与固件"), icon: "memorychip", items: items)
     }
 
     private static func energySection(_ f: DgExtraFacts) -> DiagnosticSection {
@@ -595,7 +595,7 @@ enum DgExtra {
             if let percent = power.percent { parts.append("电量 \(percent)%") }
             items.append(DiagnosticItem(
                 id: "dg.power_source",
-                title: "电源来源与电量",
+                title: L10n.t("电源来源与电量"),
                 value: parts.isEmpty ? "读到了电源状态，但没有可用数值" : parts.joined(separator: " · "),
                 severity: .info))
         }
@@ -608,7 +608,7 @@ enum DgExtra {
             if blockers.isEmpty {
                 items.append(DiagnosticItem(
                     id: "dg.sleep_blockers",
-                    title: "阻止自动睡眠的进程",
+                    title: L10n.t("阻止自动睡眠的进程"),
                     value: "没有程序阻止自动睡眠",
                     severity: .info))
             } else {
@@ -623,7 +623,7 @@ enum DgExtra {
                 }
                 items.append(DiagnosticItem(
                     id: "dg.sleep_blockers",
-                    title: "阻止自动睡眠的进程",
+                    title: L10n.t("阻止自动睡眠的进程"),
                     value: thirdParty.isEmpty
                         ? "\(blockers.count) 个系统组件（属正常）"
                         : "\(thirdParty.count) 个第三方程序正在阻止睡眠",
@@ -640,7 +640,7 @@ enum DgExtra {
         case .value(let plan):
             items.append(DiagnosticItem(
                 id: "dg.scheduled_wake",
-                title: "定时唤醒计划",
+                title: L10n.t("定时唤醒计划"),
                 value: plan.isEmpty ? "没有定时唤醒计划" : "\(plan.count) 条计划",
                 severity: .info,
                 detail: plan.isEmpty ? nil : plan.joined(separator: "\n")))
@@ -665,7 +665,7 @@ enum DgExtra {
                 }
                 items.append(DiagnosticItem(
                     id: "dg.top_cpu",
-                    title: "CPU 占用 Top 5",
+                    title: L10n.t("CPU 占用 Top 5"),
                     value: "\(processes.count) 个进程",
                     severity: severity,
                     suggestion: suggestion,
@@ -673,7 +673,7 @@ enum DgExtra {
             }
         }
 
-        return DiagnosticSection(id: "energy", title: "能耗与电源", icon: "bolt.horizontal", items: items)
+        return DiagnosticSection(id: "energy", title: L10n.t("能耗与电源"), icon: "bolt.horizontal", items: items)
     }
 
     private static func systemSection(_ f: DgExtraFacts) -> DiagnosticSection {
@@ -683,7 +683,7 @@ enum DgExtra {
         if let timezone = f.timezone.value {
             items.append(DiagnosticItem(
                 id: "dg.timezone",
-                title: "时区",
+                title: L10n.t("时区"),
                 value: timezone,
                 severity: .info))
         } else {
@@ -694,7 +694,7 @@ enum DgExtra {
         if let sync = f.timeSync.value {
             items.append(DiagnosticItem(
                 id: "dg.time_sync",
-                title: "网络时间同步",
+                title: L10n.t("网络时间同步"),
                 value: sync,
                 severity: .info))
         } else {
@@ -710,7 +710,7 @@ enum DgExtra {
             }
             items.append(DiagnosticItem(
                 id: "dg.boot_mode",
-                title: "启动模式",
+                title: L10n.t("启动模式"),
                 value: safeMode ? "安全启动（Safe Mode）" : "正常启动",
                 severity: safeMode ? .warning : .info,
                 suggestion: safeMode
@@ -730,7 +730,7 @@ enum DgExtra {
             let isAdmin = groups.contains("admin")
             items.append(DiagnosticItem(
                 id: "dg.user_groups",
-                title: "当前用户与权限组",
+                title: L10n.t("当前用户与权限组"),
                 value: "\(groups.count) 个组\(isAdmin ? " · 含 admin" : "")",
                 severity: .info,
                 detail: groups.joined(separator: "、")))
@@ -743,10 +743,10 @@ enum DgExtra {
         case .value(let inode):
             items.append(DiagnosticItem(
                 id: "dg.inode",
-                title: "磁盘 inode 使用",
+                title: L10n.t("磁盘 inode 使用"),
                 value: String(format: "%.0f%%", inode.usedPercent),
                 severity: .info,
-                detail: "已用 \(inode.used) / 共 \(inode.used + inode.free) 个文件节点"))
+                detail: L10n.f("已用 {0} / 共 {1} 个文件节点", inode.used, inode.used + inode.free)))
         }
 
         // 崩溃报告
@@ -771,14 +771,14 @@ enum DgExtra {
             }
             items.append(DiagnosticItem(
                 id: "dg.crash_reports",
-                title: "崩溃与内核转储报告",
+                title: L10n.t("崩溃与内核转储报告"),
                 value: value,
                 severity: crash.panicCount > 0 ? .warning : .info,
                 suggestion: suggestion,
                 detail: detail))
         }
 
-        return DiagnosticSection(id: "system-extra", title: "系统状态与日志", icon: "doc.text", items: items)
+        return DiagnosticSection(id: "system-extra", title: L10n.t("系统状态与日志"), icon: "doc.text", items: items)
     }
 
     private static func hardeningSection(_ f: DgExtraFacts) -> DiagnosticSection {
@@ -792,7 +792,7 @@ enum DgExtra {
             if extensions.isEmpty {
                 items.append(DiagnosticItem(
                     id: "dg.system_extensions",
-                    title: "第三方系统扩展",
+                    title: L10n.t("第三方系统扩展"),
                     value: "没有第三方系统扩展",
                     severity: .info))
             } else {
@@ -803,7 +803,7 @@ enum DgExtra {
                 }.joined(separator: "\n")
                 items.append(DiagnosticItem(
                     id: "dg.system_extensions",
-                    title: "第三方系统扩展",
+                    title: L10n.t("第三方系统扩展"),
                     value: "\(extensions.count) 个 · 已启用 \(enabled.count) 个",
                     severity: .info,
                     detail: detail))
@@ -815,7 +815,7 @@ enum DgExtra {
             let enabled = secure.lowercased().contains("enabled")
             items.append(DiagnosticItem(
                 id: "dg.secure_memory",
-                title: "安全虚拟内存",
+                title: L10n.t("安全虚拟内存"),
                 value: enabled ? "已启用" : "已关闭",
                 severity: enabled ? .info : .warning,
                 suggestion: enabled
@@ -831,7 +831,7 @@ enum DgExtra {
             let enabled = lock.lowercased().contains("enabled")
             items.append(DiagnosticItem(
                 id: "dg.activation_lock",
-                title: "激活锁",
+                title: L10n.t("激活锁"),
                 value: enabled ? "已启用" : "已关闭",
                 severity: enabled ? .info : .warning,
                 suggestion: enabled
@@ -849,7 +849,7 @@ enum DgExtra {
         case .value(let entries):
             items.append(DiagnosticItem(
                 id: "dg.hosts",
-                title: "hosts 生效条目",
+                title: L10n.t("hosts 生效条目"),
                 value: "\(entries.count) 条",
                 severity: .info,
                 detail: entries.prefix(10).joined(separator: "\n")
@@ -863,13 +863,13 @@ enum DgExtra {
         case .value(let items2):
             items.append(DiagnosticItem(
                 id: "dg.launch_items",
-                title: "第三方开机项",
+                title: L10n.t("第三方开机项"),
                 value: "\(items2.count) 个",
                 severity: .info,
                 detail: items2.isEmpty ? "没有第三方开机项" : items2.joined(separator: "\n")))
         }
 
-        return DiagnosticSection(id: "hardening", title: "扩展与加固", icon: "puzzlepiece.extension", items: items)
+        return DiagnosticSection(id: "hardening", title: L10n.t("扩展与加固"), icon: "puzzlepiece.extension", items: items)
     }
 
     /// 造一条「读不到」的项。跟判定层一个写法：值里带上原因。

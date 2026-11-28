@@ -21,6 +21,7 @@
 		0B6E7356695F7E831C9EEE27 /* KeepAliveEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51DC08B3654D7031295EBD13 /* KeepAliveEngine.swift */; };
 		13A54F5D7BFF305F29C3E501 /* ImageUpscaleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DAF3C6A60D4EA7E2A137094 /* ImageUpscaleView.swift */; };
 		14FA7A44553A3002F7098C60 /* ProcessScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B7F7E2E1870943BE9EC7824 /* ProcessScheduler.swift */; };
+		153E0FD8D988A468A44947CD /* zh-Hans.lproj in Resources */ = {isa = PBXBuildFile; fileRef = 4083B0D7BDE07023D14EFBDE /* zh-Hans.lproj */; };
 		1918D7D77EC9140F31DE6718 /* AutomationRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4120515887C376197CCE7F9 /* AutomationRule.swift */; };
 		1B50B96638C755B7E8655E91 /* DiagnosticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1455596C8E8AD1DC865EFA1 /* DiagnosticsView.swift */; };
 		1C970D88D66C4F43D8AD1DAC /* PowerWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2DD20BF1CBB3194597701CA /* PowerWatcher.swift */; };
@@ -235,6 +236,7 @@
 		3E1D45DC75AB25D3BC5214F5 /* HelperVersionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperVersionManager.swift; sourceTree = "<group>"; };
 		3E81D0012D0B46AA593CB7E5 /* KeepAliveHTTP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepAliveHTTP.swift; sourceTree = "<group>"; };
 		3F135C3A75CFEA2A9867579F /* AlertRule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertRule.swift; sourceTree = "<group>"; };
+		4083B0D7BDE07023D14EFBDE /* zh-Hans.lproj */ = {isa = PBXFileReference; path = "zh-Hans.lproj"; sourceTree = "<group>"; };
 		410BF27C14819844BBBF1AD9 /* KeepAliveModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepAliveModels.swift; sourceTree = "<group>"; };
 		4228F84119F4BA05C8196F81 /* WakeOnLANService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeOnLANService.swift; sourceTree = "<group>"; };
 		432740AF96D744E5DAB258F4 /* AutoStartManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoStartManager.swift; sourceTree = "<group>"; };
@@ -354,6 +356,7 @@
 		F4F9778B6F68F6D06C000E3A /* WakeOnLANView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeOnLANView.swift; sourceTree = "<group>"; };
 		F67CFF72B57B6842BFE84727 /* Version.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Version.swift; sourceTree = "<group>"; };
 		F7D2FBFD81DFC7D2B76F709D /* ProcessInventory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessInventory.swift; sourceTree = "<group>"; };
+		F9731DBFFEC500E34890403A /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		FFBB541B2C358418FE044051 /* AudioControlManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioControlManager.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -558,6 +561,7 @@
 				17210D6CB4894B79813780AD /* Info.plist */,
 				960F8920CB0412CB44C5FB31 /* install-helper.sh */,
 				5C4F13990352AAC1FC42479A /* uninstall-helper.sh */,
+				4083B0D7BDE07023D14EFBDE /* zh-Hans.lproj */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -688,6 +692,7 @@
 			knownRegions = (
 				Base,
 				en,
+				"zh-Hans",
 			);
 			mainGroup = 19452EED5F5DD816BB33EA7C;
 			minimizedProjectReferenceProxies = 1;
@@ -712,6 +717,7 @@
 				4A9A5018ADA9415A04E33277 /* en.lproj in Resources */,
 				92410274FE9694B7FA8A76D8 /* install-helper.sh in Resources */,
 				49BA4D1FF2BB3180D79AA7D5 /* uninstall-helper.sh in Resources */,
+				153E0FD8D988A468A44947CD /* zh-Hans.lproj in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -944,6 +950,7 @@
 			isa = PBXVariantGroup;
 			children = (
 				BF1F689A6FB9E1E661279502 /* en */,
+				F9731DBFFEC500E34890403A /* zh-Hans */,
 			);
 			name = Localizable.strings;
 			sourceTree = "<group>";

@@ -68,7 +68,7 @@ public struct TerminationReport: Sendable, Equatable {
 
     /// 给人看的一句话。UI 与日志共用，避免两处措辞不一致。
     public var summary: String {
-        if totalAffected == 0 { return "没有需要退出的进程" }
+        if totalAffected == 0 { return L10n.t("没有需要退出的进程") }
         var parts = ["已退出 \(killed.count) 个进程"]
         if !refused.isEmpty { parts.append("受保护跳过 \(refused.count) 个") }
         if !failed.isEmpty { parts.append("失败 \(failed.count) 个") }

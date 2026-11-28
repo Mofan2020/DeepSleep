@@ -56,7 +56,7 @@ struct HostsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
             SectionCard(
-                title: "Hosts 文件",
+                title: L10n.t("Hosts 文件"),
                 subtitle: helperSubtitle,
                 symbol: "doc.text.fill",
                 accent: .accentColor
@@ -65,13 +65,13 @@ struct HostsView: View {
                     // 当前文件状态：行数 / 字节数 / 备份。
                     LabeledContent("当前文件") {
                         HStack(spacing: DS.Space.sm) {
-                            Text(byteCount > 0 ? "\(byteCount) 字节 · \(lineCount) 行" : "尚未读取")
+                            Text(byteCount > 0 ? L10n.f("{0} 字节 · {1} 行", byteCount, lineCount) : L10n.t("尚未读取"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             if hasBackup {
-                                Tag(text: "有备份", color: DS.Tone.good)
+                                Tag(text: L10n.t("有备份"), color: DS.Tone.good)
                             } else {
-                                Tag(text: "无备份", color: DS.Tone.idle)
+                                Tag(text: L10n.t("无备份"), color: DS.Tone.idle)
                             }
                         }
                     }
@@ -137,14 +137,14 @@ struct HostsView: View {
                     // 两条「用户要动手才能解决」的信息：备份在哪、缓存怎么刷。
                     // 不单独开一张「注意事项」卡 —— 放回它所属的这张卡里，
                     // 用户改 Hosts 时正好会看到。
-                    BulletLine("原文备份在 `/etc/hosts.deepsleep.bak`，下次写入会覆盖。")
-                    BulletLine("改了 Hosts 后浏览器 / `ping` 没变化，运行 `sudo dscacheutil -flushcache` 刷新 DNS 缓存。")
+                    BulletLine(L10n.t("原文备份在 `/etc/hosts.deepsleep.bak`，下次写入会覆盖。"))
+                    BulletLine(L10n.t("改了 Hosts 后浏览器 / `ping` 没变化，运行 `sudo dscacheutil -flushcache` 刷新 DNS 缓存。"))
                 }
             }
 
             SectionCard(
-                title: "谁能修改 Hosts",
-                subtitle: "留空表示谁都能改。填了之后只有名单里的人能改。uid 和用户名可以分开填。",
+                title: L10n.t("谁能修改 Hosts"),
+                subtitle: L10n.t("留空表示谁都能改。填了之后只有名单里的人能改。uid 和用户名可以分开填。"),
                 symbol: "person.crop.circle.badge.checkmark"
             ) {
                 VStack(alignment: .leading, spacing: DS.Space.md) {
@@ -164,7 +164,7 @@ struct HostsView: View {
                     // 白名单条目：紧凑行列表 + 原生开关。
                     // 开关只改本地草稿（uidsRaw / usernamesRaw），真正生效仍靠
                     // 下面的「保存白名单」走助手 —— 不绕过助手授权。
-                    SubsectionHeader(title: "白名单条目", symbol: "person.text.rectangle")
+                    SubsectionHeader(title: L10n.t("白名单条目"), symbol: "person.text.rectangle")
                     whitelistList
 
                     HStack(spacing: DS.Space.sm) {
@@ -226,7 +226,7 @@ struct HostsView: View {
                 ForEach(allUids, id: \.self) { uid in
                     whitelistRow(
                         title: "uid \(uid)",
-                        subtitle: uids.contains(uid) ? "用户 ID · 已在白名单" : "用户 ID · 已移出白名单",
+                        subtitle: uids.contains(uid) ? L10n.t("用户 ID · 已在白名单") : L10n.t("用户 ID · 已移出白名单"),
                         isOn: Binding(
                             get: { uids.contains(uid) },
                             set: { newValue in
@@ -249,7 +249,7 @@ struct HostsView: View {
                 ForEach(allNames, id: \.self) { name in
                     whitelistRow(
                         title: name,
-                        subtitle: names.contains(name) ? "用户名 · 已在白名单" : "用户名 · 已移出白名单",
+                        subtitle: names.contains(name) ? L10n.t("用户名 · 已在白名单") : L10n.t("用户名 · 已移出白名单"),
                         isOn: Binding(
                             get: { names.contains(name) },
                             set: { newValue in
@@ -288,7 +288,7 @@ struct HostsView: View {
             Toggle("允许修改 Hosts", isOn: isOn)
                 .labelsHidden()
                 .toggleStyle(.switch)
-                .accessibilityLabel("允许 \(title) 修改 Hosts")
+                .accessibilityLabel(L10n.f("允许 {0} 修改 Hosts", title))
         }
         .padding(.vertical, DS.Space.xxs)
     }
@@ -297,12 +297,12 @@ struct HostsView: View {
 
     private var helperSubtitle: String {
         if !controller.helperState.isReady {
-            return "助手未就绪：需要先在「完全控制」页启用（首次启用需要管理员授权）。"
+            return L10n.t("助手未就绪：需要先在「完全控制」页启用（首次启用需要管理员授权）。")
         }
         if original.isEmpty {
-            return "点击「重新加载」读取 /etc/hosts。"
+            return L10n.t("点击「重新加载」读取 /etc/hosts。")
         }
-        return "当前 /etc/hosts 共 \(lineCount) 行、\(byteCount) 字节。"
+        return L10n.f("当前 /etc/hosts 共 {0} 行、{1} 字节。", lineCount, byteCount)
     }
 
     private var canSave: Bool {
@@ -368,7 +368,7 @@ struct HostsView: View {
         guard hasBackup else { return }
         let backup = "/etc/hosts.deepsleep.bak"
         guard let content = try? String(contentsOfFile: backup, encoding: .utf8) else {
-            lastError = "无法读取备份 \(backup)"
+            lastError = L10n.f("无法读取备份 {0}", backup)
             return
         }
         // 写入当前 hosts（用同一个 writeHosts 路径，自动备份当前 + chown/chmod）
@@ -381,7 +381,7 @@ struct HostsView: View {
             original = content
             draft = content
             byteCount = content.utf8.count
-            lastNotice = "已从备份恢复：\(summary)"
+            lastNotice = L10n.f("已从备份恢复：{0}", summary)
             controller.appendLog("从备份恢复 hosts")
         } catch {
             lastError = "\(error)"
@@ -400,7 +400,7 @@ struct HostsView: View {
             removedUids = []
             removedNames = []
         } catch {
-            lastError = "读取白名单失败：\(error)"
+            lastError = L10n.f("读取白名单失败：{0}", error)
             controller.appendLog("读取 hosts 白名单失败：\(error)", isError: true)
         }
     }
@@ -421,8 +421,8 @@ struct HostsView: View {
             removedUids = []
             removedNames = []
             lastNotice = snapshot.isEmpty
-                ? "白名单已清空：任何 uid 都可改 Hosts"
-                : "白名单已保存：uid=\(snapshot.uids)，names=\(snapshot.usernames)"
+                ? L10n.t("白名单已清空：任何 uid 都可改 Hosts")
+                : L10n.f("白名单已保存：uid={0}，names={1}", snapshot.uids, snapshot.usernames)
             controller.appendLog("hosts 白名单已更新")
         } catch {
             lastError = "\(error)"

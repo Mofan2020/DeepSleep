@@ -44,15 +44,15 @@ enum FanControlError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .disclaimerNotAccepted:
-            return "需先同意风扇控制免责声明"
+            return L10n.t("需先同意风扇控制免责声明")
         case .emergencyActive:
-            return "温度已达 90°C，强制最大转速生效中，已拒绝降速"
+            return L10n.t("温度已达 90°C，强制最大转速生效中，已拒绝降速")
         case .helperUnavailable(let detail):
-            return "特权助手不可用：\(detail)"
+            return L10n.f("特权助手不可用：{0}", detail)
         case .unsupportedHelper:
-            return "助手版本不支持风扇控制，需要更新助手"
+            return L10n.t("助手版本不支持风扇控制，需要更新助手")
         case .fanNotWritable(let index):
-            return "风扇 \(index) 当前不可写（读数或转速区间无效）"
+            return L10n.f("风扇 {0} 当前不可写（读数或转速区间无效）", index)
         }
     }
 }

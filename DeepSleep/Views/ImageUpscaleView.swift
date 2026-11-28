@@ -59,8 +59,8 @@ struct ImageUpscaleView: View {
 
     private var sourceCard: some View {
         SectionCard(
-            title: "原图",
-            subtitle: "选一张本地图片。放大在本地算，不联网、不需要额外权限。",
+            title: L10n.t("原图"),
+            subtitle: L10n.t("选一张本地图片。放大在本地算，不联网、不需要额外权限。"),
             symbol: "photo",
             accessory: AnyView(
                 Button {
@@ -90,10 +90,10 @@ struct ImageUpscaleView: View {
                 }
             } else {
                 EmptyStateView(
-                    title: "选一张图片开始",
-                    message: "支持 PNG、JPEG、TIFF、HEIC、BMP、GIF。放大在本机完成，不上传。",
+                    title: L10n.t("选一张图片开始"),
+                    message: L10n.t("支持 PNG、JPEG、TIFF、HEIC、BMP、GIF。放大在本机完成，不上传。"),
                     systemImage: "photo",
-                    actionTitle: "选择图片…",
+                    actionTitle: L10n.t("选择图片…"),
                     action: pickSource
                 )
             }
@@ -104,7 +104,7 @@ struct ImageUpscaleView: View {
 
     private var methodCard: some View {
         SectionCard(
-            title: "放大方式",
+            title: L10n.t("放大方式"),
             subtitle: method.detail,
             symbol: "wand.and.stars"
         ) {
@@ -127,7 +127,7 @@ struct ImageUpscaleView: View {
                     Stepper(value: factorBinding,
                             in: factorRange,
                             step: 1) {
-                        Text("\(factor) 倍")
+                        Text(L10n.f("{0} 倍", factor))
                             .font(.body)
                             .monospacedDigit()
                     }
@@ -178,7 +178,7 @@ struct ImageUpscaleView: View {
 
     private var resultCard: some View {
         SectionCard(
-            title: "结果",
+            title: L10n.t("结果"),
             subtitle: resultSubtitle,
             symbol: "photo.badge.arrow.down"
         ) {
@@ -208,7 +208,7 @@ struct ImageUpscaleView: View {
                         .keyboardShortcut("s", modifiers: .command)
 
                         if sourceURL != nil {
-                            Text("默认存成 PNG，\(factor) 倍后是 \(sourceImage?.width ?? 0)×\(sourceImage?.height ?? 0) → \(resultImage.width)×\(resultImage.height)")
+                            Text(L10n.f("默认存成 PNG，{0} 倍后是 {1}×{2} → {3}×{4}", factor, sourceImage?.width ?? 0, sourceImage?.height ?? 0, resultImage.width, resultImage.height))
                                 .font(.caption)
                                 .monospacedDigit()
                                 .foregroundStyle(.secondary)
@@ -222,24 +222,24 @@ struct ImageUpscaleView: View {
                         ProgressView()
                             .controlSize(.small)
                         Text(cancelRequested
-                             ? "正在取消：等当前这一步算完就丢弃结果，不会写盘。"
-                             : "处理中，放大在本机算。神经网络超分可能要等模型下载。")
+                             ? L10n.t("正在取消：等当前这一步算完就丢弃结果，不会写盘。")
+                             : L10n.t("处理中，放大在本机算。神经网络超分可能要等模型下载。"))
                             .font(.callout)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else if sourceImage == nil {
                     EmptyStateView(
-                        title: "选一张图片开始",
-                        message: "还没有选图。",
+                        title: L10n.t("选一张图片开始"),
+                        message: L10n.t("还没有选图。"),
                         systemImage: "photo.badge.arrow.down"
                     )
                 } else {
                     EmptyStateView(
-                        title: "还没有结果",
-                        message: "算法和倍数都选好了，点上面的「放大」。",
+                        title: L10n.t("还没有结果"),
+                        message: L10n.t("算法和倍数都选好了，点上面的「放大」。"),
                         systemImage: "photo.badge.arrow.down",
-                        actionTitle: "放大",
+                        actionTitle: L10n.t("放大"),
                         action: run
                     )
                 }
@@ -249,21 +249,21 @@ struct ImageUpscaleView: View {
 
     private var resultSubtitle: String {
         if let elapsed {
-            return String(format: "耗时 %.2f 秒", elapsed)
+            return String(format: L10n.t("耗时 %.2f 秒"), elapsed)
         }
-        return "结果保存在本地，不上传。"
+        return L10n.t("结果保存在本地，不上传。")
     }
 
     // MARK: - 状态文案
 
     private var workStatusText: String {
         if isWorking {
-            return cancelRequested ? "取消中" : "处理中"
+            return cancelRequested ? L10n.t("取消中") : L10n.t("处理中")
         }
         if resultImage != nil {
-            return "已完成"
+            return L10n.t("已完成")
         }
-        return "待处理"
+        return L10n.t("待处理")
     }
 
     private var workStatusColor: Color {
@@ -327,8 +327,8 @@ struct ImageUpscaleView: View {
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
         panel.allowedContentTypes = [.png, .jpeg, .tiff, .heic, .bmp, .gif]
-        panel.message = "选一张要放大的图片"
-        panel.prompt = "选择"
+        panel.message = L10n.t("选一张要放大的图片")
+        panel.prompt = L10n.t("选择")
 
         guard panel.runModal() == .OK, let url = panel.url else { return }
         loadSource(url)
@@ -403,8 +403,8 @@ struct ImageUpscaleView: View {
         panel.allowedContentTypes = [.png]
         panel.nameFieldStringValue = ImageUpscaler.suggestedOutputName(
             for: sourceURL, factor: factor)
-        panel.message = "保存放大后的图片"
-        panel.prompt = "保存"
+        panel.message = L10n.t("保存放大后的图片")
+        panel.prompt = L10n.t("保存")
 
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {

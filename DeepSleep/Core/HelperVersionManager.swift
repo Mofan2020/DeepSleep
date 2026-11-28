@@ -63,17 +63,17 @@ final class HelperVersionManager: ObservableObject {
         var text: String {
             switch self {
             case .notInstalled:
-                return "未安装（在「完全控制」里启用即可）"
+                return L10n.t("未安装（在「完全控制」里启用即可）")
             case .unreachable:
-                return "已安装但没有响应（可能正在重启；也可能是 launchd 层面的问题，可稍等几秒再点一次）"
+                return L10n.t("已安装但没有响应（可能正在重启；也可能是 launchd 层面的问题，可稍等几秒再点一次）")
             case .upToDate(let installed):
-                return "与内置版本一致（\(Self.short(installed))）"
+                return L10n.f("与内置版本一致（{0}）", Self.short(installed))
             case .outdated(let installed, let target):
-                return "与内置版本不同（已装 \(Self.short(installed)) → 内置 \(Self.short(target))）"
+                return L10n.f("与内置版本不同（已装 {0} → 内置 {1}）", Self.short(installed), Self.short(target))
             case .needsReinstall:
-                return "是旧版助手，不认识自动更新命令，需要重新授权安装一次"
+                return L10n.t("是旧版助手，不认识自动更新命令，需要重新授权安装一次")
             case .updateFailed(let reason):
-                return "更新失败：\(reason)"
+                return L10n.f("更新失败：{0}", reason)
             }
         }
 

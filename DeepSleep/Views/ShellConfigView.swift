@@ -42,15 +42,15 @@ struct ShellConfigView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
             SectionCard(
-                title: "Shell 启动文件",
+                title: L10n.t("Shell 启动文件"),
                 subtitle: listSubtitle,
                 symbol: "terminal.fill",
                 accent: .accentColor
             ) {
                 if files.isEmpty {
                     EmptyStateView(
-                        title: "没有可编辑的启动文件",
-                        message: "候选清单是空的，稍后重进这一页再试。",
+                        title: L10n.t("没有可编辑的启动文件"),
+                        message: L10n.t("候选清单是空的，稍后重进这一页再试。"),
                         systemImage: "doc.text"
                     )
                 } else {
@@ -98,7 +98,7 @@ struct ShellConfigView: View {
                         .font(.system(.body, design: .monospaced).weight(.medium))
                         .lineLimit(1)
                     if !file.exists {
-                        Tag(text: "不存在", color: DS.Tone.idle)
+                        Tag(text: L10n.t("不存在"), color: DS.Tone.idle)
                     }
                     Spacer(minLength: DS.Space.xs)
                 }
@@ -124,13 +124,13 @@ struct ShellConfigView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(file.exists ? file.url.path : "\(file.url.path)（保存后新建）")
+        .help(file.exists ? file.url.path : L10n.f("{0}（保存后新建）", file.url.path))
         .accessibilityLabel(file.name)
-        .accessibilityValue(isSelected ? "已选中" : (file.exists ? "已存在" : "不存在"))
+        .accessibilityValue(isSelected ? L10n.t("已选中") : (file.exists ? L10n.t("已存在") : L10n.t("不存在")))
     }
 
     private func fileMetaText(_ file: ShellConfigFile) -> String {
-        let size = file.byteCount.map { "\($0) 字节" } ?? "大小未知"
+        let size = file.byteCount.map { L10n.f("{0} 字节", $0) } ?? L10n.t("大小未知")
         guard let modified = file.modifiedAt else { return size }
         return "\(size) · \(modified.formatted(date: .abbreviated, time: .shortened))"
     }
@@ -146,11 +146,11 @@ struct ShellConfigView: View {
                         .font(.system(.headline, design: .monospaced))
                     Tag(text: file.shell.displayName, color: .purple)
                     if !file.exists {
-                        Tag(text: "将新建", color: DS.Tone.caution)
+                        Tag(text: L10n.t("将新建"), color: DS.Tone.caution)
                     }
                     Spacer(minLength: DS.Space.sm)
                     if !draft.isEmpty || !original.isEmpty {
-                        Text("\(draft.count) 字符 · \(lineCount) 行")
+                        Text(L10n.f("{0} 字符 · {1} 行", draft.count, lineCount))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -159,7 +159,7 @@ struct ShellConfigView: View {
                 // 文件自身的元信息：大小与最后修改时间。
                 Text(file.exists
                      ? "\(fileMetaText(file))"
-                     : "文件还不存在，保存时新建。")
+                     : L10n.t("文件还不存在，保存时新建。"))
                     .caption2()
 
                 loadOrderPanel(file)
@@ -188,8 +188,8 @@ struct ShellConfigView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             EmptyStateView(
-                title: "未选择文件",
-                message: "从左边选一个启动文件开始改。",
+                title: L10n.t("未选择文件"),
+                message: L10n.t("从左边选一个启动文件开始改。"),
                 systemImage: "doc.text"
             )
         }
@@ -207,7 +207,7 @@ struct ShellConfigView: View {
                 Image(systemName: "list.number")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(.secondary)
-                Text("\(file.shell.displayName) 的加载顺序")
+                Text(L10n.f("{0} 的加载顺序", file.shell.displayName))
                     .font(.caption.weight(.semibold))
                 Spacer(minLength: 0)
             }
@@ -224,7 +224,7 @@ struct ShellConfigView: View {
                             Text(stage.name)
                                 .font(.system(.caption, design: .monospaced))
                             if isCurrent {
-                                Tag(text: "当前", color: DS.Tone.info)
+                                Tag(text: L10n.t("当前"), color: DS.Tone.info)
                             }
                         }
                         Text(stage.when)
@@ -241,8 +241,8 @@ struct ShellConfigView: View {
             }
 
             Text(file.shell == .bash
-                 ? "登录时 .bash_profile、.bash_login、.profile 只会读第一个存在的那个。"
-                 : "非登录的交互式 shell 只读 .zshenv 和 .zshrc，.zprofile、.zlogin 都不读。")
+                 ? L10n.t("登录时 .bash_profile、.bash_login、.profile 只会读第一个存在的那个。")
+                 : L10n.t("非登录的交互式 shell 只读 .zshenv 和 .zshrc，.zprofile、.zlogin 都不读。"))
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -263,7 +263,7 @@ struct ShellConfigView: View {
                     if isSaving {
                         ProgressView().controlSize(.small)
                     } else {
-                        Label("保存到 ~/\(file.name)", systemImage: "square.and.arrow.down")
+                        Label(L10n.f("保存到 ~/{0}", file.name), systemImage: "square.and.arrow.down")
                     }
                 }
                 .buttonStyle(.borderedProminent)
@@ -291,14 +291,14 @@ struct ShellConfigView: View {
             }
 
             Text(file.exists
-                 ? "保存会写入家目录下的 \(file.name)，并在同目录留一份 \(file.name).deepsleep.bak。"
-                 : "保存会新建家目录下的 \(file.name)，并在同目录留一份 \(file.name).deepsleep.bak。")
+                 ? L10n.f("保存会写入家目录下的 {0}，并在同目录留一份 {1}.deepsleep.bak。", file.name, file.name)
+                 : L10n.f("保存会新建家目录下的 {0}，并在同目录留一份 {1}.deepsleep.bak。", file.name, file.name))
                 .caption2()
 
             // 「改完怎么生效」是用户下一步要做什么，放回编辑器里，
             // 不单开一张「生效方式」卡。
-            BulletLine("改完新开终端窗口生效。")
-            BulletLine("不想开新窗口，在当前窗口执行 `source ~/<文件名>` 立刻生效。")
+            BulletLine(L10n.t("改完新开终端窗口生效。"))
+            BulletLine(L10n.t("不想开新窗口，在当前窗口执行 `source ~/<文件名>` 立刻生效。"))
         }
     }
 
@@ -362,15 +362,15 @@ struct ShellConfigView: View {
     }
 
     private var selectedName: String {
-        selectedFile?.name ?? "未选择文件"
+        selectedFile?.name ?? L10n.t("未选择文件")
     }
 
     private var listSubtitle: String {
         if files.isEmpty {
-            return "正在读取候选文件……"
+            return L10n.t("正在读取候选文件……")
         }
         let existing = files.filter { $0.exists }.count
-        return "共 \(files.count) 个候选文件，其中 \(existing) 个已存在。按 shell 的加载顺序排列。"
+        return L10n.f("共 {0} 个候选文件，其中 {1} 个已存在。按 shell 的加载顺序排列。", files.count, existing)
     }
 
     private var canSave: Bool {
@@ -446,8 +446,8 @@ struct ShellConfigView: View {
             try ShellConfigService.write(draft, to: file)
             original = draft
             lastNotice = file.exists
-                ? "已保存 \(file.name)。新开终端窗口或执行 source ~/\(file.name) 后生效。"
-                : "已创建 \(file.name)。新开终端窗口或执行 source ~/\(file.name) 后生效。"
+                ? L10n.f("已保存 {0}。新开终端窗口或执行 source ~/{1} 后生效。", file.name, file.name)
+                : L10n.f("已创建 {0}。新开终端窗口或执行 source ~/{1} 后生效。", file.name, file.name)
             reloadFiles()
             controller.appendLog("已写入 shell 配置 \(file.name)")
         } catch {
@@ -466,7 +466,7 @@ struct ShellConfigView: View {
         do {
             try ShellConfigService.restoreBackup(for: file)
             reloadCurrent()
-            lastNotice = "已从备份恢复 \(file.name)。新开终端窗口或执行 source ~/\(file.name) 后生效。"
+            lastNotice = L10n.f("已从备份恢复 {0}。新开终端窗口或执行 source ~/{1} 后生效。", file.name, file.name)
             controller.appendLog("已恢复 shell 配置备份 \(file.name)")
         } catch {
             lastError = "\(error)"

@@ -212,7 +212,7 @@ final class RunStateRestorer {
         guard !skipped.isEmpty else { return }
         controller.banner = Banner(
             level: .error,
-            text: "上次的部分设置未能恢复：\(skipped.joined(separator: "；"))"
+            text: L10n.f("上次的部分设置未能恢复：{0}", skipped.joined(separator: "；"))
         )
     }
 

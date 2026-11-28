@@ -86,16 +86,16 @@ struct FanControlView: View {
         guard !helperReady else { return nil }
         switch sleepController.helperState {
         case .notInstalled:
-            return "写入风扇需要特权助手：尚未启用「完全控制」，写风扇的指令发不出去。"
+            return L10n.t("写入风扇需要特权助手：尚未启用「完全控制」，写风扇的指令发不出去。")
         case .unknown:
-            return "写入风扇需要特权助手：正在与特权助手握手，稍候再试。"
+            return L10n.t("写入风扇需要特权助手：正在与特权助手握手，稍候再试。")
         default:
-            return "写入风扇需要特权助手：\(sleepController.helperState.detail)"
+            return L10n.f("写入风扇需要特权助手：{0}", sleepController.helperState.detail)
         }
     }
 
     /// 按钮旁的短提示。只说「缺什么」，不说原因 —— 原因在总开关卡里。
-    private let helperUnavailableHint = "需要特权助手才能写入"
+    private let helperUnavailableHint = L10n.t("需要特权助手才能写入")
 
     /// 写入类控件的统一禁用条件。
     ///
@@ -119,8 +119,8 @@ struct FanControlView: View {
 
     private var disclaimerCard: some View {
         SectionCard(
-            title: "使用风扇控制需先阅读免责声明",
-            subtitle: "风扇转速通过 SMC 写入，属于苹果未公开的接口。同一条指令在不同机型上的表现可能不同。",
+            title: L10n.t("使用风扇控制需先阅读免责声明"),
+            subtitle: L10n.t("风扇转速通过 SMC 写入，属于苹果未公开的接口。同一条指令在不同机型上的表现可能不同。"),
             symbol: "exclamationmark.shield",
             accent: DS.Tone.caution
         ) {
@@ -137,8 +137,8 @@ struct FanControlView: View {
 
     private var masterCard: some View {
         SectionCard(
-            title: "风扇控制",
-            subtitle: controller.isEnabled ? "手动模式：风扇转速由本应用接管。" : "关闭时风扇完全由系统管理。",
+            title: L10n.t("风扇控制"),
+            subtitle: controller.isEnabled ? L10n.t("手动模式：风扇转速由本应用接管。") : L10n.t("关闭时风扇完全由系统管理。"),
             symbol: "fan",
             accent: DS.Tone.info
         ) {
@@ -168,8 +168,8 @@ struct FanControlView: View {
                 }
 
                 if controller.isEmergencyActive {
-                    Label("紧急降速中：温度已达 \(Int(FanControl.emergencyTemperatureCelsius))°C，"
-                          + "风扇已强制最大转速，此处设置暂不生效。",
+                    Label(L10n.f("紧急降速中：温度已达 {0}°C，", Int(FanControl.emergencyTemperatureCelsius))
+                          + L10n.t("风扇已强制最大转速，此处设置暂不生效。"),
                           systemImage: "exclamationmark.triangle.fill")
                         .font(.caption)
                         .foregroundStyle(DS.Tone.critical)
@@ -189,14 +189,14 @@ struct FanControlView: View {
 
     private var emptyCard: some View {
         SectionCard(
-            title: "风扇",
+            title: L10n.t("风扇"),
             subtitle: nil,
             symbol: "fan",
             accent: DS.Tone.idle
         ) {
             EmptyStateView(
-                title: "没有检测到可控制的风扇",
-                message: "可能是这台机器没有可读风扇，或特权助手尚未就绪。",
+                title: L10n.t("没有检测到可控制的风扇"),
+                message: L10n.t("可能是这台机器没有可读风扇，或特权助手尚未就绪。"),
                 systemImage: "fan"
             )
             .frame(minHeight: 120)
@@ -208,17 +208,17 @@ struct FanControlView: View {
     private func fanCard(_ fan: FanState.Fan) -> some View {
         let mode = controller.modes[fan.index] ?? .automatic
         return SectionCard(
-            title: fan.name.isEmpty ? "风扇 \(fan.index)" : fan.name,
+            title: fan.name.isEmpty ? L10n.f("风扇 {0}", fan.index) : fan.name,
             subtitle: fanSubtitle(fan),
             symbol: "fan.fill",
             accent: fan.isManual ? DS.Tone.caution : DS.Tone.info
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
                 MetricTile(
-                    title: "当前转速",
+                    title: L10n.t("当前转速"),
                     value: "\(fan.currentRPM)",
                     unit: "RPM",
-                    status: fan.isManual ? "手动控制中" : "系统自动控制",
+                    status: fan.isManual ? L10n.t("手动控制中") : L10n.t("系统自动控制"),
                     tint: fan.isManual ? DS.Tone.caution : DS.Tone.idle,
                     symbol: "fan"
                 )
@@ -246,7 +246,7 @@ struct FanControlView: View {
                 case .fixed(let rpm):
                     fixedEditor(fan: fan, rpm: rpm)
                 case .rule(let target, let low, let high):
-                    Text(String(format: "规则：风扇 %d，%.0f–%.0f°C",
+                    Text(String(format: L10n.t("规则：风扇 %d，%.0f–%.0f°C"),
                                 target, low, high))
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -259,7 +259,7 @@ struct FanControlView: View {
 
     /// 风扇卡的副标题。助手未就绪时补一句短提示 —— 完整原因在总开关卡里。
     private func fanSubtitle(_ fan: FanState.Fan) -> String {
-        let range = "区间 \(fan.minRPM)–\(fan.maxRPM) RPM"
+        let range = L10n.f("区间 {0}–{1} RPM", fan.minRPM, fan.maxRPM)
         if helperUnavailableReason != nil {
             return "\(range) · \(helperUnavailableHint)"
         }
@@ -310,7 +310,7 @@ struct FanControlView: View {
 
     private var ruleCard: some View {
         SectionCard(
-            title: "规则调速参数",
+            title: L10n.t("规则调速参数"),
             subtitle: ruleSubtitle,
             symbol: "slider.horizontal.below.rectangle",
             accent: DS.Tone.info
@@ -319,7 +319,7 @@ struct FanControlView: View {
                 LabeledContent("目标风扇") {
                     Picker("", selection: $ruleFanIndex) {
                         ForEach(controller.fans, id: \.index) { fan in
-                            Text(fan.name.isEmpty ? "风扇 \(fan.index)" : fan.name)
+                            Text(fan.name.isEmpty ? L10n.f("风扇 {0}", fan.index) : fan.name)
                                 .tag(fan.index)
                         }
                     }
@@ -383,10 +383,10 @@ struct FanControlView: View {
 
     private var ruleWarning: String? {
         if ruleMinTemp >= ruleMaxTemp {
-            return "最低温度必须低于最高温度。"
+            return L10n.t("最低温度必须低于最高温度。")
         }
         if ruleMaxTemp >= FanControl.emergencyTemperatureCelsius {
-            return "最高温度必须低于 \(Int(FanControl.emergencyTemperatureCelsius))°C。"
+            return L10n.f("最高温度必须低于 {0}°C。", Int(FanControl.emergencyTemperatureCelsius))
         }
         return nil
     }
@@ -395,8 +395,8 @@ struct FanControlView: View {
 
     private var emergencyCard: some View {
         SectionCard(
-            title: "安全兜底 · \(Int(FanControl.emergencyTemperatureCelsius))°C",
-            subtitle: "温度到这个数时风扇强制最大转速，任何设置都不能压低它。",
+            title: L10n.f("安全兜底 · {0}°C", Int(FanControl.emergencyTemperatureCelsius)),
+            subtitle: L10n.t("温度到这个数时风扇强制最大转速，任何设置都不能压低它。"),
             symbol: "shield.lefthalf.filled",
             accent: DS.Tone.caution
         ) {
@@ -415,8 +415,8 @@ struct FanControlView: View {
                         // 冷却期内风扇保持最大转速 —— 这句必须写出来，
                         // 否则用户会以为温度一降下来风扇就回到原转速了。
                         if remaining > 0 {
-                            Label("降温冷却中，还剩 \(Int(remaining.rounded())) 秒。"
-                                  + "冷却结束前风扇保持最大转速。",
+                            Label(L10n.f("降温冷却中，还剩 {0} 秒。", Int(remaining.rounded()))
+                                  + L10n.t("冷却结束前风扇保持最大转速。"),
                                   systemImage: "clock.arrow.circlepath")
                                 .font(.caption)
                                 .foregroundStyle(DS.Tone.caution)
@@ -435,11 +435,11 @@ struct FanControlView: View {
                             Image(systemName: "thermometer.high")
                                 .font(.caption)
                                 .foregroundStyle(DS.Tone.critical)
-                            Text(String(format: "峰值 %.1f°C", event.peakCelsius))
+                            Text(String(format: L10n.t("峰值 %.1f°C"), event.peakCelsius))
                                 .font(.caption)
                             Spacer()
                             Text(event.isOngoing
-                                 ? "进行中"
+                                 ? L10n.t("进行中")
                                  : (event.releasedAt?.formatted(date: .omitted, time: .shortened) ?? ""))
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
@@ -456,12 +456,12 @@ struct FanControlView: View {
     /// 冷却 —— 这两种情况下风扇都还是最大转速，处理方式却不同。
     private func emergencyStatus(remaining: TimeInterval) -> (text: String, isActive: Bool, color: Color) {
         if controller.isEmergencyActive {
-            return ("紧急 · 正在强制降速", true, DS.Tone.critical)
+            return (L10n.t("紧急 · 正在强制降速"), true, DS.Tone.critical)
         }
         if remaining > 0 {
-            return ("注意 · 降温冷却中", true, DS.Tone.caution)
+            return (L10n.t("注意 · 降温冷却中"), true, DS.Tone.caution)
         }
-        return ("正常 · 未触发", false, DS.Tone.good)
+        return (L10n.t("正常 · 未触发"), false, DS.Tone.good)
     }
 
     /// 兜底解除后的冷却剩余秒数。冷却期内风扇保持最大转速。
@@ -477,20 +477,20 @@ struct FanControlView: View {
         let failed = controller.releaseFailedFans
         if !stalled.isEmpty || !failed.isEmpty {
             SectionCard(
-                title: "风扇控制异常",
+                title: L10n.t("风扇控制异常"),
                 subtitle: nil,
                 symbol: "exclamationmark.triangle.fill",
                 accent: DS.Tone.critical
             ) {
                 VStack(alignment: .leading, spacing: DS.Space.sm) {
                     if !failed.isEmpty {
-                        Text("风扇 \(failed.map(String.init).joined(separator: "、")) 连交回系统控制都失败，可能处于无法控制的状态。")
+                        Text(L10n.f("风扇 {0} 连交回系统控制都失败，可能处于无法控制的状态。", failed.map(String.init).joined(separator: "、")))
                             .font(.caption)
                             .foregroundStyle(DS.Tone.critical)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if !stalled.isEmpty {
-                        Text("风扇 \(stalled.map(String.init).joined(separator: "、")) 连续 \(Int(FanControl.stallThresholdSeconds)) 秒写不进，已停止修改它的转速并交回系统控制。")
+                        Text(L10n.f("风扇 {0} 连续 {1} 秒写不进，已停止修改它的转速并交回系统控制。", stalled.map(String.init).joined(separator: "、"), Int(FanControl.stallThresholdSeconds)))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)

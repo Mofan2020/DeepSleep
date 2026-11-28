@@ -61,8 +61,8 @@ struct ToolboxView: View {
             topBar
             if tools.isEmpty {
                 EmptyStateView(
-                    title: "当前没有可用的工具",
-                    message: "所有工具都已被移除。点右上角「恢复默认顺序」把它们放回来。",
+                    title: L10n.t("当前没有可用的工具"),
+                    message: L10n.t("所有工具都已被移除。点右上角「恢复默认顺序」把它们放回来。"),
                     systemImage: "wrench.and.screwdriver"
                 )
                 .frame(minHeight: 260)
@@ -76,7 +76,7 @@ struct ToolboxView: View {
 
     private var topBar: some View {
         HStack(spacing: DS.Space.md) {
-            Text("\(tools.count) 个工具")
+            Text(L10n.f("{0} 个工具", tools.count))
                 .font(.callout)
                 .foregroundStyle(.secondary)
             Spacer(minLength: DS.Space.sm)
@@ -137,38 +137,38 @@ struct ToolboxView: View {
             // 助手未就绪时卡片仍然可点（进页面后按钮置灰 + 副标题解释，
             // 这是 NiceView / HostsView 的既有约定），所以只改徽章不改可点性。
             return controller.helperState.isReady
-                ? ToolCard.Status(text: "可用", isActive: true, color: DS.Tone.good)
-                : ToolCard.Status(text: "助手未就绪", isActive: false, color: DS.Tone.caution)
+                ? ToolCard.Status(text: L10n.t("可用"), isActive: true, color: DS.Tone.good)
+                : ToolCard.Status(text: L10n.t("助手未就绪"), isActive: false, color: DS.Tone.caution)
         case .quarantine:
-            return ToolCard.Status(text: "可用", isActive: true, color: DS.Tone.good)
+            return ToolCard.Status(text: L10n.t("可用"), isActive: true, color: DS.Tone.good)
         case .audioControl:
-            return ToolCard.Status(text: "实验性", isActive: true, color: DS.Tone.info)
+            return ToolCard.Status(text: L10n.t("实验性"), isActive: true, color: DS.Tone.info)
         case .imageUpscale, .shellConfig, .deviceDiagnostics, .plistEditor:
             // 纯本地能力：不依赖助手，也不依赖网络。
-            return ToolCard.Status(text: "可用", isActive: true, color: DS.Tone.good)
+            return ToolCard.Status(text: L10n.t("可用"), isActive: true, color: DS.Tone.good)
         case .wakeOnLAN:
             // WOL 要往局域网广播，只在同一网段内有效。
-            return ToolCard.Status(text: "可用", isActive: true, color: DS.Tone.good)
+            return ToolCard.Status(text: L10n.t("可用"), isActive: true, color: DS.Tone.good)
         case .processScheduling:
             // 调度裁决是本地算的，但改 nice 要 root。
             return controller.helperState.isReady
-                ? ToolCard.Status(text: store.isEnabled ? "运行中" : "已关闭",
+                ? ToolCard.Status(text: store.isEnabled ? L10n.t("运行中") : L10n.t("已关闭"),
                                   isActive: store.isEnabled,
                                   color: store.isEnabled ? DS.Tone.good : DS.Tone.idle)
-                : ToolCard.Status(text: "助手未就绪", isActive: false, color: DS.Tone.caution)
+                : ToolCard.Status(text: L10n.t("助手未就绪"), isActive: false, color: DS.Tone.caution)
         case .lsof:
             // lsof 本身任何权限都能跑，但非 root 只能看到自己进程的文件与端口。
-            return ToolCard.Status(text: "可用", isActive: true, color: DS.Tone.good)
+            return ToolCard.Status(text: L10n.t("可用"), isActive: true, color: DS.Tone.good)
         case .aiKeepAlive:
             switch keepAlive.status {
             case .running:
-                return ToolCard.Status(text: "运行中", isActive: true, color: DS.Tone.good)
+                return ToolCard.Status(text: L10n.t("运行中"), isActive: true, color: DS.Tone.good)
             case .paused:
-                return ToolCard.Status(text: "已暂停", isActive: false, color: DS.Tone.idle)
+                return ToolCard.Status(text: L10n.t("已暂停"), isActive: false, color: DS.Tone.idle)
             case .notConfigured:
-                return ToolCard.Status(text: "未配置", isActive: false, color: DS.Tone.idle)
+                return ToolCard.Status(text: L10n.t("未配置"), isActive: false, color: DS.Tone.idle)
             case .unavailable:
-                return ToolCard.Status(text: "引擎未就绪", isActive: false, color: DS.Tone.caution)
+                return ToolCard.Status(text: L10n.t("引擎未就绪"), isActive: false, color: DS.Tone.caution)
             }
         }
     }
@@ -181,7 +181,7 @@ struct ToolboxView: View {
             // **不跑** `ProcessInventory.snapshot()` —— 那个要对每个进程做
             // proc_pidinfo + proc_pidpath + 读 nice，历史要 4~5 秒，
             // 放在这一页会卡住整页。
-            return "共 \(ToolboxProcessCounter.count) 个进程"
+            return L10n.f("共 {0} 个进程", ToolboxProcessCounter.count)
         case .hosts, .quarantine, .audioControl:
             return nil
         case .imageUpscale, .lsof, .shellConfig, .deviceDiagnostics, .wakeOnLAN, .plistEditor:
@@ -190,10 +190,10 @@ struct ToolboxView: View {
         case .processScheduling:
             // 已存的用户规则条数是个纯内存读，不触发任何 IO。
             let count = store.userRules.count
-            return count == 0 ? nil : "\(count) 条用户规则"
+            return count == 0 ? nil : L10n.f("{0} 条用户规则", count)
         case .aiKeepAlive:
             if case .unavailable = keepAlive.status { return nil }
-            return "\(keepAlive.tasks.count) 个任务"
+            return L10n.f("{0} 个任务", keepAlive.tasks.count)
         }
     }
 }
@@ -261,7 +261,7 @@ struct ToolCard: View {
             .buttonStyle(ToolCardButtonStyle())
             .accessibilityLabel(title)
             .accessibilityValue(status.text)
-            .accessibilityHint("打开\(title)工具")
+            .accessibilityHint(L10n.f("打开{0}工具", title))
 
             Button {
                 onTogglePin()
@@ -269,8 +269,8 @@ struct ToolCard: View {
                 pinIcon
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(isPinned ? "取消置顶「\(title)」" : "置顶「\(title)」")
-            .accessibilityHint("置顶后这张卡会排在工具箱最前面")
+            .accessibilityLabel(isPinned ? L10n.f("取消置顶「{0}」", title) : L10n.f("置顶「{0}」", title))
+            .accessibilityHint(L10n.t("置顶后这张卡会排在工具箱最前面"))
             .opacity(isPinned || isHovering ? 1 : 0)
             // 看不见的按钮不该出现在 VoiceOver 焦点序列里。
             .accessibilityHidden(!(isPinned || isHovering))
@@ -282,7 +282,7 @@ struct ToolCard: View {
                 onTogglePin()
             } label: {
                 Label(
-                    isPinned ? "取消置顶" : "置顶",
+                    isPinned ? "取消置顶" : L10n.t("置顶"),
                     systemImage: isPinned ? "pin.slash" : "pin"
                 )
             }

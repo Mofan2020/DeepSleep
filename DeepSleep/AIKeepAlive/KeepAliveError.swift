@@ -22,10 +22,10 @@ enum KeepAliveError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .noAPIKey:                       return "未配置 API Key"
-        case .networkError(let msg):          return "网络错误：\(msg)"
+        case .noAPIKey:                       return L10n.t("未配置 API Key")
+        case .networkError(let msg):          return L10n.f("网络错误：{0}", msg)
         case .httpStatus(let code, let body): return "HTTP \(code)：\(body)"
-        case .decodingError(let msg):         return "解码失败：\(msg)"
+        case .decodingError(let msg):         return L10n.f("解码失败：{0}", msg)
         }
     }
 }

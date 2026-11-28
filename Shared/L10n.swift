@@ -61,7 +61,7 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     /// 语言选择列表的惯例：用户认的是「English (US)」而不是「en」。
     public var selfName: String {
         switch self {
-        case .simplifiedChinese: return "简体中文"
+        case .simplifiedChinese: return L10n.t("简体中文")
         case .americanEnglish:   return "English (US)"
         }
     }
@@ -116,7 +116,7 @@ public final class L10n: ObservableObject {
     /// 参数统一转成文本再替换 `{0}`、`{1}` …
     /// 译文里的占位符个数必须和原文一致，对不上时**不翻译**，
     /// 直接用中文原文 —— 一个排版错乱的英文界面比一个中文界面更糟。
-    public static func f(_ zhFormat: String, _ args: CVarArg...) -> String {
+    public static func f(_ zhFormat: String, _ args: Any...) -> String {
         shared.translateFormat(zhFormat, args)
     }
 
@@ -127,7 +127,7 @@ public final class L10n: ObservableObject {
         return table[key] ?? key
     }
 
-    private func translateFormat(_ zhFormat: String, _ args: [CVarArg]) -> String {
+    private func translateFormat(_ zhFormat: String, _ args: [Any]) -> String {
         guard !args.isEmpty else { return translate(zhFormat) }
 
         let template = translate(zhFormat)
@@ -143,7 +143,7 @@ public final class L10n: ObservableObject {
     ///
     /// 参数一律用 `String(describing:)` 转文本，与 Swift 字符串插值的行为一致，
     /// 所以调用点不需要关心参数是 Int 还是 Double。
-    private static func substitute(_ template: String, _ args: [CVarArg]) -> String {
+    private static func substitute(_ template: String, _ args: [Any]) -> String {
         var result = ""
         var index = template.startIndex
         while index < template.endIndex {

@@ -82,8 +82,8 @@ struct AlertRulesView: View {
 
     private var rulesCard: some View {
         SectionCard(
-            title: "告警规则",
-            subtitle: engine.rules.isEmpty ? nil : "共 \(engine.rules.count) 条 · 与「系统监控」页的阈值互不影响，两边都生效",
+            title: L10n.t("告警规则"),
+            subtitle: engine.rules.isEmpty ? nil : L10n.f("共 {0} 条 · 与「系统监控」页的阈值互不影响，两边都生效", engine.rules.count),
             symbol: "bell.badge",
             accent: DS.Tone.info,
             accessory: AnyView(
@@ -97,10 +97,10 @@ struct AlertRulesView: View {
         ) {
             if engine.rules.isEmpty {
                 EmptyStateView(
-                    title: "还没有规则",
-                    message: "例如：CPU 温度高于 85°C 持续 30 秒就通知。",
+                    title: L10n.t("还没有规则"),
+                    message: L10n.t("例如：CPU 温度高于 85°C 持续 30 秒就通知。"),
                     systemImage: "bell.badge",
-                    actionTitle: "新建规则",
+                    actionTitle: L10n.t("新建规则"),
                     action: { isCreating = true }
                 )
                 .frame(minHeight: 140)
@@ -168,8 +168,8 @@ struct AlertRulesView: View {
 
             Button {
                 pendingDelete = TlDeleteRequest(
-                    title: "删除告警规则？",
-                    message: "「\(rule.name)」会被删掉，之后这条条件不再触发告警。",
+                    title: L10n.t("删除告警规则？"),
+                    message: L10n.f("「{0}」会被删掉，之后这条条件不再触发告警。", rule.name),
                     perform: { engine.remove(id: rule.id) }
                 )
             } label: {
@@ -185,7 +185,7 @@ struct AlertRulesView: View {
 
     /// 条件摘要：指标 + 持续时长（阈值单独一列）。
     private func conditionText(_ rule: AlertRule) -> String {
-        "\(rule.metric.displayName) · 持续 \(rule.durationSeconds) 秒"
+        L10n.f("{0} · 持续 {1} 秒", rule.metric.displayName, rule.durationSeconds)
     }
 
     /// 阈值单独显示：比较方式 + 数值 + 单位。
@@ -200,7 +200,7 @@ struct AlertRulesView: View {
 
     private var recentCard: some View {
         SectionCard(
-            title: "最近的触发",
+            title: L10n.t("最近的触发"),
             subtitle: nil,
             symbol: "clock.arrow.circlepath",
             accent: DS.Tone.caution

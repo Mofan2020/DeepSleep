@@ -40,10 +40,10 @@ enum LsofQueryMode: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .listening: return "监听端口"
-        case .port:      return "按端口"
-        case .pid:       return "按进程"
-        case .path:      return "按文件"
+        case .listening: return L10n.t("监听端口")
+        case .port:      return L10n.t("按端口")
+        case .pid:       return L10n.t("按进程")
+        case .path:      return L10n.t("按文件")
         }
     }
 
@@ -133,8 +133,8 @@ struct LsofView: View {
 
     private var queryCard: some View {
         SectionCard(
-            title: "lsof 查询",
-            subtitle: "查端口占用、查进程打开的文件、查某个路径被谁占用。",
+            title: L10n.t("lsof 查询"),
+            subtitle: L10n.t("查端口占用、查进程打开的文件、查某个路径被谁占用。"),
             symbol: "network",
             accent: .accentColor
         ) {
@@ -159,7 +159,7 @@ struct LsofView: View {
                 case .port:
                     LabeledContent("端口号") {
                         inputField(
-                            placeholder: "如 8080",
+                            placeholder: L10n.t("如 8080"),
                             text: $portText,
                             isError: !portText.isEmpty && LsofService.parsePortText(portText) == nil
                         )
@@ -167,7 +167,7 @@ struct LsofView: View {
                 case .pid:
                     LabeledContent("进程 PID") {
                         inputField(
-                            placeholder: "如 501",
+                            placeholder: L10n.t("如 501"),
                             text: $pidText,
                             isError: !pidText.isEmpty && LsofService.parsePIDText(pidText) == nil
                         )
@@ -175,7 +175,7 @@ struct LsofView: View {
                 case .path:
                     LabeledContent("文件或目录路径") {
                         inputField(
-                            placeholder: "如 /tmp",
+                            placeholder: L10n.t("如 /tmp"),
                             text: $pathText,
                             isError: false
                         )
@@ -232,7 +232,7 @@ struct LsofView: View {
 
     private var resultCard: some View {
         SectionCard(
-            title: "结果",
+            title: L10n.t("结果"),
             subtitle: resultSubtitle,
             symbol: "list.bullet.rectangle"
         ) {
@@ -263,7 +263,7 @@ struct LsofView: View {
                     .frame(height: Self.resultTableHeight)
 
                     if totalCount > resultRows.count {
-                        Label("共 \(totalCount) 条，已截断，只显示前 \(resultRows.count) 条。",
+                        Label(L10n.f("共 {0} 条，已截断，只显示前 {1} 条。", totalCount, resultRows.count),
                               systemImage: "exclamationmark.triangle")
                             .font(.caption)
                             .foregroundStyle(DS.Tone.caution)
@@ -313,35 +313,35 @@ struct LsofView: View {
 
     private var resultSubtitle: String {
         if entries.isEmpty {
-            return "还没有结果。"
+            return L10n.t("还没有结果。")
         }
-        var text = "共 \(totalCount) 条"
+        var text = L10n.f("共 {0} 条", totalCount)
         if let elapsed {
-            text += String(format: "，耗时 %.2f 秒", elapsed)
+            text += String(format: L10n.t("，耗时 %.2f 秒"), elapsed)
         }
         return text + "。"
     }
 
     private var emptyTitle: String {
         switch mode {
-        case .listening: return "没有监听端口"
-        case .port:      return "这个端口没有占用"
-        case .pid:       return "这个进程没有打开的文件"
-        case .path:      return "这个路径没有被打开"
+        case .listening: return L10n.t("没有监听端口")
+        case .port:      return L10n.t("这个端口没有占用")
+        case .pid:       return L10n.t("这个进程没有打开的文件")
+        case .path:      return L10n.t("这个路径没有被打开")
         }
     }
 
     private var emptyMessage: String {
-        if isQuerying { return "查询中…" }
+        if isQuerying { return L10n.t("查询中…") }
         switch mode {
         case .listening:
-            return "没有查到监听端口。"
+            return L10n.t("没有查到监听端口。")
         case .port:
-            return "这个端口确实没人占。"
+            return L10n.t("这个端口确实没人占。")
         case .pid:
-            return "这个 PID 没查到打开的文件。非特权只能看到自己的进程。"
+            return L10n.t("这个 PID 没查到打开的文件。非特权只能看到自己的进程。")
         case .path:
-            return "这个路径没查到被打开的文件。非特权只能看到自己的进程。"
+            return L10n.t("这个路径没查到被打开的文件。非特权只能看到自己的进程。")
         }
     }
 
@@ -349,7 +349,7 @@ struct LsofView: View {
 
     private var permissionCard: some View {
         SectionCard(
-            title: "权限",
+            title: L10n.t("权限"),
             subtitle: nil,
             symbol: "info.circle"
         ) {
@@ -380,7 +380,7 @@ struct LsofView: View {
                 result = try await LsofService.listening()
             case .port:
                 guard let port = LsofService.parsePortText(portText) else {
-                    lastError = "端口号必须是 \(LsofService.portRange.lowerBound)–\(LsofService.portRange.upperBound) 之间的整数。"
+                    lastError = L10n.f("端口号必须是 {0}–{1} 之间的整数。", LsofService.portRange.lowerBound, LsofService.portRange.upperBound)
                     entries = []
                     totalCount = 0
                     return
@@ -388,7 +388,7 @@ struct LsofView: View {
                 result = try await LsofService.port(port)
             case .pid:
                 guard let pid = LsofService.parsePIDText(pidText) else {
-                    lastError = "PID 必须是正整数。"
+                    lastError = L10n.t("PID 必须是正整数。")
                     entries = []
                     totalCount = 0
                     return
@@ -397,7 +397,7 @@ struct LsofView: View {
             case .path:
                 let trimmed = pathText.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard LsofService.isValidPath(trimmed) else {
-                    lastError = "请填写要查的文件或目录路径。"
+                    lastError = L10n.t("请填写要查的文件或目录路径。")
                     entries = []
                     totalCount = 0
                     return

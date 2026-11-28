@@ -104,7 +104,7 @@ enum AudioControlSupport {
         if let bid = bundleID, !bid.isEmpty {
             return bid.split(separator: ".").last.map(String.init) ?? bid
         }
-        return "进程 \(processIDs.first ?? -1)"
+        return L10n.f("进程 {0}", processIDs.first ?? -1)
     }
 
     /// 一行的显示名。

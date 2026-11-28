@@ -49,8 +49,8 @@ final class QuarantineService {
 
         var description: String {
             switch self {
-            case .io(let m):            return "IO 失败：\(m)"
-            case .notDirectory(let p):  return "不是目录：\(p)"
+            case .io(let m):            return L10n.f("IO 失败：{0}", m)
+            case .notDirectory(let p):  return L10n.f("不是目录：{0}", p)
             }
         }
     }
@@ -235,7 +235,7 @@ final class QuarantineService {
         outcomes.append(RepairOutcome(
             step: "4. 手动从「系统设置」打开",
             success: false,
-            detail: "打开后按提示在「仍要打开」按钮上点确认。这是 Gatekeeper 拒绝任何修复方案时的最后兜底。"
+            detail: L10n.t("打开后按提示在「仍要打开」按钮上点确认。这是 Gatekeeper 拒绝任何修复方案时的最后兜底。")
         ))
 
         return outcomes

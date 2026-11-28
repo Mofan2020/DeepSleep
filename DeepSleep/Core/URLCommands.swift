@@ -36,52 +36,52 @@ enum DeepSleepURL {
     static let commands: [Command] = [
         Command(name: "hold",
                 example: "deepsleep://hold?kind=idle-system,system&minutes=60",
-                summary: "保持清醒。kind 逗号分隔（idle-system / display / system / lid / all），minutes 为可选时长"),
+                summary: L10n.t("保持清醒。kind 逗号分隔（idle-system / display / system / lid / all），minutes 为可选时长")),
         Command(name: "release",
                 example: "deepsleep://release",
-                summary: "释放全部保持"),
+                summary: L10n.t("释放全部保持")),
         Command(name: "status",
                 example: "deepsleep://status",
-                summary: "把当前状态显示在界面上"),
+                summary: L10n.t("把当前状态显示在界面上")),
         Command(name: "sleep-now",
                 example: "deepsleep://sleep-now",
-                summary: "立即进入睡眠"),
+                summary: L10n.t("立即进入睡眠")),
         Command(name: "wake",
                 example: "deepsleep://wake?in=60",
-                summary: "排定定时唤醒。in 为分钟数，或 at=HH:mm"),
+                summary: L10n.t("排定定时唤醒。in 为分钟数，或 at=HH:mm")),
         Command(name: "cancel-wake",
                 example: "deepsleep://cancel-wake",
-                summary: "取消已排定的唤醒"),
+                summary: L10n.t("取消已排定的唤醒")),
         Command(name: "disable-sleep",
                 example: "deepsleep://disable-sleep?value=1",
-                summary: "完全禁止（value=1）或恢复（value=0）系统睡眠，需要完全控制"),
+                summary: L10n.t("完全禁止（value=1）或恢复（value=0）系统睡眠，需要完全控制")),
         Command(name: "quick-quit",
                 example: "deepsleep://quick-quit",
-                summary: "强制退出选定的应用。加 dry-run=1 只演练不执行"),
+                summary: L10n.t("强制退出选定的应用。加 dry-run=1 只演练不执行")),
         Command(name: "show",
                 example: "deepsleep://show",
-                summary: "打开主界面"),
+                summary: L10n.t("打开主界面")),
         Command(name: "server-mode",
                 example: "deepsleep://server-mode?value=1",
-                summary: "开启（value=1）或关闭（value=0）服务器模式，需要完全控制"),
+                summary: L10n.t("开启（value=1）或关闭（value=0）服务器模式，需要完全控制")),
         Command(name: "nice",
                 example: "deepsleep://nice?pid=1234&value=5",
-                summary: "把 pid 的 nice 设为 value（[-20, 19]）；系统进程会被助手拒绝"),
+                summary: L10n.t("把 pid 的 nice 设为 value（[-20, 19]）；系统进程会被助手拒绝")),
         Command(name: "hosts-read",
                 example: "deepsleep://hosts-read",
-                summary: "读取 /etc/hosts 当前内容，助手操作需要先启用完全控制"),
+                summary: L10n.t("读取 /etc/hosts 当前内容，助手操作需要先启用完全控制")),
         Command(name: "hosts-write",
                 example: "deepsleep://hosts-write?content=...（需 URL 编码）",
-                summary: "用 content 覆盖 /etc/hosts；调用方必须在 hosts 编辑白名单内"),
+                summary: L10n.t("用 content 覆盖 /etc/hosts；调用方必须在 hosts 编辑白名单内")),
         Command(name: "hosts-editors",
                 example: "deepsleep://hosts-editors?uids=501,502&names=mofan",
-                summary: "替换「谁能改 hosts」白名单；空白名单 = 任何 uid 可改"),
+                summary: L10n.t("替换「谁能改 hosts」白名单；空白名单 = 任何 uid 可改")),
         Command(name: "quarantine-scan",
                 example: "deepsleep://quarantine-scan?path=~/Downloads",
-                summary: "扫描目录下所有带 quarantine 属性的文件"),
+                summary: L10n.t("扫描目录下所有带 quarantine 属性的文件")),
         Command(name: "quarantine-clear",
                 example: "deepsleep://quarantine-clear?path=~/Downloads",
-                summary: "清除目录下所有文件的 quarantine 属性")
+                summary: L10n.t("清除目录下所有文件的 quarantine 属性"))
     ]
 
     /// 处理一个 URL。
@@ -118,19 +118,19 @@ enum DeepSleepURL {
             if kindMeansEverything(rawKinds) {
                 await controller.setSleepDisabled(true)
                 guard controller.sleepDisabled else {
-                    return "无法完全禁止睡眠：请先在应用内启用完全控制"
+                    return L10n.t("无法完全禁止睡眠：请先在应用内启用完全控制")
                 }
-                return "已完全禁止系统睡眠（合盖也不休眠）"
+                return L10n.t("已完全禁止系统睡眠（合盖也不休眠）")
             }
 
             guard !kinds.isEmpty else {
-                return "无法识别的保持类型：\(rawKinds)"
+                return L10n.f("无法识别的保持类型：{0}", rawKinds)
             }
 
             let minutes = value("minutes").flatMap { Int($0) }
             let result = await controller.hold(assertions: kinds, minutes: minutes)
             if result.applied.isEmpty {
-                return "未能生效：\(result.rejected.map(\.title).joined(separator: "、"))（需要完全控制或授权被拒绝）"
+                return L10n.f("未能生效：{0}（需要完全控制或授权被拒绝）", result.rejected.map(\.title).joined(separator: "、"))
             }
             var text = "已保持：\(result.applied.map(\.title).joined(separator: "、"))"
             if !result.rejected.isEmpty {
@@ -143,7 +143,7 @@ enum DeepSleepURL {
 
         case "release":
             await controller.releaseAllAssertions()
-            return "已释放全部保持"
+            return L10n.t("已释放全部保持")
 
         case "status":
             WindowCoordinator.shared.showMainWindow()
@@ -153,7 +153,7 @@ enum DeepSleepURL {
 
         case "sleep-now":
             await controller.sleepNow()
-            return "已请求进入睡眠"
+            return L10n.t("已请求进入睡眠")
 
         case "wake":
             let date: Date?
@@ -165,7 +165,7 @@ enum DeepSleepURL {
                 date = nil
             }
             guard let date else {
-                return "wake 需要 in=<分钟> 或 at=<HH:mm>"
+                return L10n.t("wake 需要 in=<分钟> 或 at=<HH:mm>")
             }
             await controller.scheduleWake(at: date)
             let formatter = DateFormatter()
@@ -176,21 +176,21 @@ enum DeepSleepURL {
 
         case "cancel-wake":
             await controller.cancelScheduledWake()
-            return "已取消排定的唤醒"
+            return L10n.t("已取消排定的唤醒")
 
         case "disable-sleep":
             let enable = isOn("value")
             await controller.setSleepDisabled(enable)
-            if enable && !controller.sleepDisabled { return "无法完全禁止睡眠：需要完全控制" }
+            if enable && !controller.sleepDisabled { return L10n.t("无法完全禁止睡眠：需要完全控制") }
             return enable ? "已完全禁止系统睡眠" : "已恢复系统正常睡眠"
 
         case "quick-quit":
             let outcome = await QuickQuitEngine.shared.run(dryRun: isOn("dry-run"), trigger: "URL")
-            return "\(outcome.dryRun ? "演练" : "快速退出")：\(outcome.summary)"
+            return L10n.f("{0}：{1}", outcome.dryRun ? "演练" : "快速退出", outcome.summary)
 
         case "show":
             WindowCoordinator.shared.showMainWindow()
-            return "已打开 Deep Sleep 主界面"
+            return L10n.t("已打开 Deep Sleep 主界面")
 
         case "server-mode":
             let raw = value("value") ?? "0"
@@ -200,36 +200,36 @@ enum DeepSleepURL {
 
         case "nice":
             guard let rawPid = value("pid"), let pid = pid_t(rawPid) else {
-                return "缺少或非法的 pid 参数"
+                return L10n.t("缺少或非法的 pid 参数")
             }
             guard let rawValue = value("value"),
                   let parsed = NiceLevel.parse(rawValue) else {
-                return "缺少或非法的 value 参数（[-20, 19] 整数）"
+                return L10n.t("缺少或非法的 value 参数（[-20, 19] 整数）")
             }
             do {
                 let verified = try await ProcessNiceService.shared.setNice(parsed, of: pid)
-                return "已将 pid \(pid) 的 nice 设为 \(NiceLevel.format(verified))"
+                return L10n.f("已将 pid {0} 的 nice 设为 {1}", pid, NiceLevel.format(verified))
             } catch {
-                return "改 nice 失败：\(error)"
+                return L10n.f("改 nice 失败：{0}", error)
             }
 
         case "hosts-read":
             do {
                 let snapshot = try await HostsService.shared.read()
-                return "/etc/hosts（\(snapshot.byteCount) 字节）：\n\(snapshot.content)"
+                return L10n.f("/etc/hosts（{0} 字节）：\n{1}", snapshot.byteCount, snapshot.content)
             } catch {
-                return "读取 hosts 失败：\(error)"
+                return L10n.f("读取 hosts 失败：{0}", error)
             }
 
         case "hosts-write":
             // content 必须 URL 解码后传入；空内容视为非法。
             guard let raw = value("content"), !raw.isEmpty else {
-                return "缺少或为空的 content 参数"
+                return L10n.t("缺少或为空的 content 参数")
             }
             do {
                 return try await HostsService.shared.write(raw)
             } catch {
-                return "写入 hosts 失败：\(error)"
+                return L10n.f("写入 hosts 失败：{0}", error)
             }
 
         case "hosts-editors":
@@ -244,43 +244,43 @@ enum DeepSleepURL {
                     ? "hosts 白名单已清空：任何 uid 都可改 hosts"
                     : "hosts 白名单已保存：uid=\(saved.uids)，names=\(saved.usernames)"
             } catch {
-                return "设置 hosts 白名单失败：\(error)"
+                return L10n.f("设置 hosts 白名单失败：{0}", error)
             }
 
         case "quarantine-scan":
             guard let path = expandPath(value("path")) else {
-                return "缺少或非法的 path 参数"
+                return L10n.t("缺少或非法的 path 参数")
             }
             do {
                 let entries = try QuarantineService.shared.scan(
                     root: path, recursive: true, includeHidden: false)
                 if entries.isEmpty {
-                    return "扫描 \(path)：没有带 quarantine 属性的文件"
+                    return L10n.f("扫描 {0}：没有带 quarantine 属性的文件", path)
                 }
                 let sample = entries.prefix(10)
                     .map { "    \($0.path)" }
                     .joined(separator: "\n")
                 let suffix = entries.count > 10
                     ? "\n    …（其余 \(entries.count - 10) 个省略）" : ""
-                return "扫描 \(path)：\(entries.count) 个带 quarantine 的文件\n\(sample)\(suffix)"
+                return L10n.f("扫描 {0}：{1} 个带 quarantine 的文件\n{2}{3}", path, entries.count, sample, suffix)
             } catch {
-                return "扫描 quarantine 失败：\(error)"
+                return L10n.f("扫描 quarantine 失败：{0}", error)
             }
 
         case "quarantine-clear":
             guard let path = expandPath(value("path")) else {
-                return "缺少或非法的 path 参数"
+                return L10n.t("缺少或非法的 path 参数")
             }
             do {
                 let report = try QuarantineService.shared.clearAll(
                     root: path, recursive: true, includeHidden: false)
-                return "清除 \(path)：\(report.totalCleared) / \(report.totalScanned) 个文件"
+                return L10n.f("清除 {0}：{1} / {2} 个文件", path, report.totalCleared, report.totalScanned)
             } catch {
-                return "清除 quarantine 失败：\(error)"
+                return L10n.f("清除 quarantine 失败：{0}", error)
             }
 
         default:
-            return "无法识别的命令「\(name)」，可用命令见 --automation"
+            return L10n.f("无法识别的命令「{0}」，可用命令见 --automation", name)
         }
     }
 

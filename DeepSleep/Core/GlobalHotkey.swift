@@ -75,7 +75,7 @@ struct HotkeyCombo: Codable, Equatable {
     /// 非 US 布局上会显示错误的键名。
     static func keyLabel(forKeyCode keyCode: UInt32) -> String {
         switch Int(keyCode) {
-        case kVK_Space:        return "空格"
+        case kVK_Space:        return L10n.t("空格")
         case kVK_Return:       return "↩"
         case kVK_ANSI_KeypadEnter: return "⌤"
         case kVK_Tab:          return "⇥"
@@ -99,7 +99,7 @@ struct HotkeyCombo: Codable, Equatable {
 
         guard let source = TISCopyCurrentKeyboardLayoutInputSource()?.takeRetainedValue(),
               let layoutPointer = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) else {
-            return "键码 \(keyCode)"
+            return L10n.f("键码 {0}", keyCode)
         }
         let layoutData = Unmanaged<CFData>.fromOpaque(layoutPointer).takeUnretainedValue() as Data
 
@@ -123,7 +123,7 @@ struct HotkeyCombo: Codable, Equatable {
                 &characters
             )
         }
-        guard status == noErr, length > 0 else { return "键码 \(keyCode)" }
+        guard status == noErr, length > 0 else { return L10n.f("键码 {0}", keyCode) }
         return String(utf16CodeUnits: characters, count: length).uppercased()
     }
 }
@@ -156,7 +156,7 @@ final class GlobalHotkey: @unchecked Sendable {
     func register(_ combo: HotkeyCombo) -> String? {
         unregister()
         guard combo.isValid else {
-            return "快捷键至少要有一个修饰键（⌘⌥⌃⇧ 之一）"
+            return L10n.t("快捷键至少要有一个修饰键（⌘⌥⌃⇧ 之一）")
         }
 
         if handlerRef == nil {
@@ -173,7 +173,7 @@ final class GlobalHotkey: @unchecked Sendable {
                 &handlerRef
             )
             guard status == noErr else {
-                return "安装键盘事件处理器失败（OSStatus \(status)）"
+                return L10n.f("安装键盘事件处理器失败（OSStatus {0}）", status)
             }
         }
 
@@ -189,10 +189,10 @@ final class GlobalHotkey: @unchecked Sendable {
         )
 
         if status == eventHotKeyExistsErr {
-            return "\(combo.displayText) 已被其他应用占用，请换一个组合"
+            return L10n.f("{0} 已被其他应用占用，请换一个组合", combo.displayText)
         }
         guard status == noErr, let reference else {
-            return "注册 \(combo.displayText) 失败（OSStatus \(status)）"
+            return L10n.f("注册 {0} 失败（OSStatus {1}）", combo.displayText, status)
         }
 
         hotKeyRef = reference

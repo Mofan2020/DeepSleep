@@ -740,3 +740,147 @@ AMC 带宽对照（单位：格/秒）：
 它是正常测试，跟变异测试是两回事。`scripts/run-all-tests.sh` 里的
 `build_and_run "external-command"` 一行照旧跑。
 
+
+## 2026-11-28 · 智能进程调度、plist 编辑器、监控洞察、多语言
+
+### 智能进程调度
+
+三层规则，优先级从高到低：用户规则、内置安全规则、智能调度规则。同层内
+按「具体性」取胜（bundle id > 可执行路径 > 进程名），避免一条泛化的进程名
+规则盖掉精确规则。
+
+**三层之上还有一层硬边界**，不在三层里，任何规则都改不了它：`ProcessGuard`
+的保护名单、系统路径前缀、`pid <= 1`。分层管的是「偏好」，硬边界管的是
+「能不能碰」，两者分开写才不会让「参数可调」变成「可以把 launchd 降权」。
+
+裁决与执行分家：`Shared/ProcessScheduling.swift` 只吃快照和规则，输出
+`pid -> 目标 nice`；真正 `setpriority` 在特权助手里。助手**不信任调用方
+的裁决**，收到 `pid=value` 之后用自己的快照重算一遍保护名单 —— 应用侧算错
+或调用方伪造，都挡在执行点。
+
+降权幅度按**基准值**算：基准 = 该进程第一次被调度改动前的 nice。按「当前值」
+算永远不触发（自动调度每轮只降一档，怎么都比当前深不了多少），而真正要防的是
+反复降权后进程几乎拿不到 CPU。基准存在 `ProcessScheduler` 里，进程退出后清掉
+（pid 会复用，留着旧基准会让新进程凭空多出额度）。
+
+批量改 nice 走 `setProcessNiceBatch`，一次往返。逐个 pid 发请求的话，每次都要
+重新抓进程快照（3~5 秒），十几条就是几十秒，界面看着像卡死。
+
+自动化可以触发一轮调度：规则从「未满足」变「满足」那个边沿上跑一次，不是
+每次求值都跑。求值五秒一次，每轮都抓快照会把机器拖住；而「条件持续成立」
+不等于「要反复调整」。调度总开关关着时自动化不越过它。
+
+### Plist 编辑器
+
+三个区一起给：结构（树）、含义（键解释）、当前值。只给其中一件都不够 ——
+一个 launchd plist 展开成 XML 上百行，`KeepAlive`、`ThrottleInterval` 光看
+名字猜不出行为。
+
+编辑只到叶子节点：字符串、数字、布尔、数组元素。结构增删只开放「顶层键」，
+因为深层的类型改动风险高、收益低。
+
+写回顺序：备份到 `<原路径>.deepsleep.bak`，同目录临时文件，`rename` 原子替换，
+回读校验，不一致就回滚原文件。`rename` 在同一卷内是原子的，不会留下半截文件。
+
+改 `.app` 内的 `Info.plist` 会破坏代码签名，macOS 会拒绝启动那个 app。界面
+默认只读，必须明确确认才写。这是**不可绕过**的，不是提示一下就算。
+
+读不到的文件（`/Library/LaunchDaemons` 下 `-rw------- root`）走助手代读，路径
+白名单只放 `/Library/LaunchDaemons/` 与 `/Library/LaunchAgents/`，并且先
+`standardizedFileURL` 再 `resolvingSymlinksInPath`，两级都要落在白名单里，
+防止 `..` 与符号链接把这条命令变成「以 root 读任意文件」。写之前助手自己再验
+一遍：内容能解析成 plist 字典，launchd 作业必须有非空 `Label`；写坏了服务起
+不来，而用户不会立刻发现。
+
+### 系统监控洞察
+
+洞察吃「历史采样 + 当前快照」，不读系统状态，给定输入给同样输出，所以判据能
+单测。三类措辞分开：事实、趋势、建议。没东西可说时**不出这张卡** —— 一张永远
+在的空卡会训练用户忽略它，真出问题时也不会看。
+
+判据里两处容易写错，都有用例钉着：
+
+- 内存泄漏看的是「有没有向下掉过」，不是「波动幅度」。单调上涨的序列波动幅度
+  本身就大（40 涨到 70，幅度 30），拿幅度当判据会把真泄漏排除掉。
+- 持续满载看最近十次采样里的比例，不是看当前这一秒 —— 用户打开页面的那一秒
+  正好是峰值的情况很常见。
+
+### 多语言
+
+两条查表路，读同一张 `DeepSleep/Resources/en.lproj/Localizable.strings`：
+
+1. SwiftUI 字面量（`Text("中文")`、`Label`、`Button`、`.navigationTitle`、
+   `TextField` 占位符……）编译成 `LocalizedStringKey`，按 environment 的
+   locale 查表。实测在同一二进制里改 `.environment(\.locale, …)`，渲染结果
+   跟着变，所以几千处调用点一行都不用改。
+2. 计算出来的字符串（`var title: String { return "…" }`、错误描述、
+   三元表达式的两个分支）查不到表，走 `L10n.t` / `L10n.f`。
+
+切换语言时 `ContentView` 上同时做两件事：`environment(\.locale)` 让字面量换表，
+`.id(language)` 强制重建视图树让 `L10n.t` 重新求值（它不读 environment，
+少了这一步还是旧语言的字符串）。
+
+key 就是中文原文，带参数的写 `{0}`。不给每条起英文名，是因为几千条文案各起
+一个名字就要额外维护「名字 → 原文」的对照表，而那张表迟早和代码对不上。
+缺译时回落中文原文，界面上看到的是人话，不是 key。
+
+四类字符串**不参与翻译**，理由各不相同：
+
+- 日志（`logLine` / `appendLog` / `NSLog` / `print`）：助手与本地日志保持中文，
+  排查时更好读。
+- 多行字符串：邮件正文与生成的 shell 脚本，改了排版会坏。
+- 枚举 rawValue：`case x = "中文"` 必须是字面量，包成函数调用编译不过。
+- 四处比较型字面量（`!= "未装过"`、`hasPrefix("失败")`、`!= "正常"`）：那是
+  判据不是文案，翻译后业务判断会随语言漂移。这几处在显示端单独包 `L10n.t`。
+
+`en.lproj/Localizable.strings` 用 XML plist 而不是手写文本格式：手写要自己
+处理 `\"`、`\n`、`\\`，中文引号一多就容易写出半截转义，编译能过、运行时那一条
+静默查不到。
+
+`scripts/check-l10n.py` 是这道一致性的守卫：源码里每条中文 key 都要有译文、
+`{n}` 个数要对得上、不许空值、不许留源码已删除的旧 key。改了一句中文文案
+而没同步译文时不会报错，只会安静地显示中文，所以只能靠比对发现。
+
+测试脚手架跟着改了一处：`run-all-tests.sh` 里 `build_and_run` 系列现在统一
+前置 `Shared/L10n.swift`。用例逐文件编译，漏了这个源文件就是二十多个
+`cannot find 'L10n' in scope` 一起红。
+
+### 代码签名换成自签名证书
+
+原来用 ad-hoc（`-`）。ad-hoc 的 designated requirement 是 cdhash，也就是
+「这个 App 是哪个 App」每次构建答案都不同。钥匙串里「本程序始终允许」这类
+授权按签名身份匹配，于是每次升级，AI 保活存的 API Key 都要重新授权一次。
+
+改用本机 ServBay 用户证书（`CN=Skyc8266`，EKU 是 Code Signing）。签出来的
+requirement 是：
+
+    identifier "com.skyc8266.deepsleep" and certificate root = H"64c6a9a9…"
+
+bundle id 与证书指纹都不随构建变化，授权得以延续。
+
+**这把签名放在 `scripts/sign-app.sh` 里，由 `build-release.sh` 在打包前调用，
+而不是写进 Xcode 的构建设置。** Xcode 的证书校验只接受 Apple 签发或自签根的
+身份，ServBay 用户 CA 的中间证书签发的叶子证书会被判成
+`Signing certificate is invalid ... not valid for code signing`；同一张证书
+用 `codesign --sign` 是能签的（实测签完 `--verify --strict --deep` 通过）。
+所以 Xcode 继续用 ad-hoc 构建，固定身份只作用在发布产物上 —— 那把签名要解决的
+问题只对「发出去的那个包」有意义，本地 Debug 不需要。
+
+签名脚本的三条硬要求：先签内嵌的特权助手再签外层（外层封印会记录助手哈希，
+反过来做立刻失效）；签完必须 `--verify --strict --deep`；校验证书 subject 与
+requirement 里不含 cdhash。任何一条不过就失败退出，**不静默退回 ad-hoc** ——
+静默退回的产物看起来完全正常，问题要等用户升完级才冒出来。
+
+`CODE_SIGN_IDENTITY` 之所以不能写证书名字：登录钥匙串里有三个同名条目
+（只有一个带可用私钥），写名字时 `codesign` 报 `ambiguous`。脚本按
+`find-identity -v -p codesigning` 的输出取那个可用身份。
+
+两个环境依赖的旧测试一并修了：`wol-neighbor-table` 原来靠「本机没装助手」
+制造失败场景，装了助手的机器上必红，改成用 `forceHelperUnavailableForTesting`
+测试钩子强制走那条分支。
+
+**`zh-Hans.lproj` 必须是存在的空文件。** bundle 里只有 `en.lproj` 时，中文
+环境下 SwiftUI 会拿 en 当兜底，界面整个变英文 —— 实测：同一个二进制，只有
+en.lproj 时 zh-Hans 也渲染英文；加一个空字典的 `zh-Hans.lproj` 之后，查不到的
+中文 key 回落成 key 本身（也就是原文）。这个文件的内容是空的，它的作用只是
+「声明这个 app 有中文」。

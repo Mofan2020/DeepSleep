@@ -66,12 +66,12 @@ enum KeepAliveAuthorizationOutcome: Equatable, Sendable {
     /// 只讲用户要做什么、做成了没有，不讲 ACL 与 cdhash 这些内部机制。
     var title: String {
         switch self {
-        case .alreadyTrusted: return "已授权"
-        case .alwaysAllowed:  return "已设为始终允许"
-        case .onlyOnce:       return "只授权了一次"
-        case .denied:         return "已拒绝"
-        case .missing:        return "钥匙串里没有这条"
-        case .failed(let reason): return "授权失败：\(reason)"
+        case .alreadyTrusted: return L10n.t("已授权")
+        case .alwaysAllowed:  return L10n.t("已设为始终允许")
+        case .onlyOnce:       return L10n.t("只授权了一次")
+        case .denied:         return L10n.t("已拒绝")
+        case .missing:        return L10n.t("钥匙串里没有这条")
+        case .failed(let reason): return L10n.f("授权失败：{0}", reason)
         }
     }
 
@@ -81,13 +81,13 @@ enum KeepAliveAuthorizationOutcome: Equatable, Sendable {
         case .alreadyTrusted, .alwaysAllowed:
             return nil
         case .onlyOnce:
-            return "下次任务运行时会再问一次。请重新点一次，并在弹出框里选「始终允许」。"
+            return L10n.t("下次任务运行时会再问一次。请重新点一次，并在弹出框里选「始终允许」。")
         case .denied:
-            return "这次拒绝了访问，任务读不到 Key。请重新点一次并选「始终允许」。"
+            return L10n.t("这次拒绝了访问，任务读不到 Key。请重新点一次并选「始终允许」。")
         case .missing:
-            return "这条任务的 Key 已经不在钥匙串里了，请在「编辑」里重新填一次。"
+            return L10n.t("这条任务的 Key 已经不在钥匙串里了，请在「编辑」里重新填一次。")
         case .failed:
-            return "系统没能完成授权，稍后重试一次。"
+            return L10n.t("系统没能完成授权，稍后重试一次。")
         }
     }
 }
@@ -113,12 +113,12 @@ struct KeepAliveAuthorizationReport: Sendable {
 
     /// 汇总成一句给界面用的话。
     var summary: String {
-        if items.isEmpty { return "没有需要授权的任务。" }
+        if items.isEmpty { return L10n.t("没有需要授权的任务。") }
         if allSettled {
-            return "\(items.count) 条任务的授权都已就绪，后续定时运行不会再弹框。"
+            return L10n.f("{0} 条任务的授权都已就绪，后续定时运行不会再弹框。", items.count)
         }
         let pending = items.count - settledCount
-        return "\(settledCount) 条已就绪，还有 \(pending) 条需要再点一次。"
+        return L10n.f("{0} 条已就绪，还有 {1} 条需要再点一次。", settledCount, pending)
     }
 }
 

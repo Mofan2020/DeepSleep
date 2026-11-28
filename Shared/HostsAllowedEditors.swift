@@ -121,8 +121,8 @@ public enum HostsAllowedEditors {
 
         public var description: String {
             switch self {
-            case .io(let detail):      return "hosts 白名单 IO 失败：\(detail)"
-            case .invalid(let detail): return "hosts 白名单格式非法：\(detail)"
+            case .io(let detail):      return L10n.f("hosts 白名单 IO 失败：{0}", detail)
+            case .invalid(let detail): return L10n.f("hosts 白名单格式非法：{0}", detail)
             }
         }
     }

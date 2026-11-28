@@ -26,7 +26,7 @@ enum RuleTrigger: Codable, Equatable, Hashable {
         case .powerSource(let onAC):
             return onAC ? "接入电源时" : "使用电池时"
         case .appRunning(_, let displayName):
-            return "\(displayName) 正在运行时"
+            return L10n.f("{0} 正在运行时", displayName)
         }
     }
 
@@ -54,7 +54,7 @@ enum RuleTrigger: Codable, Equatable, Hashable {
     static func weekdayName(_ index: Int) -> String {
         let names = ["日", "一", "二", "三", "四", "五", "六"]
         guard index >= 0, index < names.count else { return "?" }
-        return "周" + names[index]
+        return L10n.t("周") + names[index]
     }
 }
 

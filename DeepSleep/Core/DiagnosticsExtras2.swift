@@ -1166,11 +1166,11 @@ enum Dg2Extra {
             }
             items.append(DiagnosticItem(
                 id: "dg2.kernel_limits",
-                title: "内核资源上限",
+                title: L10n.t("内核资源上限"),
                 value: parts.isEmpty ? "读到了内核参数，但没有可用数值" : parts.joined(separator: " · "),
                 severity: severity,
                 suggestion: suggestion,
-                detail: "这些值被改过（调低）时，程序会出现「Too many open files」「系统资源不足」这类说不清的失败。"))
+                detail: L10n.t("这些值被改过（调低）时，程序会出现「Too many open files」「系统资源不足」这类说不清的失败。")))
         }
 
         // launchd 给任务的资源上限
@@ -1196,11 +1196,11 @@ enum Dg2Extra {
             }
             items.append(DiagnosticItem(
                 id: "dg2.launch_limits",
-                title: "进程资源上限（launchd）",
+                title: L10n.t("进程资源上限（launchd）"),
                 value: parts.isEmpty ? "读到了 launchd 上限，但没有可用数值" : parts.joined(separator: " · "),
                 severity: severity,
                 suggestion: suggestion,
-                detail: "普通应用实际拿到的上限还受它自己的 rlimit 影响；出现「Too many open files」时先看这一项。"))
+                detail: L10n.t("普通应用实际拿到的上限还受它自己的 rlimit 影响；出现「Too many open files」时先看这一项。")))
         }
 
         // TCP 缓冲区
@@ -1228,7 +1228,7 @@ enum Dg2Extra {
             }
             items.append(DiagnosticItem(
                 id: "dg2.tcp_buffers",
-                title: "TCP 网络缓冲区",
+                title: L10n.t("TCP 网络缓冲区"),
                 value: parts.isEmpty ? "读到了 TCP 参数，但没有可用数值" : parts.joined(separator: " · "),
                 severity: severity,
                 suggestion: suggestion))
@@ -1242,20 +1242,20 @@ enum Dg2Extra {
             if swap.totalBytes == 0 {
                 items.append(DiagnosticItem(
                     id: "dg2.swap_capacity",
-                    title: "交换空间容量",
+                    title: L10n.t("交换空间容量"),
                     value: "没有启用交换空间",
                     severity: .warning,
                     suggestion: "这台机器没有交换空间。内存一紧张系统会直接杀进程，表现为应用莫名退出或系统卡死。"))
             } else {
                 items.append(DiagnosticItem(
                     id: "dg2.swap_capacity",
-                    title: "交换空间容量",
+                    title: L10n.t("交换空间容量"),
                     value: "共 \(DiagnosticEvaluator.formatBytes(swap.totalBytes)) · 已用 \(DiagnosticEvaluator.formatBytes(swap.usedBytes))",
                     severity: swap.totalBytes < Dg2Thresholds.swapTotalWarningBytes ? .warning : .info,
                     suggestion: swap.totalBytes < Dg2Thresholds.swapTotalWarningBytes
                         ? "交换空间总量不到 1 GB，内存不够用时系统很快就会开始杀进程。"
                         : nil,
-                    detail: "剩余 \(DiagnosticEvaluator.formatBytes(swap.freeBytes))"))
+                    detail: L10n.f("剩余 {0}", DiagnosticEvaluator.formatBytes(swap.freeBytes))))
             }
         }
 
@@ -1269,10 +1269,10 @@ enum Dg2Extra {
             if let logical = topology.logicalCores { parts.append("逻辑核 \(logical)") }
             items.append(DiagnosticItem(
                 id: "dg2.cpu_topology",
-                title: "CPU 物理核与逻辑核",
+                title: L10n.t("CPU 物理核与逻辑核"),
                 value: parts.isEmpty ? "读到了 CPU 信息，但没有可用数值" : parts.joined(separator: " · "),
                 severity: .info,
-                detail: "两个数字相等说明这台机器没有超线程 —— 满载时能用的并行度就是物理核数。"))
+                detail: L10n.t("两个数字相等说明这台机器没有超线程 —— 满载时能用的并行度就是物理核数。")))
         }
 
         // 加载失败的自启项
@@ -1284,17 +1284,17 @@ enum Dg2Extra {
             if failures.isEmpty {
                 items.append(DiagnosticItem(
                     id: "dg2.launch_failures",
-                    title: "没跑起来的自启项",
+                    title: L10n.t("没跑起来的自启项"),
                     value: thirdParty == 0 ? "没有第三方自启项" : "\(thirdParty) 个第三方自启项都在正常运行",
                     severity: .info,
-                    detail: "launchctl 里退出码非 0 的第三方自启项（自启项写错路径、依赖缺失、权限不足都会这样）。"))
+                    detail: L10n.t("launchctl 里退出码非 0 的第三方自启项（自启项写错路径、依赖缺失、权限不足都会这样）。")))
             } else {
                 let detail = failures.map { item in
                     "\(item.label)（退出码 \(item.exitCode)，PID \(item.pid)）"
                 }.joined(separator: "\n")
                 items.append(DiagnosticItem(
                     id: "dg2.launch_failures",
-                    title: "没跑起来的自启项",
+                    title: L10n.t("没跑起来的自启项"),
                     value: "\(failures.count) 个第三方自启项没跑起来",
                     severity: .warning,
                     suggestion: "这些自启项登记了但没能正常启动（常见原因：程序被删了、路径变了、依赖缺失）。多数情况下它们每次开机都会失败一次并留下日志；在「系统设置 → 通用 → 登录项」里把对应的项关掉，或者把程序重新装一次。",
@@ -1309,7 +1309,7 @@ enum Dg2Extra {
         case .value(let snapshots):
             items.append(DiagnosticItem(
                 id: "dg2.snapshots",
-                title: "APFS 本地快照",
+                title: L10n.t("APFS 本地快照"),
                 value: "\(snapshots.count) 个",
                 severity: snapshots.count > Dg2Thresholds.snapshotCountWarning ? .warning : .info,
                 suggestion: snapshots.count > Dg2Thresholds.snapshotCountWarning
@@ -1327,14 +1327,14 @@ enum Dg2Extra {
             if let last = tm.lastBackup {
                 items.append(DiagnosticItem(
                     id: "dg2.timemachine",
-                    title: "Time Machine 备份",
+                    title: L10n.t("Time Machine 备份"),
                     value: "最近一次备份：\(last)",
                     severity: .info,
                     detail: tm.destinations.isEmpty ? nil : "备份目标：\(tm.destinations.joined(separator: "、"))"))
             } else {
                 items.append(DiagnosticItem(
                     id: "dg2.timemachine",
-                    title: "Time Machine 备份",
+                    title: L10n.t("Time Machine 备份"),
                     value: tm.destinations.isEmpty ? "没有可用的备份目标" : "没有找到可用的备份记录",
                     severity: .warning,
                     suggestion: "这台机器上没有可恢复的备份。磁盘一旦出问题就找不回来了 —— 准备一块外置硬盘，在「系统设置 → 通用 → Time Machine」里设一个备份目标。",
@@ -1354,7 +1354,7 @@ enum Dg2Extra {
                 let rootDisabled = disabled.contains { $0.path == "/" }
                 items.append(DiagnosticItem(
                     id: "dg2.spotlight",
-                    title: "聚焦索引状态",
+                    title: L10n.t("聚焦索引状态"),
                     value: rootDisabled ? "系统盘的聚焦索引已关闭" : "\(states.count) 个卷，索引正常",
                     severity: rootDisabled ? .warning : .info,
                     suggestion: rootDisabled
@@ -1364,7 +1364,7 @@ enum Dg2Extra {
             }
         }
 
-        return DiagnosticSection(id: "kernel-extra", title: "内核与系统配置", icon: "gearshape.2", items: items)
+        return DiagnosticSection(id: "kernel-extra", title: L10n.t("内核与系统配置"), icon: "gearshape.2", items: items)
     }
 
     private static func networkSection(_ f: Dg2ExtraFacts) -> DiagnosticSection {
@@ -1390,7 +1390,7 @@ enum Dg2Extra {
             }
             items.append(DiagnosticItem(
                 id: "dg2.dns",
-                title: "DNS 配置",
+                title: L10n.t("DNS 配置"),
                 value: dns.nameservers.isEmpty ? "没有读到 DNS 服务器" : "\(dns.nameservers.count) 个 DNS 服务器",
                 severity: severity,
                 suggestion: suggestion,
@@ -1420,7 +1420,7 @@ enum Dg2Extra {
             }
             items.append(DiagnosticItem(
                 id: "dg2.network_services",
-                title: "网络服务与接口代理",
+                title: L10n.t("网络服务与接口代理"),
                 value: services.proxiedInterfaces.isEmpty
                     ? "\(services.services.count) 个网络服务，没有接口配代理"
                     : "\(services.proxiedInterfaces.count) 个接口配了代理",
@@ -1436,7 +1436,7 @@ enum Dg2Extra {
         case .value(let configurations):
             items.append(DiagnosticItem(
                 id: "dg2.vpn",
-                title: "VPN 配置",
+                title: L10n.t("VPN 配置"),
                 value: configurations.isEmpty ? "没有配置 VPN 连接" : "\(configurations.count) 个 VPN 配置",
                 severity: .info,
                 detail: configurations.isEmpty ? nil : configurations.joined(separator: "\n")))
@@ -1450,7 +1450,7 @@ enum Dg2Extra {
             if extensions.isEmpty {
                 items.append(DiagnosticItem(
                     id: "dg2.network_extensions",
-                    title: "网络扩展（过滤器 / 隧道）",
+                    title: L10n.t("网络扩展（过滤器 / 隧道）"),
                     value: "没有第三方网络扩展",
                     severity: .info))
             } else {
@@ -1460,7 +1460,7 @@ enum Dg2Extra {
                 let tunnels = extensions.filter(\.isTunnel)
                 items.append(DiagnosticItem(
                     id: "dg2.network_extensions",
-                    title: "网络扩展（过滤器 / 隧道）",
+                    title: L10n.t("网络扩展（过滤器 / 隧道）"),
                     value: "\(extensions.count) 个第三方网络扩展"
                         + (filters.isEmpty ? "" : "（含 \(filters.count) 个内容过滤器）")
                         + (tunnels.isEmpty ? "" : "（含 \(tunnels.count) 个隧道 / VPN）"),
@@ -1482,10 +1482,10 @@ enum Dg2Extra {
         case .value(let version):
             items.append(DiagnosticItem(
                 id: "dg2.xprotect",
-                title: "XProtect 版本",
+                title: L10n.t("XProtect 版本"),
                 value: version,
                 severity: .info,
-                detail: "XProtect 是 macOS 自带的恶意软件识别库。版本偏旧说明很久没更新过系统了。"))
+                detail: L10n.t("XProtect 是 macOS 自带的恶意软件识别库。版本偏旧说明很久没更新过系统了。")))
         }
 
         // 配置描述文件 / MDM
@@ -1496,7 +1496,7 @@ enum Dg2Extra {
             if profiles.isEmpty {
                 items.append(DiagnosticItem(
                     id: "dg2.profiles",
-                    title: "配置描述文件与 MDM",
+                    title: L10n.t("配置描述文件与 MDM"),
                     value: "没有安装任何配置描述文件",
                     severity: .info))
             } else {
@@ -1512,7 +1512,7 @@ enum Dg2Extra {
                 }
                 items.append(DiagnosticItem(
                     id: "dg2.profiles",
-                    title: "配置描述文件与 MDM",
+                    title: L10n.t("配置描述文件与 MDM"),
                     value: "\(profiles.count) 个描述文件"
                         + (byMDM.isEmpty ? "" : "（\(byMDM.count) 个由 MDM 下发）"),
                     severity: severity,
@@ -1532,10 +1532,10 @@ enum Dg2Extra {
         case .value(let agents):
             items.append(DiagnosticItem(
                 id: "dg2.security_agents",
-                title: "安全 / MDM 客户端",
+                title: L10n.t("安全 / MDM 客户端"),
                 value: agents.isEmpty ? "没有检测到安全或 MDM 客户端" : "\(agents.count) 个：\(agents.joined(separator: "、"))",
                 severity: .info,
-                detail: "这类客户端会接管网络过滤、软件安装与权限审批 —— 出问题时它们常常是根因。"))
+                detail: L10n.t("这类客户端会接管网络过滤、软件安装与权限审批 —— 出问题时它们常常是根因。")))
         }
 
         // 受保护目录
@@ -1546,7 +1546,7 @@ enum Dg2Extra {
             let blocked = dirs.filter { !$0.accessible }
             items.append(DiagnosticItem(
                 id: "dg2.protected_dirs",
-                title: "受保护目录访问概览",
+                title: L10n.t("受保护目录访问概览"),
                 value: blocked.isEmpty
                     ? "\(dirs.count) 个受保护目录都能正常读取"
                     : "\(blocked.count) 个受保护目录读不到",
@@ -1559,7 +1559,7 @@ enum Dg2Extra {
                 }.joined(separator: "\n")))
         }
 
-        return DiagnosticSection(id: "network-extra", title: "网络与安全", icon: "network", items: items)
+        return DiagnosticSection(id: "network-extra", title: L10n.t("网络与安全"), icon: "network", items: items)
     }
 
     private static func peripheralSection(_ f: Dg2ExtraFacts) -> DiagnosticSection {
@@ -1572,10 +1572,10 @@ enum Dg2Extra {
         case .value(let sources):
             items.append(DiagnosticItem(
                 id: "dg2.input_sources",
-                title: "输入法与键盘布局",
+                title: L10n.t("输入法与键盘布局"),
                 value: "\(sources.total) 个已启用",
                 severity: .info,
-                detail: "其中 \(sources.nonKeyboard) 个是输入法 / 特殊键盘。输入法异常（打不出字、候选框不弹）时先在这里看有没有被禁用的输入源。"))
+                detail: L10n.f("其中 {0} 个是输入法 / 特殊键盘。输入法异常（打不出字、候选框不弹）时先在这里看有没有被禁用的输入源。", sources.nonKeyboard)))
         }
 
         // 音频设备
@@ -1594,7 +1594,7 @@ enum Dg2Extra {
             }
             items.append(DiagnosticItem(
                 id: "dg2.audio",
-                title: "音频设备",
+                title: L10n.t("音频设备"),
                 value: audio.deviceNames.isEmpty
                     ? "没有读到音频设备"
                     : "\(audio.deviceNames.count) 个设备"
@@ -1612,7 +1612,7 @@ enum Dg2Extra {
             let offline = printers.filter { ($0.status ?? "").lowercased().contains("offline") }
             items.append(DiagnosticItem(
                 id: "dg2.printers",
-                title: "打印机",
+                title: L10n.t("打印机"),
                 value: printers.isEmpty
                     ? "没有配置打印机"
                     : "\(printers.count) 台"
@@ -1632,10 +1632,10 @@ enum Dg2Extra {
         case .value(let usb):
             items.append(DiagnosticItem(
                 id: "dg2.thunderbolt",
-                title: "雷雳 / USB4 接口",
+                title: L10n.t("雷雳 / USB4 接口"),
                 value: "\(usb.busCount) 条总线 · \(usb.freePorts) 个空闲口",
                 severity: .info,
-                detail: "已占用 \(usb.occupiedPorts) 个"
+                detail: L10n.f("已占用 {0} 个", usb.occupiedPorts)
                     + (usb.usbListEmpty ? "\nSPUSBDataType 没有输出（这台机器没读到直连 USB 设备，配件多半挂在雷雳总线上）。" : "")))
         }
 
@@ -1646,10 +1646,10 @@ enum Dg2Extra {
         case .value(let fonts):
             items.append(DiagnosticItem(
                 id: "dg2.fonts",
-                title: "已安装字体",
+                title: L10n.t("已安装字体"),
                 value: "\(fonts.total) 个字体文件",
                 severity: .info,
-                detail: "其中 \(fonts.userInstalled) 个装在当前用户目录（~/Library/Fonts）。字体缺失会让排版错乱、PDF 变成方块 —— 打开别人的文件前先确认字体齐不齐。"))
+                detail: L10n.f("其中 {0} 个装在当前用户目录（~/Library/Fonts）。字体缺失会让排版错乱、PDF 变成方块 —— 打开别人的文件前先确认字体齐不齐。", fonts.userInstalled)))
         }
 
         // 电池（ioreg）
@@ -1680,14 +1680,14 @@ enum Dg2Extra {
             }
             items.append(DiagnosticItem(
                 id: "dg2.battery_ioreg",
-                title: "电池循环与容量（ioreg 读取）",
+                title: L10n.t("电池循环与容量（ioreg 读取）"),
                 value: parts.isEmpty ? "读到了电池信息，但没有可用数值" : parts.joined(separator: " · "),
                 severity: severity,
                 suggestion: suggestion,
-                detail: "这一项直接从内核的电池信息读，跟「存储与电池」组里的读数互相印证。"))
+                detail: L10n.t("这一项直接从内核的电池信息读，跟「存储与电池」组里的读数互相印证。")))
         }
 
-        return DiagnosticSection(id: "peripheral-extra", title: "外设与输入", icon: "printer", items: items)
+        return DiagnosticSection(id: "peripheral-extra", title: L10n.t("外设与输入"), icon: "printer", items: items)
     }
 
     private static func devSection(_ f: Dg2ExtraFacts) -> DiagnosticSection {
@@ -1714,7 +1714,7 @@ enum Dg2Extra {
             detail.append("PATH 里共 \(config.pathEntryCount) 个目录")
             items.append(DiagnosticItem(
                 id: "dg2.shell_config",
-                title: "Shell 配置与 PATH",
+                title: L10n.t("Shell 配置与 PATH"),
                 value: config.insecureSettings.isEmpty && config.duplicatePathEntries.isEmpty
                     ? "PATH \(config.pathEntryCount) 个目录，没有发现异常"
                     : "发现 \(config.insecureSettings.count + config.duplicatePathEntries.count) 处异常",
@@ -1731,7 +1731,7 @@ enum Dg2Extra {
             let conflicting = tools.filter { $0.paths.count > 1 }
             items.append(DiagnosticItem(
                 id: "dg2.dev_paths",
-                title: "开发工具路径",
+                title: L10n.t("开发工具路径"),
                 value: tools.isEmpty
                     ? "没有找到常见的开发工具"
                     : "\(tools.count) 个工具，\(conflicting.count) 个有多个候选路径",
@@ -1748,7 +1748,7 @@ enum Dg2Extra {
         case .value(let runtimes):
             items.append(DiagnosticItem(
                 id: "dg2.containers",
-                title: "容器运行时",
+                title: L10n.t("容器运行时"),
                 value: runtimes.isEmpty ? "没有检测到容器运行时" : "\(runtimes.count) 个",
                 severity: .info,
                 detail: runtimes.isEmpty
@@ -1765,10 +1765,10 @@ enum Dg2Extra {
         case .value(let brew):
             items.append(DiagnosticItem(
                 id: "dg2.brew",
-                title: "Homebrew 全局包",
+                title: L10n.t("Homebrew 全局包"),
                 value: "\(brew.formulaCount) 个 formula · \(brew.caskCount) 个 cask",
                 severity: .info,
-                detail: "brew 的全局包会往 PATH 里塞自己的 bin 目录；装得太多时 PATH 会变得很长，命令到底跑的是哪一个就不确定了。"))
+                detail: L10n.t("brew 的全局包会往 PATH 里塞自己的 bin 目录；装得太多时 PATH 会变得很长，命令到底跑的是哪一个就不确定了。")))
         }
 
         // npm 全局包
@@ -1787,7 +1787,7 @@ enum Dg2Extra {
             }
             items.append(DiagnosticItem(
                 id: "dg2.npm",
-                title: "Node 全局包",
+                title: L10n.t("Node 全局包"),
                 value: "\(npm.packageCount) 个全局包",
                 severity: severity,
                 suggestion: suggestion,
@@ -1801,13 +1801,13 @@ enum Dg2Extra {
         case .value(let envs):
             items.append(DiagnosticItem(
                 id: "dg2.python_envs",
-                title: "Python 环境",
+                title: L10n.t("Python 环境"),
                 value: envs.isEmpty ? "没有检测到 conda 环境" : "\(envs.count) 个 conda 环境",
                 severity: .info,
                 detail: envs.isEmpty ? nil : envs.joined(separator: "、")))
         }
 
-        return DiagnosticSection(id: "dev-extra", title: "开发环境", icon: "terminal", items: items)
+        return DiagnosticSection(id: "dev-extra", title: L10n.t("开发环境"), icon: "terminal", items: items)
     }
 
     private static func softwareSection(_ f: Dg2ExtraFacts) -> DiagnosticSection {
@@ -1821,7 +1821,7 @@ enum Dg2Extra {
             let broken = apps.entries.filter { $0.brokenReason != nil }
             items.append(DiagnosticItem(
                 id: "dg2.apps",
-                title: "已安装应用",
+                title: L10n.t("已安装应用"),
                 value: "\(apps.entries.count) 个"
                     + (broken.isEmpty ? "" : "（\(broken.count) 个疑似损坏）"),
                 severity: broken.isEmpty ? .info : .warning,
@@ -1844,13 +1844,13 @@ enum Dg2Extra {
             if duplicates.isEmpty {
                 items.append(DiagnosticItem(
                     id: "dg2.app_duplicates",
-                    title: "重复安装的应用",
+                    title: L10n.t("重复安装的应用"),
                     value: "没有重复安装的应用",
                     severity: .info))
             } else {
                 items.append(DiagnosticItem(
                     id: "dg2.app_duplicates",
-                    title: "重复安装的应用",
+                    title: L10n.t("重复安装的应用"),
                     value: "\(duplicates.count) 个应用装了多份",
                     severity: .warning,
                     suggestion: "同一个应用装在多个位置时，系统只会认其中一个，另一个会变成「打不开」或者打开的是旧版本。删掉多余的副本，只留一份。",
@@ -1865,7 +1865,7 @@ enum Dg2Extra {
         case .value(let loginItems):
             items.append(DiagnosticItem(
                 id: "dg2.login_items",
-                title: "登录时自动打开的应用",
+                title: L10n.t("登录时自动打开的应用"),
                 value: loginItems.isEmpty ? "没有登录项" : "\(loginItems.count) 个",
                 severity: .info,
                 detail: loginItems.isEmpty ? nil : loginItems.joined(separator: "、")))
@@ -1878,7 +1878,7 @@ enum Dg2Extra {
         case .value(let background):
             items.append(DiagnosticItem(
                 id: "dg2.background_items",
-                title: "系统登记的后台项",
+                title: L10n.t("系统登记的后台项"),
                 value: background.names.isEmpty ? "没有登记的后台项" : "\(background.names.count) 个",
                 severity: .info,
                 detail: background.names.isEmpty
@@ -1894,7 +1894,7 @@ enum Dg2Extra {
         case .value(let receipts):
             items.append(DiagnosticItem(
                 id: "dg2.receipts",
-                title: "已安装软件包收据",
+                title: L10n.t("已安装软件包收据"),
                 value: "\(receipts.total) 个收据",
                 severity: .info,
                 detail: receipts.thirdParty.isEmpty
@@ -1909,7 +1909,7 @@ enum Dg2Extra {
         case .value(let kexts):
             items.append(DiagnosticItem(
                 id: "dg2.kexts",
-                title: "第三方内核扩展",
+                title: L10n.t("第三方内核扩展"),
                 value: kexts.isEmpty ? "没有第三方内核扩展" : "\(kexts.count) 个",
                 severity: .info,
                 detail: kexts.isEmpty
@@ -1917,7 +1917,7 @@ enum Dg2Extra {
                     : kexts.joined(separator: "\n")))
         }
 
-        return DiagnosticSection(id: "software-extra", title: "已安装软件", icon: "app.badge", items: items)
+        return DiagnosticSection(id: "software-extra", title: L10n.t("已安装软件"), icon: "app.badge", items: items)
     }
 
     // MARK: 小工具

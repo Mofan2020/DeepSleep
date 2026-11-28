@@ -34,9 +34,9 @@ public enum DiagnosticSeverity: Int, Comparable, CaseIterable, Codable {
     /// 报告与界面里用的中文标签。
     public var label: String {
         switch self {
-        case .info:     return "正常"
-        case .warning:  return "注意"
-        case .critical: return "严重"
+        case .info:     return L10n.t("正常")
+        case .warning:  return L10n.t("注意")
+        case .critical: return L10n.t("严重")
         }
     }
 
@@ -429,12 +429,12 @@ public struct DiagnosticReport: Codable, Equatable {
     /// 整体健康结论的措辞（界面顶部那一行）。
     public var headline: String {
         if problemCount == 0 {
-            return "未发现需要注意的问题"
+            return L10n.t("未发现需要注意的问题")
         }
         var parts: [String] = []
         if criticalCount > 0 { parts.append("\(criticalCount) 项严重") }
         if warningCount > 0 { parts.append("\(warningCount) 项需要注意") }
-        return "发现 \(problemCount) 个需要注意的问题（\(parts.joined(separator: "、"))）"
+        return L10n.f("发现 {0} 个需要注意的问题（{1}）", problemCount, parts.joined(separator: "、"))
     }
 
     /// 报告全文（纯文本）。界面「复制报告全文」直接用它。
@@ -469,12 +469,12 @@ public struct DiagnosticReport: Codable, Equatable {
         let critical = problems.filter { $0.severity == .critical }.count
         let warning = problems.filter { $0.severity == .warning }.count
         if problems.isEmpty {
-            return "共检查 \(items.count) 项，全部正常，没有发现需要处理的问题。"
+            return L10n.f("共检查 {0} 项，全部正常，没有发现需要处理的问题。", items.count)
         }
         var parts: [String] = []
         if critical > 0 { parts.append("\(critical) 项严重") }
         if warning > 0 { parts.append("\(warning) 项需要注意") }
-        return "共检查 \(items.count) 项，发现 \(problems.count) 个需要处理的问题（\(parts.joined(separator: "、"))），"
+        return L10n.f("共检查 {0} 项，发现 {1} 个需要处理的问题（{2}），", items.count, problems.count, parts.joined(separator: "、"))
             + "其余 \(items.count - problems.count) 项正常。"
     }
 }
@@ -545,7 +545,7 @@ public enum DiagnosticEvaluator {
         } else {
             items.append(DiagnosticItem(
                 id: "hw.identity",
-                title: "机型与芯片",
+                title: L10n.t("机型与芯片"),
                 value: identityParts.joined(separator: " · "),
                 severity: .info,
                 detail: identityMissing.isEmpty ? nil : "未读到：\(identityMissing.joined(separator: "、"))"))
@@ -555,7 +555,7 @@ public enum DiagnosticEvaluator {
         if let bytes = f.memoryBytes.value {
             items.append(DiagnosticItem(
                 id: "hw.memory",
-                title: "内存容量",
+                title: L10n.t("内存容量"),
                 value: formatBytes(bytes),
                 severity: .info))
         } else {
@@ -577,7 +577,7 @@ public enum DiagnosticEvaluator {
             }
             items.append(DiagnosticItem(
                 id: "hw.temperature",
-                title: "最高传感器温度",
+                title: L10n.t("最高传感器温度"),
                 value: String(format: "%.1f°C", celsius),
                 severity: severity,
                 suggestion: suggestion))
@@ -600,7 +600,7 @@ public enum DiagnosticEvaluator {
             }
             items.append(DiagnosticItem(
                 id: "hw.memory_usage",
-                title: "内存使用率",
+                title: L10n.t("内存使用率"),
                 value: String(format: "%.0f%%", used),
                 severity: severity,
                 suggestion: suggestion,
@@ -626,7 +626,7 @@ public enum DiagnosticEvaluator {
             }
             items.append(DiagnosticItem(
                 id: "hw.swap",
-                title: "交换空间使用率",
+                title: L10n.t("交换空间使用率"),
                 value: String(format: "%.0f%%", used),
                 severity: severity,
                 suggestion: suggestion))
@@ -634,7 +634,7 @@ public enum DiagnosticEvaluator {
             items.append(unavailable("hw.swap", "交换空间使用率", f.swapUsedPercent.reason ?? "未采集"))
         }
 
-        return DiagnosticSection(id: "hardware", title: "硬件", icon: "cpu", items: items)
+        return DiagnosticSection(id: "hardware", title: L10n.t("硬件"), icon: "cpu", items: items)
     }
 
     // MARK: 存储与电池
@@ -667,7 +667,7 @@ public enum DiagnosticEvaluator {
                 }
                 items.append(DiagnosticItem(
                     id: "storage.volume.\(index)",
-                    title: "容量 · \(volume.name)",
+                    title: L10n.f("容量 · {0}", volume.name),
                     value: String(format: "剩余 %.1f%%（%@ 可用 / %@）",
                                   freePercent,
                                   formatBytes(volume.freeBytes),
@@ -710,13 +710,13 @@ public enum DiagnosticEvaluator {
             }
             items.append(DiagnosticItem(
                 id: "storage.battery",
-                title: "电池健康",
+                title: L10n.t("电池健康"),
                 value: valueParts.isEmpty ? "读到了电池，但没有可用数值" : valueParts.joined(separator: " · "),
                 severity: severity,
                 suggestion: suggestion))
         }
 
-        return DiagnosticSection(id: "storage", title: "存储与电池", icon: "internaldrive", items: items)
+        return DiagnosticSection(id: "storage", title: L10n.t("存储与电池"), icon: "internaldrive", items: items)
     }
 
     // MARK: 软件
@@ -728,7 +728,7 @@ public enum DiagnosticEvaluator {
             let build = f.osBuild.value.map { "（Build \($0)）" } ?? ""
             items.append(DiagnosticItem(
                 id: "sw.os",
-                title: "macOS 版本",
+                title: L10n.t("macOS 版本"),
                 value: "\(version)\(build)",
                 severity: .info))
         } else {
@@ -738,7 +738,7 @@ public enum DiagnosticEvaluator {
         if let kernel = f.kernelVersion.value {
             items.append(DiagnosticItem(
                 id: "sw.kernel",
-                title: "内核版本",
+                title: L10n.t("内核版本"),
                 value: kernel,
                 severity: .info))
         } else {
@@ -757,7 +757,7 @@ public enum DiagnosticEvaluator {
             }
             items.append(DiagnosticItem(
                 id: "sw.uptime",
-                title: "连续运行时间",
+                title: L10n.t("连续运行时间"),
                 value: formatDuration(uptime),
                 severity: severity,
                 suggestion: suggestion))
@@ -770,7 +770,7 @@ public enum DiagnosticEvaluator {
             let value = (current != nil && current != user) ? "\(user)（当前会话：\(current!)）" : user
             items.append(DiagnosticItem(
                 id: "sw.user",
-                title: "登录用户",
+                title: L10n.t("登录用户"),
                 value: value,
                 severity: .info))
         } else {
@@ -780,14 +780,14 @@ public enum DiagnosticEvaluator {
         if let host = f.hostName.value {
             items.append(DiagnosticItem(
                 id: "sw.host",
-                title: "主机名",
+                title: L10n.t("主机名"),
                 value: host,
                 severity: .info))
         } else {
             items.append(unavailable("sw.host", "主机名", f.hostName.reason ?? "未采集"))
         }
 
-        return DiagnosticSection(id: "software", title: "软件与系统", icon: "gearshape.2", items: items)
+        return DiagnosticSection(id: "software", title: L10n.t("软件与系统"), icon: "gearshape.2", items: items)
     }
 
     // MARK: 配置与安全
@@ -797,7 +797,7 @@ public enum DiagnosticEvaluator {
 
         items.append(toggleItem(
             id: "sec.sip",
-            title: "系统完整性保护（SIP）",
+            title: L10n.t("系统完整性保护（SIP）"),
             fact: f.sipEnabled,
             enabledText: "已开启",
             disabledText: "已关闭",
@@ -806,7 +806,7 @@ public enum DiagnosticEvaluator {
 
         items.append(toggleItem(
             id: "sec.gatekeeper",
-            title: "Gatekeeper 评估",
+            title: L10n.t("Gatekeeper 评估"),
             fact: f.gatekeeperEnabled,
             enabledText: "已开启",
             disabledText: "已关闭",
@@ -815,7 +815,7 @@ public enum DiagnosticEvaluator {
 
         items.append(toggleItem(
             id: "sec.filevault",
-            title: "FileVault 磁盘加密",
+            title: L10n.t("FileVault 磁盘加密"),
             fact: f.fileVaultEnabled,
             enabledText: "已开启",
             disabledText: "已关闭",
@@ -824,7 +824,7 @@ public enum DiagnosticEvaluator {
 
         items.append(toggleItem(
             id: "sec.firewall",
-            title: "应用防火墙",
+            title: L10n.t("应用防火墙"),
             fact: f.firewallEnabled,
             enabledText: "已开启",
             disabledText: "已关闭",
@@ -839,14 +839,14 @@ public enum DiagnosticEvaluator {
             if enabled {
                 items.append(DiagnosticItem(
                     id: "sec.proxy",
-                    title: "系统代理",
+                    title: L10n.t("系统代理"),
                     value: f.proxyDetail.value ?? "已开启",
                     severity: .warning,
                     suggestion: "系统代理处于开启状态。如果不是你有意配的（例如代理软件退出后没清理），检查「系统设置 → 网络 → 代理」里的 HTTP / HTTPS / SOCKS 开关。"))
             } else {
                 items.append(DiagnosticItem(
                     id: "sec.proxy",
-                    title: "系统代理",
+                    title: L10n.t("系统代理"),
                     value: "未开启",
                     severity: .info))
             }
@@ -870,7 +870,7 @@ public enum DiagnosticEvaluator {
             }
             items.append(DiagnosticItem(
                 id: "sec.assertions",
-                title: "电源断言",
+                title: L10n.t("电源断言"),
                 value: assertions.isEmpty ? "当前没有断言" : "\(assertions.count) 项在生效",
                 severity: severity,
                 suggestion: suggestion,
@@ -881,7 +881,7 @@ public enum DiagnosticEvaluator {
         if let settings = f.energySettings.value {
             items.append(DiagnosticItem(
                 id: "sec.energy",
-                title: "节能设置",
+                title: L10n.t("节能设置"),
                 value: settings,
                 severity: .info))
         } else {
@@ -893,7 +893,7 @@ public enum DiagnosticEvaluator {
             let daemons = f.launchDaemonsCount.value
             items.append(DiagnosticItem(
                 id: "sec.launch",
-                title: "开机自启项",
+                title: L10n.t("开机自启项"),
                 value: "LaunchAgents \(agents) 个\(daemons.map { " · LaunchDaemons \($0) 个" } ?? "")",
                 severity: .info))
         } else {
@@ -904,7 +904,7 @@ public enum DiagnosticEvaluator {
         if let count = f.quarantinedFileCount.value {
             items.append(DiagnosticItem(
                 id: "sec.quarantine",
-                title: "下载目录中被隔离的文件",
+                title: L10n.t("下载目录中被隔离的文件"),
                 value: "\(count) 个",
                 severity: .info,
                 // 提示放 detail 而不是 suggestion：suggestion 只在「需要处理」时出现，
@@ -916,7 +916,7 @@ public enum DiagnosticEvaluator {
             items.append(unavailable("sec.quarantine", "下载目录中被隔离的文件", f.quarantinedFileCount.reason ?? "未采集"))
         }
 
-        return DiagnosticSection(id: "security", title: "配置与安全", icon: "lock.shield", items: items)
+        return DiagnosticSection(id: "security", title: L10n.t("配置与安全"), icon: "lock.shield", items: items)
     }
 
     // MARK: 进程与负载
@@ -946,7 +946,7 @@ public enum DiagnosticEvaluator {
             let formatted = averages.map { String(format: "%.2f", $0) }.joined(separator: " / ")
             items.append(DiagnosticItem(
                 id: "proc.load",
-                title: "系统负载（1 / 5 / 15 分钟）",
+                title: L10n.t("系统负载（1 / 5 / 15 分钟）"),
                 value: formatted,
                 severity: severity,
                 suggestion: suggestion))
@@ -977,7 +977,7 @@ public enum DiagnosticEvaluator {
                 }
                 items.append(DiagnosticItem(
                     id: "proc.top",
-                    title: "内存占用 Top 10",
+                    title: L10n.t("内存占用 Top 10"),
                     value: "\(top.count) 个进程",
                     severity: severity,
                     suggestion: suggestion,
@@ -985,7 +985,7 @@ public enum DiagnosticEvaluator {
             }
         }
 
-        return DiagnosticSection(id: "process", title: "进程与负载", icon: "chart.bar.xaxis", items: items)
+        return DiagnosticSection(id: "process", title: L10n.t("进程与负载"), icon: "chart.bar.xaxis", items: items)
     }
 
     // MARK: - 内部工具
@@ -1004,7 +1004,7 @@ public enum DiagnosticEvaluator {
         for reason in reasons {
             if let reason, !reason.isEmpty { return reason }
         }
-        return "未采集"
+        return L10n.t("未采集")
     }
 
     /// 开关型检查项（开 / 关）。
@@ -1055,8 +1055,8 @@ public enum DiagnosticEvaluator {
         let days = total / 86400
         let hours = (total % 86400) / 3600
         let minutes = (total % 3600) / 60
-        if days > 0 { return "\(days) 天 \(hours) 小时 \(minutes) 分" }
-        if hours > 0 { return "\(hours) 小时 \(minutes) 分" }
-        return "\(minutes) 分"
+        if days > 0 { return L10n.f("{0} 天 {1} 小时 {2} 分", days, hours, minutes) }
+        if hours > 0 { return L10n.f("{0} 小时 {1} 分", hours, minutes) }
+        return L10n.f("{0} 分", minutes)
     }
 }

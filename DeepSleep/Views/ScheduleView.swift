@@ -67,12 +67,12 @@ struct ScheduleView: View {
 
     private var countdownCard: some View {
         SectionCard(
-            title: "倒计时睡眠",
-            subtitle: "到点自动进入睡眠。",
+            title: L10n.t("倒计时睡眠"),
+            subtitle: L10n.t("到点自动进入睡眠。"),
             symbol: "timer",
             accessory: AnyView(
                 StatusPill(
-                    text: controller.countdownDeadline == nil ? "未在倒计时" : "倒计时进行中",
+                    text: controller.countdownDeadline == nil ? L10n.t("未在倒计时") : L10n.t("倒计时进行中"),
                     isActive: controller.countdownDeadline != nil,
                     color: controller.countdownDeadline == nil ? DS.Tone.idle : DS.Tone.info
                 )
@@ -82,7 +82,7 @@ struct ScheduleView: View {
                 LabeledContent("时长") {
                     Picker("", selection: $countdownMinutes) {
                         ForEach([1, 5, 10, 15, 30, 45, 60, 90, 120, 180], id: \.self) { value in
-                            Text("\(value) 分钟").tag(value)
+                            Text(L10n.f("{0} 分钟", value)).tag(value)
                         }
                     }
                     .labelsHidden()
@@ -113,7 +113,7 @@ struct ScheduleView: View {
                         Image(systemName: "hourglass")
                             .foregroundStyle(DS.Tone.info)
                         CountdownLabel(deadline: deadline)
-                        Text("（\(deadline.formatted(date: .omitted, time: .shortened)) 触发）")
+                        Text(L10n.f("（{0} 触发）", deadline.formatted(date: .omitted, time: .shortened)))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -126,8 +126,8 @@ struct ScheduleView: View {
 
     private var scheduledWakeCard: some View {
         SectionCard(
-            title: "排定唤醒",
-            subtitle: "到点把 Mac 从睡眠中唤醒。需要完全控制权限。",
+            title: L10n.t("排定唤醒"),
+            subtitle: L10n.t("到点把 Mac 从睡眠中唤醒。需要完全控制权限。"),
             symbol: "clock.arrow.circlepath",
             accessory: AnyView(readyTag)
         ) {
@@ -167,13 +167,13 @@ struct ScheduleView: View {
 
                 if onceEntries.isEmpty {
                     EmptyStateView(
-                        title: "还没有一次性排定",
-                        message: "选好时间后点「排定唤醒」，排好的条目会出现在这里。",
+                        title: L10n.t("还没有一次性排定"),
+                        message: L10n.t("选好时间后点「排定唤醒」，排好的条目会出现在这里。"),
                         systemImage: "alarm"
                     )
                 } else {
                     VStack(alignment: .leading, spacing: DS.Space.sm) {
-                        SubsectionHeader(title: "已排定", symbol: "list.bullet")
+                        SubsectionHeader(title: L10n.t("已排定"), symbol: "list.bullet")
                         VStack(spacing: 0) {
                             ForEach(onceEntries) { entry in
                                 PlScheduledWakeRow(entry: entry, isBusy: busy) {
@@ -205,8 +205,8 @@ struct ScheduleView: View {
 
     private var repeatWakeCard: some View {
         SectionCard(
-            title: "循环唤醒",
-            subtitle: "每周固定几天在固定时刻唤醒，重启后仍然有效。",
+            title: L10n.t("循环唤醒"),
+            subtitle: L10n.t("每周固定几天在固定时刻唤醒，重启后仍然有效。"),
             symbol: "repeat",
             accessory: AnyView(readyTag)
         ) {
@@ -222,7 +222,7 @@ struct ScheduleView: View {
                     }
 
                     VStack(alignment: .leading, spacing: DS.Space.sm) {
-                        SubsectionHeader(title: "重复", symbol: "calendar")
+                        SubsectionHeader(title: L10n.t("重复"), symbol: "calendar")
                         PlWeekdaySelector(selected: $repeatWeekdays)
                     }
 
@@ -256,7 +256,7 @@ struct ScheduleView: View {
 
                 if !repeatEntries.isEmpty {
                     VStack(alignment: .leading, spacing: DS.Space.sm) {
-                        SubsectionHeader(title: "已排定", symbol: "list.bullet")
+                        SubsectionHeader(title: L10n.t("已排定"), symbol: "list.bullet")
                         VStack(spacing: 0) {
                             ForEach(repeatEntries) { entry in
                                 PlScheduledWakeRow(entry: entry, isBusy: busy) {
@@ -279,7 +279,7 @@ struct ScheduleView: View {
     /// 「完全控制」是否就绪 —— 排定需要特权助手。
     private var readyTag: some View {
         Tag(
-            text: controller.helperState.isReady ? "完全控制已就绪" : "需要完全控制",
+            text: controller.helperState.isReady ? L10n.t("完全控制已就绪") : L10n.t("需要完全控制"),
             color: controller.helperState.isReady ? DS.Tone.good : DS.Tone.caution
         )
     }
@@ -293,9 +293,9 @@ struct ScheduleView: View {
         switch result {
         case .success:
             wakeNote = ""
-            controller.banner = Banner(level: .success, text: "已排定唤醒")
+            controller.banner = Banner(level: .success, text: L10n.t("已排定唤醒"))
         case .failure(let reason):
-            controller.banner = Banner(level: .error, text: reason.errorDescription ?? "排定操作失败")
+            controller.banner = Banner(level: .error, text: reason.errorDescription ?? L10n.t("排定操作失败"))
         }
         await refresh()
     }
@@ -309,9 +309,9 @@ struct ScheduleView: View {
         case .success:
             repeatNote = ""
             showRepeatEditor = false
-            controller.banner = Banner(level: .success, text: "已排定循环唤醒")
+            controller.banner = Banner(level: .success, text: L10n.t("已排定循环唤醒"))
         case .failure(let reason):
-            controller.banner = Banner(level: .error, text: reason.errorDescription ?? "排定操作失败")
+            controller.banner = Banner(level: .error, text: reason.errorDescription ?? L10n.t("排定操作失败"))
         }
         await refresh()
     }
@@ -321,9 +321,9 @@ struct ScheduleView: View {
         defer { busy = false }
         switch await ScheduledWakeManager.shared.cancel(id: entry.id) {
         case .success:
-            controller.banner = Banner(level: .success, text: "已取消该唤醒排定")
+            controller.banner = Banner(level: .success, text: L10n.t("已取消该唤醒排定"))
         case .failure(let reason):
-            controller.banner = Banner(level: .error, text: reason.errorDescription ?? "排定操作失败")
+            controller.banner = Banner(level: .error, text: reason.errorDescription ?? L10n.t("排定操作失败"))
         }
         await refresh()
     }
@@ -388,7 +388,7 @@ struct PlWeekdaySelector: View {
     /// 集合里最小的星期编号：1 = 周日（Calendar 惯例）/ 0 = 周日（0 基下标）。
     var firstIndex: Int = 1
 
-    private static let names = ["日", "一", "二", "三", "四", "五", "六"]
+    private static let names = [L10n.t("日"), L10n.t("一"), L10n.t("二"), L10n.t("三"), L10n.t("四"), L10n.t("五"), L10n.t("六")]
 
     var body: some View {
         HStack(spacing: DS.Space.xs) {

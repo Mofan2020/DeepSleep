@@ -216,15 +216,15 @@ public enum WakeOnLANError: Error, LocalizedError, CustomStringConvertible {
         switch self {
         case .invalidMAC(let raw):
             let shown = raw.isEmpty ? "（空）" : raw
-            return "MAC 地址格式不对：\(shown)。支持 AA:BB:CC:DD:EE:FF、AA-BB-CC-DD-EE-FF、AABBCCDDEEFF 三种写法。"
+            return L10n.f("MAC 地址格式不对：{0}。支持 AA:BB:CC:DD:EE:FF、AA-BB-CC-DD-EE-FF、AABBCCDDEEFF 三种写法。", shown)
         case .invalidBroadcastAddress(let raw):
-            return "广播地址不对：\(raw)。要填 IPv4 点分地址，比如 255.255.255.255。"
+            return L10n.f("广播地址不对：{0}。要填 IPv4 点分地址，比如 255.255.255.255。", raw)
         case .socketFailed(let message):
-            return "创建 UDP socket 失败：\(message)"
+            return L10n.f("创建 UDP socket 失败：{0}", message)
         case .optionFailed(let message):
-            return "设置 socket 选项失败：\(message)"
+            return L10n.f("设置 socket 选项失败：{0}", message)
         case .sendFailed(let message):
-            return "魔术包没发出去：\(message)"
+            return L10n.f("魔术包没发出去：{0}", message)
         }
     }
 
@@ -971,6 +971,16 @@ public final class NetworkScanner {
     /// 助手不认识这条命令（旧版本）时置位，之后不再白跑一趟。
     private nonisolated(unsafe) static var helperLacksNeighborCommand = false
 
+    /// 测试钩子：置为 true 时，`fetchNeighborTableViaHelper` 直接返回 nil，
+    /// 强制走「助手不可用」那条分支。
+    ///
+    /// 为什么需要它：那条分支的行为（失败被吞掉、主路结果不受影响）
+    /// 原本只能在**没装助手**的机器上测到。开发机装了助手时，
+    /// 「补到 0 条」这类断言必然失败 —— 测试于是变成看机器状态，
+    /// 而看机器状态的测试迟早被当成噪声忽略掉。
+    /// 生产路径不会打开它，默认值就是 false。
+    nonisolated(unsafe) static var forceHelperUnavailableForTesting = false
+
     /// 问助手要邻居表的超时（秒）。
     ///
     /// 助手那边只是跑三条只读命令，正常是毫秒级的；10 秒是给系统慢 /
@@ -1011,6 +1021,15 @@ public final class NetworkScanner {
     /// 失败时返回 nil，不抛错：助手是**可选**路径，没装助手、助手是旧版、
     /// 助手没跑起来，都不该让整次扫描失败。
     nonisolated static func fetchNeighborTableViaHelper() async -> WoNeighborTablePayload? {
+        // 测试钩子：强制走「助手不可用」这条分支。
+        //
+        // 为什么需要它：这条分支的行为（失败被吞掉、主路结果不受影响）
+        // 只有在**没有助手**的机器上才测得到。开发机装了助手时，
+        // 断言「补到 0 条」必然失败 —— 那说明测试在被测机器上不可重复，
+        // 而不可重复的测试迟早会被当成噪声忽略掉。
+        // 生产代码永远看不到这个开关被打开。
+        if Self.forceHelperUnavailableForTesting { return nil }
+
         guard !helperLacksNeighborCommand else { return nil }
 
         do {

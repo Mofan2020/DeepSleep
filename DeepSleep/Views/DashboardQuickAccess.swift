@@ -103,7 +103,7 @@ struct QuickAccessTile: View {
         .buttonStyle(QuickAccessTileStyle())
         .onHover { isHovering = $0 }
         .accessibilityLabel(tool.title)
-        .accessibilityHint("打开\(tool.title)工具")
+        .accessibilityHint(L10n.f("打开{0}工具", tool.title))
     }
 }
 

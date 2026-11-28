@@ -201,7 +201,7 @@ public final class HangDetector: ObservableObject {
                 scannedCount: 0,
                 hungCount: 0,
                 probeAvailable: probeAvailable,
-                message: "没有需要检测的应用"
+                message: L10n.t("没有需要检测的应用")
             )
             return
         }
@@ -213,7 +213,7 @@ public final class HangDetector: ObservableObject {
                 scannedCount: candidates.count,
                 hungCount: 0,
                 probeAvailable: false,
-                message: "系统判定接口不可用，无法检测"
+                message: L10n.t("系统判定接口不可用，无法检测")
             )
             return
         }

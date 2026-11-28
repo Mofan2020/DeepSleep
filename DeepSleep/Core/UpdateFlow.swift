@@ -150,12 +150,12 @@ public enum UpdateFlow {
         public var summary: String {
             switch self {
             case .never:
-                return "还没有装过更新"
+                return L10n.t("还没有装过更新")
             case .success(let version, let message):
-                return "上一次更新成功" + versionSuffix(version)
+                return L10n.t("上一次更新成功") + versionSuffix(version)
                     + (message.isEmpty ? "" : "：\(message)")
             case .failure(let version, let message):
-                return "上一次更新失败" + versionSuffix(version)
+                return L10n.t("上一次更新失败") + versionSuffix(version)
                     + (message.isEmpty ? "" : "：\(message)")
             }
         }
@@ -163,9 +163,9 @@ public enum UpdateFlow {
         /// 状态词。状态一律「颜色 + 文字」双编码，文字不能省。
         public var statusText: String {
             switch self {
-            case .never:    return "未装过"
-            case .success:  return "成功"
-            case .failure:  return "失败"
+            case .never:    return L10n.t("未装过")
+            case .success:  return L10n.t("成功")
+            case .failure:  return L10n.t("失败")
             }
         }
 

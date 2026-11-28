@@ -43,9 +43,9 @@ public struct PlistKeyExplanation: Sendable, Equatable {
 
         public var displayName: String {
             switch self {
-            case .appBundle: return "应用 Info.plist"
-            case .launchd:   return "launchd 作业"
-            case .common:    return "通用"
+            case .appBundle: return L10n.t("应用 Info.plist")
+            case .launchd:   return L10n.t("launchd 作业")
+            case .common:    return L10n.t("通用")
             }
         }
     }
@@ -356,15 +356,15 @@ public enum PlistValueFormatter {
     /// 值的类型标签。
     public static func typeName(of value: Any) -> String {
         switch value {
-        case is String:   return "字符串"
-        case is Bool:     return "布尔"
-        case is Int:      return "整数"
-        case is Double, is Float, is NSNumber: return "数字"
-        case is [Any]:    return "数组"
-        case is [String: Any]: return "字典"
-        case is Data:     return "数据"
-        case is Date:     return "日期"
-        default:          return "未知"
+        case is String:   return L10n.t("字符串")
+        case is Bool:     return L10n.t("布尔")
+        case is Int:      return L10n.t("整数")
+        case is Double, is Float, is NSNumber: return L10n.t("数字")
+        case is [Any]:    return L10n.t("数组")
+        case is [String: Any]: return L10n.t("字典")
+        case is Data:     return L10n.t("数据")
+        case is Date:     return L10n.t("日期")
+        default:          return L10n.t("未知")
         }
     }
 
@@ -393,11 +393,11 @@ public enum PlistValueFormatter {
         case let number as NSNumber:
             return number.stringValue
         case let array as [Any]:
-            return "[\(array.count) 项]"
+            return L10n.f("[{0} 项]", array.count)
         case let dict as [String: Any]:
-            return "{\(dict.count) 项}"
+            return L10n.f("{{0} 项}", dict.count)
         case let data as Data:
-            return "\(data.count) 字节"
+            return L10n.f("{0} 字节", data.count)
         case let date as Date:
             return ISO8601DateFormatter().string(from: date)
         default:

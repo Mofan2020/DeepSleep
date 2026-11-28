@@ -29,9 +29,14 @@ run() {
     fi
 }
 
+# 多语言底座：界面文案现在走 L10n，任何编译到 Core / Shared / Views 的测试
+# 都间接依赖它。统一在这里补进编译清单，省得每个用例各写一遍
+# （漏了就是 `cannot find 'L10n' in scope`，一次红二十多个）。
+L10N_SOURCE="Shared/L10n.swift"
+
 build_and_run() {
     local name="$1"; local outbin="$2"; shift 2
-    if ! swiftc -parse-as-library "$@" -o "$outbin" 2>/tmp/ds_compile_err.txt; then
+    if ! swiftc -parse-as-library "$L10N_SOURCE" "$@" -o "$outbin" 2>/tmp/ds_compile_err.txt; then
         printf '  ✗ %-42s 编译失败\n' "$name"
         head -8 /tmp/ds_compile_err.txt | sed 's/^/      /'
         FAILED_LIST+=("$name")
@@ -46,7 +51,7 @@ build_and_run() {
 #       拿 .standard 去写会改掉用户自己的配置，必须换个 suite。
 build_and_run_env() {
     local name="$1"; local envspec="$2"; local outbin="$3"; shift 3
-    if ! swiftc -parse-as-library "$@" -o "$outbin" 2>/tmp/ds_compile_err.txt; then
+    if ! swiftc -parse-as-library "$L10N_SOURCE" "$@" -o "$outbin" 2>/tmp/ds_compile_err.txt; then
         printf '  ✗ %-42s 编译失败\n' "$name"
         head -8 /tmp/ds_compile_err.txt | sed 's/^/      /'
         FAILED_LIST+=("$name")
@@ -73,7 +78,7 @@ build_and_run_env() {
 # 不强制加 -parse-as-library —— 用例自己决定。
 build_and_run_raw() {
     local name="$1"; local outbin="$2"; shift 2
-    if ! swiftc "$@" -o "$outbin" 2>/tmp/ds_compile_err.txt; then
+    if ! swiftc -parse-as-library "$L10N_SOURCE" "$@" -o "$outbin" 2>/tmp/ds_compile_err.txt; then
         printf '  ✗ %-42s 编译失败\n' "$name"
         head -8 /tmp/ds_compile_err.txt | sed 's/^/      /'
         FAILED_LIST+=("$name")
@@ -119,6 +124,20 @@ if [ -f scripts/test-check-docs.py ]; then
         printf '  ✗ %-42s 有失败项\n' "check-docs 负向测试"
         grep '\[失败\]' /tmp/t_checkdocs.log | head -5 | sed 's/^/      /'
         FAILED_LIST+=("check-docs 负向测试")
+        FAIL=$((FAIL + 1))
+    fi
+fi
+
+# 多语言一致性：源码里的每条中文 key 都要有英文译文，占位符个数要对得上。
+# 改了一句中文文案而没同步译文时不会报错，只会安静地显示中文，所以必须有这道检查。
+if [ -f scripts/check-l10n.py ]; then
+    if python3 scripts/check-l10n.py > /tmp/t_l10n.log 2>&1; then
+        printf '  ✓ %-42s 通过\n' "多语言一致性" "$(grep -m1 '源码 key' /tmp/t_l10n.log)"
+        PASS=$((PASS + 1))
+    else
+        printf '  ✗ %-42s 有缺译或不匹配\n' "多语言一致性"
+        sed -n '2,8p' /tmp/t_l10n.log | sed 's/^/      /'
+        FAILED_LIST+=("多语言一致性")
         FAIL=$((FAIL + 1))
     fi
 fi
@@ -195,6 +214,28 @@ build_and_run_env "state-restore" \
     /tmp/t_state DeepSleep/Core/RunState.swift DeepSleep/Core/ServerModeIdleWindow.swift \
     DeepSleep/Core/AudioControlModels.swift \
     Shared/ServerModeIdlePolicy.swift scripts/test-state-restore.swift
+
+# -{40} 智能进程调度
+# 三层规则的裁决（用户规则 > 内置安全规则 > 智能调度规则）、具体性排序、
+# 降权幅度按基准值算、系统硬边界。纯逻辑，给定输入必须给同样输出。
+build_and_run "process-scheduling" /tmp/t_sched \
+    Shared/ProcessScheduling.swift Shared/ProcessPriority.swift \
+    Shared/ProcessGuard.swift Shared/ProcessInventory.swift \
+    scripts/test-process-scheduling.swift
+
+# -{40} Plist 读写与编辑
+# 类型判定、树形建模、叶子编辑（含数组下标路径）、写回备份与恢复、
+# 二进制格式保持。全部在临时目录里做，不碰用户真实 plist。
+build_and_run "plist-document" /tmp/t_plist \
+    Shared/PlistDocument.swift Shared/PlistKnowledge.swift \
+    scripts/test-plist-document.swift
+
+# -{40} 系统监控洞察
+# 持续满载、内存泄漏（要能区分正常锯齿）、压缩与 swap、温度、磁盘、负载排队。
+# 判据错了界面会给错建议，而数字是真的，所以只能靠断言盯。
+build_and_run "system-insights" /tmp/t_insights \
+    Shared/SystemInsights.swift Shared/SystemMetrics.swift \
+    scripts/test-system-insights.swift
 
 echo
 echo "=== 结果 ==="

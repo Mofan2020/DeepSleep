@@ -71,6 +71,9 @@
 | `lockScreen` | 与 `sleepDisplay` 同一实现（`pmset displaysleepnow`）。是否等效锁屏取决于系统设置里的「立即要求密码」 |
 | `getProcessNice` | 读一组 pid 的 nice（payload `nice:<pid>=<value>` / `missing:<pid>=1`） |
 | `setProcessNice` | 改一个进程的 nice；助手独立重算 `ProcessGuard.niceRefusalReason` 拒绝系统进程 |
+| `setProcessNiceBatch` | 批量改一组进程的 nice（参数 `assignments=<pid>=<value>,...`）。**快照只抓一次**（逐个抓要几十秒）。逐条独立走 `ProcessGuard.niceRefusalReason` 与 `setpriority`，一条失败不影响其它条。payload `applied:<pid>=<value>` / `skipped:<pid>` / `reason:<pid>=<理由>`。用途：智能进程调度一次改多个进程 |
+| `readPrivilegedPlist` | 读一个只有 root 能读的 plist 原始字节（payload `data` = base64、`bytes`）。路径**限定** `/Library/LaunchDaemons/` 与 `/Library/LaunchAgents/` 两个目录下的 `.plist`，先 `standardizedFileURL` 再 `resolvingSymlinksInPath`，两级都必须在白名单里 |
+| `writePrivilegedPlist` | 写上述目录里的 plist。助手侧自己重验三件事：路径在白名单、内容能解析成 plist 字典、launchd 作业必须有非空 `Label`。写前备份到 `<path>.deepsleep.bak`，同目录临时文件 + rename 原子替换，回读不一致就回滚。文件属主写成 `root:wheel`、权限 `0644`（launchd 的加载要求） |
 | `readHosts` | 读 `/etc/hosts` 当前内容（payload `content=<原文>`、`length=<字节数>`）。无白名单检查 |
 | `writeHosts` | 写 `/etc/hosts`：先备份原文到 `/etc/hosts.deepsleep.bak`，再原子写入，最后强制 `root:wheel` + `0644`。调用方 uid 必须在 hosts 编辑白名单内（空白名单放行） |
 | `listHostsEditors` | 读「谁能改 hosts」白名单（payload `uids=...` / `usernames=...`）。无白名单检查 |

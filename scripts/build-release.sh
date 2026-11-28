@@ -53,56 +53,24 @@ if [ "$BUILT_VERSION" != "$VERSION" ]; then
     exit 1
 fi
 
-echo "==> 固定代码签名的 designated requirement"
+echo "==> 用固定身份签名"
 #
-# 为什么要这一步：
+# 为什么必须换掉 ad-hoc：
 #
-# 本项目没有 Developer ID 证书，用的是 ad-hoc 签名。ad-hoc 签名的
-# designated requirement 默认是 **cdhash**（可执行文件的哈希）—— 也就是说
-# 「这个 App 是哪个 App」这件事，每次重新构建答案都不一样。
+# ad-hoc 签名没有身份，macOS 用它算出来的 designated requirement 是 cdhash，
+# 也就是「这个 App 是哪个 App」每次构建答案都不同。钥匙串里「本程序始终允许」
+# 这类授权按**签名身份**匹配，于是每次升级，AI 保活存的 API Key 都要求重新授权。
 #
-# 把它固定成 `identifier "..."`（只认 bundle id），签名内容变不变都不影响
-# requirement 的**声明**。
+# 换成固定证书（本机 ServBay 用户证书 CN=Skyc8266）之后，requirement 变成
+# `identifier "com.skyc8266.deepsleep" and certificate root = H"<证书指纹>"`
+# —— 重建、换版本号都不变，授权得以延续。
 #
-# ⚠️ **但这不能免掉钥匙串的重新授权。** 实测（`scripts/test-keychain-auth-behavior.swift`
-# 把否证实验固化成测试了）：造两个二进制内容不同、requirement 完全相同的 app，
-# A 写条目、B 读 —— **B 照样挂起要密码**。钥匙串匹配 trusted application
-# 看的是代码签名**身份**（ad-hoc 下就是 cdhash），不是 requirement 的**声明**。
-# 所以这一步的意义是「让 requirement 稳定可读」，不是「让用户免输密码」。
-# 想真正免掉只有三条路：申请 Developer ID 证书（唯一既免密码又保持访问
-# 控制原样的办法）、把凭据改成不绑定应用身份的存法、或维持现状（每次更新
-# 输一次，但不再反复弹）。
+# 这一步不能挪回 Xcode 的构建设置：Xcode 的证书校验只接受 Apple 签发或自签根
+# 的身份，中间 CA 签发的叶子证书会被判成 invalid（同一张证书 codesign 能签）。
 #
-# 步骤本身保留：正式签名之后 requirement 天然稳定，这一步届时可以简化，
-# 但不要删 —— 除非确认正式签名下同样稳定。
-#
-# 只在打包前做这一步，不动 Xcode 的构建设置：本地开发构建照旧，
-# 发布产物才有稳定标识。
-APP_IDENTIFIER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Contents/Info.plist")
-/usr/bin/codesign --force --sign - \
-    --preserve-metadata=entitlements \
-    --requirements "=designated => identifier \"$APP_IDENTIFIER\"" \
-    "$APP"
-
-# 签完要确认两件事：签名仍然有效，且 requirement 确实换成了 identifier。
-# 不校验的话，哪天 codesign 参数写错了，发布出去的是个「下次更新又会弹框」
-# 的包，而且没人会发现。
-if ! /usr/bin/codesign --verify --strict "$APP"; then
-    echo "重新签名后校验失败：$APP" >&2
-    exit 1
-fi
-APP_REQUIREMENT=$(/usr/bin/codesign -d -r- "$APP" 2>/dev/null | sed -n 's/.*designated => //p')
-case "$APP_REQUIREMENT" in
-    *"identifier \"$APP_IDENTIFIER\""*) ;;
-    *)
-        echo "签名的 designated requirement 不是预期的 identifier：$APP_REQUIREMENT" >&2
-        exit 1
-        ;;
-esac
-echo "    requirement: $APP_REQUIREMENT"
-# 提醒一句，免得看日志的人以为这一步能免掉钥匙串密码 —— 它不能。
-echo "    （注意：这只固定了 requirement 的声明，钥匙串仍按签名身份判定，"
-echo "      更新后第一次读还是要输一次密码）"
+# 找不到可用身份时脚本会失败退出，**不会静默退回 ad-hoc** —— 静默退回的话，
+# 产物看起来正常，等问题冒出来已经是用户升完级、又要重新授权的时候。
+./scripts/sign-app.sh "$APP"
 
 echo "==> 打包"
 /bin/rm -rf "$OUT"

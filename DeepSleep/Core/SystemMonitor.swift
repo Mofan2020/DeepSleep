@@ -223,7 +223,7 @@ public final class SystemMonitor {
     private static func describe(_ event: MonitorEvent) -> String {
         switch event {
         case .overload(let o):
-            return "系统过载：RAM \(Int(o.ramPercent))% / CPU \(Int(o.totalCpuPercent))%"
+            return L10n.f("系统过载：RAM {0}% / CPU {1}%", Int(o.ramPercent), Int(o.totalCpuPercent))
         case .singleProcessRAM(let r):
             let gb = Double(r.record.rssBytes) / 1_073_741_824
             return String(format: "单进程过高：%@ (%.2f GB)", r.record.name, gb)

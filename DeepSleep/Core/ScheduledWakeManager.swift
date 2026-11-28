@@ -84,14 +84,14 @@ struct ScheduledWake: Codable, Identifiable, Equatable {
 
     /// 显示用的星期文本。
     var weekdayText: String {
-        guard isRepeating else { return "一次性" }
+        guard isRepeating else { return L10n.t("一次性") }
         let names = ["日", "一", "二", "三", "四", "五", "六"]
         let sorted = weekdays.sorted()
         guard sorted.count == 7 else {
             return sorted.compactMap { (1...7).contains($0) ? "周" + names[$0 - 1] : nil }
                 .joined(separator: "、")
         }
-        return "每天"
+        return L10n.t("每天")
     }
 }
 

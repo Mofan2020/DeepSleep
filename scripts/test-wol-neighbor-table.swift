@@ -209,12 +209,20 @@ struct WakeOnLANNeighborTableTests {
         checkEqual("主路没缺 MAC 时补到 0 条", complete.recoveredCount, 0)
         checkEqual("主路没缺 MAC 时表原样返回", complete.table.count, 1)
 
-        // 2) 主路缺 MAC：会尝试助手。这台机器没装助手，助手那条路会失败 ——
+        // 2) 主路缺 MAC：会尝试助手。这里**强制**助手那条路失败 ——
+        //    原来靠「这台机器没装助手」制造失败场景，但开发机装了助手时
+        //    这个前提就不成立了，断言会跟着机器状态飘。用测试钩子之后，
+        //    这段在任何机器上测到的都是同一条分支。
         //    失败必须被吞掉，不能让整次扫描挂掉。
+        NetworkScanner.forceHelperUnavailableForTesting = true
+
         let missing = await NetworkScanner.applyHelperFallback(
             table: [:],
             alive: ["192.168.1.1"]
         )
+        // 立刻复位，别让后面的用例继承这个状态。
+        NetworkScanner.forceHelperUnavailableForTesting = false
+
         check("缺 MAC 时尝试过助手", missing.attempted)
         checkEqual("助手帮不上忙时补到 0 条", missing.recoveredCount, 0)
         checkEqual("助手帮不上忙时表仍然是空的", missing.table.count, 0)

@@ -54,13 +54,13 @@ enum KeepAliveKeychainError: LocalizedError {
         case .unhandled(let status, let account):
             let cfMsg = SecCopyErrorMessageString(status, nil)
             let msg = (cfMsg as String?) ?? "OSStatus \(status)"
-            return "Keychain 操作失败 [\(account)]：\(msg)"
+            return L10n.f("Keychain 操作失败 [{0}]：{1}", account, msg)
         case .dataCorrupted(let account):
-            return "Keychain 中的 [\(account)] 数据损坏"
+            return L10n.f("Keychain 中的 [{0}] 数据损坏", account)
         case .authorizationDenied(let account):
-            return "钥匙串拒绝了访问 [\(account)]：应用更新后系统认不出这是同一个应用，需要你重新授权一次"
+            return L10n.f("钥匙串拒绝了访问 [{0}]：应用更新后系统认不出这是同一个应用，需要你重新授权一次", account)
         case .interactionNotAllowed(let account):
-            return "钥匙串访问需要用户确认 [\(account)]：当前没有可以弹授权框的界面"
+            return L10n.f("钥匙串访问需要用户确认 [{0}]：当前没有可以弹授权框的界面", account)
         }
     }
 

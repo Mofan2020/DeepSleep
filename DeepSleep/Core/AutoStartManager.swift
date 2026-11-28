@@ -212,7 +212,7 @@ public enum AutoStartError: LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .writeFailed(let detail):
-            return "无法写入 LaunchAgent plist：\(detail)"
+            return L10n.f("无法写入 LaunchAgent plist：{0}", detail)
         }
     }
 }

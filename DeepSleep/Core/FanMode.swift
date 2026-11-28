@@ -22,8 +22,8 @@ enum FanMode: Codable, Equatable {
     /// 界面显示名。
     var displayName: String {
         switch self {
-        case .automatic:      return "交给系统"
-        case .fixed(let rpm): return "固定 \(rpm) RPM"
+        case .automatic:      return L10n.t("交给系统")
+        case .fixed(let rpm): return L10n.f("固定 {0} RPM", rpm)
         case .rule(let fan, let lo, let hi):
             return String(format: "规则：风扇 %d，%.0f–%.0f°C", fan, lo, hi)
         }

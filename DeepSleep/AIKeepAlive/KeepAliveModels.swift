@@ -35,8 +35,8 @@ enum KeepAliveFormat: String, Codable, CaseIterable, Hashable {
     /// UI 标题。
     var title: String {
         switch self {
-        case .openAI:    return "OpenAI 格式"
-        case .anthropic: return "Anthropic 格式"
+        case .openAI:    return L10n.t("OpenAI 格式")
+        case .anthropic: return L10n.t("Anthropic 格式")
         }
     }
 
@@ -46,7 +46,7 @@ enum KeepAliveFormat: String, Codable, CaseIterable, Hashable {
         case .openAI:
             return "Authorization: Bearer *** /v1/chat/completions"
         case .anthropic:
-            return "x-api-key: *** + anthropic-version，端点 /v1/messages"
+            return L10n.t("x-api-key: *** + anthropic-version，端点 /v1/messages")
         }
     }
 }
@@ -182,13 +182,13 @@ struct KeepAliveSchedule: Codable, Equatable, Hashable {
     /// 单个星期的短名。
     static func shortWeekdayName(_ weekday: Int) -> String {
         switch weekday {
-        case 1: return "日"
-        case 2: return "一"
-        case 3: return "二"
-        case 4: return "三"
-        case 5: return "四"
-        case 6: return "五"
-        case 7: return "六"
+        case 1: return L10n.t("日")
+        case 2: return L10n.t("一")
+        case 3: return L10n.t("二")
+        case 4: return L10n.t("三")
+        case 5: return L10n.t("四")
+        case 6: return L10n.t("五")
+        case 7: return L10n.t("六")
         default: return "?"
         }
     }
@@ -196,13 +196,13 @@ struct KeepAliveSchedule: Codable, Equatable, Hashable {
     /// 星期的完整名字。
     static func fullWeekdayName(_ weekday: Int) -> String {
         switch weekday {
-        case 1: return "周日"
-        case 2: return "周一"
-        case 3: return "周二"
-        case 4: return "周三"
-        case 5: return "周四"
-        case 6: return "周五"
-        case 7: return "周六"
+        case 1: return L10n.t("周日")
+        case 2: return L10n.t("周一")
+        case 3: return L10n.t("周二")
+        case 4: return L10n.t("周三")
+        case 5: return L10n.t("周四")
+        case 6: return L10n.t("周五")
+        case 7: return L10n.t("周六")
         default: return "?"
         }
     }
@@ -211,9 +211,9 @@ struct KeepAliveSchedule: Codable, Equatable, Hashable {
     ///
     /// 全部七天 → 「每天」；工作日 → 「周一至周五」；其余逐个列出。
     var weekdayDescription: String {
-        if weekdays.isEmpty { return "不运行" }
-        if weekdays == Self.allWeekdays { return "每天" }
-        if weekdays == Set([2, 3, 4, 5, 6]) { return "周一至周五" }
+        if weekdays.isEmpty { return L10n.t("不运行") }
+        if weekdays == Self.allWeekdays { return L10n.t("每天") }
+        if weekdays == Set([2, 3, 4, 5, 6]) { return L10n.t("周一至周五") }
         return Self.weekdayOrder
             .filter { weekdays.contains($0) }
             .map { Self.fullWeekdayName($0) }

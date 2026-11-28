@@ -92,19 +92,19 @@ enum LsofService {
         var description: String {
             switch self {
             case .invalidPort(let p):
-                return "端口号必须是 \(portRange.lowerBound)–\(portRange.upperBound) 之间的整数（收到 \(p)）。"
+                return L10n.f("端口号必须是 {0}–{1} 之间的整数（收到 {2}）。", portRange.lowerBound, portRange.upperBound, p)
             case .invalidPID(let p):
-                return "PID 必须是正整数（收到 \(p)）。"
+                return L10n.f("PID 必须是正整数（收到 {0}）。", p)
             case .invalidPath:
-                return "请填写要查询的文件或目录路径。"
+                return L10n.t("请填写要查询的文件或目录路径。")
             case .pathNotFound(let p):
-                return "路径不存在：\(p)"
+                return L10n.f("路径不存在：{0}", p)
             case .timedOut(let t):
-                return "lsof 超时（\(Int(t)) 秒）未返回，已终止。"
+                return L10n.f("lsof 超时（{0} 秒）未返回，已终止。", Int(t))
             case .launchFailed(let m):
-                return "无法启动 lsof：\(m)"
+                return L10n.f("无法启动 lsof：{0}", m)
             case .commandFailed(let m):
-                return "lsof 报错：\(m)"
+                return L10n.f("lsof 报错：{0}", m)
             }
         }
 

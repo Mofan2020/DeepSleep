@@ -49,13 +49,13 @@ struct KeepAliveClient {
     static func send(_ task: KeepAliveTask, apiKey: String) async -> KeepAliveSendResult {
         let trimmedKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedKey.isEmpty else {
-            return KeepAliveSendResult(succeeded: false, summary: "未配置 API Key")
+            return KeepAliveSendResult(succeeded: false, summary: L10n.t("未配置 API Key"))
         }
         guard let url = KeepAliveEndpoint.chatURL(baseURL: task.baseURL, format: task.format) else {
-            return KeepAliveSendResult(succeeded: false, summary: "地址无效")
+            return KeepAliveSendResult(succeeded: false, summary: L10n.t("地址无效"))
         }
         guard !task.model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            return KeepAliveSendResult(succeeded: false, summary: "未配置模型名")
+            return KeepAliveSendResult(succeeded: false, summary: L10n.t("未配置模型名"))
         }
 
         let template = task.requestTemplate.isEmpty
@@ -67,7 +67,7 @@ struct KeepAliveClient {
             let request = makeRequest(url: url, task: task, apiKey: trimmedKey, body: body)
             let response = try await KeepAliveHTTPClient.shared.fetch(request)
             _ = try KeepAliveHTTPClient.ensureSuccess(response)
-            return KeepAliveSendResult(succeeded: true, summary: "已发送")
+            return KeepAliveSendResult(succeeded: true, summary: L10n.t("已发送"))
         } catch let error as KeepAliveError {
             return KeepAliveSendResult(succeeded: false, summary: describe(error, apiKey: trimmedKey))
         } catch {
@@ -84,10 +84,10 @@ struct KeepAliveClient {
     static func listModels(baseURL: String, format: KeepAliveFormat, apiKey: String) async -> KeepAliveModelListResult {
         let trimmedKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedKey.isEmpty else {
-            return KeepAliveModelListResult(models: [], summary: "未配置 API Key")
+            return KeepAliveModelListResult(models: [], summary: L10n.t("未配置 API Key"))
         }
         guard let url = KeepAliveEndpoint.modelsURL(baseURL: baseURL, format: format) else {
-            return KeepAliveModelListResult(models: [], summary: "地址无效")
+            return KeepAliveModelListResult(models: [], summary: L10n.t("地址无效"))
         }
 
         var request = KeepAliveHTTPRequest(url: url, method: "GET", timeout: timeout)
@@ -104,9 +104,9 @@ struct KeepAliveClient {
             let data = try KeepAliveHTTPClient.ensureSuccess(response)
             let models = try decodeModelIDs(data)
             if models.isEmpty {
-                return KeepAliveModelListResult(models: [], summary: "服务端返回了空列表")
+                return KeepAliveModelListResult(models: [], summary: L10n.t("服务端返回了空列表"))
             }
-            return KeepAliveModelListResult(models: models, summary: "拉到 \(models.count) 个模型")
+            return KeepAliveModelListResult(models: models, summary: L10n.f("拉到 {0} 个模型", models.count))
         } catch let error as KeepAliveError {
             return KeepAliveModelListResult(models: [], summary: describe(error, apiKey: trimmedKey))
         } catch {
@@ -185,15 +185,15 @@ struct KeepAliveClient {
     private static func describe(_ error: KeepAliveError, apiKey: String) -> String {
         switch error {
         case .noAPIKey:
-            return "未配置 API Key"
+            return L10n.t("未配置 API Key")
         case .networkError(let msg):
-            return "网络错误：\(redact(msg, apiKey: apiKey))"
+            return L10n.f("网络错误：{0}", redact(msg, apiKey: apiKey))
         case .httpStatus(let code, let body):
             let trimmed = body.trimmingCharacters(in: .whitespacesAndNewlines)
             let snippet = trimmed.count > 160 ? String(trimmed.prefix(160)) + "…" : trimmed
             return "HTTP \(code)：\(redact(snippet, apiKey: apiKey))"
         case .decodingError(let msg):
-            return "解码失败：\(redact(msg, apiKey: apiKey))"
+            return L10n.f("解码失败：{0}", redact(msg, apiKey: apiKey))
         }
     }
 

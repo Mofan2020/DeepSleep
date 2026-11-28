@@ -29,11 +29,11 @@ enum ProcessStatsProviderError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .outdatedHelper:
-            return "完全控制中的助手版本太旧，不支持系统监控相关命令。请在「完全控制」页重新启用以更新助手。"
+            return L10n.t("完全控制中的助手版本太旧，不支持系统监控相关命令。请在「完全控制」页重新启用以更新助手。")
         case .helperUnavailable(let detail):
-            return "特权助手不可用：\(detail)"
+            return L10n.f("特权助手不可用：{0}", detail)
         case .unsupportedHelper:
-            return "助手版本不支持该能力。"
+            return L10n.t("助手版本不支持该能力。")
         }
     }
 }

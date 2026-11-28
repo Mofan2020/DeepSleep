@@ -59,8 +59,8 @@ struct WakeOnLANView: View {
 
     private var controlCard: some View {
         SectionCard(
-            title: "网络唤醒（WOL）",
-            subtitle: "扫描局域网里的设备，给选中的设备发唤醒包。",
+            title: L10n.t("网络唤醒（WOL）"),
+            subtitle: L10n.t("扫描局域网里的设备，给选中的设备发唤醒包。"),
             symbol: "power.circle",
             accent: .accentColor
         ) {
@@ -145,7 +145,7 @@ struct WakeOnLANView: View {
                 // 本机（包根本没出网卡），这时目标机不会醒 —— 不写清楚的话，
                 // 用户会以为是设备的问题，反复重发。
                 Text("显示「已发送」只代表包交给了系统。macOS 防火墙可能把它拦在本机，"
-                     + "这时机器不会醒。")
+                     + L10n.t("这时机器不会醒。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -158,7 +158,7 @@ struct WakeOnLANView: View {
                     Button {
                         Task { await sendSelected() }
                     } label: {
-                        Label("发送魔术包给选中的 \(selected.count) 台", systemImage: "paperplane")
+                        Label(L10n.f("发送魔术包给选中的 {0} 台", selected.count), systemImage: "paperplane")
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
@@ -176,7 +176,7 @@ struct WakeOnLANView: View {
     /// 手动指定 MAC。扫不到设备时用（比如设备不回 ping，但你知道它的 MAC）。
     private var manualMACSection: some View {
         VStack(alignment: .leading, spacing: DS.Space.sm) {
-            SubsectionHeader(title: "手动指定 MAC", symbol: "number")
+            SubsectionHeader(title: L10n.t("手动指定 MAC"), symbol: "number")
             LabeledContent("MAC 地址") {
                 HStack(spacing: DS.Space.sm) {
                     TextField("AA:BB:CC:DD:EE:FF", text: $manualMAC)
@@ -216,12 +216,12 @@ struct WakeOnLANView: View {
     /// 端口输入有问题时给出人话原因；没问题返回 nil。
     private var portIssue: String? {
         let trimmed = portText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return "端口不能为空。" }
+        guard !trimmed.isEmpty else { return L10n.t("端口不能为空。") }
         guard trimmed.allSatisfy({ $0.isASCII && $0.isNumber }) else {
-            return "端口只能是数字。"
+            return L10n.t("端口只能是数字。")
         }
         guard let value = UInt16(trimmed), value > 0 else {
-            return "端口要在 1–65535 之间。"
+            return L10n.t("端口要在 1–65535 之间。")
         }
         return nil
     }
@@ -236,11 +236,11 @@ struct WakeOnLANView: View {
     /// 接受三种写法：AA:BB:CC:DD:EE:FF、AA-BB-CC-DD-EE-FF、AABBCCDDEEFF。
     private var macIssue: String? {
         let raw = manualMAC.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !raw.isEmpty else { return "MAC 地址不能为空。" }
+        guard !raw.isEmpty else { return L10n.t("MAC 地址不能为空。") }
         let hex = raw.replacingOccurrences(of: ":", with: "")
             .replacingOccurrences(of: "-", with: "")
         guard hex.count == 12, hex.allSatisfy({ $0.isHexDigit }) else {
-            return "MAC 要 12 位十六进制，比如 AA:BB:CC:DD:EE:FF。"
+            return L10n.t("MAC 要 12 位十六进制，比如 AA:BB:CC:DD:EE:FF。")
         }
         return nil
     }
@@ -265,11 +265,11 @@ struct WakeOnLANView: View {
 
     /// 扫描状态。颜色 + 文字双编码：光靠颜色分不出「没扫」和「扫完没扫到」。
     private var scanStatusText: String {
-        if isScanning { return "扫描中" }
-        if !scanned { return "未扫描" }
-        if devices.isEmpty { return "未扫到设备" }
-        if summary.wakeableCount == 0 { return "扫到 \(devices.count) 台，没拿到 MAC" }
-        return "扫描完成，共 \(devices.count) 台"
+        if isScanning { return L10n.t("扫描中") }
+        if !scanned { return L10n.t("未扫描") }
+        if devices.isEmpty { return L10n.t("未扫到设备") }
+        if summary.wakeableCount == 0 { return L10n.f("扫到 {0} 台，没拿到 MAC", devices.count) }
+        return L10n.f("扫描完成，共 {0} 台", devices.count)
     }
 
     private var scanStatusColor: Color {
@@ -284,7 +284,7 @@ struct WakeOnLANView: View {
 
     private var deviceCard: some View {
         SectionCard(
-            title: "设备",
+            title: L10n.t("设备"),
             subtitle: deviceSubtitle,
             symbol: "list.bullet.rectangle"
         ) {
@@ -299,10 +299,10 @@ struct WakeOnLANView: View {
                     }
                 } else {
                     EmptyStateView(
-                        title: scanned ? "未扫到设备" : "还没扫描",
+                        title: scanned ? L10n.t("未扫到设备") : L10n.t("还没扫描"),
                         message: emptyMessage,
                         systemImage: "wifi.router",
-                        actionTitle: scanned ? nil : "扫描",
+                        actionTitle: scanned ? nil : L10n.t("扫描"),
                         action: scanned ? nil : { Task { await scan() } }
                     )
                 }
@@ -341,12 +341,12 @@ struct WakeOnLANView: View {
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(DS.Tone.caution)
             VStack(alignment: .leading, spacing: DS.Space.xxs) {
-                Text("有 \(missingMACCount) 台设备在线，但没拿到 MAC 地址，发不了唤醒包。")
+                Text(L10n.f("有 {0} 台设备在线，但没拿到 MAC 地址，发不了唤醒包。", missingMACCount))
                     .foregroundStyle(.primary)
                 Text(missingMACReason)
                     .foregroundStyle(.secondary)
                 if summary.didHelperRecover {
-                    Text("特权助手这一轮补到了 \(summary.helperFallbackRecoveredCount) 台的 MAC 地址。")
+                    Text(L10n.f("特权助手这一轮补到了 {0} 台的 MAC 地址。", summary.helperFallbackRecoveredCount))
                         .foregroundStyle(DS.Tone.good)
                 }
             }
@@ -361,29 +361,29 @@ struct WakeOnLANView: View {
     /// 缺 MAC 的原因说明 —— 按「助手试过了没有」分两种说法。
     private var missingMACReason: String {
         if summary.isMissingMACAfterHelper {
-            return "这台 App 读不到本地网络的设备记录，特权助手（root 身份）这一轮也没读到。到「系统设置 → 隐私与安全性 → 本地网络」里允许 Deep Sleep，再重新扫描一次；如果仍然不行，说明这台 Mac 的系统没有把邻居缓存暴露出来。"
+            return L10n.t("这台 App 读不到本地网络的设备记录，特权助手（root 身份）这一轮也没读到。到「系统设置 → 隐私与安全性 → 本地网络」里允许 Deep Sleep，再重新扫描一次；如果仍然不行，说明这台 Mac 的系统没有把邻居缓存暴露出来。")
         }
         if summary.helperFallbackAttempted {
-            return "这台 App 读不到本地网络的设备记录。到「系统设置 → 隐私与安全性 → 本地网络」里允许 Deep Sleep，再重新扫描一次。"
+            return L10n.t("这台 App 读不到本地网络的设备记录。到「系统设置 → 隐私与安全性 → 本地网络」里允许 Deep Sleep，再重新扫描一次。")
         }
-        return "多半是这台 App 读不到本地网络的设备记录。到「系统设置 → 隐私与安全性 → 本地网络」里允许 Deep Sleep，再重新扫描一次。"
+        return L10n.t("多半是这台 App 读不到本地网络的设备记录。到「系统设置 → 隐私与安全性 → 本地网络」里允许 Deep Sleep，再重新扫描一次。")
     }
 
     private var deviceSubtitle: String {
-        if devices.isEmpty { return "还没有扫描结果。" }
+        if devices.isEmpty { return L10n.t("还没有扫描结果。") }
         let wakeable = summary.wakeableCount
         let missing = summary.missingMACCount
         if missing == 0 {
-            return "共 \(devices.count) 台，其中 \(wakeable) 台有 MAC 可以唤醒，已勾选 \(selected.count) 台。"
+            return L10n.f("共 {0} 台，其中 {1} 台有 MAC 可以唤醒，已勾选 {2} 台。", devices.count, wakeable, selected.count)
         }
-        return "共 \(devices.count) 台，其中 \(wakeable) 台有 MAC 可以唤醒，\(missing) 台没拿到 MAC，已勾选 \(selected.count) 台。"
+        return L10n.f("共 {0} 台，其中 {1} 台有 MAC 可以唤醒，{2} 台没拿到 MAC，已勾选 {3} 台。", devices.count, wakeable, missing, selected.count)
     }
 
     private var emptyMessage: String {
         if scanned {
-            return "这个网段没扫到设备。可以手填 MAC 发送，或到「系统设置 → 隐私与安全性 → 本地网络」允许 Deep Sleep 后重扫。"
+            return L10n.t("这个网段没扫到设备。可以手填 MAC 发送，或到「系统设置 → 隐私与安全性 → 本地网络」允许 Deep Sleep 后重扫。")
         }
-        return "点上面的「扫描」开始查找局域网里的设备。"
+        return L10n.t("点上面的「扫描」开始查找局域网里的设备。")
     }
 
     private var headerRow: some View {
@@ -492,13 +492,13 @@ struct WakeOnLANView: View {
             statusText = text
         }
         progress = 0
-        statusText = "正在读取本机网络信息…"
+        statusText = L10n.t("正在读取本机网络信息…")
 
         let found = await scanner.scan()
         scanner.onUpdate = nil
 
         if let network = NetworkScanner.localNetwork() {
-            subnetText = "本机网段 \(network.address)/\(network.prefixLength)，接口 \(network.interfaceName)，子网广播 \(network.broadcastAddress)。"
+            subnetText = L10n.f("本机网段 {0}/{1}，接口 {2}，子网广播 {3}。", network.address, network.prefixLength, network.interfaceName, network.broadcastAddress)
         }
 
         devices = found
@@ -513,12 +513,12 @@ struct WakeOnLANView: View {
                 helperFallbackRecoveredCount: scanner.lastHelperFallbackRecoveredCount
             )
             if summary.missingMACCount > 0 {
-                statusText = "扫描完成，共 \(found.count) 台设备，\(summary.missingMACCount) 台没拿到 MAC。"
+                statusText = L10n.f("扫描完成，共 {0} 台设备，{1} 台没拿到 MAC。", found.count, summary.missingMACCount)
             } else {
-                statusText = "扫描完成，共 \(found.count) 台设备。"
+                statusText = L10n.f("扫描完成，共 {0} 台设备。", found.count)
             }
             if summary.didHelperRecover {
-                statusText += "特权助手补到了 \(summary.helperFallbackRecoveredCount) 台的 MAC 地址。"
+                statusText += L10n.f("特权助手补到了 {0} 台的 MAC 地址。", summary.helperFallbackRecoveredCount)
             }
         }
     }
@@ -551,7 +551,7 @@ struct WakeOnLANView: View {
         let target = WakeOnLANDevice(
             ipAddress: "",
             macAddress: manualMAC.trimmingCharacters(in: .whitespacesAndNewlines),
-            deviceName: "手动指定",
+            deviceName: L10n.t("手动指定"),
             vendor: ""
         )
         let outcome = await WakeOnLANView.sendOne(target, port: port)
@@ -569,7 +569,7 @@ struct WakeOnLANView: View {
                                        broadcastAddress: WakeOnLAN.defaultBroadcastAddress)
                     continuation.resume(returning: SendResult(
                         kind: .success,
-                        message: "魔术包已发送（\(WakeOnLAN.packetLength) 字节，端口 \(port)）"
+                        message: L10n.f("魔术包已发送（{0} 字节，端口 {1}）", WakeOnLAN.packetLength, port)
                     ))
                 } catch {
                     continuation.resume(returning: SendResult(kind: .failure, message: "\(error)"))

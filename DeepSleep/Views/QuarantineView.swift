@@ -53,7 +53,7 @@ struct QuarantineView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
             SectionCard(
-                title: "Quarantine 属性管理",
+                title: L10n.t("Quarantine 属性管理"),
                 subtitle: rootSubtitle,
                 symbol: "lock.shield",
                 accent: .accentColor
@@ -129,24 +129,24 @@ struct QuarantineView: View {
                     if entries.isEmpty {
                         if isScanning {
                             EmptyStateView(
-                                title: "正在扫描…",
-                                message: "扫描过程中会逐个读取扩展属性，稍等。",
+                                title: L10n.t("正在扫描…"),
+                                message: L10n.t("扫描过程中会逐个读取扩展属性，稍等。"),
                                 systemImage: "magnifyingglass"
                             )
                         } else {
                             EmptyStateView(
-                                title: "没有带 quarantine 的文件",
-                                message: "这个目录下没有带 quarantine 属性的文件。换一个目录，或者打开「包含隐藏文件、子目录」再扫一次。",
+                                title: L10n.t("没有带 quarantine 的文件"),
+                                message: L10n.t("这个目录下没有带 quarantine 属性的文件。换一个目录，或者打开「包含隐藏文件、子目录」再扫一次。"),
                                 systemImage: "checkmark.shield"
                             )
                         }
                     } else {
                         VStack(alignment: .leading, spacing: DS.Space.md) {
                             HStack(spacing: DS.Space.sm) {
-                                Text("已选 \(selection.count) / \(entries.count)")
+                                Text(L10n.f("已选 {0} / {1}", selection.count, entries.count))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
-                                Button(selection.count == entries.count ? "取消全选" : "全选") {
+                                Button(selection.count == entries.count ? L10n.t("取消全选") : L10n.t("全选")) {
                                     if selection.count == entries.count {
                                         selection.removeAll()
                                     } else {
@@ -162,7 +162,7 @@ struct QuarantineView: View {
                                 Button {
                                     Task { await clearSelected() }
                                 } label: {
-                                    Label("清除所选（\(selection.count)）", systemImage: "trash.slash")
+                                    Label(L10n.f("清除所选（{0}）", selection.count), systemImage: "trash.slash")
                                 }
                                 .controlSize(.regular)
                                 .buttonStyle(.borderedProminent)
@@ -170,10 +170,10 @@ struct QuarantineView: View {
 
                                 Button {
                                     pendingClear = TlDeleteRequest(
-                                        title: "清除全部？",
-                                        message: "会扫描 \(rootPath.isEmpty ? "当前目录" : rootPath) 下的所有文件并逐个去掉 quarantine 属性。"
-                                            + "这一步没法撤销。",
-                                        confirmTitle: "清除全部",
+                                        title: L10n.t("清除全部？"),
+                                        message: L10n.f("会扫描 {0} 下的所有文件并逐个去掉 quarantine 属性。", rootPath.isEmpty ? "当前目录" : rootPath)
+                                            + L10n.t("这一步没法撤销。"),
+                                        confirmTitle: L10n.t("清除全部"),
                                         perform: {
                                             Task { await clearAll() }
                                         }
@@ -236,7 +236,7 @@ struct QuarantineView: View {
                 entries = []
                 Task { await scan() }
             case .failure(let error):
-                lastError = "选择目录失败：\(error.localizedDescription)"
+                lastError = L10n.f("选择目录失败：{0}", error.localizedDescription)
             }
         }
         .sheet(isPresented: $showRepairSheet) {
@@ -259,29 +259,29 @@ struct QuarantineView: View {
 
     private var rootSubtitle: String {
         if rootPath.isEmpty {
-            return "选择一个目录开始扫描。无需启用「完全控制」。"
+            return L10n.t("选择一个目录开始扫描。无需启用「完全控制」。")
         }
         if !entries.isEmpty {
-            return "共 \(entries.count) 个文件带 quarantine 属性，已选 \(selection.count) 个。"
+            return L10n.f("共 {0} 个文件带 quarantine 属性，已选 {1} 个。", entries.count, selection.count)
         }
-        return "目录已选，点击「扫描」开始。"
+        return L10n.t("目录已选，点击「扫描」开始。")
     }
 
     private var scanSectionTitle: String {
-        entries.isEmpty ? "扫描结果" : "扫描结果（\(entries.count)）"
+        entries.isEmpty ? L10n.t("扫描结果") : L10n.f("扫描结果（{0}）", entries.count)
     }
 
     private var scanSectionSubtitle: String {
         if isScanning {
-            return "扫描中…"
+            return L10n.t("扫描中…")
         }
         if entries.isEmpty {
-            return "勾选要清除的文件，或点「清除全部」。"
+            return L10n.t("勾选要清除的文件，或点「清除全部」。")
         }
         if let report = lastReport, report.totalCleared > 0 {
-            return "上一次清除：\(report.totalCleared) / \(report.totalScanned)"
+            return L10n.f("上一次清除：{0} / {1}", report.totalCleared, report.totalScanned)
         }
-        return "勾选要清除的文件，或点「清除全部」。"
+        return L10n.t("勾选要清除的文件，或点「清除全部」。")
     }
 
     /// 默认起始目录：~/Downloads（最常见场景）。
@@ -341,10 +341,10 @@ struct QuarantineView: View {
         entries.removeAll { targets.map(\.path).contains($0.path) }
         selection.removeAll()
         if failed.isEmpty {
-            lastSummary = "已清除 \(cleared) 个文件的 quarantine 属性"
+            lastSummary = L10n.f("已清除 {0} 个文件的 quarantine 属性", cleared)
         } else {
-            lastError = "清除 \(cleared) 个，失败 \(failed.count) 个：\(failed.first?.1 ?? "")"
-            lastSummary = "已清除 \(cleared) 个（另有 \(failed.count) 个失败）"
+            lastError = L10n.f("清除 {0} 个，失败 {1} 个：{2}", cleared, failed.count, failed.first?.1 ?? "")
+            lastSummary = L10n.f("已清除 {0} 个（另有 {1} 个失败）", cleared, failed.count)
         }
         controller.appendLog("清除 quarantine：\(cleared) 成功")
     }
@@ -383,10 +383,10 @@ struct QuarantineView: View {
             entries = []
             selection = []
             lastReport = report
-            lastSummary = "已清除 \(report.totalCleared) / \(report.totalScanned) 个文件"
+            lastSummary = L10n.f("已清除 {0} / {1} 个文件", report.totalCleared, report.totalScanned)
             controller.appendLog("清除 quarantine 全部：\(report.totalCleared) / \(report.totalScanned)")
         } else {
-            lastError = "清除失败：扫描过程中出错"
+            lastError = L10n.t("清除失败：扫描过程中出错")
             controller.appendLog("清除 quarantine 失败：扫描过程中出错", isError: true)
         }
     }
@@ -442,7 +442,7 @@ private struct NtQuarantineEntryRow: View {
                         Tag(text: ".app", color: DS.Tone.info)
                     }
                     if entry.isAppBundle, entry.appContentsQuarantined > 0 {
-                        Tag(text: "包内另有 \(entry.appContentsQuarantined) 个", color: DS.Tone.caution)
+                        Tag(text: L10n.f("包内另有 {0} 个", entry.appContentsQuarantined), color: DS.Tone.caution)
                     }
                 }
                 Text(entry.path)
@@ -470,7 +470,7 @@ private struct NtQuarantineEntryRow: View {
                     .foregroundStyle(quarantineStateColor)
                     .lineLimit(1)
                 if let source = downloadSource {
-                    Text("来源 \(source)")
+                    Text(L10n.f("来源 {0}", source))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -497,9 +497,9 @@ private struct NtQuarantineEntryRow: View {
     /// 是否带 quarantine 属性。本页扫出来的都带，但 .app 包内可能还有更多。
     private var quarantineStateText: String {
         if entry.isAppBundle, entry.appContentsQuarantined > 0 {
-            return "已隔离（包内 \(entry.appContentsQuarantined) 个）"
+            return L10n.f("已隔离（包内 {0} 个）", entry.appContentsQuarantined)
         }
-        return "已隔离"
+        return L10n.t("已隔离")
     }
 
     private var quarantineStateSymbol: String {

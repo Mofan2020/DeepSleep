@@ -228,7 +228,7 @@ private struct SingleProcessRAMAlertView: View {
             }
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("进程：\(record.name)").font(.headline)
+                Text(L10n.f("进程：{0}", record.name)).font(.headline)
                 Text(String(format: "当前占用：%.2f GB", rssGB))
                     .font(.body)
                     .foregroundColor(.red)

@@ -100,7 +100,7 @@ final class WeeklyRestartManager {
     func weekdayName(_ index: Int) -> String {
         let names = ["日", "一", "二", "三", "四", "五", "六"]
         guard index >= 0, index < names.count else { return "?" }
-        return "周" + names[index]
+        return L10n.t("周") + names[index]
     }
 
     enum ErrorReason: Error, CustomStringConvertible {
@@ -108,8 +108,8 @@ final class WeeklyRestartManager {
         case helperNotInstalled
         var description: String {
             switch self {
-            case .helperFailed(let msg): return "助手拒绝：\(msg)"
-            case .helperNotInstalled:    return "需要先启用「完全控制」"
+            case .helperFailed(let msg): return L10n.f("助手拒绝：{0}", msg)
+            case .helperNotInstalled:    return L10n.t("需要先启用「完全控制」")
             }
         }
     }

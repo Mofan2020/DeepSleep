@@ -77,35 +77,35 @@ enum SidebarItem: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .dashboard:      return "总览"
-        case .control:        return "完全控制"
-        case .power:          return "电源设置"
-        case .automation:     return "自动化"
-        case .schedule:       return "定时与唤醒"
-        case .quickQuit:      return "快速退出"
-        case .external:       return "外部活动"
-        case .log:            return "运行日志"
-        case .update:         return "更新"
-        case .systemMonitor:  return "系统监控"
-        case .thermal:        return "温度监控"
-        case .fan:            return "风扇控制"
-        case .alertRules:     return "告警规则"
-        case .uninstall:      return "卸载 Deep Sleep"
-        case .serverMode:     return "服务器模式"
-        case .nice:           return "进程优先级"
-        case .hosts:          return "Hosts 编辑"
+        case .dashboard:      return L10n.t("总览")
+        case .control:        return L10n.t("完全控制")
+        case .power:          return L10n.t("电源设置")
+        case .automation:     return L10n.t("自动化")
+        case .schedule:       return L10n.t("定时与唤醒")
+        case .quickQuit:      return L10n.t("快速退出")
+        case .external:       return L10n.t("外部活动")
+        case .log:            return L10n.t("运行日志")
+        case .update:         return L10n.t("更新")
+        case .systemMonitor:  return L10n.t("系统监控")
+        case .thermal:        return L10n.t("温度监控")
+        case .fan:            return L10n.t("风扇控制")
+        case .alertRules:     return L10n.t("告警规则")
+        case .uninstall:      return L10n.t("卸载 Deep Sleep")
+        case .serverMode:     return L10n.t("服务器模式")
+        case .nice:           return L10n.t("进程优先级")
+        case .hosts:          return L10n.t("Hosts 编辑")
         case .quarantine:     return "Quarantine"
-        case .audioControl:   return "音频控制"
-        case .toolbox:        return "工具箱"
-        case .aiKeepAlive:    return "AI 保活"
-        case .imageUpscale:   return "图片超分"
-        case .lsof:           return "lsof 查询"
-        case .shellConfig:    return "Shell 配置"
-        case .deviceDiagnostics: return "设备诊断"
-        case .hangDetection:  return "未响应应用"
-        case .wakeOnLAN:      return "网络唤醒"
-        case .processScheduling: return "智能进程调度"
-        case .plistEditor:    return "Plist 编辑器"
+        case .audioControl:   return L10n.t("音频控制")
+        case .toolbox:        return L10n.t("工具箱")
+        case .aiKeepAlive:    return L10n.t("AI 保活")
+        case .imageUpscale:   return L10n.t("图片超分")
+        case .lsof:           return L10n.t("lsof 查询")
+        case .shellConfig:    return L10n.t("Shell 配置")
+        case .deviceDiagnostics: return L10n.t("设备诊断")
+        case .hangDetection:  return L10n.t("未响应应用")
+        case .wakeOnLAN:      return L10n.t("网络唤醒")
+        case .processScheduling: return L10n.t("智能进程调度")
+        case .plistEditor:    return L10n.t("Plist 编辑器")
         }
     }
 
@@ -146,35 +146,35 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     /// 搜索用的附加关键词。搜「内存」能搜到系统监控，搜「电源」能搜到电源设置。
     var searchKeywords: String {
         switch self {
-        case .dashboard:      return "状态 首页 概况 概览 overview"
-        case .control:        return "特权 助手 root 管理员 禁止睡眠"
-        case .power:          return "pmset 电池 电源 休眠"
-        case .automation:     return "规则 自动化 定时条件"
-        case .schedule:       return "定时 唤醒 倒计时 睡眠计划 wake"
-        case .quickQuit:      return "结束 强杀 退出 进程 kill"
-        case .external:       return "阻止 抢占 外部 活动 断言"
-        case .log:            return "日志 log 输出"
-        case .update:         return "版本 升级 检查 更新"
-        case .systemMonitor:  return "cpu 内存 ram 负载 进程 监控 温度"
-        case .thermal:        return "温度 传感器 过热 散热 温度监控"
-        case .fan:            return "风扇 转速 rpm 散热 降温"
-        case .alertRules:     return "告警 规则 阈值 提醒"
-        case .uninstall:      return "卸载 清理 移除"
-        case .serverMode:     return "服务器 常驻 永不睡眠 锁屏"
-        case .nice:           return "优先级 nice 进程 调度"
-        case .hosts:          return "hosts 域名 屏蔽 改写"
-        case .quarantine:     return "隔离 解除 隔离属性 下载"
-        case .audioControl:   return "音量 音频 应用 音量控制 静音"
-        case .toolbox:        return "工具 全部 实用"
-        case .aiKeepAlive:    return "保活 ai 模型 接口 心跳"
-        case .imageUpscale:   return "图片 放大 超分 清晰度"
-        case .lsof:           return "端口 占用 文件 句柄"
-        case .shellConfig:    return "shell zshrc 终端 启动文件"
-        case .deviceDiagnostics: return "诊断 体检 硬件 检查"
-        case .hangDetection:  return "卡死 无响应 假死 应用"
-        case .wakeOnLAN:      return "网络唤醒 wol 局域网 魔术包"
-        case .processScheduling: return "智能 进程 调度 优先级 nice 自动"
-        case .plistEditor:    return "plist 属性列表 编辑 解释 launchd info"
+        case .dashboard:      return L10n.t("状态 首页 概况 概览 overview")
+        case .control:        return L10n.t("特权 助手 root 管理员 禁止睡眠")
+        case .power:          return L10n.t("pmset 电池 电源 休眠")
+        case .automation:     return L10n.t("规则 自动化 定时条件")
+        case .schedule:       return L10n.t("定时 唤醒 倒计时 睡眠计划 wake")
+        case .quickQuit:      return L10n.t("结束 强杀 退出 进程 kill")
+        case .external:       return L10n.t("阻止 抢占 外部 活动 断言")
+        case .log:            return L10n.t("日志 log 输出")
+        case .update:         return L10n.t("版本 升级 检查 更新")
+        case .systemMonitor:  return L10n.t("cpu 内存 ram 负载 进程 监控 温度")
+        case .thermal:        return L10n.t("温度 传感器 过热 散热 温度监控")
+        case .fan:            return L10n.t("风扇 转速 rpm 散热 降温")
+        case .alertRules:     return L10n.t("告警 规则 阈值 提醒")
+        case .uninstall:      return L10n.t("卸载 清理 移除")
+        case .serverMode:     return L10n.t("服务器 常驻 永不睡眠 锁屏")
+        case .nice:           return L10n.t("优先级 nice 进程 调度")
+        case .hosts:          return L10n.t("hosts 域名 屏蔽 改写")
+        case .quarantine:     return L10n.t("隔离 解除 隔离属性 下载")
+        case .audioControl:   return L10n.t("音量 音频 应用 音量控制 静音")
+        case .toolbox:        return L10n.t("工具 全部 实用")
+        case .aiKeepAlive:    return L10n.t("保活 ai 模型 接口 心跳")
+        case .imageUpscale:   return L10n.t("图片 放大 超分 清晰度")
+        case .lsof:           return L10n.t("端口 占用 文件 句柄")
+        case .shellConfig:    return L10n.t("shell zshrc 终端 启动文件")
+        case .deviceDiagnostics: return L10n.t("诊断 体检 硬件 检查")
+        case .hangDetection:  return L10n.t("卡死 无响应 假死 应用")
+        case .wakeOnLAN:      return L10n.t("网络唤醒 wol 局域网 魔术包")
+        case .processScheduling: return L10n.t("智能 进程 调度 优先级 nice 自动")
+        case .plistEditor:    return L10n.t("plist 属性列表 编辑 解释 launchd info")
         }
     }
 }
@@ -196,12 +196,12 @@ extension ContentView {
     /// 「保持清醒」是这台 App 的主用途，占第一组；「散热」是第二用途；
     /// 「维护」和「工具」放最后。
     static let sidebarGroups: [SidebarGroup] = [
-        SidebarGroup(id: "awake", title: "保持清醒", items: [.dashboard, .control, .power]),
-        SidebarGroup(id: "schedule", title: "计划", items: [.schedule, .automation, .serverMode]),
-        SidebarGroup(id: "thermal", title: "散热", items: [.thermal, .fan, .alertRules]),
-        SidebarGroup(id: "system", title: "系统", items: [.systemMonitor, .hangDetection, .external, .quickQuit]),
-        SidebarGroup(id: "tools", title: "工具", items: [.toolbox]),
-        SidebarGroup(id: "maintenance", title: "维护", items: [.update, .uninstall])
+        SidebarGroup(id: "awake", title: L10n.t("保持清醒"), items: [.dashboard, .control, .power]),
+        SidebarGroup(id: "schedule", title: L10n.t("计划"), items: [.schedule, .automation, .serverMode]),
+        SidebarGroup(id: "thermal", title: L10n.t("散热"), items: [.thermal, .fan, .alertRules]),
+        SidebarGroup(id: "system", title: L10n.t("系统"), items: [.systemMonitor, .hangDetection, .external, .quickQuit]),
+        SidebarGroup(id: "tools", title: L10n.t("工具"), items: [.toolbox]),
+        SidebarGroup(id: "maintenance", title: L10n.t("维护"), items: [.update, .uninstall])
     ]
 }
 
@@ -447,7 +447,7 @@ struct SidebarFooter: View {
                 Image(systemName: controller.helperState.isReady ? "lock.shield.fill" : "lock.shield")
                     .font(.caption2)
                     .foregroundStyle(controller.helperState.isReady ? DS.Tone.good : Color.secondary)
-                    .help("完全控制：\(controller.helperState.title)")
+                    .help(L10n.f("完全控制：{0}", controller.helperState.title))
             }
 
             if controller.sleepDisabled {

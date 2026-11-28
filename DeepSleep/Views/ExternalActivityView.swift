@@ -38,15 +38,15 @@ struct ExternalActivityView: View {
 
     private var rivalsCard: some View {
         SectionCard(
-            title: "可能争夺电源控制的程序",
-            subtitle: "它们会直接改系统电源设置，和 Deep Sleep 互相覆盖。 它们自己不拦睡眠，所以不会出现在下面那张表里。",
+            title: L10n.t("可能争夺电源控制的程序"),
+            subtitle: L10n.t("它们会直接改系统电源设置，和 Deep Sleep 互相覆盖。 它们自己不拦睡眠，所以不会出现在下面那张表里。"),
             symbol: "exclamationmark.triangle",
             accent: monitor.rivals.isEmpty ? DS.Tone.good : DS.Tone.critical
         ) {
             if monitor.rivals.isEmpty {
                 EmptyStateView(
-                    title: "没有发现其他会修改电源设置的程序",
-                    message: "常见的电源管理工具都没有在运行。",
+                    title: L10n.t("没有发现其他会修改电源设置的程序"),
+                    message: L10n.t("常见的电源管理工具都没有在运行。"),
                     systemImage: "checkmark.circle"
                 )
             } else {
@@ -60,7 +60,7 @@ struct ExternalActivityView: View {
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                                 Spacer(minLength: DS.Space.sm)
-                                Tag(text: "会改电源设置", color: DS.Tone.critical)
+                                Tag(text: L10n.t("会改电源设置"), color: DS.Tone.critical)
                             }
                             Text(rival.note)
                                 .font(.caption)
@@ -79,8 +79,8 @@ struct ExternalActivityView: View {
 
     private var blockersCard: some View {
         SectionCard(
-            title: "谁在阻止休眠",
-            subtitle: "Deep Sleep 自己的也在里面，方便对照。",
+            title: L10n.t("谁在阻止休眠"),
+            subtitle: L10n.t("Deep Sleep 自己的也在里面，方便对照。"),
             symbol: "hand.raised.fill",
             accent: DS.Tone.caution,
             accessory: AnyView(
@@ -104,8 +104,8 @@ struct ExternalActivityView: View {
 
                 if monitor.blockers.isEmpty {
                     EmptyStateView(
-                        title: "当前没有外部进程阻止睡眠",
-                        message: "系统里没有进程持有阻止睡眠的电源断言。",
+                        title: L10n.t("当前没有外部进程阻止睡眠"),
+                        message: L10n.t("系统里没有进程持有阻止睡眠的电源断言。"),
                         systemImage: "checkmark.circle"
                     )
                 } else {
@@ -134,7 +134,7 @@ struct ExternalActivityView: View {
                     Tag(text: "Deep Sleep", color: DS.Tone.good)
                 }
                 Spacer(minLength: DS.Space.sm)
-                Tag(text: blocker.isPreventingSystemSleep ? "阻止系统睡眠" : "仅阻止屏幕睡眠",
+                Tag(text: blocker.isPreventingSystemSleep ? L10n.t("阻止系统睡眠") : L10n.t("仅阻止屏幕睡眠"),
                     color: blocker.isPreventingSystemSleep ? DS.Tone.caution : DS.Tone.idle)
             }
 
@@ -161,8 +161,8 @@ struct ExternalActivityView: View {
 
     private var changesCard: some View {
         SectionCard(
-            title: "电源设置的改动记录",
-            subtitle: "记录改了什么、从什么变成什么、什么时候。",
+            title: L10n.t("电源设置的改动记录"),
+            subtitle: L10n.t("记录改了什么、从什么变成什么、什么时候。"),
             symbol: "waveform.path.ecg",
             accent: .purple,
             accessory: AnyView(
@@ -178,13 +178,13 @@ struct ExternalActivityView: View {
             VStack(alignment: .leading, spacing: DS.Space.md) {
                 if monitor.changes.isEmpty {
                     EmptyStateView(
-                        title: "尚未检测到电源设置被改动",
-                        message: "有程序改动了系统电源设置时，这里会记录改动前后的值。",
+                        title: L10n.t("尚未检测到电源设置被改动"),
+                        message: L10n.t("有程序改动了系统电源设置时，这里会记录改动前后的值。"),
                         systemImage: "checkmark.circle"
                     )
                 } else {
                     LabeledContent("改动记录") {
-                        Text("\(monitor.changes.count) 条")
+                        Text(L10n.f("{0} 条", monitor.changes.count))
                             .foregroundStyle(.secondary)
                     }
                     .font(.caption)
@@ -210,10 +210,10 @@ struct ExternalActivityView: View {
                 HStack(spacing: DS.Space.xs) {
                     Text(change.key)
                         .font(.system(.caption, design: .monospaced).weight(.medium))
-                    Tag(text: change.bySelf ? "Deep Sleep" : "外部改动",
+                    Tag(text: change.bySelf ? "Deep Sleep" : L10n.t("外部改动"),
                         color: change.bySelf ? DS.Tone.good : DS.Tone.critical)
                 }
-                Text("\(change.oldValue ?? "（无）") → \(change.newValue)")
+                Text(L10n.f("{0} → {1}", change.oldValue ?? "（无）", change.newValue))
                     .font(.system(.caption2, design: .monospaced))
                     .foregroundStyle(change.bySelf ? Color.secondary : DS.Tone.critical)
                     .textSelection(.enabled)

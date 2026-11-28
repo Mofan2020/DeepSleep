@@ -36,26 +36,26 @@ struct AutomationView: View {
 
     private var restartWatcherSubtitle: String {
         let count = AppRestartWatcher.shared.allTargets.count
-        if count == 0 { return "没有目标应用。Deep Sleep 退出后该监听失效。" }
-        return "已配置 \(count) 个目标应用。"
+        if count == 0 { return L10n.t("没有目标应用。Deep Sleep 退出后该监听失效。") }
+        return L10n.f("已配置 {0} 个目标应用。", count)
     }
 
     private var weeklyRestartSubtitle: String {
         if weeklyRestartConfig.enabled {
             let day = WeeklyRestartManager.shared.weekdayName(weeklyRestartConfig.weekday)
             let time = String(format: "%02d:%02d", weeklyRestartConfig.hour, weeklyRestartConfig.minute)
-            return "已启用：每周\(day) \(time) 自动重启 Mac。"
+            return L10n.f("已启用：每周{0} {1} 自动重启 Mac。", day, time)
         }
-        return "未启用。需要完全控制才能开启。"
+        return L10n.t("未启用。需要完全控制才能开启。")
     }
 
     private var scheduledCommandSubtitle: String {
         let count = ScheduledCommand.shared.allEntries.count
         if count == 0 {
-            return "还没有定时命令。点「新建定时命令」配置一个。"
+            return L10n.t("还没有定时命令。点「新建定时命令」配置一个。")
         }
         let enabled = ScheduledCommand.shared.allEntries.filter(\.isEnabled).count
-        return "共 \(count) 条，启用 \(enabled) 条。"
+        return L10n.f("共 {0} 条，启用 {1} 条。", count, enabled)
     }
 
     /// 每周重启的时刻 —— 用原生 DatePicker 显示，底层仍是 hour / minute 两个整数。
@@ -119,12 +119,12 @@ struct AutomationView: View {
 
     private var engineCard: some View {
         SectionCard(
-            title: "自动化引擎",
-            subtitle: "条件成立时自动保持，失效时自动释放。",
+            title: L10n.t("自动化引擎"),
+            subtitle: L10n.t("条件成立时自动保持，失效时自动释放。"),
             symbol: "wand.and.stars",
             accessory: AnyView(
                 StatusPill(
-                    text: engine.isRunning ? "运行中" : "已停止",
+                    text: engine.isRunning ? L10n.t("运行中") : L10n.t("已停止"),
                     isActive: engine.isRunning,
                     color: engine.isRunning ? DS.Tone.good : DS.Tone.idle
                 )
@@ -132,7 +132,7 @@ struct AutomationView: View {
         ) {
             HStack(spacing: DS.Space.sm) {
                 StatusPill(
-                    text: "\(engine.satisfiedRuleIDs.count) / \(engine.rules.count) 条规则条件成立",
+                    text: L10n.f("{0} / {1} 条规则条件成立", engine.satisfiedRuleIDs.count, engine.rules.count),
                     isActive: !engine.satisfiedRuleIDs.isEmpty,
                     color: engine.satisfiedRuleIDs.isEmpty ? DS.Tone.idle : DS.Tone.good
                 )
@@ -151,8 +151,8 @@ struct AutomationView: View {
 
     private var rulesCard: some View {
         SectionCard(
-            title: "规则",
-            subtitle: engine.rules.isEmpty ? nil : "条件成立时自动申请保持状态。",
+            title: L10n.t("规则"),
+            subtitle: engine.rules.isEmpty ? nil : L10n.t("条件成立时自动申请保持状态。"),
             symbol: "list.bullet.rectangle",
             accessory: AnyView(
                 Button {
@@ -166,10 +166,10 @@ struct AutomationView: View {
             VStack(alignment: .leading, spacing: DS.Space.sm) {
                 if engine.rules.isEmpty {
                     EmptyStateView(
-                        title: "还没有规则",
-                        message: "新建一条自定义规则，或者从模板快速开始。",
+                        title: L10n.t("还没有规则"),
+                        message: L10n.t("新建一条自定义规则，或者从模板快速开始。"),
                         systemImage: "list.bullet.rectangle",
-                        actionTitle: "新建规则"
+                        actionTitle: L10n.t("新建规则")
                     ) {
                         editingRule = nil
                         showEditor = true
@@ -187,8 +187,8 @@ struct AutomationView: View {
                                 },
                                 onDelete: {
                                     pendingDelete = TlDeleteRequest(
-                                        title: "删除规则？",
-                                        message: "「\(rule.name)」会被删掉。规则正在生效时，删除它会立刻释放对应的保持状态。",
+                                        title: L10n.t("删除规则？"),
+                                        message: L10n.f("「{0}」会被删掉。规则正在生效时，删除它会立刻释放对应的保持状态。", rule.name),
                                         perform: { engine.remove(rule) }
                                     )
                                 }
@@ -225,14 +225,14 @@ struct AutomationView: View {
 
     private var ruleAssertionsCard: some View {
         SectionCard(
-            title: "规则生效的保持项",
-            subtitle: "规则条件成立时自动维持保持状态。总览页的「释放全部」会连这些一起放掉。",
+            title: L10n.t("规则生效的保持项"),
+            subtitle: L10n.t("规则条件成立时自动维持保持状态。总览页的「释放全部」会连这些一起放掉。"),
             symbol: "lock.circle"
         ) {
             if controller.ruleAssertions.isEmpty {
                 EmptyStateView(
-                    title: "当前没有规则在维持保持状态",
-                    message: "规则条件成立时，申请到的保持状态会列在这里。",
+                    title: L10n.t("当前没有规则在维持保持状态"),
+                    message: L10n.t("规则条件成立时，申请到的保持状态会列在这里。"),
                     systemImage: "lock.circle"
                 )
             } else {
@@ -257,7 +257,7 @@ struct AutomationView: View {
 
     private var scheduledCommandCard: some View {
         SectionCard(
-            title: "定时执行终端命令",
+            title: L10n.t("定时执行终端命令"),
             subtitle: scheduledCommandSubtitle,
             symbol: "terminal",
             accessory: AnyView(
@@ -286,10 +286,10 @@ struct AutomationView: View {
 
                 if ScheduledCommand.shared.allEntries.isEmpty {
                     EmptyStateView(
-                        title: "还没有定时命令",
-                        message: "用 cron 表达式描述时间，到点就在终端里执行你写的命令。",
+                        title: L10n.t("还没有定时命令"),
+                        message: L10n.t("用 cron 表达式描述时间，到点就在终端里执行你写的命令。"),
                         systemImage: "terminal",
-                        actionTitle: "新建定时命令"
+                        actionTitle: L10n.t("新建定时命令")
                     ) {
                         editingScheduled = ScheduledCommand.Entry(
                             id: UUID(),
@@ -310,8 +310,8 @@ struct AutomationView: View {
                                 ScheduledCommand.shared.upsert(e)
                             } onDelete: {
                                 pendingDelete = TlDeleteRequest(
-                                    title: "删除定时命令？",
-                                    message: "「\(entry.name)」会被删掉，系统里对应的定时任务也会一起取消。",
+                                    title: L10n.t("删除定时命令？"),
+                                    message: L10n.f("「{0}」会被删掉，系统里对应的定时任务也会一起取消。", entry.name),
                                     perform: { ScheduledCommand.shared.remove(id: entry.id) }
                                 )
                             }
@@ -330,7 +330,7 @@ struct AutomationView: View {
 
     private var weeklyRestartCard: some View {
         SectionCard(
-            title: "每周定时重启 Mac",
+            title: L10n.t("每周定时重启 Mac"),
             subtitle: weeklyRestartSubtitle,
             symbol: "clock.arrow.circlepath"
         ) {
@@ -404,15 +404,15 @@ struct AutomationView: View {
 
     private var restartWatcherCard: some View {
         SectionCard(
-            title: "应用退出即重启",
+            title: L10n.t("应用退出即重启"),
             subtitle: restartWatcherSubtitle,
             symbol: "arrow.clockwise.circle"
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
                 if AppRestartWatcher.shared.allTargets.isEmpty {
                     EmptyStateView(
-                        title: "还没有监听目标",
-                        message: "从正在运行的应用里挑一个，被监听的应用退出后会自动按命令重启。",
+                        title: L10n.t("还没有监听目标"),
+                        message: L10n.t("从正在运行的应用里挑一个，被监听的应用退出后会自动按命令重启。"),
                         systemImage: "arrow.clockwise.circle"
                     )
                 } else {
@@ -424,8 +424,8 @@ struct AutomationView: View {
                                 AppRestartWatcher.shared.upsert(t)
                             } onDelete: {
                                 pendingDelete = TlDeleteRequest(
-                                    title: "删除监听目标？",
-                                    message: "「\(target.displayName)」不再被监听，它退出后 Deep Sleep 不会再按命令重启它。",
+                                    title: L10n.t("删除监听目标？"),
+                                    message: L10n.f("「{0}」不再被监听，它退出后 Deep Sleep 不会再按命令重启它。", target.displayName),
                                     perform: { AppRestartWatcher.shared.remove(id: target.id) }
                                 )
                             }
@@ -470,8 +470,8 @@ struct AutomationView: View {
 
     private var siriCard: some View {
         SectionCard(
-            title: "Siri 与快捷指令",
-            subtitle: "可以直接对 Siri 说。",
+            title: L10n.t("Siri 与快捷指令"),
+            subtitle: L10n.t("可以直接对 Siri 说。"),
             symbol: "mic"
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
@@ -578,18 +578,18 @@ struct RuleRow: View {
     private var detailText: String {
         var text = "\(rule.trigger.displayName) → \(rule.summary)"
         if rule.notifyOnSatisfied {
-            text += "（触发时发邮件）"
+            text += L10n.t("（触发时发邮件）")
         }
         if rule.runsScheduling {
-            text += "（触发时跑智能调度）"
+            text += L10n.t("（触发时跑智能调度）")
         }
         return text
     }
 
     /// 状态用「颜色 + 文字」双编码。
     private var statusText: String {
-        if !rule.isEnabled { return "已停用" }
-        return isSatisfied ? "条件成立" : "条件未成立"
+        if !rule.isEnabled { return L10n.t("已停用") }
+        return isSatisfied ? L10n.t("条件成立") : L10n.t("条件未成立")
     }
 
     private var statusColor: Color {
@@ -635,7 +635,7 @@ struct PlScheduledCommandRow: View {
                     .truncationMode(.middle)
                     .textSelection(.enabled)
                 if let last = entry.lastRunAt {
-                    Text("上次执行：\(Self.formatTimestamp(last))")
+                    Text(L10n.f("上次执行：{0}", Self.formatTimestamp(last)))
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                 }
@@ -729,9 +729,9 @@ struct RuleEditorView: View {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .time:  return "时间段"
-            case .power: return "电源状态"
-            case .app:   return "应用运行中"
+            case .time:  return L10n.t("时间段")
+            case .power: return L10n.t("电源状态")
+            case .app:   return L10n.t("应用运行中")
             }
         }
     }
@@ -762,7 +762,7 @@ struct RuleEditorView: View {
             }
 
             VStack(alignment: .leading, spacing: DS.Space.sm) {
-                SubsectionHeader(title: "触发条件", symbol: "target")
+                SubsectionHeader(title: L10n.t("触发条件"), symbol: "target")
                 Picker("", selection: $triggerType) {
                     ForEach(TriggerType.allCases) { type in
                         Text(type.title).tag(type)
@@ -775,7 +775,7 @@ struct RuleEditorView: View {
             triggerConfiguration
 
             VStack(alignment: .leading, spacing: DS.Space.sm) {
-                SubsectionHeader(title: "动作（条件成立时要保持的状态）", symbol: "bolt")
+                SubsectionHeader(title: L10n.t("动作（条件成立时要保持的状态）"), symbol: "bolt")
                 VStack(spacing: DS.Space.sm) {
                     ForEach(AssertionKind.allCases) { kind in
                         Toggle(isOn: Binding(
@@ -862,7 +862,7 @@ struct RuleEditorView: View {
                     .foregroundStyle(.secondary)
 
                 VStack(alignment: .leading, spacing: DS.Space.sm) {
-                    SubsectionHeader(title: "重复", symbol: "calendar")
+                    SubsectionHeader(title: L10n.t("重复"), symbol: "calendar")
                     // Calendar: 1=周日 … 7=周六 → 内部用 0=周日 … 6=周六
                     PlWeekdaySelector(selected: $weekdays, firstIndex: 0)
                 }
@@ -923,9 +923,9 @@ struct RuleEditorView: View {
 
     private func defaultName() -> String {
         switch triggerType {
-        case .time:  return "时间段保持"
-        case .power: return onAC ? "接电源时保持" : "电池时保持"
-        case .app:   return "应用运行时保持"
+        case .time:  return L10n.t("时间段保持")
+        case .power: return onAC ? L10n.t("接电源时保持") : L10n.t("电池时保持")
+        case .app:   return L10n.t("应用运行时保持")
         }
     }
 
@@ -984,12 +984,12 @@ struct ScheduledCommandEditor: View {
     @State private var validationError: String?
 
     private static let presets: [(label: String, value: String)] = [
-        ("每小时整点", "0 * * * *"),
-        ("每 30 分钟", "*/30 * * * *"),
-        ("每天 0 点", "0 0 * * *"),
-        ("每天 3:30", "30 3 * * *"),
-        ("每周一 9:00", "0 9 * * 1"),
-        ("每月 1 号 4:00", "0 4 1 * *")
+        (L10n.t("每小时整点"), "0 * * * *"),
+        (L10n.t("每 30 分钟"), "*/30 * * * *"),
+        (L10n.t("每天 0 点"), "0 0 * * *"),
+        (L10n.t("每天 3:30"), "30 3 * * *"),
+        (L10n.t("每周一 9:00"), "0 9 * * 1"),
+        (L10n.t("每月 1 号 4:00"), "0 4 1 * *")
     ]
 
     var body: some View {

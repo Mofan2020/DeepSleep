@@ -22,7 +22,7 @@ struct AutoStartToggle: View {
                     Text("开机自动启动 Deep Sleep")
                         .font(.body.weight(.medium))
                     Text("写入 ~/Library/LaunchAgents/com.skyc8266.deepsleep.plist；"
-                         + "用户主动退出应用后不会被强行唤起（KeepAlive=false）。")
+                         + L10n.t("用户主动退出应用后不会被强行唤起（KeepAlive=false）。"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

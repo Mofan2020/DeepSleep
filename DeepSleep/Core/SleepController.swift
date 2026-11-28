@@ -26,27 +26,27 @@ enum HelperState: Equatable {
 
     var title: String {
         switch self {
-        case .unknown:                 return "正在检测…"
-        case .notInstalled:            return "未安装"
-        case .installedNotRunning:     return "已安装但未运行"
-        case .ready:                   return "已启用"
-        case .versionMismatch:         return "版本不匹配"
-        case .failed:                  return "异常"
+        case .unknown:                 return L10n.t("正在检测…")
+        case .notInstalled:            return L10n.t("未安装")
+        case .installedNotRunning:     return L10n.t("已安装但未运行")
+        case .ready:                   return L10n.t("已启用")
+        case .versionMismatch:         return L10n.t("版本不匹配")
+        case .failed:                  return L10n.t("异常")
         }
     }
 
     var detail: String {
         switch self {
         case .unknown:
-            return "正在与特权助手握手"
+            return L10n.t("正在与特权助手握手")
         case .notInstalled:
-            return "完全控制功能尚未启用，安装后无需再次输入管理员密码"
+            return L10n.t("完全控制功能尚未启用，安装后无需再次输入管理员密码")
         case .installedNotRunning(let reason):
-            return "助手文件已就位但进程未响应：\(reason)"
+            return L10n.f("助手文件已就位但进程未响应：{0}", reason)
         case .ready(let version):
-            return "特权助手运行中（协议 v\(version)），提权操作只要求 \(BiometricAuth.availableMethodDescription) 确认"
+            return L10n.f("特权助手运行中（协议 v{0}），提权操作只要求 {1} 确认", version, BiometricAuth.availableMethodDescription)
         case .versionMismatch(let helper, let app):
-            return "助手协议 v\(helper) 与应用协议 v\(app) 不一致，请重新安装"
+            return L10n.f("助手协议 v{0} 与应用协议 v{1} 不一致，请重新安装", helper, app)
         case .failed(let reason):
             return reason
         }
@@ -423,7 +423,7 @@ final class SleepController: ObservableObject {
     /// 一次性安装助手。这是全流程中**唯一**需要管理员授权的一步。
     func installHelper() async {
         do {
-            banner = Banner(level: .info, text: "正在请求管理员授权以安装特权助手…")
+            banner = Banner(level: .info, text: L10n.t("正在请求管理员授权以安装特权助手…"))
             try await HelperInstaller.install()
             appendLog("特权助手安装脚本执行完成")
 
@@ -438,9 +438,9 @@ final class SleepController: ObservableObject {
             }
 
             if helperState.isReady {
-                banner = Banner(level: .success, text: "完全控制已启用，后续操作只需 \(BiometricAuth.availableMethodDescription) 确认")
+                banner = Banner(level: .success, text: L10n.f("完全控制已启用，后续操作只需 {0} 确认", BiometricAuth.availableMethodDescription))
             } else {
-                banner = Banner(level: .error, text: "助手已写入但未能就绪：\(helperState.detail)")
+                banner = Banner(level: .error, text: L10n.f("助手已写入但未能就绪：{0}", helperState.detail))
             }
         } catch {
             appendLog("安装助手失败：\(error.localizedDescription)", isError: true)
@@ -453,7 +453,7 @@ final class SleepController: ObservableObject {
         do {
             try await HelperInstaller.uninstall()
             appendLog("特权助手已卸载")
-            banner = Banner(level: .success, text: "完全控制已停用，系统文件已清理")
+            banner = Banner(level: .success, text: L10n.t("完全控制已停用，系统文件已清理"))
         } catch {
             appendLog("卸载助手失败：\(error.localizedDescription)", isError: true)
             banner = Banner(level: .error, text: error.localizedDescription)
@@ -480,7 +480,7 @@ final class SleepController: ObservableObject {
                 if source == .restore {
                     appendLog("恢复「\(kind.title)」失败：需要先启用完全控制", isError: true)
                 } else {
-                    banner = Banner(level: .error, text: "「\(kind.title)」需要先启用完全控制")
+                    banner = Banner(level: .error, text: L10n.f("「{0}」需要先启用完全控制", kind.title))
                 }
                 return
             }
@@ -489,9 +489,9 @@ final class SleepController: ObservableObject {
             guard manualAssertions.contains(kind) else {
                 if source == .user {
                     if sleepDisabledBacking && kind == .preventSystemSleep {
-                        banner = Banner(level: .info, text: "「\(kind.title)」由「完全禁止系统睡眠」加固维持，请在「完全控制」页关闭该功能")
+                        banner = Banner(level: .info, text: L10n.f("「{0}」由「完全禁止系统睡眠」加固维持，请在「完全控制」页关闭该功能", kind.title))
                     } else if ruleAssertions.contains(kind) {
-                        banner = Banner(level: .info, text: "「\(kind.title)」正由自动化规则维持，请到「自动化」页调整对应规则")
+                        banner = Banner(level: .info, text: L10n.f("「{0}」正由自动化规则维持，请到「自动化」页调整对应规则", kind.title))
                     }
                 }
                 return
@@ -662,7 +662,7 @@ final class SleepController: ObservableObject {
             appendLog("已获取「\(kind.title)」（assertion id \(identifier)）")
         } else {
             appendLog("获取「\(kind.title)」失败，IOReturn 0x\(String(result, radix: 16))", isError: true)
-            banner = Banner(level: .error, text: "无法获取「\(kind.title)」，系统拒绝了该请求")
+            banner = Banner(level: .error, text: L10n.f("无法获取「{0}」，系统拒绝了该请求", kind.title))
         }
     }
 
@@ -737,7 +737,7 @@ final class SleepController: ObservableObject {
     func setSleepDisabled(_ disabled: Bool, source: StateChangeSource = .user) async {
         guard helperState.isReady else {
             if source != .restore {
-                banner = Banner(level: .error, text: "该功能需要先启用完全控制")
+                banner = Banner(level: .error, text: L10n.t("该功能需要先启用完全控制"))
             }
             return
         }
@@ -928,7 +928,7 @@ final class SleepController: ObservableObject {
         if consecutiveAuditFailures >= 3 {
             banner = Banner(
                 level: .error,
-                text: "系统睡眠设置反复被外部改回且恢复失败，请检查是否有其他电源管理工具在同时运行。"
+                text: L10n.t("系统睡眠设置反复被外部改回且恢复失败，请检查是否有其他电源管理工具在同时运行。")
             )
         }
     }
@@ -980,7 +980,7 @@ final class SleepController: ObservableObject {
 
     func writePowerSetting(key: String, value: String) async {
         guard helperState.isReady else {
-            banner = Banner(level: .error, text: "修改电源设置需要先启用完全控制")
+            banner = Banner(level: .error, text: L10n.t("修改电源设置需要先启用完全控制"))
             return
         }
         guard await confirmPrivilegedAction(reason: "允许 Deep Sleep 修改电源设置 \(key)") else { return }
@@ -1074,7 +1074,7 @@ final class SleepController: ObservableObject {
 
     func scheduleWake(at date: Date) async {
         guard helperState.isReady else {
-            banner = Banner(level: .error, text: "排定唤醒需要先启用完全控制")
+            banner = Banner(level: .error, text: L10n.t("排定唤醒需要先启用完全控制"))
             return
         }
         guard await confirmPrivilegedAction(reason: "允许 Deep Sleep 排定一次唤醒") else { return }
@@ -1100,7 +1100,7 @@ final class SleepController: ObservableObject {
 
     func cancelScheduledWake() async {
         guard helperState.isReady else {
-            banner = Banner(level: .error, text: "取消唤醒需要先启用完全控制")
+            banner = Banner(level: .error, text: L10n.t("取消唤醒需要先启用完全控制"))
             return
         }
         do {

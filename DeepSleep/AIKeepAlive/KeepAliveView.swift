@@ -62,8 +62,8 @@ struct KeepAliveView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
             SectionCard(
-                title: "AI 保活",
-                subtitle: "每天定时给订阅制 AI 服务发一条极短请求。能否延长使用窗口由服务方决定，需要自己实测。"
+                title: L10n.t("AI 保活"),
+                subtitle: L10n.t("每天定时给订阅制 AI 服务发一条极短请求。能否延长使用窗口由服务方决定，需要自己实测。")
                         + "请求很短，但仍会记进该服务的用量统计。",
                 symbol: "bolt.horizontal.circle",
                 accent: .teal
@@ -72,7 +72,7 @@ struct KeepAliveView: View {
                     StatusPill(text: engineStatusText,
                                isActive: engineStatusIsRunning,
                                color: engineStatusColor)
-                    StatusPill(text: "共 \(engine.tasks.count) 条，启用 \(engine.tasks.filter(\.isEnabled).count) 条",
+                    StatusPill(text: L10n.f("共 {0} 条，启用 {1} 条", engine.tasks.count, engine.tasks.filter(\.isEnabled).count),
                                isActive: !engine.tasks.isEmpty,
                                color: engine.tasks.isEmpty ? DS.Tone.idle : DS.Tone.info)
                     Spacer(minLength: DS.Space.sm)
@@ -100,7 +100,7 @@ struct KeepAliveView: View {
             }
 
             SectionCard(
-                title: "保活任务",
+                title: L10n.t("保活任务"),
                 subtitle: nil,
                 symbol: "list.bullet.rectangle",
                 accessory: AnyView(
@@ -114,10 +114,10 @@ struct KeepAliveView: View {
             ) {
                 if engine.tasks.isEmpty {
                     EmptyStateView(
-                        title: "还没有保活任务",
-                        message: "新建一条，填上服务地址、模型名和 API Key，再定下每天要发请求的时刻。",
+                        title: L10n.t("还没有保活任务"),
+                        message: L10n.t("新建一条，填上服务地址、模型名和 API Key，再定下每天要发请求的时刻。"),
                         systemImage: "bolt.slash",
-                        actionTitle: "新建任务",
+                        actionTitle: L10n.t("新建任务"),
                         action: { editorTarget = KeepAliveEditorTarget(task: nil) }
                     )
                 } else {
@@ -136,8 +136,8 @@ struct KeepAliveView: View {
                                     // 删除会连带删掉钥匙串里的 API Key —— 删了就找不回来，
                                     // 所以先问一句。
                                     pendingDelete = TlDeleteRequest(
-                                        title: "删除保活任务？",
-                                        message: "「\(task.name)」会被删掉，钥匙串里对应的 API Key 也会一并删除。"
+                                        title: L10n.t("删除保活任务？"),
+                                        message: L10n.f("「{0}」会被删掉，钥匙串里对应的 API Key 也会一并删除。", task.name)
                                             + "删掉之后想恢复，只能重新填一次 Key。",
                                         perform: { engine.remove(id: task.id) }
                                     )
@@ -259,7 +259,7 @@ struct KeepAliveView: View {
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(DS.Tone.caution)
             VStack(alignment: .leading, spacing: DS.Space.xxs) {
-                Text("有 \(reauthorizationTaskIDs.count) 条任务的 API Key 需要重新授权。")
+                Text(L10n.f("有 {0} 条任务的 API Key 需要重新授权。", reauthorizationTaskIDs.count))
                     .foregroundStyle(.primary)
                 Text("应用更新之后，系统钥匙串会认不出这是同一个应用，于是拒绝读取。"
                      + "点上面的「一键授权 Key」，在每个系统弹框里选「始终允许」——"
@@ -280,13 +280,13 @@ struct KeepAliveView: View {
     private var engineStatusText: String {
         switch engine.status {
         case .running:
-            return "调度运行中"
+            return L10n.t("调度运行中")
         case .paused:
-            return "调度已暂停"
+            return L10n.t("调度已暂停")
         case .notConfigured:
-            return "未配置任务"
+            return L10n.t("未配置任务")
         case .unavailable(let reason):
-            return "引擎未就绪：\(reason)"
+            return L10n.f("引擎未就绪：{0}", reason)
         }
     }
 
@@ -338,7 +338,7 @@ struct KeepAliveTaskRow: View {
 
     /// 下次执行时刻。引擎只在 15 秒粒度上判定，界面显示的是计划时刻。
     private var nextRunText: String {
-        guard let next = task.schedule.nextSlot(after: Date()) else { return "未排期" }
+        guard let next = task.schedule.nextSlot(after: Date()) else { return L10n.t("未排期") }
         return next.formatted(date: .abbreviated, time: .shortened)
     }
 
@@ -357,21 +357,21 @@ struct KeepAliveTaskRow: View {
                     Text(title).font(.body.weight(.medium))
                     Tag(text: task.format.title, color: .teal)
                     if !task.isEnabled {
-                        Tag(text: "已停用", color: DS.Tone.idle)
+                        Tag(text: L10n.t("已停用"), color: DS.Tone.idle)
                     }
                     if needsReauthorization {
-                        Tag(text: "需重新授权", color: DS.Tone.caution)
+                        Tag(text: L10n.t("需重新授权"), color: DS.Tone.caution)
                     }
                 }
 
-                Text("接口 \(endpointText) · \(frequencyText)")
+                Text(L10n.f("接口 {0} · {1}", endpointText, frequencyText))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
 
                 if let last = task.lastRunAt {
-                    Text("上次：\(Self.formatTimestamp(last))")
+                    Text(L10n.f("上次：{0}", Self.formatTimestamp(last)))
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                 }
@@ -542,7 +542,7 @@ struct KeepAliveTaskEditor: View {
                         }
                     }
                     .labelsHidden()
-                    Text("拉到 \(fetchedModels.count) 个模型，可直接选。")
+                    Text(L10n.f("拉到 {0} 个模型，可直接选。", fetchedModels.count))
                         .caption2()
                 }
 
@@ -593,7 +593,7 @@ struct KeepAliveTaskEditor: View {
                 HStack {
                     Text("发送时刻").font(.caption).foregroundStyle(.secondary)
                     Spacer()
-                    Text("每天 \(times.count) 次")
+                    Text(L10n.f("每天 {0} 次", times.count))
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
@@ -695,7 +695,7 @@ struct KeepAliveTaskEditor: View {
                 TextField("测试消息，直接回复‘ping’即可", text: $requestTemplate, axis: .vertical)
                     .textFieldStyle(.roundedBorder)
                     .lineLimit(1...4)
-                Text("默认模板：\(KeepAliveDefaults.defaultRequestTemplate)")
+                Text(L10n.f("默认模板：{0}", KeepAliveDefaults.defaultRequestTemplate))
                     .caption2()
             }
 

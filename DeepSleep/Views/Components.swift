@@ -149,9 +149,9 @@ struct AssertionRow: View {
     /// 一行最多一个胶囊。
     private var badgeText: String? {
         var parts: [String] = []
-        if kind.requiresPrivilege { parts.append("需完全控制") }
-        if isRuleDriven { parts.append("自动化维持") }
-        if isSleepDisabledBacking { parts.append("睡眠加固") }
+        if kind.requiresPrivilege { parts.append(L10n.t("需完全控制")) }
+        if isRuleDriven { parts.append(L10n.t("自动化维持")) }
+        if isSleepDisabledBacking { parts.append(L10n.t("睡眠加固")) }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
@@ -223,7 +223,7 @@ struct SettingRow: View {
                 .textFieldStyle(.roundedBorder)
                 .disabled(!isEditable)
                 .onSubmit { apply() }
-            Text("当前 \(currentValue)")
+            Text(L10n.f("当前 {0}", currentValue))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .frame(width: 70, alignment: .trailing)
@@ -306,7 +306,7 @@ struct TlDeleteRequest: Identifiable {
     /// 弹窗正文：说清删掉的是什么、有没有连带影响。
     var message: String
     /// 确认按钮的文案。
-    var confirmTitle: String = "删除"
+    var confirmTitle: String = L10n.t("删除")
     /// 确认后真正执行的动作。
     let perform: () -> Void
 }

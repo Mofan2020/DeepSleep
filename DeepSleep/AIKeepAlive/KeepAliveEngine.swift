@@ -245,7 +245,7 @@ final class KeepAliveEngine: ObservableObject {
                 self.finish(
                     taskID: taskID,
                     success: false,
-                    summary: "读取 API Key 失败：\(error.localizedDescription)"
+                    summary: L10n.f("读取 API Key 失败：{0}", error.localizedDescription)
                 )
                 SleepController.shared.appendLog(
                     "保活任务「\(taskName)」读取 API Key 失败", isError: true

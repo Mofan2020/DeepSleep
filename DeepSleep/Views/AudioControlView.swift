@@ -22,7 +22,7 @@ struct AudioControlView: View {
             VStack(alignment: .leading, spacing: DS.Space.lg) {
                 // 实验性警告
                 BannerView(
-                    banner: Banner(level: .info, text: "这是实验性功能，可能不稳定。开启后会为每个正在输出音频的应用创建独立的音频引擎。"),
+                    banner: Banner(level: .info, text: L10n.t("这是实验性功能，可能不稳定。开启后会为每个正在输出音频的应用创建独立的音频引擎。")),
                     onDismiss: {}
                 )
                 .padding(.horizontal, DS.Space.md)
@@ -36,10 +36,10 @@ struct AudioControlView: View {
 
                 if manager.controlledApps.isEmpty {
                     EmptyStateView(
-                        title: "没有检测到正在输出音频的应用",
-                        message: "播放音乐、视频或系统声音后，列表会自动刷新。",
+                        title: L10n.t("没有检测到正在输出音频的应用"),
+                        message: L10n.t("播放音乐、视频或系统声音后，列表会自动刷新。"),
                         systemImage: "speaker.wave.2",
-                        actionTitle: "手动刷新",
+                        actionTitle: L10n.t("手动刷新"),
                         action: { manager.refreshNow() }
                     )
                     .frame(maxWidth: .infinity)
@@ -316,7 +316,7 @@ private struct AppVolumeRow: View {
                     .buttonStyle(.bordered)
 
                     if let engine = manager.engines[app.uniqueKey] {
-                        Text("引擎运行中 (\(engine.renderCycles) 回调)")
+                        Text(L10n.f("引擎运行中 ({0} 回调)", engine.renderCycles))
                             .font(.caption2)
                             .foregroundStyle(DS.Tone.good)
                     }

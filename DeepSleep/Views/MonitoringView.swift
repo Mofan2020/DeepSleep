@@ -53,8 +53,8 @@ struct MonitoringView: View {
     @State private var config: MonitorConfig = .default
     /// 面板自己的显示阈值（独立 UserDefaults 键，不进 MonitorConfig）。
     @State private var metricThresholds: SystemMetrics.MetricThresholds = .default
-    @State private var helperStatus: String = "未探测"
-    @State private var lastEventDescription: String = "无"
+    @State private var helperStatus: String = L10n.t("未探测")
+    @State private var lastEventDescription: String = L10n.t("无")
     @State private var lastEventAt: Date?
 
     /// 每秒 Tick 会刷新这张快照。
@@ -142,7 +142,7 @@ struct MonitoringView: View {
 
     private var liveStatusCard: some View {
         SectionCard(
-            title: "系统状态",
+            title: L10n.t("系统状态"),
             subtitle: liveStatusSubtitle,
             symbol: "gauge.with.dots.needle.50percent",
             accent: DS.Tone.info
@@ -197,7 +197,7 @@ struct MonitoringView: View {
     private var memoryTile: some View {
         let value = memoryPercentValue
         return MetricTile(
-            title: "内存",
+            title: L10n.t("内存"),
             value: value.map { String(format: "%.0f", $0) } ?? "—",
             unit: value == nil ? nil : "%",
             status: memoryStatusText,
@@ -210,7 +210,7 @@ struct MonitoringView: View {
     private var temperatureTile: some View {
         let value = snapshot.cpuTempC
         return MetricTile(
-            title: "CPU 温度",
+            title: L10n.t("CPU 温度"),
             value: value.map { String(format: "%.1f", $0) } ?? "—",
             unit: value == nil ? nil : "°C",
             status: temperatureStatusText,
@@ -223,7 +223,7 @@ struct MonitoringView: View {
     private var rootVolumeTile: some View {
         let fraction = rootVolume?.usedFraction
         return MetricTile(
-            title: "磁盘（根卷）",
+            title: L10n.t("磁盘（根卷）"),
             value: fraction.map { String(format: "%.0f", $0 * 100) } ?? "—",
             unit: fraction == nil ? nil : "%",
             status: rootVolumeStatusText,
@@ -244,8 +244,8 @@ struct MonitoringView: View {
         let rate = snapshot.networkRate?.downloadBytesPerSecond
         let parts = rate.map { rateParts($0) }
         return MetricTile(
-            title: "网络（下行）",
-            value: parts?.value ?? "不可用",
+            title: L10n.t("网络（下行）"),
+            value: parts?.value ?? L10n.t("不可用"),
             unit: parts?.unit,
             status: networkStatusText,
             tint: networkTone,
@@ -256,9 +256,9 @@ struct MonitoringView: View {
 
     /// 网络的状态词：跟面板上那条高亮线比。
     private var networkStatusText: String {
-        guard snapshot.networkRate != nil else { return "正在采样" }
-        if isNetworkOverThreshold { return "超过阈值" }
-        return "正常"
+        guard snapshot.networkRate != nil else { return L10n.t("正在采样") }
+        if isNetworkOverThreshold { return L10n.t("超过阈值") }
+        return L10n.t("正常")
     }
 
     private var networkTone: Color {
@@ -287,7 +287,7 @@ struct MonitoringView: View {
         let value = snapshot.accelerator?.gpuDevicePercent
         return MetricTile(
             title: "GPU",
-            value: value.map { String(format: "%.0f", $0) } ?? "不可用",
+            value: value.map { String(format: "%.0f", $0) } ?? L10n.t("不可用"),
             unit: value == nil ? nil : "%",
             status: gpuStatusText,
             tint: value == nil ? DS.Tone.idle : DS.Tone.info,
@@ -302,7 +302,7 @@ struct MonitoringView: View {
         let value = snapshot.accelerator?.npuPercent
         return MetricTile(
             title: "NPU",
-            value: value.map { String(format: "%.0f", $0) } ?? "不可用",
+            value: value.map { String(format: "%.0f", $0) } ?? L10n.t("不可用"),
             unit: value == nil ? nil : "%",
             status: npuStatusText,
             tint: value == nil ? DS.Tone.idle : DS.Tone.info,
@@ -341,30 +341,30 @@ struct MonitoringView: View {
 
     private var liveStatusSubtitle: String {
         if !config.enabled {
-            return "监控未启用：CPU / 内存 / 磁盘等本机读数照常刷新，进程排行与告警不采样。"
+            return L10n.t("监控未启用：CPU / 内存 / 磁盘等本机读数照常刷新，进程排行与告警不采样。")
         }
         if snapshot.updatedAt == .distantPast {
-            return "已启用，等待第一次采样。"
+            return L10n.t("已启用，等待第一次采样。")
         }
         let f = DateFormatter()
         f.dateFormat = "HH:mm:ss"
-        return "已启用，每 \(Int(config.sampleIntervalSeconds)) 秒采样一次；"
-            + "当前显示 \(f.string(from: snapshot.updatedAt)) 的进程快照。"
+        return L10n.f("已启用，每 {0} 秒采样一次；", Int(config.sampleIntervalSeconds))
+            + L10n.f("当前显示 {0} 的进程快照。", f.string(from: snapshot.updatedAt))
     }
 
     // MARK: - 趋势曲线
 
     private var trendCard: some View {
         SectionCard(
-            title: "最近 60 秒",
-            subtitle: "曲线只画趋势，不参与告警。",
+            title: L10n.t("最近 60 秒"),
+            subtitle: L10n.t("曲线只画趋势，不参与告警。"),
             symbol: "chart.xyaxis.line",
             accent: DS.Tone.info
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
                 HStack(spacing: DS.Space.sm) {
                     Tag(text: "CPU", color: DS.Tone.info)
-                    Tag(text: "内存（已用）", color: .purple)
+                    Tag(text: L10n.t("内存（已用）"), color: .purple)
                     Spacer(minLength: DS.Space.sm)
                     Text("0–100%")
                         .caption2()
@@ -384,17 +384,17 @@ struct MonitoringView: View {
                         // 锯齿 —— 内存那条自然也就"看不见"了。
                         ForEach(history.samples, id: \.timestamp) { point in
                             LineMark(
-                                x: .value("时刻", point.timestamp),
-                                y: .value("占用率", point.cpuPercent),
-                                series: .value("指标", "CPU")
+                                x: .value(L10n.t("时刻"), point.timestamp),
+                                y: .value(L10n.t("占用率"), point.cpuPercent),
+                                series: .value(L10n.t("指标"), "CPU")
                             )
                             .foregroundStyle(Color.accentColor)
                             .interpolationMethod(.monotone)
 
                             LineMark(
-                                x: .value("时刻", point.timestamp),
-                                y: .value("占用率", point.memoryPercent),
-                                series: .value("指标", "内存")
+                                x: .value(L10n.t("时刻"), point.timestamp),
+                                y: .value(L10n.t("占用率"), point.memoryPercent),
+                                series: .value(L10n.t("指标"), L10n.t("内存"))
                             )
                             .foregroundStyle(Color.purple)
                             .interpolationMethod(.monotone)
@@ -465,12 +465,12 @@ struct MonitoringView: View {
 
         if !items.isEmpty {
             SectionCard(
-                title: "洞察",
-                subtitle: "从最近的采样里看出来的变化，带判断依据。",
+                title: L10n.t("洞察"),
+                subtitle: L10n.t("从最近的采样里看出来的变化，带判断依据。"),
                 symbol: "sparkle.magnifyingglass",
                 accent: DS.Tone.info,
                 accessory: AnyView(
-                    Tag(text: "\(items.count) 条", color: DS.Tone.info)
+                    Tag(text: L10n.f("{0} 条", items.count), color: DS.Tone.info)
                 )
             ) {
                 VStack(alignment: .leading, spacing: DS.Space.md) {
@@ -546,8 +546,8 @@ struct MonitoringView: View {
 
     private var coreUsageCard: some View {
         SectionCard(
-            title: "每核心 CPU",
-            subtitle: "颜色随占用率变化，分档说明见下方图例。",
+            title: L10n.t("每核心 CPU"),
+            subtitle: L10n.t("颜色随占用率变化，分档说明见下方图例。"),
             symbol: "cpu",
             accent: DS.Tone.info
         ) {
@@ -566,7 +566,7 @@ struct MonitoringView: View {
                             .frame(height: 56)
                             // 光靠颜色分不出「这根是哪一档」—— 把百分比写进
                             // 提示里，鼠标一停就能读到具体数值。
-                            .help("\(index) 号核心 \(Int(value))%")
+                            .help(L10n.f("{0} 号核心 {1}%", index, Int(value)))
 
                             Text("\(index)")
                                 .font(.system(size: 9, design: .monospaced))
@@ -577,9 +577,9 @@ struct MonitoringView: View {
                 }
 
                 HStack(spacing: DS.Space.sm) {
-                    Tag(text: "峰值 \(String(format: "%.0f%%", corePeak))", color: coreColor(for: corePeak))
-                    Tag(text: "均值 \(String(format: "%.0f%%", coreAverage))", color: DS.Tone.idle)
-                    Tag(text: "\(snapshot.perCoreCPUPercent.count) 核", color: DS.Tone.idle)
+                    Tag(text: L10n.f("峰值 {0}", String(format: "%.0f%%", corePeak)), color: coreColor(for: corePeak))
+                    Tag(text: L10n.f("均值 {0}", String(format: "%.0f%%", coreAverage)), color: DS.Tone.idle)
+                    Tag(text: L10n.f("{0} 核", snapshot.perCoreCPUPercent.count), color: DS.Tone.idle)
                     Spacer(minLength: DS.Space.sm)
                 }
 
@@ -619,10 +619,10 @@ struct MonitoringView: View {
     ///
     /// 阈值与 coreColor(for:) 一致 —— 30% / 70% / 用户设定的单核高亮线。
     private static let coreBands: [CoreBand] = [
-        CoreBand(label: "正常", tone: DS.Tone.good),
-        CoreBand(label: "偏高", tone: DS.Tone.info),
-        CoreBand(label: "高", tone: DS.Tone.notice),
-        CoreBand(label: "满载", tone: DS.Tone.caution)
+        CoreBand(label: L10n.t("正常"), tone: DS.Tone.good),
+        CoreBand(label: L10n.t("偏高"), tone: DS.Tone.info),
+        CoreBand(label: L10n.t("高"), tone: DS.Tone.notice),
+        CoreBand(label: L10n.t("满载"), tone: DS.Tone.caution)
     ]
 
     private var corePeak: Double {
@@ -638,8 +638,8 @@ struct MonitoringView: View {
 
     private var memoryCard: some View {
         SectionCard(
-            title: "内存明细",
-            subtitle: "已用 = 应用 + 联动 + 压缩。",
+            title: L10n.t("内存明细"),
+            subtitle: L10n.t("已用 = 应用 + 联动 + 压缩。"),
             symbol: "memorychip",
             accent: .purple
         ) {
@@ -662,11 +662,11 @@ struct MonitoringView: View {
                     memoryStackedBar(memory)
 
                     VStack(spacing: DS.Space.sm) {
-                        memoryRow("应用占用", bytes: memory.appBytes, percent: memory.appPercent, color: DS.Tone.info)
-                        memoryRow("联动（wired）", bytes: memory.wiredBytes, percent: memory.wiredPercent, color: DS.Tone.caution)
-                        memoryRow("压缩", bytes: memory.compressedBytes, percent: memory.compressedPercent, color: DS.Tone.info)
-                        memoryRow("缓存", bytes: memory.cachedBytes, percent: memory.cachedPercent, color: DS.Tone.notice)
-                        memoryRow("空闲", bytes: memory.freeBytes, percent: memory.freePercent, color: DS.Tone.idle)
+                        memoryRow(L10n.t("应用占用"), bytes: memory.appBytes, percent: memory.appPercent, color: DS.Tone.info)
+                        memoryRow(L10n.t("联动（wired）"), bytes: memory.wiredBytes, percent: memory.wiredPercent, color: DS.Tone.caution)
+                        memoryRow(L10n.t("压缩"), bytes: memory.compressedBytes, percent: memory.compressedPercent, color: DS.Tone.info)
+                        memoryRow(L10n.t("缓存"), bytes: memory.cachedBytes, percent: memory.cachedPercent, color: DS.Tone.notice)
+                        memoryRow(L10n.t("空闲"), bytes: memory.freeBytes, percent: memory.freePercent, color: DS.Tone.idle)
                     }
 
                     Divider()
@@ -749,8 +749,8 @@ struct MonitoringView: View {
 
     private var diskCard: some View {
         SectionCard(
-            title: "磁盘",
-            subtitle: snapshot.volumes.isEmpty ? nil : "只列用户可见的卷与根卷，系统内部卷不展开。",
+            title: L10n.t("磁盘"),
+            subtitle: snapshot.volumes.isEmpty ? nil : L10n.t("只列用户可见的卷与根卷，系统内部卷不展开。"),
             symbol: "internaldrive",
             accent: DS.Tone.caution
         ) {
@@ -778,7 +778,7 @@ struct MonitoringView: View {
                     .font(.callout.weight(.medium))
                     .lineLimit(1)
                 if volume.isRemovable {
-                    Tag(text: "可移除", color: DS.Tone.caution)
+                    Tag(text: L10n.t("可移除"), color: DS.Tone.caution)
                 }
                 Text(volume.mountPath)
                     .font(.system(size: 10, design: .monospaced))
@@ -808,7 +808,7 @@ struct MonitoringView: View {
 
     private func volumeDetailText(_ volume: SystemMetrics.DiskVolume) -> String {
         guard let used = volume.usedBytes, let fraction = volume.usedFraction else {
-            return "\(SystemMetrics.formatBytes(volume.totalBytes)) · 可用量不可用"
+            return L10n.f("{0} · 可用量不可用", SystemMetrics.formatBytes(volume.totalBytes))
         }
         return "\(SystemMetrics.formatBytes(used)) / \(SystemMetrics.formatBytes(volume.totalBytes))"
             + "（\(String(format: "%.0f%%", fraction * 100))）"
@@ -826,8 +826,8 @@ struct MonitoringView: View {
 
     private var processCard: some View {
         SectionCard(
-            title: "进程排行",
-            subtitle: "点表头可按名称 / PID / RSS / CPU 排序。",
+            title: L10n.t("进程排行"),
+            subtitle: L10n.t("点表头可按名称 / PID / RSS / CPU 排序。"),
             symbol: "list.number",
             accent: DS.Tone.good
         ) {
@@ -902,28 +902,28 @@ struct MonitoringView: View {
     }
 
     private var processEmptyTitle: String {
-        config.enabled ? "暂时没有进程快照" : "监控未启用，还没有进程数据"
+        config.enabled ? L10n.t("暂时没有进程快照") : L10n.t("监控未启用，还没有进程数据")
     }
 
     private var processEmptyMessage: String {
         config.enabled
-            ? "需要助手返回进程快照（未安装 / 版本过旧 / 刚启动）。"
-            : "未启用系统监控时不主动抓进程快照；打开下面的「启用系统监控」后这里会出数据。"
+            ? L10n.t("需要助手返回进程快照（未安装 / 版本过旧 / 刚启动）。")
+            : L10n.t("未启用系统监控时不主动抓进程快照；打开下面的「启用系统监控」后这里会出数据。")
     }
 
     /// 进程行的状态词。颜色 + 文字双编码，不能只靠颜色。
     private func processStatusText(_ record: ProcessStats.Record) -> String {
-        if Int(record.rssBytes) >= config.singleProcessRAMBytes { return "内存超限" }
-        if record.cpuPercent >= config.cpuHighPercent { return "CPU 偏高" }
-        return "正常"
+        if Int(record.rssBytes) >= config.singleProcessRAMBytes { return L10n.t("内存超限") }
+        if record.cpuPercent >= config.cpuHighPercent { return L10n.t("CPU 偏高") }
+        return L10n.t("正常")
     }
 
     // MARK: - 「系统监控」开关
 
     private var monitoringControlCard: some View {
         SectionCard(
-            title: "系统监控",
-            subtitle: "关闭后下面所有阈值都不生效。",
+            title: L10n.t("系统监控"),
+            subtitle: L10n.t("关闭后下面所有阈值都不生效。"),
             symbol: "gauge.with.dots.needle.bottom.50percent",
             accent: DS.Tone.info
         ) {
@@ -938,10 +938,10 @@ struct MonitoringView: View {
                             Task { await probeAndMaybeShowHint() }
                         }
                     }
-                Text("每 \(Int(config.sampleIntervalSeconds)) 秒抓一次进程快照。"
-                     + "整体 RAM 或 CPU 持续超标时，提示冻结或结束占用最多的 3 个进程；"
-                     + "单个进程 RAM 超标立刻提示；"
-                     + "CPU 温度超标只告警，不冻结进程。")
+                Text(L10n.f("每 {0} 秒抓一次进程快照。", Int(config.sampleIntervalSeconds))
+                     + L10n.t("整体 RAM 或 CPU 持续超标时，提示冻结或结束占用最多的 3 个进程；")
+                     + L10n.t("单个进程 RAM 超标立刻提示；")
+                     + L10n.t("CPU 温度超标只告警，不冻结进程。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -953,27 +953,27 @@ struct MonitoringView: View {
 
     private var thresholdCard: some View {
         SectionCard(
-            title: "阈值",
+            title: L10n.t("阈值"),
             subtitle: nil,
             symbol: "slider.horizontal.below.rectangle",
             accent: DS.Tone.caution
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
                 thresholdSlider(
-                    title: "RAM 使用率阈值",
+                    title: L10n.t("RAM 使用率阈值"),
                     valueText: "\(Int(config.ramHighPercent))%",
                     slider: { Slider(value: $config.ramHighPercent, in: 50...99) }
                 )
 
                 thresholdSlider(
-                    title: "累计 CPU 阈值",
+                    title: L10n.t("累计 CPU 阈值"),
                     valueText: "\(Int(config.cpuHighPercent))%",
                     slider: { Slider(value: $config.cpuHighPercent, in: 0...100) }
                 )
 
                 LabeledContent("持续超过阈值才告警") {
                     Stepper(value: $config.highDurationSeconds, in: 10...600, step: 10) {
-                        Text("\(config.highDurationSeconds) 秒")
+                        Text(L10n.f("{0} 秒", config.highDurationSeconds))
                             .font(.system(.body, design: .monospaced))
                             .monospacedDigit()
                     }
@@ -981,8 +981,8 @@ struct MonitoringView: View {
                 }
 
                 thresholdSlider(
-                    title: "采样间隔",
-                    valueText: String(format: "%.0f 秒", config.sampleIntervalSeconds),
+                    title: L10n.t("采样间隔"),
+                    valueText: String(format: L10n.t("%.0f 秒"), config.sampleIntervalSeconds),
                     slider: { Slider(value: $config.sampleIntervalSeconds, in: 1...10, step: 1) }
                 )
 
@@ -1017,16 +1017,16 @@ struct MonitoringView: View {
                 Toggle("CPU 温度告警", isOn: $config.cpuTempEnabled)
                     .toggleStyle(.switch)
                     .help("任一传感器达到阈值就告警。温度读数来自 IOHID 私有温度事件通道，"
-                          + "与 90°C 风扇兜底同一份数据。\n"
-                          + "这一档只告警，不冻结进程 —— 温度问题不是杀进程能解决的。")
+                          + L10n.t("与 90°C 风扇兜底同一份数据。\n")
+                          + L10n.t("这一档只告警，不冻结进程 —— 温度问题不是杀进程能解决的。"))
 
                 thresholdSlider(
-                    title: "CPU 温度阈值",
+                    title: L10n.t("CPU 温度阈值"),
                     valueText: String(format: "%.0f°C", config.cpuTempHighCelsius),
                     slider: { Slider(value: $config.cpuTempHighCelsius, in: 40...105, step: 1) }
                 )
-                Text("温度达到 \(Int(config.cpuTempHighCelsius))°C 就告警。"
-                     + "告警时只发通知与邮件，不会冻结进程。")
+                Text(L10n.f("温度达到 {0}°C 就告警。", Int(config.cpuTempHighCelsius))
+                     + L10n.t("告警时只发通知与邮件，不会冻结进程。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1061,24 +1061,24 @@ struct MonitoringView: View {
     /// 面板高亮阈值。只改颜色，不触发告警 —— 告警阈值在上面那一组。
     private var panelThresholdSection: some View {
         VStack(alignment: .leading, spacing: DS.Space.md) {
-            SubsectionHeader(title: "面板高亮线", symbol: "paintpalette")
+            SubsectionHeader(title: L10n.t("面板高亮线"), symbol: "paintpalette")
             Text("只决定面板上的颜色，不参与告警。改动立刻保存。")
                 .caption2()
 
             thresholdSlider(
-                title: "磁盘用量",
+                title: L10n.t("磁盘用量"),
                 valueText: "\(Int(metricThresholds.diskUsagePercent))%",
                 slider: { Slider(value: $metricThresholds.diskUsagePercent, in: 50...99, step: 1) }
             )
 
             thresholdSlider(
-                title: "单核 CPU 占用",
+                title: L10n.t("单核 CPU 占用"),
                 valueText: "\(Int(metricThresholds.coreCPUPercent))%",
                 slider: { Slider(value: $metricThresholds.coreCPUPercent, in: 50...100, step: 1) }
             )
 
             thresholdSlider(
-                title: "网络速率",
+                title: L10n.t("网络速率"),
                 valueText: String(format: "%.0f MB/s", metricThresholds.networkBytesPerSecond / 1_048_576),
                 slider: {
                     Slider(
@@ -1122,8 +1122,8 @@ struct MonitoringView: View {
                 Text("过载时自动冻结 Top 3")
                     .font(.body)
                 Text(sleep.isServerModeActive
-                     ? "服务器模式已开启：冻结禁用（关闭服务器模式后可恢复）"
-                     : "必须显式开启；否则只会弹对话框让用户决定")
+                     ? L10n.t("服务器模式已开启：冻结禁用（关闭服务器模式后可恢复）")
+                     : L10n.t("必须显式开启；否则只会弹对话框让用户决定"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -1136,7 +1136,7 @@ struct MonitoringView: View {
 
     private var statusCard: some View {
         SectionCard(
-            title: "状态",
+            title: L10n.t("状态"),
             subtitle: nil,
             symbol: "info.circle"
         ) {
@@ -1158,9 +1158,9 @@ struct MonitoringView: View {
 
     /// CPU 的状态词。颜色只表达语义，判定依据仍然是告警阈值。
     private var cpuStatusText: String {
-        guard let value = cpuPercentValue else { return "不可用" }
-        if value >= config.cpuHighPercent { return "超过阈值 · 整机 0–100%（全核合计）" }
-        return "正常 · 整机 0–100%（全核合计）"
+        guard let value = cpuPercentValue else { return L10n.t("不可用") }
+        if value >= config.cpuHighPercent { return L10n.t("超过阈值 · 整机 0–100%（全核合计）") }
+        return L10n.t("正常 · 整机 0–100%（全核合计）")
     }
 
     private var cpuColor: Color {
@@ -1176,16 +1176,16 @@ struct MonitoringView: View {
     }
 
     private var memoryStatusText: String {
-        guard let value = memoryPercentValue else { return "不可用" }
+        guard let value = memoryPercentValue else { return L10n.t("不可用") }
         let detail: String
         if let memory = snapshot.memoryDetail {
-            detail = "已用 \(SystemMetrics.formatMemoryBytes(memory.usedBytes))"
+            detail = L10n.f("已用 {0}", SystemMetrics.formatMemoryBytes(memory.usedBytes))
                 + " / \(SystemMetrics.formatMemoryBytes(memory.totalBytes))"
         } else {
-            detail = "已用 / 物理内存"
+            detail = L10n.t("已用 / 物理内存")
         }
-        if value >= config.ramHighPercent { return "超过阈值 · \(detail)" }
-        return "正常 · \(detail)"
+        if value >= config.ramHighPercent { return L10n.f("超过阈值 · {0}", detail) }
+        return L10n.f("正常 · {0}", detail)
     }
 
     private var ramColor: Color {
@@ -1208,15 +1208,15 @@ struct MonitoringView: View {
     /// 读不到数时要说清是「没读到」还是「功能关着」—— 两者的处置完全不同：
     /// 前者要去查助手，后者在界面上改开关就行。
     private var temperatureStatusText: String {
-        guard config.cpuTempEnabled else { return "已关闭" }
-        guard let t = snapshot.cpuTempC else { return "读不到 · 助手未就绪" }
+        guard config.cpuTempEnabled else { return L10n.t("已关闭") }
+        guard let t = snapshot.cpuTempC else { return L10n.t("读不到 · 助手未就绪") }
         if config.cpuTempHighCelsius > 0, t >= config.cpuTempHighCelsius {
-            return "过高 · 阈值 \(Int(config.cpuTempHighCelsius))°C"
+            return L10n.f("过高 · 阈值 {0}°C", Int(config.cpuTempHighCelsius))
         }
         if config.cpuTempHighCelsius > 0, t >= config.cpuTempHighCelsius * 0.9 {
-            return "偏高 · \(temperatureCaption)"
+            return L10n.f("偏高 · {0}", temperatureCaption)
         }
-        return "正常 · \(temperatureCaption)"
+        return L10n.f("正常 · {0}", temperatureCaption)
     }
 
     /// 温度那一格的副标题。
@@ -1224,9 +1224,9 @@ struct MonitoringView: View {
     /// 读不到数时要说清是「没读到」还是「功能关着」—— 两者的处置完全不同：
     /// 前者要去查助手，后者在界面上改开关就行。
     private var temperatureCaption: String {
-        if !config.cpuTempEnabled { return "已关闭" }
-        guard snapshot.cpuTempC != nil else { return "助手未就绪时读不到" }
-        return "最高传感器读数"
+        if !config.cpuTempEnabled { return L10n.t("已关闭") }
+        guard snapshot.cpuTempC != nil else { return L10n.t("助手未就绪时读不到") }
+        return L10n.t("最高传感器读数")
     }
 
     private var rootVolume: SystemMetrics.DiskVolume? {
@@ -1234,21 +1234,21 @@ struct MonitoringView: View {
     }
 
     private var rootVolumeCaption: String {
-        guard let volume = rootVolume else { return "读取失败" }
+        guard let volume = rootVolume else { return L10n.t("读取失败") }
         guard let used = volume.usedBytes else {
-            return "\(SystemMetrics.formatBytes(volume.totalBytes)) · 可用量不可用"
+            return L10n.f("{0} · 可用量不可用", SystemMetrics.formatBytes(volume.totalBytes))
         }
         return "\(SystemMetrics.formatBytes(used)) / \(SystemMetrics.formatBytes(volume.totalBytes))"
     }
 
     private var rootVolumeStatusText: String {
-        guard rootVolume != nil else { return "读不到 · 读取失败" }
-        guard rootVolume?.usedFraction != nil else { return "读不到 · 可用量不可用" }
+        guard rootVolume != nil else { return L10n.t("读不到 · 读取失败") }
+        guard rootVolume?.usedFraction != nil else { return L10n.t("读不到 · 可用量不可用") }
         let detail = rootVolumeCaption
         if let fraction = rootVolume?.usedFraction, fraction * 100 >= metricThresholds.diskUsagePercent {
-            return "超过阈值 · \(detail)"
+            return L10n.f("超过阈值 · {0}", detail)
         }
-        return "正常 · \(detail)"
+        return L10n.f("正常 · {0}", detail)
     }
 
     private var rootVolumeColor: Color {
@@ -1264,14 +1264,14 @@ struct MonitoringView: View {
     /// 所以这里不写「正常 / 偏高」，只说读到了什么、读到了多少。
     private var gpuStatusText: String {
         guard let sample = snapshot.accelerator else {
-            return "不可用 · 还没有采到加速器数据"
+            return L10n.t("不可用 · 还没有采到加速器数据")
         }
         guard sample.hasGPUReading else {
-            return "不可用 · 这台机器没有 GPU 性能计数器"
+            return L10n.t("不可用 · 这台机器没有 GPU 性能计数器")
         }
         let renderer = sample.gpuRendererPercent.map { String(format: "%.0f", $0) } ?? "—"
         let tiler = sample.gpuTilerPercent.map { String(format: "%.0f", $0) } ?? "—"
-        return "已读数 · 渲染 \(renderer)% · 分块 \(tiler)%"
+        return L10n.f("已读数 · 渲染 {0}% · 分块 {1}%", renderer, tiler)
     }
 
     /// NPU 那一格的状态词。
@@ -1281,21 +1281,21 @@ struct MonitoringView: View {
     /// 没给出使用率计数器 —— 两种情况以后 macOS 补上接口时的表现不一样。
     private var npuStatusText: String {
         guard let sample = snapshot.accelerator else {
-            return "不可用 · 还没有采到加速器数据"
+            return L10n.t("不可用 · 还没有采到加速器数据")
         }
         switch sample.npuUnavailableReason {
         case .noANEDevice:
-            return "不可用 · 这台机器没有 NPU 硬件"
+            return L10n.t("不可用 · 这台机器没有 NPU 硬件")
         case .noUtilizationCounter:
-            return "不可用 · 系统没有公开 NPU 使用率"
+            return L10n.t("不可用 · 系统没有公开 NPU 使用率")
         case nil:
-            if sample.hasNPUReading { return "已读数" }
-            return "不可用 · 系统没有公开 NPU 使用率"
+            if sample.hasNPUReading { return L10n.t("已读数") }
+            return L10n.t("不可用 · 系统没有公开 NPU 使用率")
         }
     }
 
     private var loadAverageText: String {
-        guard !snapshot.loadAverage.isEmpty else { return "不可用" }
+        guard !snapshot.loadAverage.isEmpty else { return L10n.t("不可用") }
         return snapshot.loadAverage
             .map { String(format: "%.2f", $0) }
             .joined(separator: " / ")
@@ -1303,17 +1303,17 @@ struct MonitoringView: View {
 
     /// 开机时长。读不到时把原因一起说出来（原来是放在副标题上的）。
     private var uptimeText: String {
-        guard let seconds = snapshot.uptimeSeconds else { return "不可用（读不到 kern.boottime）" }
+        guard let seconds = snapshot.uptimeSeconds else { return L10n.t("不可用（读不到 kern.boottime）") }
         return SystemMetrics.formatDuration(seconds)
     }
 
     private var thermalStateText: String {
-        snapshot.thermalState?.displayName ?? "不可用"
+        snapshot.thermalState?.displayName ?? L10n.t("不可用")
     }
 
     /// 上行速率。上行只在下面这一处出现 —— 下行已经提到首屏的指标块里了。
     private var uploadRateText: String {
-        guard let network = snapshot.networkRate else { return "正在采样" }
+        guard let network = snapshot.networkRate else { return L10n.t("正在采样") }
         return SystemMetrics.formatRate(network.uploadBytesPerSecond)
     }
 
@@ -1351,14 +1351,14 @@ struct MonitoringView: View {
         if isDataStale {
             if let last = lastSampleAt {
                 let seconds = Int(Date().timeIntervalSince(last))
-                return ("数据未刷新：最近一次采样在 \(seconds) 秒前，下面的读数可能已经过时。",
+                return (L10n.f("数据未刷新：最近一次采样在 {0} 秒前，下面的读数可能已经过时。", seconds),
                         DS.Tone.critical)
             }
-            return ("数据未刷新：还没有拿到任何采样，下面的读数暂不可用。", DS.Tone.caution)
+            return (L10n.t("数据未刷新：还没有拿到任何采样，下面的读数暂不可用。"), DS.Tone.caution)
         }
         if snapshot.isStale {
-            return ("进程与整机累计读数还没有新采样（监控未启用或助手未就绪）；"
-                    + "上面的 CPU / 内存 / 磁盘来自本机实时采样。", DS.Tone.caution)
+            return (L10n.t("进程与整机累计读数还没有新采样（监控未启用或助手未就绪）；")
+                    + L10n.t("上面的 CPU / 内存 / 磁盘来自本机实时采样。"), DS.Tone.caution)
         }
         return nil
     }
@@ -1372,7 +1372,7 @@ struct MonitoringView: View {
             formatter.timeStyle = .medium
             lastEventDescription = "\(pair.description) @ \(formatter.string(from: pair.date))"
         } else {
-            lastEventDescription = "无"
+            lastEventDescription = L10n.t("无")
         }
     }
 
@@ -1449,12 +1449,12 @@ struct MonitoringView: View {
     private func probeAndMaybeShowHint() async {
         let probe = await HelperClient.shared.probe()
         if !probe.reachable {
-            helperStatus = "未安装 / 不可用"
+            helperStatus = L10n.t("未安装 / 不可用")
         } else if let v = probe.protocolVersion, v >= 2 {
-            helperStatus = "v\(v)（已就绪）"
+            helperStatus = L10n.f("v{0}（已就绪）", v)
             ProcessStatsProvider.shared.resetVersionCache()
         } else {
-            helperStatus = "v\(probe.protocolVersion ?? 0)（需要更新）"
+            helperStatus = L10n.f("v{0}（需要更新）", probe.protocolVersion ?? 0)
         }
     }
 }

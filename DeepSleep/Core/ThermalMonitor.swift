@@ -41,10 +41,10 @@ enum ThermalSensorGroup: String, CaseIterable, Identifiable {
         switch self {
         case .soc:       return "SoC"
         case .gpu:       return "GPU"
-        case .battery:   return "电池"
-        case .storage:   return "存储"
-        case .reference: return "校准参考"
-        case .other:     return "其它"
+        case .battery:   return L10n.t("电池")
+        case .storage:   return L10n.t("存储")
+        case .reference: return L10n.t("校准参考")
+        case .other:     return L10n.t("其它")
         }
     }
 

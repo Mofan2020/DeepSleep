@@ -76,7 +76,7 @@ struct ProcessSchedulingView: View {
             }
             Button("取消", role: .cancel) { pendingDelete = nil }
         } message: { rule in
-            Text("「\(rule.name)」删除后不再参与调度。已经改过的 nice 值不会自动恢复。")
+            Text(L10n.f("「{0}」删除后不再参与调度。已经改过的 nice 值不会自动恢复。", rule.name))
         }
     }
 
@@ -84,8 +84,8 @@ struct ProcessSchedulingView: View {
 
     private var introCard: some View {
         SectionCard(
-            title: "智能进程调度",
-            subtitle: "按优先级自动调整用户进程的 nice 值，让该让出 CPU 的进程让出来。规则层级：用户规则 > 内置安全规则 > 智能调度规则。",
+            title: L10n.t("智能进程调度"),
+            subtitle: L10n.t("按优先级自动调整用户进程的 nice 值，让该让出 CPU 的进程让出来。规则层级：用户规则 > 内置安全规则 > 智能调度规则。"),
             symbol: "slider.horizontal.3"
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
@@ -173,18 +173,18 @@ struct ProcessSchedulingView: View {
 
     private var statusCard: some View {
         SectionCard(
-            title: "最近一次评估",
+            title: L10n.t("最近一次评估"),
             symbol: "chart.bar.doc.horizontal"
         ) {
             VStack(alignment: .leading, spacing: DS.Space.sm) {
                 HStack(spacing: DS.Space.md) {
                     StatusPill(
-                        text: store.isEnabled ? "自动调度运行中" : "自动调度已关闭",
+                        text: store.isEnabled ? L10n.t("自动调度运行中") : L10n.t("自动调度已关闭"),
                         isActive: store.isEnabled,
                         color: store.isEnabled ? DS.Tone.good : DS.Tone.idle
                     )
                     if scheduler.adjustedProcessCount > 0 {
-                        Tag(text: "已调整 \(scheduler.adjustedProcessCount) 个进程", color: DS.Tone.info)
+                        Tag(text: L10n.f("已调整 {0} 个进程", scheduler.adjustedProcessCount), color: DS.Tone.info)
                     }
                     Spacer(minLength: DS.Space.sm)
                     if let lastRunAt = scheduler.lastRunAt {
@@ -241,8 +241,8 @@ struct ProcessSchedulingView: View {
 
     private var userRulesCard: some View {
         SectionCard(
-            title: "用户规则",
-            subtitle: "最高优先级。命中同一个进程时按具体程度取胜：Bundle ID > 可执行文件路径 > 进程名。",
+            title: L10n.t("用户规则"),
+            subtitle: L10n.t("最高优先级。命中同一个进程时按具体程度取胜：Bundle ID > 可执行文件路径 > 进程名。"),
             symbol: "person.fill.checkmark",
             accent: DS.Tone.info,
             accessory: AnyView(
@@ -291,7 +291,7 @@ struct ProcessSchedulingView: View {
                 Text(rule.name.isEmpty ? "（未命名规则）" : rule.name)
                     .font(.callout.weight(.medium))
                     .foregroundStyle(rule.isEnabled ? .primary : .secondary)
-                Text("\(rule.match.displayName) 含「\(rule.pattern)」→ nice \(NiceLevel.format(rule.targetNice))\(rule.lowersOnly ? "，只让出 CPU" : "，双向调整")")
+                Text(L10n.f("{0} 含「{1}」→ nice {2}{3}", rule.match.displayName, rule.pattern, NiceLevel.format(rule.targetNice), rule.lowersOnly ? "，只让出 CPU" : "，双向调整"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -321,8 +321,8 @@ struct ProcessSchedulingView: View {
 
     private var safetyRulesCard: some View {
         SectionCard(
-            title: "内置安全规则",
-            subtitle: "中优先级。参数可调，但「哪些进程根本不能碰」由系统保护名单决定，不在这里放开。",
+            title: L10n.t("内置安全规则"),
+            subtitle: L10n.t("中优先级。参数可调，但「哪些进程根本不能碰」由系统保护名单决定，不在这里放开。"),
             symbol: "checkmark.shield",
             accent: DS.Tone.caution,
             accessory: AnyView(
@@ -393,8 +393,8 @@ struct ProcessSchedulingView: View {
 
     private var smartRulesCard: some View {
         SectionCard(
-            title: "智能调度规则",
-            subtitle: "最低优先级。只在前两层都没说话时生效，没有可调参数。",
+            title: L10n.t("智能调度规则"),
+            subtitle: L10n.t("最低优先级。只在前两层都没说话时生效，没有可调参数。"),
             symbol: "brain",
             accent: DS.Tone.idle
         ) {
@@ -459,14 +459,14 @@ struct SchedulingRuleEditor: View {
                 Spacer()
             }
 
-            SectionCard(title: "规则内容", symbol: "pencil") {
+            SectionCard(title: L10n.t("规则内容"), symbol: "pencil") {
                 VStack(alignment: .leading, spacing: DS.Space.md) {
-                    labeledField("规则名称") {
+                    labeledField(L10n.t("规则名称")) {
                         TextField("例如：后台同步让出 CPU", text: $draft.name)
                             .textFieldStyle(.roundedBorder)
                     }
 
-                    labeledField("匹配方式") {
+                    labeledField(L10n.t("匹配方式")) {
                         Picker("", selection: $draft.match) {
                             ForEach(SchedulingRule.Match.allCases, id: \.self) { match in
                                 Text(match.displayName).tag(match)
@@ -476,7 +476,7 @@ struct SchedulingRuleEditor: View {
                         .frame(width: 180)
                     }
 
-                    labeledField("匹配值") {
+                    labeledField(L10n.t("匹配值")) {
                         TextField(placeholderForMatch, text: $draft.pattern)
                             .textFieldStyle(.roundedBorder)
                     }
@@ -488,7 +488,7 @@ struct SchedulingRuleEditor: View {
 
                     Divider()
 
-                    labeledField("目标 nice 值") {
+                    labeledField(L10n.t("目标 nice 值")) {
                         HStack(spacing: DS.Space.md) {
                             Stepper(
                                 value: $draft.targetNice,
@@ -498,7 +498,7 @@ struct SchedulingRuleEditor: View {
                                     .font(.body.monospacedDigit())
                                     .frame(width: 44, alignment: .trailing)
                             }
-                            Text("范围 \(NiceLevel.minValue) 到 \(NiceLevel.maxValue)；数字越大越让出 CPU")
+                            Text(L10n.f("范围 {0} 到 {1}；数字越大越让出 CPU", NiceLevel.minValue, NiceLevel.maxValue))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -532,20 +532,20 @@ struct SchedulingRuleEditor: View {
 
     private var placeholderForMatch: String {
         switch draft.match {
-        case .processName:      return "例如：Dropbox"
-        case .executablePath:   return "例如：/Applications/SomeApp.app/Contents/MacOS/"
-        case .bundleIdentifier: return "例如：com.example.app"
+        case .processName:      return L10n.t("例如：Dropbox")
+        case .executablePath:   return L10n.t("例如：/Applications/SomeApp.app/Contents/MacOS/")
+        case .bundleIdentifier: return L10n.t("例如：com.example.app")
         }
     }
 
     private var matchHint: String {
         switch draft.match {
         case .processName:
-            return "进程名最多 16 个字符，按「包含」匹配。写 chrome 会同时命中所有 Chrome 相关进程。"
+            return L10n.t("进程名最多 16 个字符，按「包含」匹配。写 chrome 会同时命中所有 Chrome 相关进程。")
         case .executablePath:
-            return "按「包含」匹配。写一个目录前缀就能命中这一类进程。"
+            return L10n.t("按「包含」匹配。写一个目录前缀就能命中这一类进程。")
         case .bundleIdentifier:
-            return "按「包含」匹配，最精确。可以从「进程优先级」页选中某个应用后看到它的 bundle id。"
+            return L10n.t("按「包含」匹配，最精确。可以从「进程优先级」页选中某个应用后看到它的 bundle id。")
         }
     }
 

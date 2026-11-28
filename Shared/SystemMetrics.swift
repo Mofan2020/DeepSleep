@@ -250,22 +250,22 @@ public enum SystemMetrics {
 
     /// 时长（秒）→ 人类可读。用于开机时长。
     public static func formatDuration(_ seconds: TimeInterval) -> String {
-        guard seconds.isFinite, seconds > 0 else { return "0 秒" }
+        guard seconds.isFinite, seconds > 0 else { return L10n.t("0 秒") }
         let total = Int(seconds.rounded())
         let days = total / 86_400
         let hours = (total % 86_400) / 3_600
         let minutes = (total % 3_600) / 60
         let secs = total % 60
         if days > 0 {
-            return "\(days) 天 \(hours) 小时"
+            return L10n.f("{0} 天 {1} 小时", days, hours)
         }
         if hours > 0 {
-            return "\(hours) 小时 \(minutes) 分"
+            return L10n.f("{0} 小时 {1} 分", hours, minutes)
         }
         if minutes > 0 {
-            return "\(minutes) 分 \(secs) 秒"
+            return L10n.f("{0} 分 {1} 秒", minutes, secs)
         }
-        return "\(secs) 秒"
+        return L10n.f("{0} 秒", secs)
     }
 
     // MARK: - 磁盘卷
@@ -327,10 +327,10 @@ public enum SystemMetrics {
 
         public var displayName: String {
             switch self {
-            case .nominal:  return "正常"
-            case .fair:     return "偏高"
-            case .serious:  return "严重"
-            case .critical: return "危急"
+            case .nominal:  return L10n.t("正常")
+            case .fair:     return L10n.t("偏高")
+            case .serious:  return L10n.t("严重")
+            case .critical: return L10n.t("危急")
             }
         }
     }

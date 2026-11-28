@@ -57,31 +57,31 @@ enum ShellConfigShell: String {
             return [
                 ShellConfigStage(name: ".zshenv",
                                  when: "每次运行 zsh",
-                                 note: "所有 shell 都会读，包括脚本"),
+                                 note: L10n.t("所有 shell 都会读，包括脚本")),
                 ShellConfigStage(name: ".zprofile",
                                  when: "登录 shell 启动时",
-                                 note: "只跑一次的初始化"),
+                                 note: L10n.t("只跑一次的初始化")),
                 ShellConfigStage(name: ".zshrc",
                                  when: "交互式 shell 启动时",
-                                 note: "别名、提示符写这里"),
+                                 note: L10n.t("别名、提示符写这里")),
                 ShellConfigStage(name: ".zlogin",
                                  when: "登录 shell，在 .zshrc 之后",
-                                 note: "登录之后要做的事")
+                                 note: L10n.t("登录之后要做的事"))
             ]
         case .bash:
             return [
                 ShellConfigStage(name: ".bash_profile",
                                  when: "登录 shell 启动时",
-                                 note: "和 .bash_login、.profile 三选一，只读第一个存在的"),
+                                 note: L10n.t("和 .bash_login、.profile 三选一，只读第一个存在的")),
                 ShellConfigStage(name: ".bash_login",
                                  when: "登录 shell 启动时",
-                                 note: "上面那个不存在时才读它"),
+                                 note: L10n.t("上面那个不存在时才读它")),
                 ShellConfigStage(name: ".profile",
                                  when: "登录 shell 启动时",
-                                 note: "上面两个都不存在时才读它"),
+                                 note: L10n.t("上面两个都不存在时才读它")),
                 ShellConfigStage(name: ".bashrc",
                                  when: "交互式 shell 启动时",
-                                 note: "登录时不会被自动读，要靠 .bash_profile 里 source 一次")
+                                 note: L10n.t("登录时不会被自动读，要靠 .bash_profile 里 source 一次"))
             ]
         }
     }
@@ -254,7 +254,7 @@ enum ShellConfigService {
             try fm.createDirectory(at: dir, withIntermediateDirectories: true)
             try Data(content.utf8).write(to: tmp)
         } catch {
-            return "语法检查无法运行：\(error.localizedDescription)"
+            return L10n.f("语法检查无法运行：{0}", error.localizedDescription)
         }
         defer { try? fm.removeItem(at: dir) }
 
@@ -267,7 +267,7 @@ enum ShellConfigService {
         do {
             try process.run()
         } catch {
-            return "语法检查无法运行：\(error.localizedDescription)"
+            return L10n.f("语法检查无法运行：{0}", error.localizedDescription)
         }
         // 先读完管道再 wait：否则子进程写满管道缓冲区会死锁。
         let output = pipe.fileHandleForReading.readDataToEndOfFile()
@@ -278,7 +278,7 @@ enum ShellConfigService {
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: tmp.path, with: label)
         if text.isEmpty {
-            return "语法检查未通过（\(shell.displayName) 退出码 \(process.terminationStatus)）"
+            return L10n.f("语法检查未通过（{0} 退出码 {1}）", shell.displayName, process.terminationStatus)
         }
         return text
     }
@@ -368,15 +368,15 @@ enum ShellConfigError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notFound(let path):
-            return "文件不存在：\(path)"
+            return L10n.f("文件不存在：{0}", path)
         case .readFailed(let detail):
-            return "读取失败：\(detail)"
+            return L10n.f("读取失败：{0}", detail)
         case .writeFailed(let detail):
-            return "写入失败：\(detail)"
+            return L10n.f("写入失败：{0}", detail)
         case .verifyFailed(let path):
-            return "写入后校验不一致：\(path)"
+            return L10n.f("写入后校验不一致：{0}", path)
         case .noBackup(let path):
-            return "没有备份可恢复：\(path)"
+            return L10n.f("没有备份可恢复：{0}", path)
         }
     }
 }

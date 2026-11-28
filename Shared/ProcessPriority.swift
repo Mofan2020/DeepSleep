@@ -107,10 +107,10 @@ public enum ProcessPriority {
         public var description: String {
             switch self {
             case .outOfRange(let v):
-                return "nice 值 \(v) 超出范围 [\(NiceLevel.minValue), \(NiceLevel.maxValue)]"
+                return L10n.f("nice 值 {0} 超出范围 [{1}, {2}]", v, NiceLevel.minValue, NiceLevel.maxValue)
             case .posix(let code):
                 let message = String(cString: strerror(code))
-                return "setpriority 失败（errno \(code)：\(message)）"
+                return L10n.f("setpriority 失败（errno {0}：{1}）", code, message)
             }
         }
     }

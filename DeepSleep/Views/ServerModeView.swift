@@ -44,10 +44,10 @@ struct ServerModeView: View {
 
     private var statusCard: some View {
         SectionCard(
-            title: "服务器模式",
+            title: L10n.t("服务器模式"),
             subtitle: controller.helperState.isReady
-                ? "开启后系统永不睡眠；空闲 \(idleMinutes) 分钟后自动关屏锁屏，你回来操作后重新计时。"
-                : "请先在「完全控制」页安装助手。",
+                ? L10n.f("开启后系统永不睡眠；空闲 {0} 分钟后自动关屏锁屏，你回来操作后重新计时。", idleMinutes)
+                : L10n.t("请先在「完全控制」页安装助手。"),
             symbol: "server.rack",
             accessory: AnyView(
                 StatusPill(
@@ -69,8 +69,8 @@ struct ServerModeView: View {
                         Text("永不睡眠 + 定时锁屏")
                             .font(.body.weight(.medium))
                         Text(isActive
-                             ? "正在运行：系统不会睡眠，到点自动关屏并锁定。"
-                             : "已关闭：系统按正常的电源设置睡眠。")
+                             ? L10n.t("正在运行：系统不会睡眠，到点自动关屏并锁定。")
+                             : L10n.t("已关闭：系统按正常的电源设置睡眠。"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -104,13 +104,13 @@ struct ServerModeView: View {
 
     private var scheduleCard: some View {
         SectionCard(
-            title: "锁屏节奏",
+            title: L10n.t("锁屏节奏"),
             symbol: "timer"
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
                 Stepper(value: $idleMinutes, in: 1...60, step: 1) {
                     LabeledContent("空闲多久后关屏") {
-                        Text("\(idleMinutes) 分钟")
+                        Text(L10n.f("{0} 分钟", idleMinutes))
                             .metricNumber(15)
                     }
                 }
@@ -119,7 +119,7 @@ struct ServerModeView: View {
                 }
 
                 Text("开启服务器模式不会立刻关屏。空闲按最后一次键盘或鼠标操作计时，"
-                     + "达到上面的时长才关屏锁屏。")
+                     + L10n.t("达到上面的时长才关屏锁屏。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -134,7 +134,7 @@ struct ServerModeView: View {
                 // 这条必须写出来：用户开服务器模式跑长任务，关掉应用后 Mac
                 // 又睡过去，会以为「永不睡眠」是系统级设置会留着。
                 Text("关掉服务器模式或退出 Deep Sleep 会恢复系统原来的睡眠设置"
-                     + "（除非在「完全控制」页打开了「退出时保留当前的阻止睡眠设置」）。")
+                     + L10n.t("（除非在「完全控制」页打开了「退出时保留当前的阻止睡眠设置」）。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -146,7 +146,7 @@ struct ServerModeView: View {
 
     private var assertionsCard: some View {
         SectionCard(
-            title: "当前阻止睡眠的请求",
+            title: L10n.t("当前阻止睡眠的请求"),
             symbol: "lock.shield"
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
@@ -158,15 +158,15 @@ struct ServerModeView: View {
                         .font(.body)
                     Spacer(minLength: DS.Space.sm)
                     Tag(
-                        text: controller.sleepDisabled ? "已开启" : "未开启",
+                        text: controller.sleepDisabled ? L10n.t("已开启") : L10n.t("未开启"),
                         color: controller.sleepDisabled ? DS.Tone.good : DS.Tone.idle
                     )
                 }
 
                 if controller.activeAssertions.isEmpty {
                     EmptyStateView(
-                        title: "当前没有阻止睡眠的请求",
-                        message: "系统会按正常的电源设置睡眠。",
+                        title: L10n.t("当前没有阻止睡眠的请求"),
+                        message: L10n.t("系统会按正常的电源设置睡眠。"),
                         systemImage: "lock.open"
                     )
                 } else {
@@ -203,8 +203,8 @@ struct ServerModeView: View {
 
     private var detectionCard: some View {
         SectionCard(
-            title: "空闲检测方式",
-            subtitle: "服务器模式开启后不能切换。",
+            title: L10n.t("空闲检测方式"),
+            subtitle: L10n.t("服务器模式开启后不能切换。"),
             symbol: "clock.arrow.circlepath"
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
@@ -232,10 +232,10 @@ struct ServerModeView: View {
 
     private var statusTitle: String {
         switch mode.phase {
-        case .off:                 return "未开启"
-        case .starting:            return "开启中…"
-        case .locked:              return "已熄屏锁定"
-        case .waitingForIdle:      return "空闲倒计时中"
+        case .off:                 return L10n.t("未开启")
+        case .starting:            return L10n.t("开启中…")
+        case .locked:              return L10n.t("已熄屏锁定")
+        case .waitingForIdle:      return L10n.t("空闲倒计时中")
         }
     }
 }

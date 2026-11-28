@@ -92,14 +92,14 @@ struct PlistView: View {
             }
             Button("取消", role: .cancel) { pendingDeleteKey = nil }
         } message: { key in
-            Text("顶层键「\(key)」会从文件里删掉。原文件会备份，之后可以恢复。")
+            Text(L10n.f("顶层键「{0}」会从文件里删掉。原文件会备份，之后可以恢复。", key))
         }
     }
 
     // MARK: - 左：文件
 
     private var fileColumn: some View {
-        SectionCard(title: "位置", symbol: "folder") {
+        SectionCard(title: L10n.t("位置"), symbol: "folder") {
             VStack(alignment: .leading, spacing: DS.Space.sm) {
                 Picker("", selection: $selectedLocation) {
                     ForEach(PlistPaths.commonLocations) { location in
@@ -132,8 +132,8 @@ struct PlistView: View {
 
                 if files.isEmpty {
                     Text(currentLocation?.needsHelper == true && !controller.helperState.isReady
-                         ? "这个目录里的文件需要助手才能读。先到「完全控制」页安装助手。"
-                         : "这个目录里没有 plist 文件。")
+                         ? L10n.t("这个目录里的文件需要助手才能读。先到「完全控制」页安装助手。")
+                         : L10n.t("这个目录里没有 plist 文件。"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -192,16 +192,16 @@ struct PlistView: View {
     private func treeColumn(_ document: PlistDocument) -> some View {
         SectionCard(
             title: document.fileName,
-            subtitle: "\(document.kind.displayName) · \(document.root.count) 个顶层键 · \(formatName(document.format))",
+            subtitle: L10n.f("{0} · {1} 个顶层键 · {2}", document.kind.displayName, document.root.count, formatName(document.format)),
             symbol: "list.bullet.indent",
             accent: document.requiresSignatureWarning ? DS.Tone.caution : .accentColor,
             accessory: AnyView(
                 HStack(spacing: DS.Space.xs) {
                     if document.requiresSignatureWarning {
-                        Tag(text: "改动会破坏签名", color: DS.Tone.caution)
+                        Tag(text: L10n.t("改动会破坏签名"), color: DS.Tone.caution)
                     }
                     if document.isOwnedByRoot {
-                        Tag(text: "root 所有", color: DS.Tone.idle)
+                        Tag(text: L10n.t("root 所有"), color: DS.Tone.idle)
                     }
                 }
             )
@@ -235,7 +235,7 @@ struct PlistView: View {
                 if let message = explorer.statusMessage {
                     Text(message)
                         .font(.caption)
-                        .foregroundStyle(message.contains("失败") || message.contains("拒绝")
+                        .foregroundStyle(message.contains(L10n.t("失败")) || message.contains(L10n.t("拒绝"))
                                          ? DS.Tone.critical : DS.Tone.good)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -264,7 +264,7 @@ struct PlistView: View {
     // MARK: - 右：解释与编辑
 
     private func inspectorColumn(_ document: PlistDocument) -> some View {
-        SectionCard(title: "键说明", symbol: "text.magnifyingglass") {
+        SectionCard(title: L10n.t("键说明"), symbol: "text.magnifyingglass") {
             VStack(alignment: .leading, spacing: DS.Space.md) {
                 if let node = selectedNode(in: document) {
                     nodeInspector(node, document: document)
@@ -386,7 +386,7 @@ struct PlistView: View {
                     Button("应用") {
                         guard let value = PlistValueFormatter.parse(draftValue,
                                                                     like: node.value) else {
-                            explorer.statusMessage = "输入的内容和这个键的类型对不上（当前类型：\(PlistValueFormatter.typeName(of: node.value))）"
+                            explorer.statusMessage = L10n.f("输入的内容和这个键的类型对不上（当前类型：{0}）", PlistValueFormatter.typeName(of: node.value))
                             return
                         }
                         applyEdit(node: node, document: document, newValue: value)
@@ -423,7 +423,7 @@ struct PlistView: View {
         Group {
             if let error = explorer.loadError {
                 EmptyStateView(
-                    title: "打不开这个文件",
+                    title: L10n.t("打不开这个文件"),
                     message: error,
                     systemImage: "exclamationmark.triangle"
                 )
@@ -437,8 +437,8 @@ struct PlistView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 EmptyStateView(
-                    title: "选一个 plist 文件",
-                    message: "从左边挑一个，或者点「打开其它文件」。也可以直接选一个 .app，会读它里面的 Info.plist。",
+                    title: L10n.t("选一个 plist 文件"),
+                    message: L10n.t("从左边挑一个，或者点「打开其它文件」。也可以直接选一个 .app，会读它里面的 Info.plist。"),
                     systemImage: "doc.text.magnifyingglass"
                 )
             }
@@ -465,15 +465,15 @@ struct PlistView: View {
         panel.allowsMultipleSelection = false
         panel.allowedContentTypes = [.propertyList]
         panel.allowsOtherFileTypes = true
-        panel.message = "选一个 plist 文件，或者一个 .app 应用包"
-        panel.prompt = "打开"
+        panel.message = L10n.t("选一个 plist 文件，或者一个 .app 应用包")
+        panel.prompt = L10n.t("打开")
 
         guard panel.runModal() == .OK, let url = panel.url else { return }
 
         // 选的是 .app 的话，换成它里面的 Info.plist。
         if url.pathExtension == "app" {
             guard let info = PlistPaths.infoPlist(ofApp: url) else {
-                explorer.statusMessage = "这个应用包里没有 Contents/Info.plist"
+                explorer.statusMessage = L10n.t("这个应用包里没有 Contents/Info.plist")
                 return
             }
             Task { await explorer.open(info) }
@@ -489,7 +489,7 @@ struct PlistView: View {
             Text("新增顶层键")
                 .font(.title3.weight(.semibold))
 
-            SectionCard(title: "内容", symbol: "plus.square") {
+            SectionCard(title: L10n.t("内容"), symbol: "plus.square") {
                 VStack(alignment: .leading, spacing: DS.Space.md) {
                     VStack(alignment: .leading, spacing: DS.Space.xs) {
                         Text("键名").font(.callout.weight(.medium))
@@ -522,7 +522,7 @@ struct PlistView: View {
                     .keyboardShortcut(.cancelAction)
                 Button("添加") {
                     guard let value = newKeyDetail.parse(newKeyValue) else {
-                        explorer.statusMessage = "值「\(newKeyValue)」不是合法的\(newKeyDetail.displayName)"
+                        explorer.statusMessage = L10n.f("值「{0}」不是合法的{1}", newKeyValue, newKeyDetail.displayName)
                         return
                     }
                     isAddingKey = false
@@ -541,7 +541,7 @@ struct PlistView: View {
         case .xml:    return "XML"
         case .binary: return "Binary"
         case .openStep: return "OpenStep"
-        default:      return "未知格式"
+        default:      return L10n.t("未知格式")
         }
     }
 }
@@ -668,19 +668,19 @@ enum PlistValueKind: String, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .string:  return "字符串"
-        case .integer: return "整数"
-        case .boolean: return "布尔"
-        case .real:    return "小数"
+        case .string:  return L10n.t("字符串")
+        case .integer: return L10n.t("整数")
+        case .boolean: return L10n.t("布尔")
+        case .real:    return L10n.t("小数")
         }
     }
 
     var placeholder: String {
         switch self {
-        case .string:  return "文本内容"
-        case .integer: return "整数，例如 30"
-        case .boolean: return "true 或 false"
-        case .real:    return "小数，例如 1.5"
+        case .string:  return L10n.t("文本内容")
+        case .integer: return L10n.t("整数，例如 30")
+        case .boolean: return L10n.t("true 或 false")
+        case .real:    return L10n.t("小数，例如 1.5")
         }
     }
 

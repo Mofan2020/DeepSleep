@@ -42,23 +42,23 @@ enum AssertionKind: String, CaseIterable, Identifiable, Codable, Sendable {
 
     var title: String {
         switch self {
-        case .preventIdleSystemSleep:  return "阻止空闲睡眠"
-        case .preventIdleDisplaySleep: return "保持屏幕常亮"
-        case .preventSystemSleep:      return "阻止系统睡眠"
-        case .preventDiskIdle:         return "阻止磁盘空闲休眠"
+        case .preventIdleSystemSleep:  return L10n.t("阻止空闲睡眠")
+        case .preventIdleDisplaySleep: return L10n.t("保持屏幕常亮")
+        case .preventSystemSleep:      return L10n.t("阻止系统睡眠")
+        case .preventDiskIdle:         return L10n.t("阻止磁盘空闲休眠")
         }
     }
 
     var subtitle: String {
         switch self {
         case .preventIdleSystemSleep:
-            return "系统不会因为长时间无操作而睡眠，合盖仍会睡眠。"
+            return L10n.t("系统不会因为长时间无操作而睡眠，合盖仍会睡眠。")
         case .preventIdleDisplaySleep:
-            return "显示器不会因为空闲而关闭，系统仍可能睡眠。"
+            return L10n.t("显示器不会因为空闲而关闭，系统仍可能睡眠。")
         case .preventSystemSleep:
-            return "连合上盖子也不会睡眠，需要完全控制权限。"
+            return L10n.t("连合上盖子也不会睡眠，需要完全控制权限。")
         case .preventDiskIdle:
-            return "外置硬盘不会因空闲而转入低功耗态，避免传输中断与唤醒延迟。"
+            return L10n.t("外置硬盘不会因空闲而转入低功耗态，避免传输中断与唤醒延迟。")
              + "不阻止系统睡眠，也不能阻止电池耗尽时关机。"
         }
     }

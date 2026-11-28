@@ -33,13 +33,13 @@ public final class SystemNotifier: NSObject, UNUserNotificationCenterDelegate {
     public func registerCategories() {
         let actions: [UNNotificationAction] = [
             UNNotificationAction(identifier: Self.actionHandle,
-                                 title: "处理",
+                                 title: L10n.t("处理"),
                                  options: [.foreground]),
             UNNotificationAction(identifier: Self.actionSuspend,
-                                 title: "冻结进程",
+                                 title: L10n.t("冻结进程"),
                                  options: [.foreground]),
             UNNotificationAction(identifier: Self.actionEnd,
-                                 title: "结束",
+                                 title: L10n.t("结束"),
                                  options: [.foreground])
         ]
         let overload = UNNotificationCategory(
@@ -55,7 +55,7 @@ public final class SystemNotifier: NSObject, UNUserNotificationCenterDelegate {
         // CPU 温度告警分类：只给「知道了」一个按钮 —— 冻结进程不能降温,
         // 让用户自己决定是关大程序、清理风扇、还是继续扛。
         let dismiss = UNNotificationAction(identifier: Self.actionDismiss,
-                                           title: "知道了",
+                                           title: L10n.t("知道了"),
                                            options: [])
         let cpuTemp = UNNotificationCategory(
             identifier: Self.cpuTempCategoryID,

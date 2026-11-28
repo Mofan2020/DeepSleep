@@ -46,7 +46,7 @@ struct DashboardSystemCards: View {
 
     var body: some View {
         SectionCard(
-            title: "系统监控",
+            title: L10n.t("系统监控"),
             symbol: "gauge.with.dots.needle.50percent",
             accent: DS.Tone.info
         ) {
@@ -97,9 +97,9 @@ struct DashboardSystemCards: View {
         }
         return MetricTile(
             title: "CPU",
-            value: percent.map { String(format: "%.0f", $0) } ?? "不可用",
+            value: percent.map { String(format: "%.0f", $0) } ?? L10n.t("不可用"),
             unit: percent == nil ? nil : "%",
-            status: level?.text ?? "无数据",
+            status: level?.text ?? L10n.t("无数据"),
             tint: level?.tone ?? DS.Tone.idle,
             progress: percent.map { $0 / 100 },
             symbol: "cpu"
@@ -112,10 +112,10 @@ struct DashboardSystemCards: View {
             classify($0, high: Threshold.high, elevated: Threshold.elevated)
         }
         return MetricTile(
-            title: "内存",
-            value: percent.map { String(format: "%.0f", $0) } ?? "不可用",
+            title: L10n.t("内存"),
+            value: percent.map { String(format: "%.0f", $0) } ?? L10n.t("不可用"),
             unit: percent == nil ? nil : "%",
-            status: level?.text ?? "无数据",
+            status: level?.text ?? L10n.t("无数据"),
             tint: level?.tone ?? DS.Tone.idle,
             progress: percent.map { $0 / 100 },
             symbol: "memorychip"
@@ -129,10 +129,10 @@ struct DashboardSystemCards: View {
             classify($0, high: Threshold.diskHigh, elevated: Threshold.diskElevated)
         }
         return MetricTile(
-            title: "磁盘",
-            value: percent.map { String(format: "%.0f", $0) } ?? "不可用",
+            title: L10n.t("磁盘"),
+            value: percent.map { String(format: "%.0f", $0) } ?? L10n.t("不可用"),
             unit: percent == nil ? nil : "%",
-            status: level?.text ?? "无数据",
+            status: level?.text ?? L10n.t("无数据"),
             tint: level?.tone ?? DS.Tone.idle,
             progress: fraction,
             symbol: "internaldrive"
@@ -146,10 +146,10 @@ struct DashboardSystemCards: View {
             classify($0, high: Threshold.networkHigh, elevated: Threshold.networkElevated)
         }
         return MetricTile(
-            title: "网络（下行）",
-            value: parts?.value ?? "不可用",
+            title: L10n.t("网络（下行）"),
+            value: parts?.value ?? L10n.t("不可用"),
             unit: parts?.unit,
-            status: level?.text ?? "无数据",
+            status: level?.text ?? L10n.t("无数据"),
             tint: level?.tone ?? DS.Tone.idle,
             progress: nil,
             symbol: "arrow.down"
@@ -193,9 +193,9 @@ struct DashboardSystemCards: View {
     }
 
     private func classify(_ value: Double, high: Double, elevated: Double) -> Level {
-        if value >= high { return Level(text: "过高", tone: DS.Tone.critical) }
-        if value >= elevated { return Level(text: "偏高", tone: DS.Tone.caution) }
-        return Level(text: "正常", tone: DS.Tone.good)
+        if value >= high { return Level(text: L10n.t("过高"), tone: DS.Tone.critical) }
+        if value >= elevated { return Level(text: L10n.t("偏高"), tone: DS.Tone.caution) }
+        return Level(text: L10n.t("正常"), tone: DS.Tone.good)
     }
 
     /// 网络速率 → (数值, 单位)。

@@ -45,36 +45,36 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
 
     var title: String {
         switch self {
-        case .nice:           return "进程优先级"
-        case .hosts:          return "Hosts 编辑"
+        case .nice:           return L10n.t("进程优先级")
+        case .hosts:          return L10n.t("Hosts 编辑")
         case .quarantine:     return "Quarantine"
-        case .aiKeepAlive:    return "AI 保活"
-        case .audioControl:   return "音频控制"
-        case .imageUpscale:   return "图片超分"
-        case .lsof:           return "lsof 查询"
-        case .shellConfig:    return "Shell 配置"
-        case .deviceDiagnostics: return "设备诊断"
-        case .wakeOnLAN:      return "网络唤醒"
-        case .processScheduling: return "智能进程调度"
-        case .plistEditor:    return "Plist 编辑器"
+        case .aiKeepAlive:    return L10n.t("AI 保活")
+        case .audioControl:   return L10n.t("音频控制")
+        case .imageUpscale:   return L10n.t("图片超分")
+        case .lsof:           return L10n.t("lsof 查询")
+        case .shellConfig:    return L10n.t("Shell 配置")
+        case .deviceDiagnostics: return L10n.t("设备诊断")
+        case .wakeOnLAN:      return L10n.t("网络唤醒")
+        case .processScheduling: return L10n.t("智能进程调度")
+        case .plistEditor:    return L10n.t("Plist 编辑器")
         }
     }
 
     /// 副标题。最多两行（卡片高度固定两行，见 ToolCard）。
     var desc: String {
         switch self {
-        case .nice:           return "查看并调整任意用户进程的优先级（nice）。"
-        case .hosts:          return "读写 /etc/hosts，并管理「谁能改 hosts」白名单。"
-        case .quarantine:     return "扫描并清除 macOS 的 quarantine 扩展属性。"
-        case .aiKeepAlive:    return "按计划给指定接口发一次请求，避免会话闲置失效。"
-        case .audioControl:   return "实验性：独立调节不同应用的音量（不改系统主音量）。"
-        case .imageUpscale:   return "放大图片，可选神经网络超分、Lanczos、双三次、最近邻。"
-        case .lsof:           return "查端口或文件被哪个进程占用，支持按端口、PID、路径查询。"
-        case .shellConfig:    return "编辑 .zshrc / .zprofile 等启动文件，保存前语法检查并自动备份。"
-        case .deviceDiagnostics: return "全面检查硬件、系统与配置，给出每一项的结论和处理建议。"
-        case .wakeOnLAN:      return "扫描局域网设备，向选定设备发送 WOL 魔术包（需对方开启网络唤醒）。"
-        case .processScheduling: return "按「用户规则 > 安全规则 > 智能规则」自动调整进程优先级。"
-        case .plistEditor:    return "树形浏览 plist，逐键解释含义，可可视化修改与保存。"
+        case .nice:           return L10n.t("查看并调整任意用户进程的优先级（nice）。")
+        case .hosts:          return L10n.t("读写 /etc/hosts，并管理「谁能改 hosts」白名单。")
+        case .quarantine:     return L10n.t("扫描并清除 macOS 的 quarantine 扩展属性。")
+        case .aiKeepAlive:    return L10n.t("按计划给指定接口发一次请求，避免会话闲置失效。")
+        case .audioControl:   return L10n.t("实验性：独立调节不同应用的音量（不改系统主音量）。")
+        case .imageUpscale:   return L10n.t("放大图片，可选神经网络超分、Lanczos、双三次、最近邻。")
+        case .lsof:           return L10n.t("查端口或文件被哪个进程占用，支持按端口、PID、路径查询。")
+        case .shellConfig:    return L10n.t("编辑 .zshrc / .zprofile 等启动文件，保存前语法检查并自动备份。")
+        case .deviceDiagnostics: return L10n.t("全面检查硬件、系统与配置，给出每一项的结论和处理建议。")
+        case .wakeOnLAN:      return L10n.t("扫描局域网设备，向选定设备发送 WOL 魔术包（需对方开启网络唤醒）。")
+        case .processScheduling: return L10n.t("按「用户规则 > 安全规则 > 智能规则」自动调整进程优先级。")
+        case .plistEditor:    return L10n.t("树形浏览 plist，逐键解释含义，可可视化修改与保存。")
         }
     }
 
