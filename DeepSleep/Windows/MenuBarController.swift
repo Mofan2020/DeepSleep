@@ -187,8 +187,9 @@ final class MenuBarController: NSObject {
 
         // 8. Hermes 的 Web 面板
         menu.addItem(.separator())
-        menu.addItem(makeItem(title: L10n.t("打开 Hermes Web Dashboard"), action: #selector(openHermesWebApp)))
-        menu.addItem(makeItem(title: L10n.t("创建 Hermes Web 快捷方式"), action: #selector(createHermesWebShortcut)))
+        // 菜单栏的标题一律中文硬编码，与这一屏其它菜单项保持一致。
+        menu.addItem(makeItem(title: "打开 Hermes Web Dashboard", action: #selector(openHermesWebApp)))
+        menu.addItem(makeItem(title: "创建 Hermes Web 快捷方式", action: #selector(createHermesWebShortcut)))
 
         // 9. 窗口与退出
         menu.addItem(.separator())

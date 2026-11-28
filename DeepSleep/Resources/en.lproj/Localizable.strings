@@ -4524,9 +4524,5 @@ Top 3: %@</string>
 	<string>This hermes is too old for webapp. Upgrade to a newer version.</string>
 	<key>启动 hermes 失败</key>
 	<string>Failed to start hermes</string>
-	<key>打开 Hermes Web Dashboard</key>
-	<string>Open Hermes Web Dashboard</string>
-	<key>创建 Hermes Web 快捷方式</key>
-	<string>Create Hermes Web Shortcut</string>
 </dict>
 </plist>
