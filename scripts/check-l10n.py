@@ -28,6 +28,8 @@ STRINGS = os.path.join(ROOT, "DeepSleep/Resources/en.lproj/Localizable.strings")
 TARGET_DIRS = ["DeepSleep/Views", "DeepSleep/Core", "DeepSleep/AIKeepAlive", "Shared"]
 
 CJK = re.compile(r'[\u4e00-\u9fff]')
+# L10n.t / L10n.f 的第一个参数：它们就是译文表的 key，不是界面文案。
+L10N_CALL = re.compile(r'L10n\.[tf]\(\s*"((?:[^"\\]|\\.)*)"')
 PLACEHOLDER = re.compile(r'\{(\d+)\}')
 
 
@@ -178,6 +180,7 @@ def main():
 
     keys = {}
     plist_keys = set()
+    l10n_keys = set()
     for directory in TARGET_DIRS:
         for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, directory)):
             dirnames[:] = [x for x in dirnames if x not in {".git", "build"}]
@@ -194,9 +197,13 @@ def main():
                         plist_keys.add(text)
                     else:
                         keys.setdefault(text, rel)
+                for match in L10N_CALL.finditer(open(path, encoding="utf-8").read()):
+                    l10n_keys.add(match.group(1))
 
     missing = [k for k in keys if k not in table]
-    unused = [k for k in table if k not in keys and k not in plist_keys]
+    # 「多余」= 译文表里有，但源码里既没有这个界面文案，也没有对应的
+    # L10n.t / L10n.f 调用。L10n 的参数本身就是表的 key，不能算多余。
+    unused = [k for k in table if k not in keys and k not in plist_keys and k not in l10n_keys]
     empty = [k for k, v in table.items() if not str(v).strip()]
     mismatch = []
     for k, v in table.items():
