@@ -62,10 +62,12 @@ CASES = [
      "- **当前版本**：", "- **当前版本**：0.0.1  <!-- ",
      "版本号不一致"),
 
+    # 用的是一条**日志**文案：界面上那句已经换成 L10n.f 的模板，
+    # 这里要的是一个还带真实插值的行（日志刻意不参与翻译，所以一直有）。
     ("转义插值：界面文案里多写一个反斜杠",
-     "DeepSleep/Views/QuickQuitView.swift",
-     r'"名单 \(engine.targets.count) 个应用"',
-     r'"名单 \\(engine.targets.count) 个应用"',
+     "DeepSleep/Views/QuarantineView.swift",
+     r'"扫描 quarantine 完成：\(result.count) 个文件"',
+     r'"扫描 quarantine 完成：\\(result.count) 个文件"',
      "转义"),
 
     ("协议命令：文档里的命令名与枚举不一致",

@@ -884,3 +884,16 @@ requirement 里不含 cdhash。任何一条不过就失败退出，**不静默�
 en.lproj 时 zh-Hans 也渲染英文；加一个空字典的 `zh-Hans.lproj` 之后，查不到的
 中文 key 回落成 key 本身（也就是原文）。这个文件的内容是空的，它的作用只是
 「声明这个 app 有中文」。
+
+**构建后 `.lproj` 里的文件不一定是自己写进去的那一版。** Xcode 的
+`CopyStringsFile` 会把 `.strings` 转成 UTF-16，但 **XML 声明仍写着
+`encoding="UTF-8"`**。macOS 的 `PropertyListSerialization` 与 bundle 查表按
+BOM 判编码，读出来是对的（实测构建产物里 `en.lproj` 查「进程优先级」得到
+`Process Priority`）；但 python 的 `plistlib` 会直接报
+`encoding specified in XML declaration is incorrect`。所以：
+
+- 校验脚本一律读**源码侧**的 `DeepSleep/Resources/*.lproj`，不读构建产物。
+- 别把成对校验写成「读产物、读源码，两边比」—— 产物那侧会被这条差异卡住。
+- 中文目录写成**恒等映射**而不是空文件：纯 ASCII 的空 XML 在复制时同样会被
+  转成 UTF-16，凭空多出一个坏文件；带中文内容时按 UTF-8 处理，声明与实际一致。
+

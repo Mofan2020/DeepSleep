@@ -92,6 +92,22 @@ public final class L10n: ObservableObject {
     /// 语言偏好存放的 UserDefaults 键。带 `.v1` 后缀，将来改结构可以并存两版。
     public static let storageKey = "appLanguage.v1"
 
+    /// 测试用的存储位置覆盖。
+    ///
+    /// 没有它的话，离线测试只要碰一下语言切换就会写 `appLanguage.v1`，
+    /// 把用户真实选的界面语言改掉 —— 而且测试当时是绿的，代价要等用户
+    /// 下次打开应用才显形。这与 `MonitorConfig.storage` 是同一套做法。
+    private static let storageOverride: UserDefaults? = {
+        if let suite = ProcessInfo.processInfo.environment["DEEPSLEEP_L10N_SUITE"],
+           !suite.isEmpty,
+           let suiteDefaults = UserDefaults(suiteName: suite) {
+            return suiteDefaults
+        }
+        return nil
+    }()
+
+    static var storage: UserDefaults { storageOverride ?? .standard }
+
     private let lock = NSLock()
     /// 英文表。key = 中文原文（或 `{0}` 模板）。
     private var table: [String: String] = [:]
@@ -142,47 +158,53 @@ public final class L10n: ObservableObject {
     /// 把 `{0}`、`{1}` … 换成对应参数的文本形式。
     ///
     /// 参数一律用 `String(describing:)` 转文本，与 Swift 字符串插值的行为一致，
-    /// 所以调用点不需要关心参数是 Int 还是 Double。
+    /// 所以调用点不需要关心参数是 Int、Double 还是 Error。
+    ///
+    /// 匹配方式是 `\{数字\}` 正则，不是「扫到 `{` 再找第一个 `}`」——
+    /// 后者在文案本身带大括号时会错位。例如源码 `"{\\(count)} 项}"`
+    /// 转出来的模板是 `"{{0} 项}"`：正确结果是 `{1 项}`，而「找第一个 `}`」
+    /// 会把 `{0` 当成非法占位符整段原样保留，界面直接印出 `{{0} 项}`。
+    private static let placeholderPattern = try! NSRegularExpression(
+        pattern: "\\{(\\d+)\\}"
+    )
+
     private static func substitute(_ template: String, _ args: [Any]) -> String {
+        let source = template as NSString
+        let matches = placeholderPattern.matches(
+            in: template,
+            range: NSRange(location: 0, length: source.length)
+        )
+        guard !matches.isEmpty else { return template }
+
         var result = ""
-        var index = template.startIndex
-        while index < template.endIndex {
-            let ch = template[index]
-            guard ch == "{" else {
-                result.append(ch)
-                index = template.index(after: index)
-                continue
-            }
-            guard let close = template[index...].firstIndex(of: "}") else {
-                result.append(ch)
-                index = template.index(after: index)
-                continue
-            }
-            let inner = String(template[template.index(after: index)..<close])
-            if let position = Int(inner), position >= 0, position < args.count {
-                result.append(String(describing: args[position]))
+        var cursor = 0
+        for match in matches {
+            let before = source.substring(with: NSRange(location: cursor,
+                                                       length: match.range.location - cursor))
+            result += before
+            let digits = source.substring(with: match.range(at: 1))
+            if let position = Int(digits), position >= 0, position < args.count {
+                result += String(describing: args[position])
             } else {
-                // 不是合法的位置占位符，原样保留。
-                result.append(contentsOf: template[index...close])
+                // 占位符本身原样保留（参数不够时不该把文案吞掉）。
+                result += source.substring(with: match.range)
             }
-            index = template.index(after: close)
+            cursor = match.range.location + match.range.length
+        }
+        if cursor < source.length {
+            result += source.substring(with: NSRange(location: cursor,
+                                                     length: source.length - cursor))
         }
         return result
     }
 
-    /// 数一遍格式串里的位置占位符。
+    /// 数一遍格式串里的位置占位符。与 `substitute` 用同一个正则，
+    /// 两处口径必须一致，否则「个数对不上就不翻译」的判据会失效。
     private static func placeholderCount(_ template: String) -> Int {
-        var count = 0
-        var searchStart = template.startIndex
-        while let open = template[searchStart...].firstIndex(of: "{") {
-            guard let close = template[open...].firstIndex(of: "}") else { break }
-            let inner = String(template[template.index(after: open)..<close])
-            if let position = Int(inner), position >= 0 {
-                count += 1
-            }
-            searchStart = template.index(after: close)
-        }
-        return count
+        placeholderPattern.numberOfMatches(
+            in: template,
+            range: NSRange(location: 0, length: (template as NSString).length)
+        )
     }
 
     // MARK: - 切换语言
@@ -191,11 +213,11 @@ public final class L10n: ObservableObject {
     public func setLanguage(_ new: AppLanguage) {
         guard new != language else { return }
         language = new
-        UserDefaults.standard.set(new.rawValue, forKey: Self.storageKey)
+        Self.storage.set(new.rawValue, forKey: Self.storageKey)
     }
 
     private static func storedLanguage() -> AppLanguage {
-        guard let raw = UserDefaults.standard.string(forKey: storageKey) else {
+        guard let raw = storage.string(forKey: storageKey) else {
             return .simplifiedChinese
         }
         return AppLanguage(rawValue: raw) ?? .simplifiedChinese

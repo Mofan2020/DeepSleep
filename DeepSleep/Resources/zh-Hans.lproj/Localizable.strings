@@ -1,5 +1,4522 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
-<dict/>
+<dict>
+	<key>
+
+确认要继续吗？</key>
+	<string>
+
+确认要继续吗？</string>
+	<key>
+SPUSBDataType 没有输出（这台机器没读到直连 USB 设备，配件多半挂在雷雳总线上）。</key>
+	<string>
+SPUSBDataType 没有输出（这台机器没读到直连 USB 设备，配件多半挂在雷雳总线上）。</string>
+	<key>
+正值会让进程几乎拿不到 CPU 时间片，长时间运行可能假死。</key>
+	<string>
+正值会让进程几乎拿不到 CPU 时间片，长时间运行可能假死。</string>
+	<key>
+负值会跟系统进程抢 CPU，可能让 macOS 整体变卡。</key>
+	<string>
+负值会跟系统进程抢 CPU，可能让 macOS 整体变卡。</string>
+	<key> · MDM 下发</key>
+	<string> · MDM 下发</string>
+	<key> · 统一内存（无独立插槽）</key>
+	<string> · 统一内存（无独立插槽）</string>
+	<key>%.0f 秒</key>
+	<string>%.0f 秒</string>
+	<key>(空)</key>
+	<string>(空)</string>
+	<key>/Library 下的文件与 launchd 任务</key>
+	<string>/Library 下的文件与 launchd 任务</string>
+	<key>/bin/sh 风格的命令字符串</key>
+	<string>/bin/sh 风格的命令字符串</string>
+	<key>/dev/console 的登录用户</key>
+	<string>/dev/console 的登录用户</string>
+	<key>/etc/hosts（{0} 字节）：
+{1}</key>
+	<string>/etc/hosts（{0} 字节）：
+{1}</string>
+	<key>/etc/localtime 不是指向 zoneinfo 的软链接</key>
+	<string>/etc/localtime 不是指向 zoneinfo 的软链接</string>
+	<key>0 秒</key>
+	<string>0 秒</string>
+	<key>1 分钟</key>
+	<string>1 分钟</string>
+	<key>1. 清除 quarantine</key>
+	<string>1. 清除 quarantine</string>
+	<key>10 分钟</key>
+	<string>10 分钟</string>
+	<key>15 秒</key>
+	<string>15 秒</string>
+	<key>2 分钟</key>
+	<string>2 分钟</string>
+	<key>2. 自签名（ad-hoc）</key>
+	<string>2. 自签名（ad-hoc）</string>
+	<key>3. 清除所有 xattr</key>
+	<string>3. 清除所有 xattr</string>
+	<key>30 秒</key>
+	<string>30 秒</string>
+	<key>4. 手动从「系统设置」打开</key>
+	<string>4. 手动从「系统设置」打开</string>
+	<key>5 分钟</key>
+	<string>5 分钟</string>
+	<key>AI 保活</key>
+	<string>AI 保活</string>
+	<key>APFS 本地快照</key>
+	<string>APFS 本地快照</string>
+	<key>Anthropic 格式</key>
+	<string>Anthropic 格式</string>
+	<key>App Transport Security 配置：是否允许明文 HTTP、是否允许任意载入。</key>
+	<string>App Transport Security 配置：是否允许明文 HTTP、是否允许任意载入。</string>
+	<key>Apple Silicon 机型没有 SMC 温度传感器，温度读数来自系统自带的热压传感器。</key>
+	<string>Apple Silicon 机型没有 SMC 温度传感器，温度读数来自系统自带的热压传感器。</string>
+	<key>CPU 使用率</key>
+	<string>CPU 使用率</string>
+	<key>CPU 偏高</key>
+	<string>CPU 偏高</string>
+	<key>CPU 占用 Top 5</key>
+	<string>CPU 占用 Top 5</string>
+	<key>CPU 占用（%）</key>
+	<string>CPU 占用（%）</string>
+	<key>CPU 已经持续满载</key>
+	<string>CPU 已经持续满载</string>
+	<key>CPU 核心构成</key>
+	<string>CPU 核心构成</string>
+	<key>CPU 温度</key>
+	<string>CPU 温度</string>
+	<key>CPU 温度偏高</key>
+	<string>CPU 温度偏高</string>
+	<key>CPU 温度告警</key>
+	<string>CPU 温度告警</string>
+	<key>CPU 温度超标只告警，不冻结进程。</key>
+	<string>CPU 温度超标只告警，不冻结进程。</string>
+	<key>CPU 温度过高</key>
+	<string>CPU 温度过高</string>
+	<key>CPU 温度过高：%.1f°C（阈值 %.0f°C）</key>
+	<string>CPU 温度过高：%.1f°C（阈值 %.0f°C）</string>
+	<key>CPU 温度阈值</key>
+	<string>CPU 温度阈值</string>
+	<key>CPU 满载时降低最占 CPU 的进程</key>
+	<string>CPU 满载时降低最占 CPU 的进程</string>
+	<key>CPU 物理核与逻辑核</key>
+	<string>CPU 物理核与逻辑核</string>
+	<key>Cisco Meraki 客户端</key>
+	<string>Cisco Meraki 客户端</string>
+	<key>DNS 配置</key>
+	<string>DNS 配置</string>
+	<key>Deep Sleep 不会去关掉它，但会把设置纠正回你要的状态。</key>
+	<string>Deep Sleep 不会去关掉它，但会把设置纠正回你要的状态。</string>
+	<key>Deep Sleep 不会自动杀进程来降温。</key>
+	<string>Deep Sleep 不会自动杀进程来降温。</string>
+	<key>Deep Sleep 本体与特权助手</key>
+	<string>Deep Sleep 本体与特权助手</string>
+	<key>Deep Sleep 自己的也在里面，方便对照。</key>
+	<string>Deep Sleep 自己的也在里面，方便对照。</string>
+	<key>Deep Sleep 设备诊断报告</key>
+	<string>Deep Sleep 设备诊断报告</string>
+	<key>Deep Sleep 退出，已释放全部 assertion</key>
+	<string>Deep Sleep 退出，已释放全部 assertion</string>
+	<key>ESET 终端防护</key>
+	<string>ESET 终端防护</string>
+	<key>Esc 取消</key>
+	<string>Esc 取消</string>
+	<key>FileVault 没开时，机器丢了硬盘上的数据可以直接被读走。在「系统设置 → 隐私与安全性 → FileVault」打开即可（会要求设置恢复密钥）。</key>
+	<string>FileVault 没开时，机器丢了硬盘上的数据可以直接被读走。在「系统设置 → 隐私与安全性 → FileVault」打开即可（会要求设置恢复密钥）。</string>
+	<key>FileVault 状态</key>
+	<string>FileVault 状态</string>
+	<key>FileVault 磁盘加密</key>
+	<string>FileVault 磁盘加密</string>
+	<key>GPU 最高</key>
+	<string>GPU 最高</string>
+	<key>Gatekeeper 状态</key>
+	<string>Gatekeeper 状态</string>
+	<key>Gatekeeper 评估</key>
+	<string>Gatekeeper 评估</string>
+	<key>Gatekeeper 评估已关闭，未签名、未公证的程序可以直接运行。建议执行 spctl --enable 恢复，或在「系统设置 → 隐私与安全性」里检查相关开关。</key>
+	<string>Gatekeeper 评估已关闭，未签名、未公证的程序可以直接运行。建议执行 spctl --enable 恢复，或在「系统设置 → 隐私与安全性」里检查相关开关。</string>
+	<key>Homebrew 全局包</key>
+	<string>Homebrew 全局包</string>
+	<key>Hosts 文件</key>
+	<string>Hosts 文件</string>
+	<key>Hosts 编辑</key>
+	<string>Hosts 编辑</string>
+	<key>IO 失败：{0}</key>
+	<string>IO 失败：{0}</string>
+	<key>IP 地址</key>
+	<string>IP 地址</string>
+	<key>Info.plist 自身的格式版本，通常是 6.0，不用改。</key>
+	<string>Info.plist 自身的格式版本，通常是 6.0，不用改。</string>
+	<key>Keychain 中的 [{0}] 数据损坏</key>
+	<string>Keychain 中的 [{0}] 数据损坏</string>
+	<key>Keychain 操作失败 [{0}]：{1}</key>
+	<string>Keychain 操作失败 [{0}]：{1}</string>
+	<key>MAC 地址</key>
+	<string>MAC 地址</string>
+	<key>MAC 地址不能为空。</key>
+	<string>MAC 地址不能为空。</string>
+	<key>MAC 地址格式不对：{0}。支持 AA:BB:CC:DD:EE:FF、AA-BB-CC-DD-EE-FF、AABBCCDDEEFF 三种写法。</key>
+	<string>MAC 地址格式不对：{0}。支持 AA:BB:CC:DD:EE:FF、AA-BB-CC-DD-EE-FF、AABBCCDDEEFF 三种写法。</string>
+	<key>MAC 要 12 位十六进制，比如 AA:BB:CC:DD:EE:FF。</key>
+	<string>MAC 要 12 位十六进制，比如 AA:BB:CC:DD:EE:FF。</string>
+	<key>Node 全局包</key>
+	<string>Node 全局包</string>
+	<key>OpenAI 格式</key>
+	<string>OpenAI 格式</string>
+	<key>PID 必须是正整数。</key>
+	<string>PID 必须是正整数。</string>
+	<key>PID 必须是正整数（收到 {0}）。</key>
+	<string>PID 必须是正整数（收到 {0}）。</string>
+	<key>Plist 编辑器</key>
+	<string>Plist 编辑器</string>
+	<key>Python 环境</key>
+	<string>Python 环境</string>
+	<key>Quarantine 属性管理</key>
+	<string>Quarantine 属性管理</string>
+	<key>RAM %.0f%% / 累计 CPU %.0f%%</key>
+	<string>RAM %.0f%% / 累计 CPU %.0f%%</string>
+	<key>RAM %.0f%% / 累计 CPU %.0f%%
+Top 3：%@</key>
+	<string>RAM %.0f%% / 累计 CPU %.0f%%
+Top 3：%@</string>
+	<key>RAM 使用率阈值</key>
+	<string>RAM 使用率阈值</string>
+	<key>Release 信息无法解析</key>
+	<string>Release 信息无法解析</string>
+	<key>SHA-256 校验不通过，已放弃安装</key>
+	<string>SHA-256 校验不通过，已放弃安装</string>
+	<key>SIP 关闭后任何程序都能改系统文件，系统不再保护关键目录。恢复方法：关机 → 长按电源键进入恢复模式 → 选「选项」进入系统设置 → 打开「启动安全性实用工具」→ 勾选「系统完整性保护」→ 重启。</key>
+	<string>SIP 关闭后任何程序都能改系统文件，系统不再保护关键目录。恢复方法：关机 → 长按电源键进入恢复模式 → 选「选项」进入系统设置 → 打开「启动安全性实用工具」→ 勾选「系统完整性保护」→ 重启。</string>
+	<key>SIP 状态</key>
+	<string>SIP 状态</string>
+	<key>SMART 自检没通过通常意味着这块盘快要坏了。立刻备份重要数据，并到「磁盘工具」里跑一次「急救」；仍不通过就要换盘了。</key>
+	<string>SMART 自检没通过通常意味着这块盘快要坏了。立刻备份重要数据，并到「磁盘工具」里跑一次「急救」；仍不通过就要换盘了。</string>
+	<key>SMC 温度传感器</key>
+	<string>SMC 温度传感器</string>
+	<key>SMC 的温度读数要靠特权助手拿（见「硬件」组里的「最高传感器温度」）。</key>
+	<string>SMC 的温度读数要靠特权助手拿（见「硬件」组里的「最高传感器温度」）。</string>
+	<key>SMC 读数：</key>
+	<string>SMC 读数：</string>
+	<key>SMTP 密码 / app password</key>
+	<string>SMTP 密码 / app password</string>
+	<key>SMTP 服务器</key>
+	<string>SMTP 服务器</string>
+	<key>Shell 启动文件</key>
+	<string>Shell 启动文件</string>
+	<key>Shell 配置</key>
+	<string>Shell 配置</string>
+	<key>Shell 配置与 PATH</key>
+	<string>Shell 配置与 PATH</string>
+	<key>Siri 与快捷指令</key>
+	<string>Siri 与快捷指令</string>
+	<key>SoC 最高</key>
+	<string>SoC 最高</string>
+	<key>Sophos 终端防护</key>
+	<string>Sophos 终端防护</string>
+	<key>Spotlight 索引（mds / mdworker）</key>
+	<string>Spotlight 索引（mds / mdworker）</string>
+	<key>System Firmware Version（Apple Silicon 机型由它决定可安装的系统版本）</key>
+	<string>System Firmware Version（Apple Silicon 机型由它决定可安装的系统版本）</string>
+	<key>TCC 授权数据库</key>
+	<string>TCC 授权数据库</string>
+	<key>TCP 网络缓冲区</key>
+	<string>TCP 网络缓冲区</string>
+	<key>Time Machine 备份</key>
+	<string>Time Machine 备份</string>
+	<key>Top 3 占用者：</key>
+	<string>Top 3 占用者：</string>
+	<key>VPN 配置</key>
+	<string>VPN 配置</string>
+	<key>XProtect 是 macOS 自带的恶意软件识别库。版本偏旧说明很久没更新过系统了。</key>
+	<string>XProtect 是 macOS 自带的恶意软件识别库。版本偏旧说明很久没更新过系统了。</string>
+	<key>XProtect 版本</key>
+	<string>XProtect 版本</string>
+	<key>Zscaler 客户端</key>
+	<string>Zscaler 客户端</string>
+	<key>[DeepSleep] 助手不支持温度命令（旧版本），温度监控已降级</key>
+	<string>[DeepSleep] 助手不支持温度命令（旧版本），温度监控已降级</string>
+	<key>[DeepSleep] 助手不支持邻居表命令（旧版本），MAC 兜底已降级</key>
+	<string>[DeepSleep] 助手不支持邻居表命令（旧版本），MAC 兜底已降级</string>
+	<key>[DeepSleep] 告警规则编码失败，本次改动未落盘</key>
+	<string>[DeepSleep] 告警规则编码失败，本次改动未落盘</string>
+	<key>[DeepSleep] 已注册系统电源事件监听（睡前拦截 + 唤醒对账）</key>
+	<string>[DeepSleep] 已注册系统电源事件监听（睡前拦截 + 唤醒对账）</string>
+	<key>[DeepSleep] 温度监控暂不可用（助手不可达）：%@</key>
+	<string>[DeepSleep] 温度监控暂不可用（助手不可达）：%@</string>
+	<key>[DeepSleep] 特权助手不可用（读取邻居表失败）：%@</key>
+	<string>[DeepSleep] 特权助手不可用（读取邻居表失败）：%@</string>
+	<key>[DeepSleep] 电源事件注册失败：IORegisterForSystemPower 未返回有效端口</key>
+	<string>[DeepSleep] 电源事件注册失败：IORegisterForSystemPower 未返回有效端口</string>
+	<key>[DeepSleep] 系统即将睡眠，但用户要求保持清醒 —— 尝试重建防护</key>
+	<string>[DeepSleep] 系统即将睡眠，但用户要求保持清醒 —— 尝试重建防护</string>
+	<key>[DeepSleep] 系统已唤醒，触发对账</key>
+	<string>[DeepSleep] 系统已唤醒，触发对账</string>
+	<key>[DeepSleep] 读取温度失败：%@</key>
+	<string>[DeepSleep] 读取温度失败：%@</string>
+	<key>[DeepSleep] 运行状态编码失败，本次改动未落盘</key>
+	<string>[DeepSleep] 运行状态编码失败，本次改动未落盘</string>
+	<key>[DeepSleep] 通过助手读取邻居表失败：%@</key>
+	<string>[DeepSleep] 通过助手读取邻居表失败：%@</string>
+	<key>[DeepSleep] 防护已重建，放行本次睡眠等待；powerd 应据此取消睡眠</key>
+	<string>[DeepSleep] 防护已重建，放行本次睡眠等待；powerd 应据此取消睡眠</string>
+	<key>[DeepSleep] 防护重建失败，放行本次睡眠</key>
+	<string>[DeepSleep] 防护重建失败，放行本次睡眠</string>
+	<key>[DeepSleep] 风扇模式编码失败，本次改动未落盘</key>
+	<string>[DeepSleep] 风扇模式编码失败，本次改动未落盘</string>
+	<key>[{0} 项]</key>
+	<string>[{0} 项]</string>
+	<key>brew 的全局包会往 PATH 里塞自己的 bin 目录；装得太多时 PATH 会变得很长，命令到底跑的是哪一个就不确定了。</key>
+	<string>brew 的全局包会往 PATH 里塞自己的 bin 目录；装得太多时 PATH 会变得很长，命令到底跑的是哪一个就不确定了。</string>
+	<key>coreaudiod 重启</key>
+	<string>coreaudiod 重启</string>
+	<key>cpu 内存 ram 负载 进程 监控 温度</key>
+	<string>cpu 内存 ram 负载 进程 监控 温度</string>
+	<key>cron 表达式无效：{0}</key>
+	<string>cron 表达式无效：{0}</string>
+	<key>cron 表达式（5 字段：分 时 日 月 周）</key>
+	<string>cron 表达式（5 字段：分 时 日 月 周）</string>
+	<key>deepsleep://hosts-write?content=...（需 URL 编码）</key>
+	<string>deepsleep://hosts-write?content=...（需 URL 编码）</string>
+	<key>host_statistics64 读取失败</key>
+	<string>host_statistics64 读取失败</string>
+	<key>hosts 域名 屏蔽 改写</key>
+	<string>hosts 域名 屏蔽 改写</string>
+	<key>hosts 生效条目</key>
+	<string>hosts 生效条目</string>
+	<key>hosts 白名单 IO 失败：{0}</key>
+	<string>hosts 白名单 IO 失败：{0}</string>
+	<key>hosts 白名单已更新</key>
+	<string>hosts 白名单已更新</string>
+	<key>hosts 白名单已清空：任何 uid 都可改 hosts</key>
+	<string>hosts 白名单已清空：任何 uid 都可改 hosts</string>
+	<key>hosts 白名单格式非法：{0}</key>
+	<string>hosts 白名单格式非法：{0}</string>
+	<key>ioreg 读取 SMC 超时</key>
+	<string>ioreg 读取 SMC 超时</string>
+	<key>ioreg 读取电池信息超时</key>
+	<string>ioreg 读取电池信息超时</string>
+	<key>kern.boottime 没有返回可解析的时间</key>
+	<string>kern.boottime 没有返回可解析的时间</string>
+	<key>kern.boottime 解析出的开机时间在未来</key>
+	<string>kern.boottime 解析出的开机时间在未来</string>
+	<key>kern.boottime 里的秒数无法解析</key>
+	<string>kern.boottime 里的秒数无法解析</string>
+	<key>launchctl list 超时</key>
+	<string>launchctl list 超时</string>
+	<key>launchctl 里退出码非 0 的第三方自启项（自启项写错路径、依赖缺失、权限不足都会这样）。</key>
+	<string>launchctl 里退出码非 0 的第三方自启项（自启项写错路径、依赖缺失、权限不足都会这样）。</string>
+	<key>launchd 作业</key>
+	<string>launchd 作业</string>
+	<key>lsof 报错：{0}</key>
+	<string>lsof 报错：{0}</string>
+	<key>lsof 查询</key>
+	<string>lsof 查询</string>
+	<key>lsof 超时（{0} 秒）未返回，已终止。</key>
+	<string>lsof 超时（{0} 秒）未返回，已终止。</string>
+	<key>macOS 版本</key>
+	<string>macOS 版本</string>
+	<key>memory_pressure 报告系统可用内存 %.0f%%</key>
+	<string>memory_pressure 报告系统可用内存 %.0f%%</string>
+	<key>memory_pressure 没有返回可用内存百分比</key>
+	<string>memory_pressure 没有返回可用内存百分比</string>
+	<key>memory_pressure 的可用内存百分比无法解析</key>
+	<string>memory_pressure 的可用内存百分比无法解析</string>
+	<key>memory_pressure 超时</key>
+	<string>memory_pressure 超时</string>
+	<key>nice 值 {0} 超出范围 [{1}, {2}]</key>
+	<string>nice 值 {0} 超出范围 [{1}, {2}]</string>
+	<key>nice 值步进调节</key>
+	<string>nice 值步进调节</string>
+	<key>osascript 读取登录项超时</key>
+	<string>osascript 读取登录项超时</string>
+	<key>plist 属性列表 编辑 解释 launchd info</key>
+	<string>plist 属性列表 编辑 解释 launchd info</string>
+	<key>pmset -g assertions 没有输出</key>
+	<string>pmset -g assertions 没有输出</string>
+	<key>pmset -g assertions 超时</key>
+	<string>pmset -g assertions 超时</string>
+	<key>pmset -g assertions 里没有正在生效的断言</key>
+	<string>pmset -g assertions 里没有正在生效的断言</string>
+	<key>pmset -g custom 没有返回电源配置</key>
+	<string>pmset -g custom 没有返回电源配置</string>
+	<key>pmset -g custom 超时</key>
+	<string>pmset -g custom 超时</string>
+	<key>pmset -g custom 里没有可展示的节能项</key>
+	<string>pmset -g custom 里没有可展示的节能项</string>
+	<key>pmset 电池 电源 休眠</key>
+	<string>pmset 电池 电源 休眠</string>
+	<key>preventDiskIdle 不需要特权，不该调用 privilegeKind(for:)</key>
+	<string>preventDiskIdle 不需要特权，不该调用 privilegeKind(for:)</string>
+	<key>response 不是 HTTPURLResponse</key>
+	<string>response 不是 HTTPURLResponse</string>
+	<key>root 所有</key>
+	<string>root 所有</string>
+	<key>scutil --proxy 没有返回代理开关状态</key>
+	<string>scutil --proxy 没有返回代理开关状态</string>
+	<key>scutil --proxy 超时</key>
+	<string>scutil --proxy 超时</string>
+	<key>setpriority 失败（errno {0}：{1}）</key>
+	<string>setpriority 失败（errno {0}：{1}）</string>
+	<key>shell zshrc 终端 启动文件</key>
+	<string>shell zshrc 终端 启动文件</string>
+	<key>sw_vers 超时</key>
+	<string>sw_vers 超时</string>
+	<key>sysctl CPU 参数</key>
+	<string>sysctl CPU 参数</string>
+	<key>sysctl TCP 参数</key>
+	<string>sysctl TCP 参数</string>
+	<key>sysctl kern.boottime 超时</key>
+	<string>sysctl kern.boottime 超时</string>
+	<key>sysctl vm.loadavg 超时</key>
+	<string>sysctl vm.loadavg 超时</string>
+	<key>sysctl vm.swapusage 没有返回可解析的数值</key>
+	<string>sysctl vm.swapusage 没有返回可解析的数值</string>
+	<key>sysctl vm.swapusage 超时</key>
+	<string>sysctl vm.swapusage 超时</string>
+	<key>sysctl 内核参数</key>
+	<string>sysctl 内核参数</string>
+	<key>system_profiler SPNetworkDataType 超时</key>
+	<string>system_profiler SPNetworkDataType 超时</string>
+	<key>system_profiler SPThunderboltDataType 超时</key>
+	<string>system_profiler SPThunderboltDataType 超时</string>
+	<key>system_profiler 没有返回固件版本</key>
+	<string>system_profiler 没有返回固件版本</string>
+	<key>systemsetup 没有返回时间同步状态</key>
+	<string>systemsetup 没有返回时间同步状态</string>
+	<key>systemsetup 超时</key>
+	<string>systemsetup 超时</string>
+	<key>systemsetup 需要管理员权限，诊断不请求提权</key>
+	<string>systemsetup 需要管理员权限，诊断不请求提权</string>
+	<key>tmutil 没有返回任何备份记录</key>
+	<string>tmutil 没有返回任何备份记录</string>
+	<key>true 或 false</key>
+	<string>true 或 false</string>
+	<key>uid（逗号分隔）</key>
+	<string>uid（逗号分隔）</string>
+	<key>vm.loadavg 没有返回可解析的负载值</key>
+	<string>vm.loadavg 没有返回可解析的负载值</string>
+	<key>vm.loadavg 里的数值无法解析</key>
+	<string>vm.loadavg 里的数值无法解析</string>
+	<key>v{0}（已就绪）</key>
+	<string>v{0}（已就绪）</string>
+	<key>v{0}（需要更新）</key>
+	<string>v{0}（需要更新）</string>
+	<key>wake 需要 in=&lt;分钟&gt; 或 at=&lt;HH:mm&gt;</key>
+	<string>wake 需要 in=&lt;分钟&gt; 或 at=&lt;HH:mm&gt;</string>
+	<key>x-api-key: *** + anthropic-version，端点 /v1/messages</key>
+	<string>x-api-key: *** + anthropic-version，端点 /v1/messages</string>
+	<key>{0} / {1} 条</key>
+	<string>{0} / {1} 条</string>
+	<key>{0} / {1} 条规则条件成立</key>
+	<string>{0} / {1} 条规则条件成立</string>
+	<key>{0} {1} 分钟</key>
+	<string>{0} {1} 分钟</string>
+	<key>{0} · {1} 个顶层键 · {2}</key>
+	<string>{0} · {1} 个顶层键 · {2}</string>
+	<key>{0} · 可用量不可用</key>
+	<string>{0} · 可用量不可用</string>
+	<key>{0} · 持续 {1} 秒</key>
+	<string>{0} · 持续 {1} 秒</string>
+	<key>{0} 个任务</key>
+	<string>{0} 个任务</string>
+	<key>{0} 个工具</key>
+	<string>{0} 个工具</string>
+	<key>{0} 个核心接近满载</key>
+	<string>{0} 个核心接近满载</string>
+	<key>{0} 倍</key>
+	<string>{0} 倍</string>
+	<key>{0} 分</key>
+	<string>{0} 分</string>
+	<key>{0} 分 {1} 秒</key>
+	<string>{0} 分 {1} 秒</string>
+	<key>{0} 分钟</key>
+	<string>{0} 分钟</string>
+	<key>{0} 分钟后睡眠</key>
+	<string>{0} 分钟后睡眠</string>
+	<key>{0} 号核心 {1}%</key>
+	<string>{0} 号核心 {1}%</string>
+	<key>{0} 含「{1}」→ nice {2}{3}</key>
+	<string>{0} 含「{1}」→ nice {2}{3}</string>
+	<key>{0} 天 {1} 小时</key>
+	<string>{0} 天 {1} 小时</string>
+	<key>{0} 天 {1} 小时 {2} 分</key>
+	<string>{0} 天 {1} 小时 {2} 分</string>
+	<key>{0} 字符 · {1} 行</key>
+	<string>{0} 字符 · {1} 行</string>
+	<key>{0} 字节</key>
+	<string>{0} 字节</string>
+	<key>{0} 字节 · {1} 行</key>
+	<string>{0} 字节 · {1} 行</string>
+	<key>{0} 安装失败：{1}</key>
+	<string>{0} 安装失败：{1}</string>
+	<key>{0} 小时 {1} 分</key>
+	<string>{0} 小时 {1} 分</string>
+	<key>{0} 已就绪，可立即安装</key>
+	<string>{0} 已就绪，可立即安装</string>
+	<key>{0} 已被其他应用占用，请换一个组合</key>
+	<string>{0} 已被其他应用占用，请换一个组合</string>
+	<key>{0} 条</key>
+	<string>{0} 条</string>
+	<key>{0} 条任务的授权都已就绪，后续定时运行不会再弹框。</key>
+	<string>{0} 条任务的授权都已就绪，后续定时运行不会再弹框。</string>
+	<key>{0} 条已就绪，还有 {1} 条需要再点一次。</key>
+	<string>{0} 条已就绪，还有 {1} 条需要再点一次。</string>
+	<key>{0} 条生效</key>
+	<string>{0} 条生效</string>
+	<key>{0} 条用户规则</key>
+	<string>{0} 条用户规则</string>
+	<key>{0} 条运行日志会被删掉，删掉之后没法恢复。</key>
+	<string>{0} 条运行日志会被删掉，删掉之后没法恢复。</string>
+	<key>{0} 核</key>
+	<string>{0} 核</string>
+	<key>{0} 核（{1} 性能 + {2} 能效）</key>
+	<string>{0} 核（{1} 性能 + {2} 能效）</string>
+	<key>{0} 正在运行时</key>
+	<string>{0} 正在运行时</string>
+	<key>{0} 的加载顺序</key>
+	<string>{0} 的加载顺序</string>
+	<key>{0} 秒</key>
+	<string>{0} 秒</string>
+	<key>{0} 秒前更新</key>
+	<string>{0} 秒前更新</string>
+	<key>{0} 通道</key>
+	<string>{0} 通道</string>
+	<key>{0} 项检查全部正常。</key>
+	<string>{0} 项检查全部正常。</string>
+	<key>{0} 项需要处理 · {1} 项正常</key>
+	<string>{0} 项需要处理 · {1} 项正常</string>
+	<key>{0}（保存后新建）</key>
+	<string>{0}（保存后新建）</string>
+	<key>{0}（按天归档，超期自动清理）。</key>
+	<string>{0}（按天归档，超期自动清理）。</string>
+	<key>{0}，触发方式：{1}</key>
+	<string>{0}，触发方式：{1}</string>
+	<key>{{0} 项}</key>
+	<string>{{0} 项}</string>
+	<key>• 关闭页面不停止功能；关闭上方开关才会拆除所有引擎并恢复原状。</key>
+	<string>• 关闭页面不停止功能；关闭上方开关才会拆除所有引擎并恢复原状。</string>
+	<key>• 每个应用的音量范围是 0%–100%，不放大（避免削波）。</key>
+	<string>• 每个应用的音量范围是 0%–100%，不放大（避免削波）。</string>
+	<key>• 蓝牙设备、AirPlay 等非内置输出可能不被支持。</key>
+	<string>• 蓝牙设备、AirPlay 等非内置输出可能不被支持。</string>
+	<key>• 遇到无声、噪音、崩溃请关闭开关并反馈。</key>
+	<string>• 遇到无声、噪音、崩溃请关闭开关并反馈。</string>
+	<key>⚠️ 系统过载</key>
+	<string>⚠️ 系统过载</string>
+	<key>⚠️ 风扇控制失败</key>
+	<string>⚠️ 风扇控制失败</string>
+	<key>「{0}」不再被监听，它退出后 Deep Sleep 不会再按命令重启它。</key>
+	<string>「{0}」不再被监听，它退出后 Deep Sleep 不会再按命令重启它。</string>
+	<key>「{0}」会被删掉。规则正在生效时，删除它会立刻释放对应的保持状态。</key>
+	<string>「{0}」会被删掉。规则正在生效时，删除它会立刻释放对应的保持状态。</string>
+	<key>「{0}」会被删掉，之后这条条件不再触发告警。</key>
+	<string>「{0}」会被删掉，之后这条条件不再触发告警。</string>
+	<key>「{0}」会被删掉，系统里对应的定时任务也会一起取消。</key>
+	<string>「{0}」会被删掉，系统里对应的定时任务也会一起取消。</string>
+	<key>「{0}」会被删掉，钥匙串里对应的 API Key 也会一并删除。</key>
+	<string>「{0}」会被删掉，钥匙串里对应的 API Key 也会一并删除。</string>
+	<key>「{0}」删除后不再参与调度。已经改过的 nice 值不会自动恢复。</key>
+	<string>「{0}」删除后不再参与调度。已经改过的 nice 值不会自动恢复。</string>
+	<key>「{0}」正由自动化规则维持，请到「自动化」页调整对应规则</key>
+	<string>「{0}」正由自动化规则维持，请到「自动化」页调整对应规则</string>
+	<key>「{0}」由「完全禁止系统睡眠」加固维持，请在「完全控制」页关闭该功能</key>
+	<string>「{0}」由「完全禁止系统睡眠」加固维持，请在「完全控制」页关闭该功能</string>
+	<key>「{0}」空间不足</key>
+	<string>「{0}」空间不足</string>
+	<key>「{0}」需要先启用完全控制</key>
+	<string>「{0}」需要先启用完全控制</string>
+	<key>「事件监听」模式需要在「系统设置 → 隐私与安全性 → 辅助功能」里勾选 Deep Sleep，</key>
+	<string>「事件监听」模式需要在「系统设置 → 隐私与安全性 → 辅助功能」里勾选 Deep Sleep，</string>
+	<key>一</key>
+	<string>一</string>
+	<key>一次性</key>
+	<string>一次性</string>
+	<key>一次性管理员授权</key>
+	<string>一次性管理员授权</string>
+	<key>一次调度最多改动这么多个进程，避免同时动一大片。</key>
+	<string>一次调度最多改动这么多个进程，避免同时动一大片。</string>
+	<key>一键授权 Key</key>
+	<string>一键授权 Key</string>
+	<key>三</key>
+	<string>三</string>
+	<key>上一次快速退出还没结束，本次已忽略</key>
+	<string>上一次快速退出还没结束，本次已忽略</string>
+	<key>上一次更新失败</key>
+	<string>上一次更新失败</string>
+	<key>上一次更新成功</key>
+	<string>上一次更新成功</string>
+	<key>上一次更新没成功</key>
+	<string>上一次更新没成功</string>
+	<key>上一次清除：{0} / {1}</key>
+	<string>上一次清除：{0} / {1}</string>
+	<key>上次执行：{0}</key>
+	<string>上次执行：{0}</string>
+	<key>上次扫描</key>
+	<string>上次扫描</string>
+	<key>上次更新：{0}</key>
+	<string>上次更新：{0}</string>
+	<key>上次的部分设置未能恢复：{0}</key>
+	<string>上次的部分设置未能恢复：{0}</string>
+	<key>上次：{0}</key>
+	<string>上次：{0}</string>
+	<key>上面两个都不存在时才读它</key>
+	<string>上面两个都不存在时才读它</string>
+	<key>上面的 CPU / 内存 / 磁盘来自本机实时采样。</key>
+	<string>上面的 CPU / 内存 / 磁盘来自本机实时采样。</string>
+	<key>上面那个不存在时才读它</key>
+	<string>上面那个不存在时才读它</string>
+	<key>下一次动作</key>
+	<string>下一次动作</string>
+	<key>下一轮检测结束后，如果某个应用卡住，这里会列出它。</key>
+	<string>下一轮检测结束后，如果某个应用卡住，这里会列出它。</string>
+	<key>下次任务运行时会再问一次。请重新点一次，并在弹出框里选「始终允许」。</key>
+	<string>下次任务运行时会再问一次。请重新点一次，并在弹出框里选「始终允许」。</string>
+	<key>下次执行</key>
+	<string>下次执行</string>
+	<key>下载中</key>
+	<string>下载中</string>
+	<key>下载到的文件是空的</key>
+	<string>下载到的文件是空的</string>
+	<key>下载包 SHA-256 校验通过</key>
+	<string>下载包 SHA-256 校验通过</string>
+	<key>下载目录中被隔离的文件</key>
+	<string>下载目录中被隔离的文件</string>
+	<key>下面每一步都会真的删掉东西，没有撤销。</key>
+	<string>下面每一步都会真的删掉东西，没有撤销。</string>
+	<key>下面这些进程连同它们的子进程永远不会被结束。名单写死在代码里，开关绕不过去。</key>
+	<string>下面这些进程连同它们的子进程永远不会被结束。名单写死在代码里，开关绕不过去。</string>
+	<key>不会结束的进程</key>
+	<string>不会结束的进程</string>
+	<key>不允许</key>
+	<string>不允许</string>
+	<key>不可用</key>
+	<string>不可用</string>
+	<key>不可用 · 系统没有公开 NPU 使用率</key>
+	<string>不可用 · 系统没有公开 NPU 使用率</string>
+	<key>不可用 · 还没有采到加速器数据</key>
+	<string>不可用 · 还没有采到加速器数据</string>
+	<key>不可用 · 这台机器没有 GPU 性能计数器</key>
+	<string>不可用 · 这台机器没有 GPU 性能计数器</string>
+	<key>不可用 · 这台机器没有 NPU 硬件</key>
+	<string>不可用 · 这台机器没有 NPU 硬件</string>
+	<key>不可用（读不到 kern.boottime）</key>
+	<string>不可用（读不到 kern.boottime）</string>
+	<key>不存在</key>
+	<string>不存在</string>
+	<key>不想开新窗口，在当前窗口执行 `source ~/&lt;文件名&gt;` 立刻生效。</key>
+	<string>不想开新窗口，在当前窗口执行 `source ~/&lt;文件名&gt;` 立刻生效。</string>
+	<key>不是目录：{0}</key>
+	<string>不是目录：{0}</string>
+	<key>不经过被测应用，所以不会因为某个应用辅助功能响应慢就误报。</key>
+	<string>不经过被测应用，所以不会因为某个应用辅助功能响应慢就误报。</string>
+	<key>不运行</key>
+	<string>不运行</string>
+	<key>不阻止系统睡眠，也不能阻止电池耗尽时关机。</key>
+	<string>不阻止系统睡眠，也不能阻止电池耗尽时关机。</string>
+	<key>不需要你点任何按钮。</key>
+	<string>不需要你点任何按钮。</string>
+	<key>不需要更新</key>
+	<string>不需要更新</string>
+	<key>与 90°C 风扇兜底同一份数据。
+</key>
+	<string>与 90°C 风扇兜底同一份数据。
+</string>
+	<key>与内置版本一致（{0}）</key>
+	<string>与内置版本一致（{0}）</string>
+	<key>与内置版本不同（已装 {0} → 内置 {1}）</key>
+	<string>与内置版本不同（已装 {0} → 内置 {1}）</string>
+	<key>与活动监视器、强制退出窗口同源。</key>
+	<string>与活动监视器、强制退出窗口同源。</string>
+	<key>两个数字相等说明这台机器没有超线程 —— 满载时能用的并行度就是物理核数。</key>
+	<string>两个数字相等说明这台机器没有超线程 —— 满载时能用的并行度就是物理核数。</string>
+	<key>两次启动之间的最小间隔（秒）。作业反复崩溃时 launchd 靠它退避，防止无限重启风暴。</key>
+	<string>两次启动之间的最小间隔（秒）。作业反复崩溃时 launchd 靠它退避，防止无限重启风暴。</string>
+	<key>严重</key>
+	<string>严重</string>
+	<key>严重 {0}</key>
+	<string>严重 {0}</string>
+	<key>个</key>
+	<string>个</string>
+	<key>个应用</key>
+	<string>个应用</string>
+	<key>中优先级。参数可调，但「哪些进程根本不能碰」由系统保护名单决定，不在这里放开。</key>
+	<string>中优先级。参数可调，但「哪些进程根本不能碰」由系统保护名单决定，不在这里放开。</string>
+	<key>为每个正在输出音频的应用创建独立音频引擎，可单独调节音量。不改变系统主音量。</key>
+	<string>为每个正在输出音频的应用创建独立音频引擎，可单独调节音量。不改变系统主音量。</string>
+	<key>主对象类名（一般是 NSApplication）。极少需要改。</key>
+	<string>主对象类名（一般是 NSApplication）。极少需要改。</string>
+	<key>主机名</key>
+	<string>主机名</string>
+	<key>主程序是 0 字节</key>
+	<string>主程序是 0 字节</string>
+	<key>主题前缀</key>
+	<string>主题前缀</string>
+	<key>事件监听模式启动失败：无法创建 CGEvent tap。可改用「内核空闲计时」模式。</key>
+	<string>事件监听模式启动失败：无法创建 CGEvent tap。可改用「内核空闲计时」模式。</string>
+	<key>事件监听（实验）</key>
+	<string>事件监听（实验）</string>
+	<key>二</key>
+	<string>二</string>
+	<key>五</key>
+	<string>五</string>
+	<key>交互式 shell 启动时</key>
+	<string>交互式 shell 启动时</string>
+	<key>交回系统</key>
+	<string>交回系统</string>
+	<key>交回风扇控制权</key>
+	<string>交回风扇控制权</string>
+	<key>交换分区使用率偏高</key>
+	<string>交换分区使用率偏高</string>
+	<key>交换空间</key>
+	<string>交换空间</string>
+	<key>交换空间使用率</key>
+	<string>交换空间使用率</string>
+	<key>交换空间几乎被用光，内存已经不够用，程序随时可能被系统杀掉。重启一次能立刻释放交换空间；长期这样要查是哪个程序在吃内存。</key>
+	<string>交换空间几乎被用光，内存已经不够用，程序随时可能被系统杀掉。重启一次能立刻释放交换空间；长期这样要查是哪个程序在吃内存。</string>
+	<key>交换空间容量</key>
+	<string>交换空间容量</string>
+	<key>交换空间总量不到 1 GB，内存不够用时系统很快就会开始杀进程。</key>
+	<string>交换空间总量不到 1 GB，内存不够用时系统很快就会开始杀进程。</string>
+	<key>交换空间用得比较多，内存已经不够用。重启一次能清空交换空间；顺带查一下「进程与负载」里内存占用最高的进程。</key>
+	<string>交换空间用得比较多，内存已经不够用。重启一次能清空交换空间；顺带查一下「进程与负载」里内存占用最高的进程。</string>
+	<key>交流电</key>
+	<string>交流电</string>
+	<key>交给系统</key>
+	<string>交给系统</string>
+	<key>仅内存</key>
+	<string>仅内存</string>
+	<key>仅磁盘</key>
+	<string>仅磁盘</string>
+	<key>仅错误</key>
+	<string>仅错误</string>
+	<key>仅阻止屏幕睡眠</key>
+	<string>仅阻止屏幕睡眠</string>
+	<key>仍然保存</key>
+	<string>仍然保存</string>
+	<key>仍然修改</key>
+	<string>仍然修改</string>
+	<key>仍然继续</key>
+	<string>仍然继续</string>
+	<key>从名单里移除这个应用</key>
+	<string>从名单里移除这个应用</string>
+	<key>从备份恢复 hosts</key>
+	<string>从备份恢复 hosts</string>
+	<key>从备份还原</key>
+	<string>从备份还原</string>
+	<key>从左边挑一个，或者点「打开其它文件」。也可以直接选一个 .app，会读它里面的 Info.plist。</key>
+	<string>从左边挑一个，或者点「打开其它文件」。也可以直接选一个 .app，会读它里面的 Info.plist。</string>
+	<key>从左边选一个启动文件开始改。</key>
+	<string>从左边选一个启动文件开始改。</string>
+	<key>从最近的采样里看出来的变化，带判断依据。</key>
+	<string>从最近的采样里看出来的变化，带判断依据。</string>
+	<key>从模板添加</key>
+	<string>从模板添加</string>
+	<key>从正在运行的应用选择</key>
+	<string>从正在运行的应用选择</string>
+	<key>从正在运行的应用里挑一个，被监听的应用退出后会自动按命令重启。</key>
+	<string>从正在运行的应用里挑一个，被监听的应用退出后会自动按命令重启。</string>
+	<key>以哪个用户身份运行。写错或用户不存在，作业会加载失败。</key>
+	<string>以哪个用户身份运行。写错或用户不存在，作业会加载失败。</string>
+	<key>以哪个组身份运行。</key>
+	<string>以哪个组身份运行。</string>
+	<key>任一传感器达到阈值就告警。温度读数来自 IOHID 私有温度事件通道，</key>
+	<string>任一传感器达到阈值就告警。温度读数来自 IOHID 私有温度事件通道，</string>
+	<key>任务开始排队等 CPU</key>
+	<string>任务开始排队等 CPU</string>
+	<key>休眠</key>
+	<string>休眠</string>
+	<key>休眠时把哪些内容写回磁盘</key>
+	<string>休眠时把哪些内容写回磁盘</string>
+	<key>休眠模式</key>
+	<string>休眠模式</string>
+	<key>优先级 nice 进程 调度</key>
+	<string>优先级 nice 进程 调度</string>
+	<key>会一并结束名单里这些应用的全部子进程（受保护的系统进程除外）。先点「演练一次」看看会动哪些。</key>
+	<string>会一并结束名单里这些应用的全部子进程（受保护的系统进程除外）。先点「演练一次」看看会动哪些。</string>
+	<key>会执行以下操作：</key>
+	<string>会执行以下操作：</string>
+	<key>会扫描 {0} 下的所有文件并逐个去掉 quarantine 属性。</key>
+	<string>会扫描 {0} 下的所有文件并逐个去掉 quarantine 属性。</string>
+	<key>会改电源设置</key>
+	<string>会改电源设置</string>
+	<key>会结束名单里 {0} 个应用及其全部子进程。</key>
+	<string>会结束名单里 {0} 个应用及其全部子进程。</string>
+	<key>传感器</key>
+	<string>传感器</string>
+	<key>传给作业的环境变量字典。</key>
+	<string>传给作业的环境变量字典。</string>
+	<key>传给可执行文件的参数数组，第 0 项是程序路径。写了这项就用它，不再看 Program。</key>
+	<string>传给可执行文件的参数数组，第 0 项是程序路径。写了这项就用它，不再看 Program。</string>
+	<key>位置</key>
+	<string>位置</string>
+	<key>低电量模式</key>
+	<string>低电量模式</string>
+	<key>作业收到停止信号后，允许它自行退出的时间（秒）。超时后 launchd 会 SIGKILL。</key>
+	<string>作业收到停止信号后，允许它自行退出的时间（秒）。超时后 launchd 会 SIGKILL。</string>
+	<key>作业注册的 mach 服务名。别的进程通过这个名字找它。</key>
+	<string>作业注册的 mach 服务名。别的进程通过这个名字找它。</string>
+	<key>作业的 chroot 根目录（macOS 不支持这项，会被忽略）。</key>
+	<string>作业的 chroot 根目录（macOS 不支持这项，会被忽略）。</string>
+	<key>作业的初始 nice 值（-20 到 19）。负值会抢 CPU，正值让出 CPU。</key>
+	<string>作业的初始 nice 值（-20 到 19）。负值会抢 CPU，正值让出 CPU。</string>
+	<key>作业的唯一标识符，全小写反向 DNS 形式。launchd 用它认作业，重复的 Label 会互相顶掉。</key>
+	<string>作业的唯一标识符，全小写反向 DNS 形式。launchd 用它认作业，重复的 Label 会互相顶掉。</string>
+	<key>作业的工作目录。作业自己 chdir 到这里。</key>
+	<string>作业的工作目录。作业自己 chdir 到这里。</string>
+	<key>作业的调度类别：Standard、Background、Interactive、Adaptive。Background 会被系统降权。</key>
+	<string>作业的调度类别：Standard、Background、Interactive、Adaptive。Background 会被系统降权。</string>
+	<key>作业被认为挂起之前的超时时间（秒）。超时后 launchd 会杀掉它。</key>
+	<string>作业被认为挂起之前的超时时间（秒）。超时后 launchd 会杀掉它。</string>
+	<key>使用摄像头时的用途说明。</key>
+	<string>使用摄像头时的用途说明。</string>
+	<key>使用电池</key>
+	<string>使用电池</string>
+	<key>使用电池时</key>
+	<string>使用电池时</string>
+	<key>使用风扇控制需先阅读免责声明</key>
+	<string>使用风扇控制需先阅读免责声明</string>
+	<key>使用风扇控制需先阅读并同意免责声明</key>
+	<string>使用风扇控制需先阅读并同意免责声明</string>
+	<key>使用麦克风时的用途说明。</key>
+	<string>使用麦克风时的用途说明。</string>
+	<key>例如 501, 502</key>
+	<string>例如 501, 502</string>
+	<key>例如 mofan, alice</key>
+	<string>例如 mofan, alice</string>
+	<key>例如：/Applications/SomeApp.app/Contents/MacOS/</key>
+	<string>例如：/Applications/SomeApp.app/Contents/MacOS/</string>
+	<key>例如：CPU 温度高于 85°C 持续 30 秒就通知。</key>
+	<string>例如：CPU 温度高于 85°C 持续 30 秒就通知。</string>
+	<key>例如：CPU 过热</key>
+	<string>例如：CPU 过热</string>
+	<key>例如：Claude Code</key>
+	<string>例如：Claude Code</string>
+	<key>例如：Dropbox</key>
+	<string>例如：Dropbox</string>
+	<key>例如：LSUIElement</key>
+	<string>例如：LSUIElement</string>
+	<key>例如：com.example.app</key>
+	<string>例如：com.example.app</string>
+	<key>例如：后台同步让出 CPU</key>
+	<string>例如：后台同步让出 CPU</string>
+	<key>例如：工作时间保持在线</key>
+	<string>例如：工作时间保持在线</string>
+	<key>保存</key>
+	<string>保存</string>
+	<key>保存…</key>
+	<string>保存…</string>
+	<key>保存会写入家目录下的 {0}，并在同目录留一份 {1}.deepsleep.bak。</key>
+	<string>保存会写入家目录下的 {0}，并在同目录留一份 {1}.deepsleep.bak。</string>
+	<key>保存会新建家目录下的 {0}，并在同目录留一份 {1}.deepsleep.bak。</key>
+	<string>保存会新建家目录下的 {0}，并在同目录留一份 {1}.deepsleep.bak。</string>
+	<key>保存到 /etc/hosts</key>
+	<string>保存到 /etc/hosts</string>
+	<key>保存到 ~/{0}</key>
+	<string>保存到 ~/{0}</string>
+	<key>保存失败：{0}</key>
+	<string>保存失败：{0}</string>
+	<key>保存密码</key>
+	<string>保存密码</string>
+	<key>保存放大后的图片</key>
+	<string>保存放大后的图片</string>
+	<key>保存白名单</key>
+	<string>保存白名单</string>
+	<key>保护前台应用</key>
+	<string>保护前台应用</string>
+	<key>保持「{0}」</key>
+	<string>保持「{0}」</string>
+	<key>保持屏幕常亮</key>
+	<string>保持屏幕常亮</string>
+	<key>保持时间到，自动释放全部保持</key>
+	<string>保持时间到，自动释放全部保持</string>
+	<key>保持清醒</key>
+	<string>保持清醒</string>
+	<key>保持清醒。kind 逗号分隔（idle-system / display / system / lid / all），minutes 为可选时长</key>
+	<string>保持清醒。kind 逗号分隔（idle-system / display / system / lid / all），minutes 为可选时长</string>
+	<key>保持清醒中</key>
+	<string>保持清醒中</string>
+	<key>保活 ai 模型 接口 心跳</key>
+	<string>保活 ai 模型 接口 心跳</string>
+	<key>保活任务</key>
+	<string>保活任务</string>
+	<key>信息</key>
+	<string>信息</string>
+	<key>修复「.app 损坏」</key>
+	<string>修复「.app 损坏」</string>
+	<key>修改为</key>
+	<string>修改为</string>
+	<key>修改会立即写入系统。每项修改都需要 {0} 确认。</key>
+	<string>修改会立即写入系统。每项修改都需要 {0} 确认。</string>
+	<key>修改失败：{0}</key>
+	<string>修改失败：{0}</string>
+	<key>修改电源设置需要先启用完全控制</key>
+	<string>修改电源设置需要先启用完全控制</string>
+	<key>修改这个文件会破坏代码签名</key>
+	<string>修改这个文件会破坏代码签名</string>
+	<key>倍数</key>
+	<string>倍数</string>
+	<key>倒计时睡眠</key>
+	<string>倒计时睡眠</string>
+	<key>倒计时进行中</key>
+	<string>倒计时进行中</string>
+	<key>候选清单是空的，稍后重进这一页再试。</key>
+	<string>候选清单是空的，稍后重进这一页再试。</string>
+	<key>值</key>
+	<string>值</string>
+	<key>值「{0}」不是合法的{1}</key>
+	<string>值「{0}」不是合法的{1}</string>
+	<key>偏好写入代理（cfprefsd）</key>
+	<string>偏好写入代理（cfprefsd）</string>
+	<key>偏高</key>
+	<string>偏高</string>
+	<key>偏高 · {0}</key>
+	<string>偏高 · {0}</string>
+	<key>停用完全控制？</key>
+	<string>停用完全控制？</string>
+	<key>停用并卸载</key>
+	<string>停用并卸载</string>
+	<key>健康度 %.0f%%</key>
+	<string>健康度 %.0f%%</string>
+	<key>允许 Deep Sleep 完全禁止系统睡眠</key>
+	<string>允许 Deep Sleep 完全禁止系统睡眠</string>
+	<key>允许 Deep Sleep 开启服务器模式</key>
+	<string>允许 Deep Sleep 开启服务器模式</string>
+	<key>允许 Deep Sleep 恢复系统睡眠</key>
+	<string>允许 Deep Sleep 恢复系统睡眠</string>
+	<key>允许 Deep Sleep 排定一次唤醒</key>
+	<string>允许 Deep Sleep 排定一次唤醒</string>
+	<key>允许 {0} 修改 Hosts</key>
+	<string>允许 {0} 修改 Hosts</string>
+	<key>允许修改 Hosts</key>
+	<string>允许修改 Hosts</string>
+	<key>允许正常睡眠</key>
+	<string>允许正常睡眠</string>
+	<key>允许通过网络唤醒这台 Mac</key>
+	<string>允许通过网络唤醒这台 Mac</string>
+	<key>兜底判定依赖温度读取，读不到温度时无法生效</key>
+	<string>兜底判定依赖温度读取，读不到温度时无法生效</string>
+	<key>兜底生效中：风扇正被强制拉到最大转速，此时交回会被系统拒绝。</key>
+	<string>兜底生效中：风扇正被强制拉到最大转速，此时交回会被系统拒绝。</string>
+	<key>全不选</key>
+	<string>全不选</string>
+	<key>全选</key>
+	<string>全选</string>
+	<key>全部</key>
+	<string>全部</string>
+	<key>全部正常</key>
+	<string>全部正常</string>
+	<key>全面检查硬件、系统与配置，给出每一项的结论和处理建议。</key>
+	<string>全面检查硬件、系统与配置，给出每一项的结论和处理建议。</string>
+	<key>六</key>
+	<string>六</string>
+	<key>共 {0} 个传感器读数</key>
+	<string>共 {0} 个传感器读数</string>
+	<key>共 {0} 个候选文件，其中 {1} 个已存在。按 shell 的加载顺序排列。</key>
+	<string>共 {0} 个候选文件，其中 {1} 个已存在。按 shell 的加载顺序排列。</string>
+	<key>共 {0} 个文件带 quarantine 属性，已选 {1} 个。</key>
+	<string>共 {0} 个文件带 quarantine 属性，已选 {1} 个。</string>
+	<key>共 {0} 个用户态进程可调整 nice。</key>
+	<string>共 {0} 个用户态进程可调整 nice。</string>
+	<key>共 {0} 个进程</key>
+	<string>共 {0} 个进程</string>
+	<key>共 {0} 台，其中 {1} 台有 MAC 可以唤醒，{2} 台没拿到 MAC，已勾选 {3} 台。</key>
+	<string>共 {0} 台，其中 {1} 台有 MAC 可以唤醒，{2} 台没拿到 MAC，已勾选 {3} 台。</string>
+	<key>共 {0} 台，其中 {1} 台有 MAC 可以唤醒，已勾选 {2} 台。</key>
+	<string>共 {0} 台，其中 {1} 台有 MAC 可以唤醒，已勾选 {2} 台。</string>
+	<key>共 {0} 条</key>
+	<string>共 {0} 条</string>
+	<key>共 {0} 条 · 与「系统监控」页的阈值互不影响，两边都生效</key>
+	<string>共 {0} 条 · 与「系统监控」页的阈值互不影响，两边都生效</string>
+	<key>共 {0} 条，启用 {1} 条</key>
+	<string>共 {0} 条，启用 {1} 条</string>
+	<key>共 {0} 条，启用 {1} 条。</key>
+	<string>共 {0} 条，启用 {1} 条。</string>
+	<key>共 {0} 条，已截断，只显示前 {1} 条。</key>
+	<string>共 {0} 条，已截断，只显示前 {1} 条。</string>
+	<key>共检查 {0} 项，全部正常，没有发现需要处理的问题。</key>
+	<string>共检查 {0} 项，全部正常，没有发现需要处理的问题。</string>
+	<key>共检查 {0} 项，发现 {1} 个需要处理的问题（{2}），</key>
+	<string>共检查 {0} 项，发现 {1} 个需要处理的问题（{2}），</string>
+	<key>关</key>
+	<string>关</string>
+	<key>关于窗口里显示的版权声明。</key>
+	<string>关于窗口里显示的版权声明。</string>
+	<key>关掉「检测后台应用」之后只看当前正在用的那个应用。</key>
+	<string>关掉「检测后台应用」之后只看当前正在用的那个应用。</string>
+	<key>关掉之后不会开始新一轮，已经改过的 nice 值保持现状。</key>
+	<string>关掉之后不会开始新一轮，已经改过的 nice 值保持现状。</string>
+	<key>关掉之后只有你在下面点「立即检查」才会去看有没有新版本。</key>
+	<string>关掉之后只有你在下面点「立即检查」才会去看有没有新版本。</string>
+	<key>关掉之后快捷键不再响应，名单与设置保留。</key>
+	<string>关掉之后快捷键不再响应，名单与设置保留。</string>
+	<key>关掉服务器模式或退出 Deep Sleep 会恢复系统原来的睡眠设置</key>
+	<string>关掉服务器模式或退出 Deep Sleep 会恢复系统原来的睡眠设置</string>
+	<key>关闭</key>
+	<string>关闭</string>
+	<key>关闭 Deep Sleep 的风扇控制，所有风扇交回系统自动控制。</key>
+	<string>关闭 Deep Sleep 的风扇控制，所有风扇交回系统自动控制。</string>
+	<key>关闭后下面所有阈值都不生效。</key>
+	<string>关闭后下面所有阈值都不生效。</string>
+	<key>关闭后提权操作将直接执行，不再弹出确认。</key>
+	<string>关闭后提权操作将直接执行，不再弹出确认。</string>
+	<key>关闭时所有风扇立即交回系统自动控制。</key>
+	<string>关闭时所有风扇立即交回系统自动控制。</string>
+	<key>关闭时风扇完全由系统管理。</key>
+	<string>关闭时风扇完全由系统管理。</string>
+	<key>其中 {0} 个是输入法 / 特殊键盘。输入法异常（打不出字、候选框不弹）时先在这里看有没有被禁用的输入源。</key>
+	<string>其中 {0} 个是输入法 / 特殊键盘。输入法异常（打不出字、候选框不弹）时先在这里看有没有被禁用的输入源。</string>
+	<key>其中 {0} 个装在当前用户目录（~/Library/Fonts）。字体缺失会让排版错乱、PDF 变成方块 —— 打开别人的文件前先确认字体齐不齐。</key>
+	<string>其中 {0} 个装在当前用户目录（~/Library/Fonts）。字体缺失会让排版错乱、PDF 变成方块 —— 打开别人的文件前先确认字体齐不齐。</string>
+	<key>其它</key>
+	<string>其它</string>
+	<key>内存</key>
+	<string>内存</string>
+	<key>内存 RSS</key>
+	<string>内存 RSS</string>
+	<key>内存使用率</key>
+	<string>内存使用率</string>
+	<key>内存占用 Top 10</key>
+	<string>内存占用 Top 10</string>
+	<key>内存占用偏高。检查「进程与负载」里内存占用前几名的应用是不是还需要常驻，关掉不用的可以立刻腾出内存。</key>
+	<string>内存占用偏高。检查「进程与负载」里内存占用前几名的应用是不是还需要常驻，关掉不用的可以立刻腾出内存。</string>
+	<key>内存占用只涨不落的进程自动降权</key>
+	<string>内存占用只涨不落的进程自动降权</string>
+	<key>内存占用在持续上涨</key>
+	<string>内存占用在持续上涨</string>
+	<key>内存占用（%）</key>
+	<string>内存占用（%）</string>
+	<key>内存吃紧时降低最占内存的进程</key>
+	<string>内存吃紧时降低最占内存的进程</string>
+	<key>内存和磁盘</key>
+	<string>内存和磁盘</string>
+	<key>内存容量</key>
+	<string>内存容量</string>
+	<key>内存已经用满，系统会频繁压缩内存甚至开始大量使用交换空间，表现为卡顿。关掉占用最大的应用（见「进程与负载」），或直接重启。</key>
+	<string>内存已经用满，系统会频繁压缩内存甚至开始大量使用交换空间，表现为卡顿。关掉占用最大的应用（见「进程与负载」），或直接重启。</string>
+	<key>内存明细</key>
+	<string>内存明细</string>
+	<key>内存构成</key>
+	<string>内存构成</string>
+	<key>内存超限</key>
+	<string>内存超限</string>
+	<key>内存（已用）</key>
+	<string>内存（已用）</string>
+	<key>内容</key>
+	<string>内容</string>
+	<key>内容必须是合法 UTF-8</key>
+	<string>内容必须是合法 UTF-8</string>
+	<key>内容编码错误：{0}</key>
+	<string>内容编码错误：{0}</string>
+	<key>内核与系统配置</key>
+	<string>内核与系统配置</string>
+	<key>内核任务（kernel_task）</key>
+	<string>内核任务（kernel_task）</string>
+	<key>内核或 launchd（pid {0}）</key>
+	<string>内核或 launchd（pid {0}）</string>
+	<key>内核版本</key>
+	<string>内核版本</string>
+	<key>内核空闲计时</key>
+	<string>内核空闲计时</string>
+	<key>内核资源上限</key>
+	<string>内核资源上限</string>
+	<key>内置安全规则</key>
+	<string>内置安全规则</string>
+	<key>再确认时两边已经一致</key>
+	<string>再确认时两边已经一致</string>
+	<key>写入 hosts 失败：{0}</key>
+	<string>写入 hosts 失败：{0}</string>
+	<key>写入 ~/Library/LaunchAgents/com.skyc8266.deepsleep.plist；</key>
+	<string>写入 ~/Library/LaunchAgents/com.skyc8266.deepsleep.plist；</string>
+	<key>写入后校验不一致，已还原原文件：{0}</key>
+	<string>写入后校验不一致，已还原原文件：{0}</string>
+	<key>写入后校验不一致：{0}</key>
+	<string>写入后校验不一致：{0}</string>
+	<key>写入失败：{0}</key>
+	<string>写入失败：{0}</string>
+	<key>写入系统级设置，合上盖子也不会睡眠。</key>
+	<string>写入系统级设置，合上盖子也不会睡眠。</string>
+	<key>写入输出文件失败。</key>
+	<string>写入输出文件失败。</string>
+	<key>写入风扇需要特权助手：{0}</key>
+	<string>写入风扇需要特权助手：{0}</string>
+	<key>写入风扇需要特权助手：尚未启用「完全控制」，写风扇的指令发不出去。</key>
+	<string>写入风扇需要特权助手：尚未启用「完全控制」，写风扇的指令发不出去。</string>
+	<key>写入风扇需要特权助手：正在与特权助手握手，稍候再试。</key>
+	<string>写入风扇需要特权助手：正在与特权助手握手，稍候再试。</string>
+	<key>冷却结束前风扇保持最大转速。</key>
+	<string>冷却结束前风扇保持最大转速。</string>
+	<key>冻结进程</key>
+	<string>冻结进程</string>
+	<key>列出所有 TCP 监听端口（等价于 lsof -nP -iTCP -sTCP:LISTEN）。</key>
+	<string>列出所有 TCP 监听端口（等价于 lsof -nP -iTCP -sTCP:LISTEN）。</string>
+	<key>列表包含正在运行的应用与常见安装位置里的应用；受保护的系统应用不在其中。</key>
+	<string>列表包含正在运行的应用与常见安装位置里的应用；受保护的系统应用不在其中。</string>
+	<key>刚刚更新</key>
+	<string>刚刚更新</string>
+	<key>创建 UDP socket 失败：{0}</key>
+	<string>创建 UDP socket 失败：{0}</string>
+	<key>创建音频回调失败</key>
+	<string>创建音频回调失败</string>
+	<key>创建音频捕获失败</key>
+	<string>创建音频捕获失败</string>
+	<key>创建音频聚合设备失败</key>
+	<string>创建音频聚合设备失败</string>
+	<key>删掉之后想恢复，只能重新填一次 Key。</key>
+	<string>删掉之后想恢复，只能重新填一次 Key。</string>
+	<key>删掉这个时刻</key>
+	<string>删掉这个时刻</string>
+	<key>删除</key>
+	<string>删除</string>
+	<key>删除 .app 失败</key>
+	<string>删除 .app 失败</string>
+	<key>删除 /Applications/Deep Sleep.app</key>
+	<string>删除 /Applications/Deep Sleep.app</string>
+	<key>删除保活任务？</key>
+	<string>删除保活任务？</string>
+	<key>删除告警规则？</key>
+	<string>删除告警规则？</string>
+	<key>删除定时命令？</key>
+	<string>删除定时命令？</string>
+	<key>删除开机自启 LaunchAgent plist</key>
+	<string>删除开机自启 LaunchAgent plist</string>
+	<key>删除监听目标？</key>
+	<string>删除监听目标？</string>
+	<key>删除自启 plist 失败</key>
+	<string>删除自启 plist 失败</string>
+	<key>删除规则？</key>
+	<string>删除规则？</string>
+	<key>删除这个监听目标</key>
+	<string>删除这个监听目标</string>
+	<key>删除这个键？</key>
+	<string>删除这个键？</string>
+	<key>删除这个顶层键</key>
+	<string>删除这个顶层键</string>
+	<key>删除这条定时命令</key>
+	<string>删除这条定时命令</string>
+	<key>删除这条规则</key>
+	<string>删除这条规则</string>
+	<key>删除这条规则？</key>
+	<string>删除这条规则？</string>
+	<key>判定未响应</key>
+	<string>判定未响应</string>
+	<key>别名、提示符写这里</key>
+	<string>别名、提示符写这里</string>
+	<key>到下面的进程排行看看谁在占 CPU。如果是长期跑的任务，可以用「智能进程调度」把它降一档。</key>
+	<string>到下面的进程排行看看谁在占 CPU。如果是长期跑的任务，可以用「智能进程调度」把它降一档。</string>
+	<key>到点会直接重启 Mac，届时请先保存工作。</key>
+	<string>到点会直接重启 Mac，届时请先保存工作。</string>
+	<key>到点后最多 15 秒内发出。时刻按本机时区算。</key>
+	<string>到点后最多 15 秒内发出。时刻按本机时区算。</string>
+	<key>到点把 Mac 从睡眠中唤醒。需要完全控制权限。</key>
+	<string>到点把 Mac 从睡眠中唤醒。需要完全控制权限。</string>
+	<key>到点自动进入睡眠。</key>
+	<string>到点自动进入睡眠。</string>
+	<key>刷新</key>
+	<string>刷新</string>
+	<key>刷新列表</key>
+	<string>刷新列表</string>
+	<key>刷新模型列表</key>
+	<string>刷新模型列表</string>
+	<key>刷新进程列表</key>
+	<string>刷新进程列表</string>
+	<key>剩余 %.1f%%（%@ 可用 / %@）</key>
+	<string>剩余 %.1f%%（%@ 可用 / %@）</string>
+	<key>剩余 %02d:%02d</key>
+	<string>剩余 %02d:%02d</string>
+	<key>剩余 {0}</key>
+	<string>剩余 {0}</string>
+	<key>加一个时刻</key>
+	<string>加一个时刻</string>
+	<key>动作</key>
+	<string>动作</string>
+	<key>动作（条件成立时要保持的状态）</key>
+	<string>动作（条件成立时要保持的状态）</string>
+	<key>助手不支持风扇命令（旧版本），风扇控制静默降级</key>
+	<string>助手不支持风扇命令（旧版本），风扇控制静默降级</string>
+	<key>助手代码没变就不会重装。这种更新不需要再输密码。</key>
+	<string>助手代码没变就不会重装。这种更新不需要再输密码。</string>
+	<key>助手协议</key>
+	<string>助手协议</string>
+	<key>助手协议 v{0} 与应用协议 v{1} 不一致，请重新安装</key>
+	<string>助手协议 v{0} 与应用协议 v{1} 不一致，请重新安装</string>
+	<key>助手安装后未能就绪，请查看 /var/log/com.skyc8266.deepsleep.helper.log</key>
+	<string>助手安装后未能就绪，请查看 /var/log/com.skyc8266.deepsleep.helper.log</string>
+	<key>助手已写入但未能就绪：{0}</key>
+	<string>助手已写入但未能就绪：{0}</string>
+	<key>助手已更新</key>
+	<string>助手已更新</string>
+	<key>助手已替换为内置的那一份</key>
+	<string>助手已替换为内置的那一份</string>
+	<key>助手拒绝：{0}</key>
+	<string>助手拒绝：{0}</string>
+	<key>助手文件已就位但进程未响应：{0}</key>
+	<string>助手文件已就位但进程未响应：{0}</string>
+	<key>助手更新后未能确认新摘要，本次不再重试（下次启动会再检查）</key>
+	<string>助手更新后未能确认新摘要，本次不再重试（下次启动会再检查）</string>
+	<key>助手未回报 content 字段</key>
+	<string>助手未回报 content 字段</string>
+	<key>助手未回报新 nice 值</key>
+	<string>助手未回报新 nice 值</string>
+	<key>助手未就绪</key>
+	<string>助手未就绪</string>
+	<key>助手未就绪时读不到</key>
+	<string>助手未就绪时读不到</string>
+	<key>助手未就绪（{0}）：可以查看，改 nice 需要先在「完全控制」页启用。</key>
+	<string>助手未就绪（{0}）：可以查看，改 nice 需要先在「完全控制」页启用。</string>
+	<key>助手未就绪，无法改优先级</key>
+	<string>助手未就绪，无法改优先级</string>
+	<key>助手未就绪：{0}</key>
+	<string>助手未就绪：{0}</string>
+	<key>助手未就绪：当前只能看，改 nice 需要先启用「完全控制」。</key>
+	<string>助手未就绪：当前只能看，改 nice 需要先启用「完全控制」。</string>
+	<key>助手未就绪：需要先在「完全控制」页启用（首次启用需要管理员授权）。</key>
+	<string>助手未就绪：需要先在「完全控制」页启用（首次启用需要管理员授权）。</string>
+	<key>助手没有响应</key>
+	<string>助手没有响应</string>
+	<key>助手没有回应，更新没有开始。</key>
+	<string>助手没有回应，更新没有开始。</string>
+	<key>助手版本不支持该能力。</key>
+	<string>助手版本不支持该能力。</string>
+	<key>助手版本不支持风扇控制，需要更新助手</key>
+	<string>助手版本不支持风扇控制，需要更新助手</string>
+	<key>助手版本与内置的不同</key>
+	<string>助手版本与内置的不同</string>
+	<key>助手状态</key>
+	<string>助手状态</string>
+	<key>助手装上了但没回应，卡在 launchd 那一层，</key>
+	<string>助手装上了但没回应，卡在 launchd 那一层，</string>
+	<key>助手返回异常：{0}</key>
+	<string>助手返回异常：{0}</string>
+	<key>助手连接被关闭</key>
+	<string>助手连接被关闭</string>
+	<key>勾完后重新点「开启」。不想授权可改用「内核空闲计时」模式。</key>
+	<string>勾完后重新点「开启」。不想授权可改用「内核空闲计时」模式。</string>
+	<key>勾选若干行可以只移除选中的那几条。</key>
+	<string>勾选若干行可以只移除选中的那几条。</string>
+	<key>勾选要清除的文件，或点「清除全部」。</key>
+	<string>勾选要清除的文件，或点「清除全部」。</string>
+	<key>包内另有 {0} 个</key>
+	<string>包内另有 {0} 个</string>
+	<key>包含子目录</key>
+	<string>包含子目录</string>
+	<key>包含隐藏文件</key>
+	<string>包含隐藏文件</string>
+	<key>包括 Pre-release 版本（仓库当前发布习惯是标 Pre-release）。</key>
+	<string>包括 Pre-release 版本（仓库当前发布习惯是标 Pre-release）。</string>
+	<key>匹配值</key>
+	<string>匹配值</string>
+	<key>匹配方式</key>
+	<string>匹配方式</string>
+	<key>区间 {0}–{1} RPM</key>
+	<string>区间 {0}–{1} RPM</string>
+	<key>协议 v{0}</key>
+	<string>协议 v{0}</string>
+	<key>单个进程 RAM 超标立刻提示；</key>
+	<string>单个进程 RAM 超标立刻提示；</string>
+	<key>单核 CPU 占用</key>
+	<string>单核 CPU 占用</string>
+	<key>单进程 RAM 上限（任一进程达到即立刻告警）</key>
+	<string>单进程 RAM 上限（任一进程达到即立刻告警）</string>
+	<key>单进程内存</key>
+	<string>单进程内存</string>
+	<key>单进程占用过高</key>
+	<string>单进程占用过高</string>
+	<key>单进程过高：%@ (%.2f GB)</key>
+	<string>单进程过高：%@ (%.2f GB)</string>
+	<key>占用率</key>
+	<string>占用率</string>
+	<key>卡死 无响应 假死 应用</key>
+	<string>卡死 无响应 假死 应用</string>
+	<key>卡死的应用会从菜单栏下方弹出提示，可以忽略、强制退出或重启。</key>
+	<string>卡死的应用会从菜单栏下方弹出提示，可以忽略、强制退出或重启。</string>
+	<key>危急</key>
+	<string>危急</string>
+	<key>危险开关：开启后系统不再睡眠，合上盖子也不睡，电量会一直掉。</key>
+	<string>危险开关：开启后系统不再睡眠，合上盖子也不睡，电量会一直掉。</string>
+	<key>即使某个循环把日志刷爆，占用也有上限。</key>
+	<string>即使某个循环把日志刷爆，占用也有上限。</string>
+	<key>卸载</key>
+	<string>卸载</string>
+	<key>卸载 Deep Sleep</key>
+	<string>卸载 Deep Sleep</string>
+	<key>卸载 清理 移除</key>
+	<string>卸载 清理 移除</string>
+	<key>卸载助手失败</key>
+	<string>卸载助手失败</string>
+	<key>卸载完成后自动退出</key>
+	<string>卸载完成后自动退出</string>
+	<key>卸载特权助手（Helper）</key>
+	<string>卸载特权助手（Helper）</string>
+	<key>压缩</key>
+	<string>压缩</string>
+	<key>压缩内存升高说明物理内存已经开始紧张。关掉几个不用的应用，或者检查有没有应用在持续变大。</key>
+	<string>压缩内存升高说明物理内存已经开始紧张。关掉几个不用的应用，或者检查有没有应用在持续变大。</string>
+	<key>压缩包版本（{0}）与 Release 声称的（{1}）不一致</key>
+	<string>压缩包版本（{0}）与 Release 声称的（{1}）不一致</string>
+	<key>压缩包里没有找到 .app</key>
+	<string>压缩包里没有找到 .app</string>
+	<key>压缩包里的应用不是 Deep Sleep</key>
+	<string>压缩包里的应用不是 Deep Sleep</string>
+	<key>原图</key>
+	<string>原图</string>
+	<key>原文备份在 `/etc/hosts.deepsleep.bak`，下次写入会覆盖。</key>
+	<string>原文备份在 `/etc/hosts.deepsleep.bak`，下次写入会覆盖。</string>
+	<key>原有的断言与设置会自动重建。</key>
+	<string>原有的断言与设置会自动重建。</string>
+	<key>去系统设置</key>
+	<string>去系统设置</string>
+	<key>双三次</key>
+	<string>双三次</string>
+	<key>双三次插值，比 Lanczos 平滑，倍数任意。</key>
+	<string>双三次插值，比 Lanczos 平滑，倍数任意。</string>
+	<key>发件人</key>
+	<string>发件人</string>
+	<key>发更新命令也不会有结果。到「完全控制」页停用再启用一次试试。</key>
+	<string>发更新命令也不会有结果。到「完全控制」页停用再启用一次试试。</string>
+	<key>发现 {0} 个需要注意的问题（{1}）</key>
+	<string>发现 {0} 个需要注意的问题（{1}）</string>
+	<key>发现新版本 {0}</key>
+	<string>发现新版本 {0}</string>
+	<key>发行版本号（用户看到的 1.2.3）。</key>
+	<string>发行版本号（用户看到的 1.2.3）。</string>
+	<key>发起请求的进程自己</key>
+	<string>发起请求的进程自己</string>
+	<key>发送</key>
+	<string>发送</string>
+	<key>发送失败：{0}</key>
+	<string>发送失败：{0}</string>
+	<key>发送时刻</key>
+	<string>发送时刻</string>
+	<key>发送测试邮件</key>
+	<string>发送测试邮件</string>
+	<key>发送魔术包</key>
+	<string>发送魔术包</string>
+	<key>发送魔术包给选中的 {0} 台</key>
+	<string>发送魔术包给选中的 {0} 台</string>
+	<key>取消</key>
+	<string>取消</string>
+	<key>取消中</key>
+	<string>取消中</string>
+	<key>取消倒计时</key>
+	<string>取消倒计时</string>
+	<key>取消全选</key>
+	<string>取消全选</string>
+	<key>取消唤醒需要先启用完全控制</key>
+	<string>取消唤醒需要先启用完全控制</string>
+	<key>取消已排定的唤醒</key>
+	<string>取消已排定的唤醒</string>
+	<key>取消置顶</key>
+	<string>取消置顶</string>
+	<key>取消置顶「{0}」</key>
+	<string>取消置顶「{0}」</string>
+	<key>取消这一条（只取消 Deep Sleep 自己排的那一条）</key>
+	<string>取消这一条（只取消 Deep Sleep 自己排的那一条）</string>
+	<key>取消静音</key>
+	<string>取消静音</string>
+	<key>受保护的系统应用「{0}」（{1}）</key>
+	<string>受保护的系统应用「{0}」（{1}）</string>
+	<key>受保护的系统路径「{0}」</key>
+	<string>受保护的系统路径「{0}」</string>
+	<key>受保护的系统进程「{0}」</key>
+	<string>受保护的系统进程「{0}」</string>
+	<key>受保护的系统进程会被跳过，不会因为按错键而失去界面或会话。</key>
+	<string>受保护的系统进程会被跳过，不会因为按错键而失去界面或会话。</string>
+	<key>受保护目录访问概览</key>
+	<string>受保护目录访问概览</string>
+	<key>另外：pid 1（launchd）、内核任务、以及 Deep Sleep 自己一律拒绝。</key>
+	<string>另外：pid 1（launchd）、内核任务、以及 Deep Sleep 自己一律拒绝。</string>
+	<key>另有 {0} 个</key>
+	<string>另有 {0} 个</string>
+	<key>只做这一次，之后更新不会再问。在这之前这些任务不会发请求，也不会再弹授权框。</key>
+	<string>只做这一次，之后更新不会再问。在这之前这些任务不会发请求，也不会再弹授权框。</string>
+	<key>只决定面板上的颜色，不参与告警。改动立刻保存。</key>
+	<string>只决定面板上的颜色，不参与告警。改动立刻保存。</string>
+	<key>只列出当前正在运行的应用。规则保存后按 bundle id 匹配，与应用启动顺序无关。</key>
+	<string>只列出当前正在运行的应用。规则保存后按 bundle id 匹配，与应用启动顺序无关。</string>
+	<key>只列用户可见的卷与根卷，系统内部卷不展开。</key>
+	<string>只列用户可见的卷与根卷，系统内部卷不展开。</string>
+	<key>只升级版本号严格更高且不是 Pre-release 的 Release。</key>
+	<string>只升级版本号严格更高且不是 Pre-release 的 Release。</string>
+	<key>只在选中的日子发送。</key>
+	<string>只在选中的日子发送。</string>
+	<key>只想临时保持清醒，用总览页的「阻止睡眠的请求」，退出应用即自动恢复。</key>
+	<string>只想临时保持清醒，用总览页的「阻止睡眠的请求」，退出应用即自动恢复。</string>
+	<key>只授权了一次</key>
+	<string>只授权了一次</string>
+	<key>只装正式版（跳过预发布）</key>
+	<string>只装正式版（跳过预发布）</string>
+	<key>只让出 CPU</key>
+	<string>只让出 CPU</string>
+	<key>只读检查硬件、系统、能耗与配置，不会改动任何设置。</key>
+	<string>只读检查硬件、系统、能耗与配置，不会改动任何设置。</string>
+	<key>只跑一次的初始化</key>
+	<string>只跑一次的初始化</string>
+	<key>只需一次管理员授权。</key>
+	<string>只需一次管理员授权。</string>
+	<key>可以直接对 Siri 说。</key>
+	<string>可以直接对 Siri 说。</string>
+	<key>可尝试在「完全控制」页停用再启用一次。</key>
+	<string>可尝试在「完全控制」页停用再启用一次。</string>
+	<key>可执行文件名（相对 Contents/MacOS/）。改错会导致应用起不来。</key>
+	<string>可执行文件名（相对 Contents/MacOS/）。改错会导致应用起不来。</string>
+	<key>可执行文件路径</key>
+	<string>可执行文件路径</string>
+	<key>可更新</key>
+	<string>可更新</string>
+	<key>可用</key>
+	<string>可用</string>
+	<key>可移除</key>
+	<string>可移除</string>
+	<key>可能争夺电源控制的程序</key>
+	<string>可能争夺电源控制的程序</string>
+	<key>可能是这台机器不提供 IOHID 温度通道，或特权助手尚未就绪。</key>
+	<string>可能是这台机器不提供 IOHID 温度通道，或特权助手尚未就绪。</string>
+	<key>可能是这台机器没有可读风扇，或特权助手尚未就绪。</key>
+	<string>可能是这台机器没有可读风扇，或特权助手尚未就绪。</string>
+	<key>可选进程</key>
+	<string>可选进程</string>
+	<key>可选进程（第 {0} / {1} 页）</key>
+	<string>可选进程（第 {0} / {1} 页）</string>
+	<key>合上盖子也不会睡眠。</key>
+	<string>合上盖子也不会睡眠。</string>
+	<key>合法范围 [{0}, {1}]。</key>
+	<string>合法范围 [{0}, {1}]。</string>
+	<key>合盖状态下通常不会被定时唤醒。</key>
+	<string>合盖状态下通常不会被定时唤醒。</string>
+	<key>同一个应用装在多个位置时，系统只会认其中一个，另一个会变成「打不开」或者打开的是旧版本。删掉多余的副本，只留一份。</key>
+	<string>同一个应用装在多个位置时，系统只会认其中一个，另一个会变成「打不开」或者打开的是旧版本。删掉多余的副本，只留一份。</string>
+	<key>同名通道显示最高值。</key>
+	<string>同名通道显示最高值。</string>
+	<key>名单 {0} 个应用</key>
+	<string>名单 {0} 个应用</string>
+	<key>名单为空</key>
+	<string>名单为空</string>
+	<key>名单里的 {0} 个应用都会被移出，之后「立即退出全部」不再结束它们。</key>
+	<string>名单里的 {0} 个应用都会被移出，之后「立即退出全部」不再结束它们。</string>
+	<key>名单里的应用永远不会被检测，也不会弹提示。</key>
+	<string>名单里的应用永远不会被检测，也不会弹提示。</string>
+	<key>名称</key>
+	<string>名称</string>
+	<key>名称不能为空。</key>
+	<string>名称不能为空。</string>
+	<key>后续所有提权操作都只需 {0} 确认，不会再要求输入管理员密码。</key>
+	<string>后续所有提权操作都只需 {0} 确认，不会再要求输入管理员密码。</string>
+	<key>含 pmset disablesleep</key>
+	<string>含 pmset disablesleep</string>
+	<key>启动失败</key>
+	<string>启动失败</string>
+	<key>启动模式</key>
+	<string>启动模式</string>
+	<key>启用</key>
+	<string>启用</string>
+	<key>启用全局快捷键</key>
+	<string>启用全局快捷键</string>
+	<key>启用完全控制</key>
+	<string>启用完全控制</string>
+	<key>启用时系统会弹一次授权框。</key>
+	<string>启用时系统会弹一次授权框。</string>
+	<key>启用检测</key>
+	<string>启用检测</string>
+	<key>启用系统监控</key>
+	<string>启用系统监控</string>
+	<key>启用自动调度</key>
+	<string>启用自动调度</string>
+	<key>启用逐应用音量控制</key>
+	<string>启用逐应用音量控制</string>
+	<key>启用逐应用音量控制（实验性）</key>
+	<string>启用逐应用音量控制（实验性）</string>
+	<key>启用邮件告警</key>
+	<string>启用邮件告警</string>
+	<key>启用风扇控制</key>
+	<string>启用风扇控制</string>
+	<key>告警 规则 阈值 提醒</key>
+	<string>告警 规则 阈值 提醒</string>
+	<key>告警时只发通知与邮件，不会冻结进程。</key>
+	<string>告警时只发通知与邮件，不会冻结进程。</string>
+	<key>告警规则</key>
+	<string>告警规则</string>
+	<key>周</key>
+	<string>周</string>
+	<key>周一</key>
+	<string>周一</string>
+	<key>周一至周五</key>
+	<string>周一至周五</string>
+	<key>周三</key>
+	<string>周三</string>
+	<key>周二</key>
+	<string>周二</string>
+	<key>周五</key>
+	<string>周五</string>
+	<key>周六</key>
+	<string>周六</string>
+	<key>周四</key>
+	<string>周四</string>
+	<key>周日</key>
+	<string>周日</string>
+	<key>周重启已停用</key>
+	<string>周重启已停用</string>
+	<key>命令以当前用户身份运行，不走特权助手。退出 Deep Sleep 后定时任务失效。</key>
+	<string>命令以当前用户身份运行，不走特权助手。退出 Deep Sleep 后定时任务失效。</string>
+	<key>命令以当前用户身份运行，没有沙箱。写错 `rm -rf /` 真的会删。请先在终端试跑。</key>
+	<string>命令以当前用户身份运行，没有沙箱。写错 `rm -rf /` 真的会删。请先在终端试跑。</string>
+	<key>命令（以当前用户身份跑）</key>
+	<string>命令（以当前用户身份跑）</string>
+	<key>和 .bash_login、.profile 三选一，只读第一个存在的</key>
+	<string>和 .bash_login、.profile 三选一，只读第一个存在的</string>
+	<key>响应不是 JSON 对象</key>
+	<string>响应不是 JSON 对象</string>
+	<key>唤醒时间</key>
+	<string>唤醒时间</string>
+	<key>四</key>
+	<string>四</string>
+	<key>四字符签名，遗留字段，现代应用基本不用。</key>
+	<string>四字符签名，遗留字段，现代应用基本不用。</string>
+	<key>固定 {0} RPM</key>
+	<string>固定 {0} RPM</string>
+	<key>固定值</key>
+	<string>固定值</string>
+	<key>固定转速</key>
+	<string>固定转速</string>
+	<key>图像处理失败：{0}</key>
+	<string>图像处理失败：{0}</string>
+	<key>图片 放大 超分 清晰度</key>
+	<string>图片 放大 超分 清晰度</string>
+	<key>图片超分</key>
+	<string>图片超分</string>
+	<key>在左边的树里点一个键，这里会说明它是做什么的、当前值是什么。</key>
+	<string>在左边的树里点一个键，这里会说明它是做什么的、当前值是什么。</string>
+	<key>在菜单栏中管理</key>
+	<string>在菜单栏中管理</string>
+	<key>在菜单栏中管理音频</key>
+	<string>在菜单栏中管理音频</string>
+	<key>地址无效</key>
+	<string>地址无效</string>
+	<key>均值 {0}</key>
+	<string>均值 {0}</string>
+	<key>声明是否使用非豁免加密。设为 false 可以免去出口合规问卷。</key>
+	<string>声明是否使用非豁免加密。设为 false 可以免去出口合规问卷。</string>
+	<key>处理</key>
+	<string>处理</string>
+	<key>处理中</key>
+	<string>处理中</string>
+	<key>处理中，放大在本机算。神经网络超分可能要等模型下载。</key>
+	<string>处理中，放大在本机算。神经网络超分可能要等模型下载。</string>
+	<key>处理参数创建失败。</key>
+	<string>处理参数创建失败。</string>
+	<key>备份目标挂载失败（备份盘可能没插上或已损坏）</key>
+	<string>备份目标挂载失败（备份盘可能没插上或已损坏）</string>
+	<key>备注（可选）</key>
+	<string>备注（可选）</string>
+	<key>复制报告全文</key>
+	<string>复制报告全文</string>
+	<key>复制路径</key>
+	<string>复制路径</string>
+	<key>外接供电</key>
+	<string>外接供电</string>
+	<key>外置硬盘不会因空闲而转入低功耗态，避免传输中断与唤醒延迟。</key>
+	<string>外置硬盘不会因空闲而转入低功耗态，避免传输中断与唤醒延迟。</string>
+	<key>外置硬盘不进入低功耗态，避免传输中断。</key>
+	<string>外置硬盘不进入低功耗态，避免传输中断。</string>
+	<key>外设与输入</key>
+	<string>外设与输入</string>
+	<key>外部改动</key>
+	<string>外部改动</string>
+	<key>外部活动</key>
+	<string>外部活动</string>
+	<key>多半是这台 App 读不到本地网络的设备记录。到「系统设置 → 隐私与安全性 → 本地网络」里允许 Deep Sleep，再重新扫描一次。</key>
+	<string>多半是这台 App 读不到本地网络的设备记录。到「系统设置 → 隐私与安全性 → 本地网络」里允许 Deep Sleep，再重新扫描一次。</string>
+	<key>大于</key>
+	<string>大于</string>
+	<key>大小未知</key>
+	<string>大小未知</string>
+	<key>失败</key>
+	<string>失败</string>
+	<key>失败：{0}</key>
+	<string>失败：{0}</string>
+	<key>失败：先填 API Key</key>
+	<string>失败：先填 API Key</string>
+	<key>好</key>
+	<string>好</string>
+	<key>如 /tmp</key>
+	<string>如 /tmp</string>
+	<key>如 5 / -10</key>
+	<string>如 5 / -10</string>
+	<key>如 501</key>
+	<string>如 501</string>
+	<key>如 8080</key>
+	<string>如 8080</string>
+	<key>如 me@example.com</key>
+	<string>如 me@example.com</string>
+	<key>如 noreply@qq.com</key>
+	<string>如 noreply@qq.com</string>
+	<key>如 smtp.qq.com</key>
+	<string>如 smtp.qq.com</string>
+	<key>如 user@qq.com</key>
+	<string>如 user@qq.com</string>
+	<key>如果有不急着跑的任务，可以先暂停；否则说明当前负载已经超出这台机器的算力。</key>
+	<string>如果有不急着跑的任务，可以先暂停；否则说明当前负载已经超出这台机器的算力。</string>
+	<key>如：清理下载目录</key>
+	<string>如：清理下载目录</string>
+	<key>字典</key>
+	<string>字典</string>
+	<key>字符串</key>
+	<string>字符串</string>
+	<key>存储</key>
+	<string>存储</string>
+	<key>存储与电池</key>
+	<string>存储与电池</string>
+	<key>它们会直接改系统电源设置，和 Deep Sleep 互相覆盖。 它们自己不拦睡眠，所以不会出现在下面那张表里。</key>
+	<string>它们会直接改系统电源设置，和 Deep Sleep 互相覆盖。 它们自己不拦睡眠，所以不会出现在下面那张表里。</string>
+	<key>安全 / MDM 客户端</key>
+	<string>安全 / MDM 客户端</string>
+	<key>安全兜底 · {0}°C</key>
+	<string>安全兜底 · {0}°C</string>
+	<key>安全启动（Safe Mode）</key>
+	<string>安全启动（Safe Mode）</string>
+	<key>安全虚拟内存</key>
+	<string>安全虚拟内存</string>
+	<key>安全虚拟内存（交换空间加密）没开，睡眠时内存里的内容会以明文落在硬盘上。打开「系统设置 → 隐私与安全性 → 文件保险箱」旁边的安全虚拟内存开关。</key>
+	<string>安全虚拟内存（交换空间加密）没开，睡眠时内存里的内容会以明文落在硬盘上。打开「系统设置 → 隐私与安全性 → 文件保险箱」旁边的安全虚拟内存开关。</string>
+	<key>安全规则</key>
+	<string>安全规则</string>
+	<key>安装中</key>
+	<string>安装中</string>
+	<key>安装中…</key>
+	<string>安装中…</string>
+	<key>安装失败</key>
+	<string>安装失败</string>
+	<key>安装失败：{0}</key>
+	<string>安装失败：{0}</string>
+	<key>安装没有完成，也没有留下结果</key>
+	<string>安装没有完成，也没有留下结果</string>
+	<key>安装键盘事件处理器失败（OSStatus {0}）</key>
+	<string>安装键盘事件处理器失败（OSStatus {0}）</string>
+	<key>完全控制</key>
+	<string>完全控制</string>
+	<key>完全控制中的助手版本太旧，不支持系统监控相关命令。请在「完全控制」页重新启用以更新助手。</key>
+	<string>完全控制中的助手版本太旧，不支持系统监控相关命令。请在「完全控制」页重新启用以更新助手。</string>
+	<key>完全控制功能尚未启用，安装后无需再次输入管理员密码</key>
+	<string>完全控制功能尚未启用，安装后无需再次输入管理员密码</string>
+	<key>完全控制已停用，系统文件已清理</key>
+	<string>完全控制已停用，系统文件已清理</string>
+	<key>完全控制已启用，后续操作只需 {0} 确认</key>
+	<string>完全控制已启用，后续操作只需 {0} 确认</string>
+	<key>完全控制已就绪</key>
+	<string>完全控制已就绪</string>
+	<key>完全控制：{0}</key>
+	<string>完全控制：{0}</string>
+	<key>完全禁止系统睡眠</key>
+	<string>完全禁止系统睡眠</string>
+	<key>完全禁止系统睡眠（未能生效）</key>
+	<string>完全禁止系统睡眠（未能生效）</string>
+	<key>完全禁止（value=1）或恢复（value=0）系统睡眠，需要完全控制</key>
+	<string>完全禁止（value=1）或恢复（value=0）系统睡眠，需要完全控制</string>
+	<key>完成</key>
+	<string>完成</string>
+	<key>定时</key>
+	<string>定时</string>
+	<key>定时 唤醒 倒计时 睡眠计划 wake</key>
+	<string>定时 唤醒 倒计时 睡眠计划 wake</string>
+	<key>定时与唤醒</key>
+	<string>定时与唤醒</string>
+	<key>定时保持</key>
+	<string>定时保持</string>
+	<key>定时唤醒</key>
+	<string>定时唤醒</string>
+	<key>定时唤醒计划</key>
+	<string>定时唤醒计划</string>
+	<key>定时执行终端命令</key>
+	<string>定时执行终端命令</string>
+	<key>定时的保持已经到期</key>
+	<string>定时的保持已经到期</string>
+	<key>定期自动检查更新</key>
+	<string>定期自动检查更新</string>
+	<key>实验性</key>
+	<string>实验性</string>
+	<key>实验性：独立调节不同应用的音量（不改系统主音量）。</key>
+	<string>实验性：独立调节不同应用的音量（不改系统主音量）。</string>
+	<key>容器运行时</key>
+	<string>容器运行时</string>
+	<key>容量 · {0}</key>
+	<string>容量 · {0}</string>
+	<key>密码</key>
+	<string>密码</string>
+	<key>密码已写入 Keychain</key>
+	<string>密码已写入 Keychain</string>
+	<key>将把风扇交回系统自动控制</key>
+	<string>将把风扇交回系统自动控制</string>
+	<key>将新建</key>
+	<string>将新建</string>
+	<key>将移除特权助手与对应的 launchd 任务，/Library 下的相关文件会被清理，系统回到安装前状态。</key>
+	<string>将移除特权助手与对应的 launchd 任务，/Library 下的相关文件会被清理，系统回到安装前状态。</string>
+	<key>小于</key>
+	<string>小于</string>
+	<key>小数</key>
+	<string>小数</string>
+	<key>小数，例如 1.5</key>
+	<string>小数，例如 1.5</string>
+	<key>尚未启用完全控制</key>
+	<string>尚未启用完全控制</string>
+	<key>尚未检查</key>
+	<string>尚未检查</string>
+	<key>尚未检测</key>
+	<string>尚未检测</string>
+	<key>尚未检测到电源设置被改动</key>
+	<string>尚未检测到电源设置被改动</string>
+	<key>尚未读取</key>
+	<string>尚未读取</string>
+	<key>尚未采样</key>
+	<string>尚未采样</string>
+	<key>展开 {0} 项正常检查</key>
+	<string>展开 {0} 项正常检查</string>
+	<key>属性列表</key>
+	<string>属性列表</string>
+	<key>峰值 %.1f°C</key>
+	<string>峰值 %.1f°C</string>
+	<key>峰值 {0}</key>
+	<string>峰值 {0}</string>
+	<key>崩溃与内核转储报告</key>
+	<string>崩溃与内核转储报告</string>
+	<key>工作日</key>
+	<string>工作日</string>
+	<key>工作时间保持在线</key>
+	<string>工作时间保持在线</string>
+	<key>工具</key>
+	<string>工具</string>
+	<key>工具 全部 实用</key>
+	<string>工具 全部 实用</string>
+	<key>工具箱</key>
+	<string>工具箱</string>
+	<key>已从备份恢复 {0}。新开终端窗口或执行 source ~/{1} 后生效。</key>
+	<string>已从备份恢复 {0}。新开终端窗口或执行 source ~/{1} 后生效。</string>
+	<key>已从备份恢复：{0}</key>
+	<string>已从备份恢复：{0}</string>
+	<key>已保存 {0}。新开终端窗口或执行 source ~/{1} 后生效。</key>
+	<string>已保存 {0}。新开终端窗口或执行 source ~/{1} 后生效。</string>
+	<key>已停止</key>
+	<string>已停止</string>
+	<key>已停用</key>
+	<string>已停用</string>
+	<key>已关闭</key>
+	<string>已关闭</string>
+	<key>已关闭（时间由本机时钟维护）</key>
+	<string>已关闭（时间由本机时钟维护）</string>
+	<key>已关闭：系统按正常的电源设置睡眠。</key>
+	<string>已关闭：系统按正常的电源设置睡眠。</string>
+	<key>已写入 /etc/hosts</key>
+	<string>已写入 /etc/hosts</string>
+	<key>已创建 {0}。新开终端窗口或执行 source ~/{1} 后生效。</key>
+	<string>已创建 {0}。新开终端窗口或执行 source ~/{1} 后生效。</string>
+	<key>已占用 {0} 个</key>
+	<string>已占用 {0} 个</string>
+	<key>已卡 {0}</key>
+	<string>已卡 {0}</string>
+	<key>已发送</key>
+	<string>已发送</string>
+	<key>已发送 SIGKILL 但进程仍未退出</key>
+	<string>已发送 SIGKILL 但进程仍未退出</string>
+	<key>已发送测试邮件，请到 {0} 收件箱查收</key>
+	<string>已发送测试邮件，请到 {0} 收件箱查收</string>
+	<key>已取消排定的唤醒</key>
+	<string>已取消排定的唤醒</string>
+	<key>已取消睡眠倒计时</key>
+	<string>已取消睡眠倒计时</string>
+	<key>已取消管理员授权，没有改动任何文件</key>
+	<string>已取消管理员授权，没有改动任何文件</string>
+	<key>已取消该唤醒排定</key>
+	<string>已取消该唤醒排定</string>
+	<key>已取消：未通过身份确认</key>
+	<string>已取消：未通过身份确认</string>
+	<key>已同意风扇控制免责声明</key>
+	<string>已同意风扇控制免责声明</string>
+	<key>已启用</key>
+	<string>已启用</string>
+	<key>已启用「保留退出态」，跳过释放 assertion 与禁用 disablesleep（应用退出后 Deep Sleep 无法再纠正外部改动）</key>
+	<string>已启用「保留退出态」，跳过释放 assertion 与禁用 disablesleep（应用退出后 Deep Sleep 无法再纠正外部改动）</string>
+	<key>已启用，但配置不完整。下方填完后才能发送。</key>
+	<string>已启用，但配置不完整。下方填完后才能发送。</string>
+	<key>已启用，告警将发到 {0}</key>
+	<string>已启用，告警将发到 {0}</string>
+	<key>已启用，每 {0} 秒采样一次；</key>
+	<string>已启用，每 {0} 秒采样一次；</string>
+	<key>已启用，等待第一次采样。</key>
+	<string>已启用，等待第一次采样。</string>
+	<key>已启用：每周{0} {1} 自动重启 Mac。</key>
+	<string>已启用：每周{0} {1} 自动重启 Mac。</string>
+	<key>已复制</key>
+	<string>已复制</string>
+	<key>已存在</key>
+	<string>已存在</string>
+	<key>已安装</key>
+	<string>已安装</string>
+	<key>已安装但未运行</key>
+	<string>已安装但未运行</string>
+	<key>已安装但没有响应（可能正在重启；也可能是 launchd 层面的问题，可稍等几秒再点一次）</key>
+	<string>已安装但没有响应（可能正在重启；也可能是 launchd 层面的问题，可稍等几秒再点一次）</string>
+	<key>已安装字体</key>
+	<string>已安装字体</string>
+	<key>已安装应用</key>
+	<string>已安装应用</string>
+	<key>已安装的助手与内置的那一份内容一致</key>
+	<string>已安装的助手与内置的那一份内容一致</string>
+	<key>已安装的助手摘要 {0}，</key>
+	<string>已安装的助手摘要 {0}，</string>
+	<key>已安装软件</key>
+	<string>已安装软件</string>
+	<key>已安装软件包收据</key>
+	<string>已安装软件包收据</string>
+	<key>已完全禁止睡眠</key>
+	<string>已完全禁止睡眠</string>
+	<key>已完全禁止系统睡眠</key>
+	<string>已完全禁止系统睡眠</string>
+	<key>已完全禁止系统睡眠（合盖也不休眠）</key>
+	<string>已完全禁止系统睡眠（合盖也不休眠）</string>
+	<key>已完成</key>
+	<string>已完成</string>
+	<key>已将 pid {0} 的 nice 设为 {1}</key>
+	<string>已将 pid {0} 的 nice 设为 {1}</string>
+	<key>已就绪</key>
+	<string>已就绪</string>
+	<key>已开启</key>
+	<string>已开启</string>
+	<key>已开启（与网络时间同步）</key>
+	<string>已开启（与网络时间同步）</string>
+	<key>已开机（自上次开机）</key>
+	<string>已开机（自上次开机）</string>
+	<key>已恢复备份</key>
+	<string>已恢复备份</string>
+	<key>已恢复系统正常睡眠</key>
+	<string>已恢复系统正常睡眠</string>
+	<key>已打开 Deep Sleep 主界面</key>
+	<string>已打开 Deep Sleep 主界面</string>
+	<key>已拒绝</key>
+	<string>已拒绝</string>
+	<key>已授权</key>
+	<string>已授权</string>
+	<key>已排定</key>
+	<string>已排定</string>
+	<key>已排定唤醒</key>
+	<string>已排定唤醒</string>
+	<key>已排定循环唤醒</key>
+	<string>已排定循环唤醒</string>
+	<key>已接入</key>
+	<string>已接入</string>
+	<key>已接电源</key>
+	<string>已接电源</string>
+	<key>已是最新</key>
+	<string>已是最新</string>
+	<key>已是最新版本（{0}）</key>
+	<string>已是最新版本（{0}）</string>
+	<key>已暂停</key>
+	<string>已暂停</string>
+	<key>已检测到 SMC 控制器</key>
+	<string>已检测到 SMC 控制器</string>
+	<key>已清空全部扩展属性</key>
+	<string>已清空全部扩展属性</string>
+	<key>已清除 {0} / {1} 个文件</key>
+	<string>已清除 {0} / {1} 个文件</string>
+	<key>已清除 {0} 个文件的 quarantine 属性</key>
+	<string>已清除 {0} 个文件的 quarantine 属性</string>
+	<key>已清除 {0} 个（另有 {1} 个失败）</key>
+	<string>已清除 {0} 个（另有 {1} 个失败）</string>
+	<key>已熄屏锁定</key>
+	<string>已熄屏锁定</string>
+	<key>已熄屏锁定；倒计时保持归零，你回来操作后重新计时</key>
+	<string>已熄屏锁定；倒计时保持归零，你回来操作后重新计时</string>
+	<key>已用</key>
+	<string>已用</string>
+	<key>已用 / 物理内存</key>
+	<string>已用 / 物理内存</string>
+	<key>已用 = 应用 + 联动 + 压缩。</key>
+	<string>已用 = 应用 + 联动 + 压缩。</string>
+	<key>已用 {0}</key>
+	<string>已用 {0}</string>
+	<key>已用 {0} / 共 {1} 个文件节点</key>
+	<string>已用 {0} / 共 {1} 个文件节点</string>
+	<key>已用临时签名重新签名</key>
+	<string>已用临时签名重新签名</string>
+	<key>已经是最新</key>
+	<string>已经是最新</string>
+	<key>已自动清除 {0} 条</key>
+	<string>已自动清除 {0} 条</string>
+	<key>已设为始终允许</key>
+	<string>已设为始终允许</string>
+	<key>已请求系统睡眠</key>
+	<string>已请求系统睡眠</string>
+	<key>已请求进入睡眠</key>
+	<string>已请求进入睡眠</string>
+	<key>已读数</key>
+	<string>已读数</string>
+	<key>已读数 · 渲染 {0}% · 分块 {1}%</key>
+	<string>已读数 · 渲染 {0}% · 分块 {1}%</string>
+	<key>已调整 {0} 个进程</key>
+	<string>已调整 {0} 个进程</string>
+	<key>已超过 %.0f°C</key>
+	<string>已超过 %.0f°C</string>
+	<key>已达 {0}°C 安全阈值。</key>
+	<string>已达 {0}°C 安全阈值。</string>
+	<key>已选 {0} / {1}</key>
+	<string>已选 {0} / {1}</string>
+	<key>已选中</key>
+	<string>已选中</string>
+	<key>已选中的应用按 bundle id 匹配，与应用从哪启动无关。</key>
+	<string>已选中的应用按 bundle id 匹配，与应用从哪启动无关。</string>
+	<key>已配置 {0} 个目标应用。</key>
+	<string>已配置 {0} 个目标应用。</string>
+	<key>已释放全部保持</key>
+	<string>已释放全部保持</string>
+	<key>已隔离</key>
+	<string>已隔离</string>
+	<key>已隔离（包内 {0} 个）</key>
+	<string>已隔离（包内 {0} 个）</string>
+	<key>布尔</key>
+	<string>布尔</string>
+	<key>常见的电源管理工具都没有在运行。</key>
+	<string>常见的电源管理工具都没有在运行。</string>
+	<key>广播地址不对：{0}。要填 IPv4 点分地址，比如 255.255.255.255。</key>
+	<string>广播地址不对：{0}。要填 IPv4 点分地址，比如 255.255.255.255。</string>
+	<key>应用</key>
+	<string>应用</string>
+	<key>应用 Info.plist</key>
+	<string>应用 Info.plist</string>
+	<key>应用产生的电源操作会记录在这里。</key>
+	<string>应用产生的电源操作会记录在这里。</string>
+	<key>应用内置的助手缺失，请重新安装应用</key>
+	<string>应用内置的助手缺失，请重新安装应用</string>
+	<key>应用内置的是 {0}。
+
+</key>
+	<string>应用内置的是 {0}。
+
+</string>
+	<key>应用分类，决定在「关于本机 → 屏幕使用时间」等地方归到哪一类。</key>
+	<string>应用分类，决定在「关于本机 → 屏幕使用时间」等地方归到哪一类。</string>
+	<key>应用占用</key>
+	<string>应用占用</string>
+	<key>应用启动清理残留</key>
+	<string>应用启动清理残留</string>
+	<key>应用声明支持的 NSUserActivity 类型，供 Handoff 与 Spotlight 使用。</key>
+	<string>应用声明支持的 NSUserActivity 类型，供 Handoff 与 Spotlight 使用。</string>
+	<key>应用更新</key>
+	<string>应用更新</string>
+	<key>应用更新之后，系统钥匙串会认不出这是同一个应用，于是拒绝读取。</key>
+	<string>应用更新之后，系统钥匙串会认不出这是同一个应用，于是拒绝读取。</string>
+	<key>应用注册的 URL scheme，例如把 myapp:// 交给这个应用处理。</key>
+	<string>应用注册的 URL scheme，例如把 myapp:// 交给这个应用处理。</string>
+	<key>应用的唯一标识符。反向 DNS 形式，由开发者自己定，跨版本必须保持不变 —— 改掉之后钥匙串里的授权、偏好设置都会对不上，系统会当成另一个应用。</key>
+	<string>应用的唯一标识符。反向 DNS 形式，由开发者自己定，跨版本必须保持不变 —— 改掉之后钥匙串里的授权、偏好设置都会对不上，系统会当成另一个应用。</string>
+	<key>应用能打开的文档类型声明（扩展名、UTI、角色）。</key>
+	<string>应用能打开的文档类型声明（扩展名、UTI、角色）。</string>
+	<key>应用装在当前用户写不进去的目录里</key>
+	<string>应用装在当前用户写不进去的目录里</string>
+	<key>应用要修改系统级设置时显示的用途说明。</key>
+	<string>应用要修改系统级设置时显示的用途说明。</string>
+	<key>应用要发送 Apple 事件（控制别的 app）时显示的用途说明。缺这一句，系统会直接拒绝发送。</key>
+	<string>应用要发送 Apple 事件（控制别的 app）时显示的用途说明。缺这一句，系统会直接拒绝发送。</string>
+	<key>应用要访问局域网时显示的用途说明。macOS 15 之后不写就会弹「未授权」。</key>
+	<string>应用要访问局域网时显示的用途说明。macOS 15 之后不写就会弹「未授权」。</string>
+	<key>应用规则</key>
+	<string>应用规则</string>
+	<key>应用运行中</key>
+	<string>应用运行中</string>
+	<key>应用运行时保持</key>
+	<string>应用运行时保持</string>
+	<key>应用退出交回系统</key>
+	<string>应用退出交回系统</string>
+	<key>应用退出即重启</key>
+	<string>应用退出即重启</string>
+	<key>应用防火墙</key>
+	<string>应用防火墙</string>
+	<key>应用防火墙是关闭的，机器上开放的端口不会被系统拦截。在「系统设置 → 网络 → 防火墙」打开即可。</key>
+	<string>应用防火墙是关闭的，机器上开放的端口不会被系统拦截。在「系统设置 → 网络 → 防火墙」打开即可。</string>
+	<key>开</key>
+	<string>开</string>
+	<key>开关类（0 / 1）</key>
+	<string>开关类（0 / 1）</string>
+	<key>开发工具路径</key>
+	<string>开发工具路径</string>
+	<key>开发版本号（构建号）。每次构建都会变。</key>
+	<string>开发版本号（构建号）。每次构建都会变。</string>
+	<key>开发环境</key>
+	<string>开发环境</string>
+	<key>开启中…</key>
+	<string>开启中…</string>
+	<key>开启中……</key>
+	<string>开启中……</string>
+	<key>开启后系统永不睡眠；空闲 {0} 分钟后自动关屏锁屏，你回来操作后重新计时。</key>
+	<string>开启后系统永不睡眠；空闲 {0} 分钟后自动关屏锁屏，你回来操作后重新计时。</string>
+	<key>开启后菜单栏多一个喇叭图标，点开就能调每个正在出声的应用的音量。</key>
+	<string>开启后菜单栏多一个喇叭图标，点开就能调每个正在出声的应用的音量。</string>
+	<key>开启时，已经比目标更温和的进程不会被反向拉回。关掉则严格设成目标值。</key>
+	<string>开启时，已经比目标更温和的进程不会被反向拉回。关掉则严格设成目标值。</string>
+	<key>开启服务器模式不会立刻关屏。空闲按最后一次键盘或鼠标操作计时，</key>
+	<string>开启服务器模式不会立刻关屏。空闲按最后一次键盘或鼠标操作计时，</string>
+	<key>开启（value=1）或关闭（value=0）服务器模式，需要完全控制</key>
+	<string>开启（value=1）或关闭（value=0）服务器模式，需要完全控制</string>
+	<key>开始</key>
+	<string>开始</string>
+	<key>开始检测</key>
+	<string>开始检测</string>
+	<key>开机自动启动 Deep Sleep</key>
+	<string>开机自动启动 Deep Sleep</string>
+	<key>开机自启项</key>
+	<string>开机自启项</string>
+	<key>开盖唤醒</key>
+	<string>开盖唤醒</string>
+	<key>异常</key>
+	<string>异常</string>
+	<key>引擎未就绪</key>
+	<string>引擎未就绪</string>
+	<key>引擎未就绪：{0}</key>
+	<string>引擎未就绪：{0}</string>
+	<key>引擎运行中 ({0} 回调)</key>
+	<string>引擎运行中 ({0} 回调)</string>
+	<key>强制退出</key>
+	<string>强制退出</string>
+	<key>强制退出选定的应用</key>
+	<string>强制退出选定的应用</string>
+	<key>强制退出选定的应用。加 dry-run=1 只演练不执行</key>
+	<string>强制退出选定的应用。加 dry-run=1 只演练不执行</string>
+	<key>当前</key>
+	<string>当前</string>
+	<key>当前 %.2f GB，已超过阈值 %.2f GB</key>
+	<string>当前 %.2f GB，已超过阈值 %.2f GB</string>
+	<key>当前 /etc/hosts 共 {0} 行、{1} 字节。</key>
+	<string>当前 /etc/hosts 共 {0} 行、{1} 字节。</string>
+	<key>当前 0 分钟（从不）</key>
+	<string>当前 0 分钟（从不）</string>
+	<key>当前 {0}</key>
+	<string>当前 {0}</string>
+	<key>当前 {0} 分钟</key>
+	<string>当前 {0} 分钟</string>
+	<key>当前 {0} 条</key>
+	<string>当前 {0} 条</string>
+	<key>当前 —</key>
+	<string>当前 —</string>
+	<key>当前为只读模式。启用完全控制后才能修改这些设置。</key>
+	<string>当前为只读模式。启用完全控制后才能修改这些设置。</string>
+	<key>当前值</key>
+	<string>当前值</string>
+	<key>当前占用：%.2f GB</key>
+	<string>当前占用：%.2f GB</string>
+	<key>当前文件</key>
+	<string>当前文件</string>
+	<key>当前显示 {0} 的进程快照。</key>
+	<string>当前显示 {0} 的进程快照。</string>
+	<key>当前最高 %.1f°C，已超过阈值 %.0f°C</key>
+	<string>当前最高 %.1f°C，已超过阈值 %.0f°C</string>
+	<key>当前最高温与 {0}°C 安全兜底状态。</key>
+	<string>当前最高温与 {0}°C 安全兜底状态。</string>
+	<key>当前没有可以弹授权框的界面</key>
+	<string>当前没有可以弹授权框的界面</string>
+	<key>当前没有可用的工具</key>
+	<string>当前没有可用的工具</string>
+	<key>当前没有外部进程阻止睡眠</key>
+	<string>当前没有外部进程阻止睡眠</string>
+	<key>当前没有断言</key>
+	<string>当前没有断言</string>
+	<key>当前没有规则在维持保持状态</key>
+	<string>当前没有规则在维持保持状态</string>
+	<key>当前没有阻止睡眠的请求</key>
+	<string>当前没有阻止睡眠的请求</string>
+	<key>当前版本</key>
+	<string>当前版本</string>
+	<key>当前版本不认识这个保持类型</key>
+	<string>当前版本不认识这个保持类型</string>
+	<key>当前状态</key>
+	<string>当前状态</string>
+	<key>当前用户</key>
+	<string>当前用户</string>
+	<key>当前用户与权限组</key>
+	<string>当前用户与权限组</string>
+	<key>当前目录</key>
+	<string>当前目录</string>
+	<key>当前转速</key>
+	<string>当前转速</string>
+	<key>当前阻止睡眠的请求</key>
+	<string>当前阻止睡眠的请求</string>
+	<key>录制快捷键</key>
+	<string>录制快捷键</string>
+	<key>待处理</key>
+	<string>待处理</string>
+	<key>待机</key>
+	<string>待机</string>
+	<key>循环唤醒</key>
+	<string>循环唤醒</string>
+	<key>必须显式开启；否则只会弹对话框让用户决定</key>
+	<string>必须显式开启；否则只会弹对话框让用户决定</string>
+	<key>快捷键</key>
+	<string>快捷键</string>
+	<key>快捷键已停用</key>
+	<string>快捷键已停用</string>
+	<key>快捷键未生效</key>
+	<string>快捷键未生效</string>
+	<key>快捷键生效中（{0}）</key>
+	<string>快捷键生效中（{0}）</string>
+	<key>快捷键至少要有一个修饰键（⌘⌥⌃⇧ 之一）</key>
+	<string>快捷键至少要有一个修饰键（⌘⌥⌃⇧ 之一）</string>
+	<key>快速修复</key>
+	<string>快速修复</string>
+	<key>快速访问</key>
+	<string>快速访问</string>
+	<key>快速退出</key>
+	<string>快速退出</string>
+	<key>快速退出演练</key>
+	<string>快速退出演练</string>
+	<key>忽略</key>
+	<string>忽略</string>
+	<key>忽略系统进程</key>
+	<string>忽略系统进程</string>
+	<key>性能核负责重活，能效核负责后台，省电模式主要靠能效核。</key>
+	<string>性能核负责重活，能效核负责后台，省电模式主要靠能效核。</string>
+	<key>总览</key>
+	<string>总览</string>
+	<key>恢复 disablesleep 失败</key>
+	<string>恢复 disablesleep 失败</string>
+	<key>恢复备份</key>
+	<string>恢复备份</string>
+	<key>恢复被调整的进程</key>
+	<string>恢复被调整的进程</string>
+	<key>恢复默认值</key>
+	<string>恢复默认值</string>
+	<key>恢复默认模板</key>
+	<string>恢复默认模板</string>
+	<key>恢复默认请求内容</key>
+	<string>恢复默认请求内容</string>
+	<key>恢复默认顺序</key>
+	<string>恢复默认顺序</string>
+	<key>恢复默认顺序并清空置顶</key>
+	<string>恢复默认顺序并清空置顶</string>
+	<key>成功</key>
+	<string>成功</string>
+	<key>我已阅读并同意</key>
+	<string>我已阅读并同意</string>
+	<key>或直接输入：</key>
+	<string>或直接输入：</string>
+	<key>所有 CPU 核心都接近满载</key>
+	<string>所有 CPU 核心都接近满载</string>
+	<key>所有 shell 都会读，包括脚本</key>
+	<string>所有 shell 都会读，包括脚本</string>
+	<key>所有工具都已被移除。点右上角「恢复默认顺序」把它们放回来。</key>
+	<string>所有工具都已被移除。点右上角「恢复默认顺序」把它们放回来。</string>
+	<key>所有风扇已被强制拉到最大转速。</key>
+	<string>所有风扇已被强制拉到最大转速。</string>
+	<key>手动刷新</key>
+	<string>手动刷新</string>
+	<key>手动指定</key>
+	<string>手动指定</string>
+	<key>手动指定 MAC</key>
+	<string>手动指定 MAC</string>
+	<key>手动控制中</key>
+	<string>手动控制中</string>
+	<key>手动模式：风扇转速由本应用接管。</key>
+	<string>手动模式：风扇转速由本应用接管。</string>
+	<key>手动触发</key>
+	<string>手动触发</string>
+	<key>打不开这个文件</key>
+	<string>打不开这个文件</string>
+	<key>打印机</key>
+	<string>打印机</string>
+	<key>打开</key>
+	<string>打开</string>
+	<key>打开{0}工具</key>
+	<string>打开{0}工具</string>
+	<key>打开「快捷指令」</key>
+	<string>打开「快捷指令」</string>
+	<key>打开主界面</key>
+	<string>打开主界面</string>
+	<key>打开其它文件</key>
+	<string>打开其它文件</string>
+	<key>打开后按提示在「仍要打开」按钮上点确认。这是 Gatekeeper 拒绝任何修复方案时的最后兜底。</key>
+	<string>打开后按提示在「仍要打开」按钮上点确认。这是 Gatekeeper 拒绝任何修复方案时的最后兜底。</string>
+	<key>打开盖子时唤醒</key>
+	<string>打开盖子时唤醒</string>
+	<key>执行前需要 Touch ID 确认</key>
+	<string>执行前需要 Touch ID 确认</string>
+	<key>扩展与加固</key>
+	<string>扩展与加固</string>
+	<key>扫到 {0} 台，没拿到 MAC</key>
+	<string>扫到 {0} 台，没拿到 MAC</string>
+	<key>扫描</key>
+	<string>扫描</string>
+	<key>扫描 quarantine 失败：{0}</key>
+	<string>扫描 quarantine 失败：{0}</string>
+	<key>扫描 {0}：{1} 个带 quarantine 的文件
+{2}{3}</key>
+	<string>扫描 {0}：{1} 个带 quarantine 的文件
+{2}{3}</string>
+	<key>扫描 {0}：没有带 quarantine 属性的文件</key>
+	<string>扫描 {0}：没有带 quarantine 属性的文件</string>
+	<key>扫描中</key>
+	<string>扫描中</string>
+	<key>扫描中…</key>
+	<string>扫描中…</string>
+	<key>扫描完成，共 {0} 台</key>
+	<string>扫描完成，共 {0} 台</string>
+	<key>扫描完成，共 {0} 台设备。</key>
+	<string>扫描完成，共 {0} 台设备。</string>
+	<key>扫描完成，共 {0} 台设备，{1} 台没拿到 MAC。</key>
+	<string>扫描完成，共 {0} 台设备，{1} 台没拿到 MAC。</string>
+	<key>扫描完成，正在整理设备…</key>
+	<string>扫描完成，正在整理设备…</string>
+	<key>扫描完成，正在读取 ARP 表…</key>
+	<string>扫描完成，正在读取 ARP 表…</string>
+	<key>扫描完成，正在通过特权助手补齐设备 MAC…</key>
+	<string>扫描完成，正在通过特权助手补齐设备 MAC…</string>
+	<key>扫描局域网设备，向选定设备发送 WOL 魔术包（需对方开启网络唤醒）。</key>
+	<string>扫描局域网设备，向选定设备发送 WOL 魔术包（需对方开启网络唤醒）。</string>
+	<key>扫描局域网里的设备，给选中的设备发唤醒包。</key>
+	<string>扫描局域网里的设备，给选中的设备发唤醒包。</string>
+	<key>扫描并清除 macOS 的 quarantine 扩展属性。</key>
+	<string>扫描并清除 macOS 的 quarantine 扩展属性。</string>
+	<key>扫描目录下所有带 quarantine 属性的文件</key>
+	<string>扫描目录下所有带 quarantine 属性的文件</string>
+	<key>扫描结果</key>
+	<string>扫描结果</string>
+	<key>扫描结果（{0}）</key>
+	<string>扫描结果（{0}）</string>
+	<key>扫描过程中会逐个读取扩展属性，稍等。</key>
+	<string>扫描过程中会逐个读取扩展属性，稍等。</string>
+	<key>找不到这条排定</key>
+	<string>找不到这条排定</string>
+	<key>把 pid 的 nice 设为 value（[-20, 19]）；系统进程会被助手拒绝</key>
+	<string>把 pid 的 nice 设为 value（[-20, 19]）；系统进程会被助手拒绝</string>
+	<key>把作业与某些 bundle id 关联起来，登录该应用时一并启动。</key>
+	<string>把作业与某些 bundle id 关联起来，登录该应用时一并启动。</string>
+	<key>把容易误报的应用加进来，它就不会被检测，也不会弹提示。</key>
+	<string>把容易误报的应用加进来，它就不会被检测，也不会弹提示。</string>
+	<key>把当前状态显示在界面上</key>
+	<string>把当前状态显示在界面上</string>
+	<key>把想一键关掉的应用加进来，按下快捷键就会连同它们的子进程一起结束。</key>
+	<string>把想一键关掉的应用加进来，按下快捷键就会连同它们的子进程一起结束。</string>
+	<key>抢 CPU</key>
+	<string>抢 CPU</string>
+	<key>拉到 {0} 个模型</key>
+	<string>拉到 {0} 个模型</string>
+	<key>拉到 {0} 个模型，可直接选。</key>
+	<string>拉到 {0} 个模型，可直接选。</string>
+	<key>拒绝</key>
+	<string>拒绝</string>
+	<key>持续</key>
+	<string>持续</string>
+	<key>持续上涨且不回落通常是内存泄漏的特征。看看进程排行里谁的内存在变大。</key>
+	<string>持续上涨且不回落通常是内存泄漏的特征。看看进程排行里谁的内存在变大。</string>
+	<key>持续占用 CPU 的进程自动降权</key>
+	<string>持续占用 CPU 的进程自动降权</string>
+	<key>持续时间不能为负。</key>
+	<string>持续时间不能为负。</string>
+	<key>持续超过阈值才告警</key>
+	<string>持续超过阈值才告警</string>
+	<key>指标</key>
+	<string>指标</string>
+	<key>按 macOS 版本分别指定最低版本。少见。</key>
+	<string>按 macOS 版本分别指定最低版本。少见。</string>
+	<key>按「包含」匹配。写一个目录前缀就能命中这一类进程。</key>
+	<string>按「包含」匹配。写一个目录前缀就能命中这一类进程。</string>
+	<key>按「包含」匹配，最精确。可以从「进程优先级」页选中某个应用后看到它的 bundle id。</key>
+	<string>按「包含」匹配，最精确。可以从「进程优先级」页选中某个应用后看到它的 bundle id。</string>
+	<key>按「用户规则 &gt; 安全规则 &gt; 智能规则」自动调整进程优先级。</key>
+	<string>按「用户规则 &gt; 安全规则 &gt; 智能规则」自动调整进程优先级。</string>
+	<key>按下快捷键，把名单里的应用连同它们的全部子进程一起强制结束。</key>
+	<string>按下快捷键，把名单里的应用连同它们的全部子进程一起强制结束。</string>
+	<key>按下新的组合…</key>
+	<string>按下新的组合…</string>
+	<key>按优先级自动调整用户进程的 nice 值，让该让出 CPU 的进程让出来。规则层级：用户规则 &gt; 内置安全规则 &gt; 智能调度规则。</key>
+	<string>按优先级自动调整用户进程的 nice 值，让该让出 CPU 的进程让出来。规则层级：用户规则 &gt; 内置安全规则 &gt; 智能调度规则。</string>
+	<key>按名字或路径过滤</key>
+	<string>按名字或路径过滤</string>
+	<key>按文件</key>
+	<string>按文件</string>
+	<key>按日历定时启动。值是字典（分、时、日、星期、月）或字典数组（多次触发）。</key>
+	<string>按日历定时启动。值是字典（分、时、日、星期、月）或字典数组（多次触发）。</string>
+	<key>按端口</key>
+	<string>按端口</string>
+	<key>按计划给指定接口发一次请求，避免会话闲置失效。</key>
+	<string>按计划给指定接口发一次请求，避免会话闲置失效。</string>
+	<key>按进程</key>
+	<string>按进程</string>
+	<key>换个关键词再搜一次。</key>
+	<string>换个关键词再搜一次。</string>
+	<key>换个关键词，或把等级切回「全部」。</key>
+	<string>换个关键词，或把等级切回「全部」。</string>
+	<key>授权失败：{0}</key>
+	<string>授权失败：{0}</string>
+	<key>排定唤醒</key>
+	<string>排定唤醒</string>
+	<key>排定唤醒失败：需要完全控制</key>
+	<string>排定唤醒失败：需要完全控制</string>
+	<key>排定唤醒需要先启用完全控制</key>
+	<string>排定唤醒需要先启用完全控制</string>
+	<key>排定定时唤醒。in 为分钟数，或 at=HH:mm</key>
+	<string>排定定时唤醒。in 为分钟数，或 at=HH:mm</string>
+	<key>排定循环唤醒</key>
+	<string>排定循环唤醒</string>
+	<key>排定操作失败</key>
+	<string>排定操作失败</string>
+	<key>接入电源时</key>
+	<string>接入电源时</string>
+	<key>接口 {0} · {1}</key>
+	<string>接口 {0} · {1}</string>
+	<key>接电源时不合盖睡眠</key>
+	<string>接电源时不合盖睡眠</string>
+	<key>接电源时保持</key>
+	<string>接电源时保持</string>
+	<key>控制中心</key>
+	<string>控制中心</string>
+	<key>描述</key>
+	<string>描述</string>
+	<key>提示阈值</key>
+	<string>提示阈值</string>
+	<key>提示：macOS 会自动调频。结束大程序或改善散热即可，</key>
+	<string>提示：macOS 会自动调频。结束大程序或改善散热即可，</string>
+	<key>提醒事项</key>
+	<string>提醒事项</string>
+	<key>搜索</key>
+	<string>搜索</string>
+	<key>搜索功能</key>
+	<string>搜索功能</string>
+	<key>搜索应用</key>
+	<string>搜索应用</string>
+	<key>搜索应用名称或 Bundle ID</key>
+	<string>搜索应用名称或 Bundle ID</string>
+	<key>搜索日志内容</key>
+	<string>搜索日志内容</string>
+	<key>撤销所有 assertion</key>
+	<string>撤销所有 assertion</string>
+	<key>撤销断言失败</key>
+	<string>撤销断言失败</string>
+	<key>播放音乐、视频或系统声音后，列表会自动刷新。</key>
+	<string>播放音乐、视频或系统声音后，列表会自动刷新。</string>
+	<key>操作</key>
+	<string>操作</string>
+	<key>支持 PNG、JPEG、TIFF、HEIC、BMP、GIF。放大在本机完成，不上传。</key>
+	<string>支持 PNG、JPEG、TIFF、HEIC、BMP、GIF。放大在本机完成，不上传。</string>
+	<key>收件人</key>
+	<string>收件人</string>
+	<key>改 nice 失败：{0}</key>
+	<string>改 nice 失败：{0}</string>
+	<key>改了 Hosts 后浏览器 / `ping` 没变化，运行 `sudo dscacheutil -flushcache` 刷新 DNS 缓存。</key>
+	<string>改了 Hosts 后浏览器 / `ping` 没变化，运行 `sudo dscacheutil -flushcache` 刷新 DNS 缓存。</string>
+	<key>改动会破坏签名</key>
+	<string>改动会破坏签名</string>
+	<key>改动记录</key>
+	<string>改动记录</string>
+	<key>改完新开终端窗口生效。</key>
+	<string>改完新开终端窗口生效。</string>
+	<key>放大</key>
+	<string>放大</string>
+	<key>放大后是 %d×%d，超出本工具的处理上限（边长 8192、总像素 4000 万）。</key>
+	<string>放大后是 %d×%d，超出本工具的处理上限（边长 8192、总像素 4000 万）。</string>
+	<key>放大图片，可选神经网络超分、Lanczos、双三次、最近邻。</key>
+	<string>放大图片，可选神经网络超分、Lanczos、双三次、最近邻。</string>
+	<key>放大方式</key>
+	<string>放大方式</string>
+	<key>散热</key>
+	<string>散热</string>
+	<key>数字</key>
+	<string>数字</string>
+	<key>数据</key>
+	<string>数据</string>
+	<key>数据帧格式错误：{0}</key>
+	<string>数据帧格式错误：{0}</string>
+	<key>数据未刷新：最近一次采样在 {0} 秒前，下面的读数可能已经过时。</key>
+	<string>数据未刷新：最近一次采样在 {0} 秒前，下面的读数可能已经过时。</string>
+	<key>数据未刷新：还没有拿到任何采样，下面的读数暂不可用。</key>
+	<string>数据未刷新：还没有拿到任何采样，下面的读数暂不可用。</string>
+	<key>数据编码失败：{0}</key>
+	<string>数据编码失败：{0}</string>
+	<key>数组</key>
+	<string>数组</string>
+	<key>整体 RAM 或 CPU 持续超标时，提示冻结或结束占用最多的 3 个进程；</key>
+	<string>整体 RAM 或 CPU 持续超标时，提示冻结或结束占用最多的 3 个进程；</string>
+	<key>整数</key>
+	<string>整数</string>
+	<key>整数，例如 30</key>
+	<string>整数，例如 30</string>
+	<key>整机 CPU 占用 {0}%，该进程排在占用首位，降到 {1}</key>
+	<string>整机 CPU 占用 {0}%，该进程排在占用首位，降到 {1}</string>
+	<key>整机 CPU 占用超过阈值后，把当前最占 CPU 的用户进程降一档优先级。</key>
+	<string>整机 CPU 占用超过阈值后，把当前最占 CPU 的用户进程降一档优先级。</string>
+	<key>整机不高但个别核心打满，通常说明有个任务无法并行化（单线程瓶颈）。</key>
+	<string>整机不高但个别核心打满，通常说明有个任务无法并行化（单线程瓶颈）。</string>
+	<key>整机内存占用 {0}%，该进程占用内存最多，降到 {1}</key>
+	<string>整机内存占用 {0}%，该进程占用内存最多，降到 {1}</string>
+	<key>整机内存占用超过阈值后，把当前最占内存的用户进程降一档优先级。</key>
+	<string>整机内存占用超过阈值后，把当前最占内存的用户进程降一档优先级。</string>
+	<key>整机负载回落后，把此前被自动降权的进程恢复到原来的优先级。</key>
+	<string>整机负载回落后，把此前被自动降权的进程恢复到原来的优先级。</string>
+	<key>文件</key>
+	<string>文件</string>
+	<key>文件不存在：{0}</key>
+	<string>文件不存在：{0}</string>
+	<key>文件或目录路径</key>
+	<string>文件或目录路径</string>
+	<key>文件还不存在，保存时新建。</key>
+	<string>文件还不存在，保存时新建。</string>
+	<key>文本内容</key>
+	<string>文本内容</string>
+	<key>断电后自动重启</key>
+	<string>断电后自动重启</string>
+	<key>新值</key>
+	<string>新值</string>
+	<key>新增顶层键</key>
+	<string>新增顶层键</string>
+	<key>新建一条自定义规则，或者从模板快速开始。</key>
+	<string>新建一条自定义规则，或者从模板快速开始。</string>
+	<key>新建一条，填上服务地址、模型名和 API Key，再定下每天要发请求的时刻。</key>
+	<string>新建一条，填上服务地址、模型名和 API Key，再定下每天要发请求的时刻。</string>
+	<key>新建任务</key>
+	<string>新建任务</string>
+	<key>新建保活任务</key>
+	<string>新建保活任务</string>
+	<key>新建告警规则</key>
+	<string>新建告警规则</string>
+	<key>新建定时命令</key>
+	<string>新建定时命令</string>
+	<key>新建用户规则</key>
+	<string>新建用户规则</string>
+	<key>新建自动化规则</key>
+	<string>新建自动化规则</string>
+	<key>新建规则</key>
+	<string>新建规则</string>
+	<key>新版本下载并校验完之后会停在这里，等你点「立即更新并重启」再换。</key>
+	<string>新版本下载并校验完之后会停在这里，等你点「立即更新并重启」再换。</string>
+	<key>新版本下载并校验完之后直接换掉并重启，中途不问你。</key>
+	<string>新版本下载并校验完之后直接换掉并重启，中途不问你。</string>
+	<key>无</key>
+	<string>无</string>
+	<key>无响应</key>
+	<string>无响应</string>
+	<key>无备份</key>
+	<string>无备份</string>
+	<key>无操作多久后关闭显示器，0 表示从不</key>
+	<string>无操作多久后关闭显示器，0 表示从不</string>
+	<key>无操作多久后让硬盘休眠，0 表示从不</key>
+	<string>无操作多久后让硬盘休眠，0 表示从不</string>
+	<key>无操作多久后进入睡眠，0 表示从不</key>
+	<string>无操作多久后进入睡眠，0 表示从不</string>
+	<key>无数据</key>
+	<string>无数据</string>
+	<key>无法写入 LaunchAgent plist：{0}</key>
+	<string>无法写入 LaunchAgent plist：{0}</string>
+	<key>无法创建 socket：{0}</key>
+	<string>无法创建 socket：{0}</string>
+	<key>无法创建目标画布。</key>
+	<string>无法创建目标画布。</string>
+	<key>无法创建输出文件。</key>
+	<string>无法创建输出文件。</string>
+	<key>无法启动 lsof：{0}</key>
+	<string>无法启动 lsof：{0}</string>
+	<key>无法启动更新器</key>
+	<string>无法启动更新器</string>
+	<key>无法启动音频输出</key>
+	<string>无法启动音频输出</string>
+	<key>无法完全禁止睡眠：请先在应用内启用完全控制</key>
+	<string>无法完全禁止睡眠：请先在应用内启用完全控制</string>
+	<key>无法完全禁止睡眠：需要完全控制</key>
+	<string>无法完全禁止睡眠：需要完全控制</string>
+	<key>无法监听 socket：{0}</key>
+	<string>无法监听 socket：{0}</string>
+	<key>无法绑定 socket：{0}</key>
+	<string>无法绑定 socket：{0}</string>
+	<key>无法获取「{0}」，系统拒绝了该请求</key>
+	<string>无法获取「{0}」，系统拒绝了该请求</string>
+	<key>无法识别的保持类型：{0}</key>
+	<string>无法识别的保持类型：{0}</string>
+	<key>无法识别的命令「{0}」，可用命令见 --automation</key>
+	<string>无法识别的命令「{0}」，可用命令见 --automation</string>
+	<key>无法读取备份 {0}</key>
+	<string>无法读取备份 {0}</string>
+	<key>无法读取该进程（可能刚刚退出，或由其他用户运行而需要完全控制）</key>
+	<string>无法读取该进程（可能刚刚退出，或由其他用户运行而需要完全控制）</string>
+	<key>无法连接助手：{0}</key>
+	<string>无法连接助手：{0}</string>
+	<key>无读数</key>
+	<string>无读数</string>
+	<key>日</key>
+	<string>日</string>
+	<key>日历</key>
+	<string>日历</string>
+	<key>日志 log 输出</key>
+	<string>日志 log 输出</string>
+	<key>日志保留策略</key>
+	<string>日志保留策略</string>
+	<key>日期</key>
+	<string>日期</string>
+	<key>旧版</key>
+	<string>旧版</string>
+	<key>早于这个天数的记录会被清除，0 表示不限</key>
+	<string>早于这个天数的记录会被清除，0 表示不限</string>
+	<key>时刻</key>
+	<string>时刻</string>
+	<key>时区</key>
+	<string>时区</string>
+	<key>时长</key>
+	<string>时长</string>
+	<key>时间段</key>
+	<string>时间段</string>
+	<key>时间段保持</key>
+	<string>时间段保持</string>
+	<key>时间类（分钟）</key>
+	<string>时间类（分钟）</string>
+	<key>星期</key>
+	<string>星期</string>
+	<key>是否卡死由系统判定：跟活动监视器、强制退出窗口读的是同一份状态，</key>
+	<string>是否卡死由系统判定：跟活动监视器、强制退出窗口读的是同一份状态，</string>
+	<key>是否由 launchd 为这个作业创建一个新的引导会话。</key>
+	<string>是否由 launchd 为这个作业创建一个新的引导会话。</string>
+	<key>是否让作业一直活着。true = 永远；false = 不主动保活；字典 = 按条件保活（如 SuccessfulExit、PathState、NetworkState）。</key>
+	<string>是否让作业一直活着。true = 永远；false = 不主动保活；字典 = 按条件保活（如 SuccessfulExit、PathState、NetworkState）。</string>
+	<key>是旧版助手，不认识自动更新命令，需要重新授权安装一次</key>
+	<string>是旧版助手，不认识自动更新命令，需要重新授权安装一次</string>
+	<key>显卡</key>
+	<string>显卡</string>
+	<key>显示</key>
+	<string>显示</string>
+	<key>显示「已发送」只代表包交给了系统。macOS 防火墙可能把它拦在本机，</key>
+	<string>显示「已发送」只代表包交给了系统。macOS 防火墙可能把它拦在本机，</string>
+	<key>显示器</key>
+	<string>显示器</string>
+	<key>显示器不会因为空闲而关闭，系统仍可能睡眠。</key>
+	<string>显示器不会因为空闲而关闭，系统仍可能睡眠。</string>
+	<key>显示器睡眠</key>
+	<string>显示器睡眠</string>
+	<key>显示正常项</key>
+	<string>显示正常项</string>
+	<key>普通应用实际拿到的上限还受它自己的 rlimit 影响；出现「Too many open files」时先看这一项。</key>
+	<string>普通应用实际拿到的上限还受它自己的 rlimit 影响；出现「Too many open files」时先看这一项。</string>
+	<key>智能 进程 调度 优先级 nice 自动</key>
+	<string>智能 进程 调度 优先级 nice 自动</string>
+	<key>智能调度</key>
+	<string>智能调度</string>
+	<key>智能调度规则</key>
+	<string>智能调度规则</string>
+	<key>智能进程调度</key>
+	<string>智能进程调度</string>
+	<key>暂不更新</key>
+	<string>暂不更新</string>
+	<key>暂无日志</key>
+	<string>暂无日志</string>
+	<key>暂无有效温度读数</key>
+	<string>暂无有效温度读数</string>
+	<key>暂无记录</key>
+	<string>暂无记录</string>
+	<key>暂时没有进程快照</key>
+	<string>暂时没有进程快照</string>
+	<key>曲线只画趋势，不参与告警。</key>
+	<string>曲线只画趋势，不参与告警。</string>
+	<key>更多操作</key>
+	<string>更多操作</string>
+	<key>更新</key>
+	<string>更新</string>
+	<key>更新准备失败</key>
+	<string>更新准备失败</string>
+	<key>更新失败</key>
+	<string>更新失败</string>
+	<key>更新失败：{0}</key>
+	<string>更新失败：{0}</string>
+	<key>更新未完成，原因未知</key>
+	<string>更新未完成，原因未知</string>
+	<key>更新由助手就地替换自己的二进制完成（它已经是 root，不需要再输密码），</key>
+	<string>更新由助手就地替换自己的二进制完成（它已经是 root，不需要再输密码），</string>
+	<key>替换「谁能改 hosts」白名单；空白名单 = 任何 uid 可改</key>
+	<string>替换「谁能改 hosts」白名单；空白名单 = 任何 uid 可改</string>
+	<key>替换期间它会重启一次，随后自动恢复原有的断言与设置。
+
+</key>
+	<string>替换期间它会重启一次，随后自动恢复原有的断言与设置。
+
+</string>
+	<key>最低优先级。只在前两层都没说话时生效，没有可调参数。</key>
+	<string>最低优先级。只在前两层都没说话时生效，没有可调参数。</string>
+	<key>最低温度</key>
+	<string>最低温度</string>
+	<key>最低温度必须低于最高温度。</key>
+	<string>最低温度必须低于最高温度。</string>
+	<key>最低系统版本。低于这个版本的 macOS 上应用不会启动。</key>
+	<string>最低系统版本。低于这个版本的 macOS 上应用不会启动。</string>
+	<key>最多保留天数</key>
+	<string>最多保留天数</string>
+	<key>最多保留条数</key>
+	<string>最多保留条数</string>
+	<key>最大容量 %.0f%%</key>
+	<string>最大容量 %.0f%%</string>
+	<key>最新版本</key>
+	<string>最新版本</string>
+	<key>最早 {0}</key>
+	<string>最早 {0}</string>
+	<key>最近 60 秒</key>
+	<string>最近 60 秒</string>
+	<key>最近一次检测</key>
+	<string>最近一次检测</string>
+	<key>最近一次演练</key>
+	<string>最近一次演练</string>
+	<key>最近一次结果</key>
+	<string>最近一次结果</string>
+	<key>最近一次评估</key>
+	<string>最近一次评估</string>
+	<key>最近事件</key>
+	<string>最近事件</string>
+	<key>最近的触发</key>
+	<string>最近的触发</string>
+	<key>最近邻</key>
+	<string>最近邻</string>
+	<key>最近邻，不做任何插值，只复制像素。适合看像素放大后的原始结构。</key>
+	<string>最近邻，不做任何插值，只复制像素。适合看像素放大后的原始结构。</string>
+	<key>最高优先级。命中同一个进程时按具体程度取胜：Bundle ID &gt; 可执行文件路径 &gt; 进程名。</key>
+	<string>最高优先级。命中同一个进程时按具体程度取胜：Bundle ID &gt; 可执行文件路径 &gt; 进程名。</string>
+	<key>最高传感器温度</key>
+	<string>最高传感器温度</string>
+	<key>最高传感器读数</key>
+	<string>最高传感器读数</string>
+	<key>最高温 {0}°C，</key>
+	<string>最高温 {0}°C，</string>
+	<key>最高温度</key>
+	<string>最高温度</string>
+	<key>最高温度必须低于 {0}°C。</key>
+	<string>最高温度必须低于 {0}°C。</string>
+	<key>有 {0} 台设备在线，但没拿到 MAC 地址，发不了唤醒包。</key>
+	<string>有 {0} 台设备在线，但没拿到 MAC 地址，发不了唤醒包。</string>
+	<key>有 {0} 条任务的 API Key 需要重新授权。</key>
+	<string>有 {0} 条任务的 API Key 需要重新授权。</string>
+	<key>有些设备只认端口 7，没反应时可以改端口再试。</key>
+	<string>有些设备只认端口 7，没反应时可以改端口再试。</string>
+	<key>有备份</key>
+	<string>有备份</string>
+	<key>有大量任务在排队等 CPU</key>
+	<string>有大量任务在排队等 CPU</string>
+	<key>有活动会话时阻止睡眠</key>
+	<string>有活动会话时阻止睡眠</string>
+	<key>有程序持有 PreventSystemSleep 断言，系统不会自动睡眠，电量会掉得很快。详情里列出了持有者（Deep Sleep 自身的助手也在其中，属正常行为）——确认其它持有者是不是需要一直阻止睡眠。</key>
+	<string>有程序持有 PreventSystemSleep 断言，系统不会自动睡眠，电量会掉得很快。详情里列出了持有者（Deep Sleep 自身的助手也在其中，属正常行为）——确认其它持有者是不是需要一直阻止睡眠。</string>
+	<key>有程序持有 PreventSystemSleep 断言，系统不会自动睡眠，电量会掉得很快。详情里列出了持有者，确认这些程序是不是需要一直阻止睡眠。</key>
+	<string>有程序持有 PreventSystemSleep 断言，系统不会自动睡眠，电量会掉得很快。详情里列出了持有者，确认这些程序是不是需要一直阻止睡眠。</string>
+	<key>有程序改动了系统电源设置时，这里会记录改动前后的值。</key>
+	<string>有程序改动了系统电源设置时，这里会记录改动前后的值。</string>
+	<key>服务器 常驻 永不睡眠 锁屏</key>
+	<string>服务器 常驻 永不睡眠 锁屏</string>
+	<key>服务器模式</key>
+	<string>服务器模式</string>
+	<key>服务器模式已关闭</key>
+	<string>服务器模式已关闭</string>
+	<key>服务器模式已在运行中</key>
+	<string>服务器模式已在运行中</string>
+	<key>服务器模式已开启</key>
+	<string>服务器模式已开启</string>
+	<key>服务器模式已开启：冻结禁用（关闭服务器模式后可恢复）</key>
+	<string>服务器模式已开启：冻结禁用（关闭服务器模式后可恢复）</string>
+	<key>服务器模式开启后不能切换。</key>
+	<string>服务器模式开启后不能切换。</string>
+	<key>服务器模式恢复：缺少辅助功能授权，已跳过</key>
+	<string>服务器模式恢复：缺少辅助功能授权，已跳过</string>
+	<key>服务器模式期间不冻结进程 —— 冻结后台服务可能造成任务失败。</key>
+	<string>服务器模式期间不冻结进程 —— 冻结后台服务可能造成任务失败。</string>
+	<key>服务器模式运行中</key>
+	<string>服务器模式运行中</string>
+	<key>服务器模式需要先启用完全控制</key>
+	<string>服务器模式需要先启用完全控制</string>
+	<key>服务器模式（未能生效）</key>
+	<string>服务器模式（未能生效）</string>
+	<key>服务器模式：CGEvent tap 启动失败，已回滚</key>
+	<string>服务器模式：CGEvent tap 启动失败，已回滚</string>
+	<key>服务器模式：未获得辅助功能授权，已取消开启</key>
+	<string>服务器模式：未获得辅助功能授权，已取消开启</string>
+	<key>服务器模式：空闲到点，已关屏</key>
+	<string>服务器模式：空闲到点，已关屏</string>
+	<key>服务器模式：等待用户在系统设置里授予辅助功能权限……</key>
+	<string>服务器模式：等待用户在系统设置里授予辅助功能权限……</string>
+	<key>服务器模式：辅助功能授权已获得</key>
+	<string>服务器模式：辅助功能授权已获得</string>
+	<key>服务地址</key>
+	<string>服务地址</string>
+	<key>服务端返回了空列表</key>
+	<string>服务端返回了空列表</string>
+	<key>未发现 quarantine 属性</key>
+	<string>未发现 quarantine 属性</string>
+	<key>未发现需要注意的问题</key>
+	<string>未发现需要注意的问题</string>
+	<key>未同意免责声明，风扇控制保持关闭</key>
+	<string>未同意免责声明，风扇控制保持关闭</string>
+	<key>未同意风扇控制免责声明</key>
+	<string>未同意风扇控制免责声明</string>
+	<key>未启用</key>
+	<string>未启用</string>
+	<key>未启用。监控告警可同时通过邮件渠道通知（独立于 macOS 通知）。</key>
+	<string>未启用。监控告警可同时通过邮件渠道通知（独立于 macOS 通知）。</string>
+	<key>未启用。需要完全控制才能开启。</key>
+	<string>未启用。需要完全控制才能开启。</string>
+	<key>未启用系统监控时不主动抓进程快照；打开下面的「启用系统监控」后这里会出数据。</key>
+	<string>未启用系统监控时不主动抓进程快照；打开下面的「启用系统监控」后这里会出数据。</string>
+	<key>未命名</key>
+	<string>未命名</string>
+	<key>未命名任务</key>
+	<string>未命名任务</string>
+	<key>未命名命令</key>
+	<string>未命名命令</string>
+	<key>未命名描述文件</key>
+	<string>未命名描述文件</string>
+	<key>未命名磁盘</key>
+	<string>未命名磁盘</string>
+	<key>未响应</key>
+	<string>未响应</string>
+	<key>未响应应用</key>
+	<string>未响应应用</string>
+	<key>未响应应用检测</key>
+	<string>未响应应用检测</string>
+	<key>未在倒计时</key>
+	<string>未在倒计时</string>
+	<key>未填地址</key>
+	<string>未填地址</string>
+	<key>未安装</key>
+	<string>未安装</string>
+	<key>未安装 / 不可用</key>
+	<string>未安装 / 不可用</string>
+	<key>未安装（在「完全控制」里启用即可）</key>
+	<string>未安装（在「完全控制」里启用即可）</string>
+	<key>未开启</key>
+	<string>未开启</string>
+	<key>未扫到设备</key>
+	<string>未扫到设备</string>
+	<key>未扫描</key>
+	<string>未扫描</string>
+	<key>未排期</key>
+	<string>未排期</string>
+	<key>未探测</key>
+	<string>未探测</string>
+	<key>未接电源</key>
+	<string>未接电源</string>
+	<key>未检测到电池（本机为台式机）</key>
+	<string>未检测到电池（本机为台式机）</string>
+	<key>未知</key>
+	<string>未知</string>
+	<key>未知厂商</key>
+	<string>未知厂商</string>
+	<key>未知格式</key>
+	<string>未知格式</string>
+	<key>未知解析错误</key>
+	<string>未知解析错误</string>
+	<key>未知错误</key>
+	<string>未知错误</string>
+	<key>未能生效：{0}（需要完全控制或授权被拒绝）</key>
+	<string>未能生效：{0}（需要完全控制或授权被拒绝）</string>
+	<key>未装过</key>
+	<string>未装过</string>
+	<key>未设时刻</key>
+	<string>未设时刻</string>
+	<key>未运行</key>
+	<string>未运行</string>
+	<key>未选择动作</key>
+	<string>未选择动作</string>
+	<key>未选择文件</key>
+	<string>未选择文件</string>
+	<key>未配置</key>
+	<string>未配置</string>
+	<key>未配置 API Key</key>
+	<string>未配置 API Key</string>
+	<key>未配置任务</key>
+	<string>未配置任务</string>
+	<key>未配置模型名</key>
+	<string>未配置模型名</string>
+	<key>未采集</key>
+	<string>未采集</string>
+	<key>末尾有没有 /v1 都行，会自动补齐。</key>
+	<string>末尾有没有 /v1 都行，会自动补齐。</string>
+	<key>本应用本体</key>
+	<string>本应用本体</string>
+	<key>本机没有 SMC 控制器</key>
+	<string>本机没有 SMC 控制器</string>
+	<key>本机网段 {0}/{1}，接口 {2}，子网广播 {3}。</key>
+	<string>本机网段 {0}/{1}，接口 {2}，子网广播 {3}。</string>
+	<key>本机网段内没有可扫的地址。</key>
+	<string>本机网段内没有可扫的地址。</string>
+	<key>本轮扫描</key>
+	<string>本轮扫描</string>
+	<key>本轮没有需要调整的进程</key>
+	<string>本轮没有需要调整的进程</string>
+	<key>本进程权限</key>
+	<string>本进程权限</string>
+	<key>本页 {0}–{1}，共 {2} 个匹配。</key>
+	<string>本页 {0}–{1}，共 {2} 个匹配。</string>
+	<key>本页不提权：进程与文件只看得到当前用户自己的，监听端口不受限制。</key>
+	<string>本页不提权：进程与文件只看得到当前用户自己的，监听端口不受限制。</string>
+	<key>本页日志只保存在内存中，不写磁盘。按条数与天数双重裁剪，</key>
+	<string>本页日志只保存在内存中，不写磁盘。按条数与天数双重裁剪，</string>
+	<key>机型</key>
+	<string>机型</string>
+	<key>机型与芯片</key>
+	<string>机型与芯片</string>
+	<key>权限</key>
+	<string>权限</string>
+	<key>权限与确认</key>
+	<string>权限与确认</string>
+	<key>权限服务（tccd）</key>
+	<string>权限服务（tccd）</string>
+	<key>束名。系统各处显示文件名时用它兜底。</key>
+	<string>束名。系统各处显示文件名时用它兜底。</string>
+	<key>束类型。APPL 表示普通应用，BNDL 是辅助工具，FMWK 是框架。</key>
+	<string>束类型。APPL 表示普通应用，BNDL 是辅助工具，FMWK 是框架。</string>
+	<key>条件</key>
+	<string>条件</string>
+	<key>条件成立</key>
+	<string>条件成立</string>
+	<key>条件成立时自动保持，失效时自动释放。</key>
+	<string>条件成立时自动保持，失效时自动释放。</string>
+	<key>条件成立时自动申请保持状态。</key>
+	<string>条件成立时自动申请保持状态。</string>
+	<key>条件未成立</key>
+	<string>条件未成立</string>
+	<key>来源 {0}</key>
+	<string>来源 {0}</string>
+	<key>来电恢复供电后自动开机</key>
+	<string>来电恢复供电后自动开机</string>
+	<key>极端值确认</key>
+	<string>极端值确认</string>
+	<key>某个用户进程的内存占用连续多轮上涨时，把它降一档优先级。</key>
+	<string>某个用户进程的内存占用连续多轮上涨时，把它降一档优先级。</string>
+	<key>某个用户进程连续多轮排在 CPU 占用首位时，把它降一档优先级。</key>
+	<string>某个用户进程连续多轮排在 CPU 占用首位时，把它降一档优先级。</string>
+	<key>查看免责声明</key>
+	<string>查看免责声明</string>
+	<key>查看并调整任意用户进程的优先级（nice）。</key>
+	<string>查看并调整任意用户进程的优先级（nice）。</string>
+	<key>查端口占用、查进程打开的文件、查某个路径被谁占用。</key>
+	<string>查端口占用、查进程打开的文件、查某个路径被谁占用。</string>
+	<key>查端口或文件被哪个进程占用，支持按端口、PID、路径查询。</key>
+	<string>查端口或文件被哪个进程占用，支持按端口、PID、路径查询。</string>
+	<key>查询</key>
+	<string>查询</string>
+	<key>查询中…</key>
+	<string>查询中…</string>
+	<key>查询方式</key>
+	<string>查询方式</string>
+	<key>标准输入从哪个文件读。</key>
+	<string>标准输入从哪个文件读。</string>
+	<key>标准输出写到哪个文件。文件由 launchd 创建，属主是 root。</key>
+	<string>标准输出写到哪个文件。文件由 launchd 创建，属主是 root。</string>
+	<key>标准错误写到哪个文件。</key>
+	<string>标准错误写到哪个文件。</string>
+	<key>树形浏览 plist，逐键解释含义，可可视化修改与保存。</key>
+	<string>树形浏览 plist，逐键解释含义，可可视化修改与保存。</string>
+	<key>校准参考</key>
+	<string>校准参考</string>
+	<key>校准基准，数值固定，不算进最高温，也不触发 90°C 兜底</key>
+	<string>校准基准，数值固定，不算进最高温，也不触发 90°C 兜底</string>
+	<key>校验中</key>
+	<string>校验中</string>
+	<key>校验和文件格式不对</key>
+	<string>校验和文件格式不对</string>
+	<key>校验通过后替换本应用并重新启动。</key>
+	<string>校验通过后替换本应用并重新启动。</string>
+	<key>核心数</key>
+	<string>核心数</string>
+	<key>核心数未知</key>
+	<string>核心数未知</string>
+	<key>检查更新失败</key>
+	<string>检查更新失败</string>
+	<key>检测中</key>
+	<string>检测中</string>
+	<key>检测到 disablesleep 被外部改回，立即恢复以防系统进入睡眠</key>
+	<string>检测到 disablesleep 被外部改回，立即恢复以防系统进入睡眠</string>
+	<key>检测后台应用</key>
+	<string>检测后台应用</string>
+	<key>检测完成于 {0} · 共 {1} 项检查 · 只读，不会改动任何设置。</key>
+	<string>检测完成于 {0} · 共 {1} 项检查 · 只读，不会改动任何设置。</string>
+	<key>检测当前是关着的。打开上面的「启用检测」后才会开始问系统。</key>
+	<string>检测当前是关着的。打开上面的「启用检测」后才会开始问系统。</string>
+	<key>检测结果</key>
+	<string>检测结果</string>
+	<key>检测范围</key>
+	<string>检测范围</string>
+	<key>检测间隔</key>
+	<string>检测间隔</string>
+	<key>模型名</key>
+	<string>模型名</string>
+	<key>模式类</key>
+	<string>模式类</string>
+	<key>正在下载 {0}（{1}%）</key>
+	<string>正在下载 {0}（{1}%）</string>
+	<key>正在与特权助手握手</key>
+	<string>正在与特权助手握手</string>
+	<key>正在保持清醒</key>
+	<string>正在保持清醒</string>
+	<key>正在取消：等当前这一步算完就丢弃结果，不会写盘。</key>
+	<string>正在取消：等当前这一步算完就丢弃结果，不会写盘。</string>
+	<key>正在安装 {0}</key>
+	<string>正在安装 {0}</string>
+	<key>正在扫描…</key>
+	<string>正在扫描…</string>
+	<key>正在授权…</key>
+	<string>正在授权…</string>
+	<key>正在更新…</key>
+	<string>正在更新…</string>
+	<key>正在更新中，请稍候</key>
+	<string>正在更新中，请稍候</string>
+	<key>正在校验 {0}</key>
+	<string>正在校验 {0}</string>
+	<key>正在检查</key>
+	<string>正在检查</string>
+	<key>正在检查…</key>
+	<string>正在检查…</string>
+	<key>正在检测…</key>
+	<string>正在检测…</string>
+	<key>正在评估…</key>
+	<string>正在评估…</string>
+	<key>正在请求管理员授权…</key>
+	<string>正在请求管理员授权…</string>
+	<key>正在请求管理员授权以安装特权助手…</key>
+	<string>正在请求管理员授权以安装特权助手…</string>
+	<key>正在读取…</key>
+	<string>正在读取…</string>
+	<key>正在读取候选文件……</key>
+	<string>正在读取候选文件……</string>
+	<key>正在读取本机网络信息…</key>
+	<string>正在读取本机网络信息…</string>
+	<key>正在读取硬件、系统、能耗与安全配置状态……</key>
+	<string>正在读取硬件、系统、能耗与安全配置状态……</string>
+	<key>正在输出音频的应用</key>
+	<string>正在输出音频的应用</string>
+	<key>正在运行：系统不会睡眠，到点自动关屏并锁定。</key>
+	<string>正在运行：系统不会睡眠，到点自动关屏并锁定。</string>
+	<key>正在退出服务器模式……</key>
+	<string>正在退出服务器模式……</string>
+	<key>正在采样</key>
+	<string>正在采样</string>
+	<key>正在采集本机状态，请稍候……</key>
+	<string>正在采集本机状态，请稍候……</string>
+	<key>正在采集，两秒后出曲线。</key>
+	<string>正在采集，两秒后出曲线。</string>
+	<key>正常</key>
+	<string>正常</string>
+	<key>正常 · {0}</key>
+	<string>正常 · {0}</string>
+	<key>正常 · 整机 0–100%（全核合计）</key>
+	<string>正常 · 整机 0–100%（全核合计）</string>
+	<key>正常 · 未触发</key>
+	<string>正常 · 未触发</string>
+	<key>正常启动</key>
+	<string>正常启动</string>
+	<key>正常睡眠</key>
+	<string>正常睡眠</string>
+	<key>正常项</key>
+	<string>正常项</string>
+	<key>此后仅需本地确认</key>
+	<string>此后仅需本地确认</string>
+	<key>步进调节</key>
+	<string>步进调节</string>
+	<key>每 30 分钟</key>
+	<string>每 30 分钟</string>
+	<key>每 {0} 秒抓一次进程快照。</key>
+	<string>每 {0} 秒抓一次进程快照。</string>
+	<key>每个系统弹框里选「始终允许」，之后定时运行就不会再问。</key>
+	<string>每个系统弹框里选「始终允许」，之后定时运行就不会再问。</string>
+	<key>每周一 9:00</key>
+	<string>每周一 9:00</string>
+	<key>每周固定几天在固定时刻唤醒，重启后仍然有效。</key>
+	<string>每周固定几天在固定时刻唤醒，重启后仍然有效。</string>
+	<key>每周定时重启 Mac</key>
+	<string>每周定时重启 Mac</string>
+	<key>每天</key>
+	<string>每天</string>
+	<key>每天 0 点</key>
+	<string>每天 0 点</string>
+	<key>每天 3:30</key>
+	<string>每天 3:30</string>
+	<key>每天 {0} 次</key>
+	<string>每天 {0} 次</string>
+	<key>每天定时给订阅制 AI 服务发一条极短请求。能否延长使用窗口由服务方决定，需要自己实测。</key>
+	<string>每天定时给订阅制 AI 服务发一条极短请求。能否延长使用窗口由服务方决定，需要自己实测。</string>
+	<key>每天检查一次。发现新版本会自动把安装包下载下来并校验，</key>
+	<string>每天检查一次。发现新版本会自动把安装包下载下来并校验，</string>
+	<key>每小时整点</key>
+	<string>每小时整点</string>
+	<key>每月 1 号 4:00</key>
+	<string>每月 1 号 4:00</string>
+	<key>每核心 CPU</key>
+	<string>每核心 CPU</string>
+	<key>每次提权操作都要求确认</key>
+	<string>每次提权操作都要求确认</string>
+	<key>每次运行 zsh</key>
+	<string>每次运行 zsh</string>
+	<key>每这么多秒看一次当前的 CPU、内存与进程。</key>
+	<string>每这么多秒看一次当前的 CPU、内存与进程。</string>
+	<key>每隔多少秒启动一次。与 StartCalendarInterval 同时存在时 launchd 只会用其中一个。</key>
+	<string>每隔多少秒启动一次。与 StartCalendarInterval 同时存在时 launchd 只会用其中一个。</string>
+	<key>每页</key>
+	<string>每页</string>
+	<key>永不睡眠 + 定时锁屏</key>
+	<string>永不睡眠 + 定时锁屏</string>
+	<key>没有 Docker / Podman / OrbStack 之类的容器运行时。</key>
+	<string>没有 Docker / Podman / OrbStack 之类的容器运行时。</string>
+	<key>没有 MAC，发不了</key>
+	<string>没有 MAC，发不了</string>
+	<key>没有 SMART 状态</key>
+	<string>没有 SMART 状态</string>
+	<key>没有「下载」目录</key>
+	<string>没有「下载」目录</string>
+	<key>没有写权限，而且这个文件不在助手可以代写的目录里。</key>
+	<string>没有写权限，而且这个文件不在助手可以代写的目录里。</string>
+	<key>没有加载第三方内核扩展 —— 虚拟磁盘、杀毒、网络过滤之类的驱动都没装。</key>
+	<string>没有加载第三方内核扩展 —— 虚拟磁盘、杀毒、网络过滤之类的驱动都没装。</string>
+	<key>没有匹配「{0}」的进程，换个关键字试试。</key>
+	<string>没有匹配「{0}」的进程，换个关键字试试。</string>
+	<key>没有匹配的应用</key>
+	<string>没有匹配的应用</string>
+	<key>没有匹配的日志</key>
+	<string>没有匹配的日志</string>
+	<key>没有匹配的进程</key>
+	<string>没有匹配的进程</string>
+	<key>没有发现其他会修改电源设置的程序</key>
+	<string>没有发现其他会修改电源设置的程序</string>
+	<key>没有发现未响应的应用</key>
+	<string>没有发现未响应的应用</string>
+	<key>没有可用于自动更新的 Release（都是草稿，或版本号无法解析）</key>
+	<string>没有可用于自动更新的 Release（都是草稿，或版本号无法解析）</string>
+	<key>没有可用的备份目标</key>
+	<string>没有可用的备份目标</string>
+	<key>没有可编辑的启动文件</key>
+	<string>没有可编辑的启动文件</string>
+	<key>没有可调整的进程</key>
+	<string>没有可调整的进程</string>
+	<key>没有启用交换空间</key>
+	<string>没有启用交换空间</string>
+	<key>没有备份可恢复：{0}</key>
+	<string>没有备份可恢复：{0}</string>
+	<key>没有安排</key>
+	<string>没有安排</string>
+	<key>没有安装任何配置描述文件</key>
+	<string>没有安装任何配置描述文件</string>
+	<key>没有定时唤醒计划</key>
+	<string>没有定时唤醒计划</string>
+	<key>没有带 quarantine 的文件</key>
+	<string>没有带 quarantine 的文件</string>
+	<key>没有扫到设备。</key>
+	<string>没有扫到设备。</string>
+	<key>没有找到可用的备份记录</key>
+	<string>没有找到可用的备份记录</string>
+	<key>没有找到备份记录（这台机器可能从未成功备份过）</key>
+	<string>没有找到备份记录（这台机器可能从未成功备份过）</string>
+	<key>没有找到崩溃报告目录</key>
+	<string>没有找到崩溃报告目录</string>
+	<key>没有找到常见的开发工具</key>
+	<string>没有找到常见的开发工具</string>
+	<key>没有收到 HTTP 响应</key>
+	<string>没有收到 HTTP 响应</string>
+	<key>没有查到监听端口。</key>
+	<string>没有查到监听端口。</string>
+	<key>没有检测到 conda 环境</key>
+	<string>没有检测到 conda 环境</string>
+	<key>没有检测到可控制的风扇</key>
+	<string>没有检测到可控制的风扇</string>
+	<key>没有检测到安全或 MDM 客户端</key>
+	<string>没有检测到安全或 MDM 客户端</string>
+	<key>没有检测到容器运行时</key>
+	<string>没有检测到容器运行时</string>
+	<key>没有检测到已安装的特权助手。到「完全控制」页启用之后会把它装上。</key>
+	<string>没有检测到已安装的特权助手。到「完全控制」页启用之后会把它装上。</string>
+	<key>没有检测到已安装的特权助手，无需更新。</key>
+	<string>没有检测到已安装的特权助手，无需更新。</string>
+	<key>没有检测到正在输出音频的应用</key>
+	<string>没有检测到正在输出音频的应用</string>
+	<key>没有检测到正在运行的常规应用</key>
+	<string>没有检测到正在运行的常规应用</string>
+	<key>没有登录项</key>
+	<string>没有登录项</string>
+	<key>没有登记的后台项</key>
+	<string>没有登记的后台项</string>
+	<key>没有监听端口</key>
+	<string>没有监听端口</string>
+	<key>没有目标应用。Deep Sleep 退出后该监听失效。</key>
+	<string>没有目标应用。Deep Sleep 退出后该监听失效。</string>
+	<key>没有程序在阻止睡眠。</key>
+	<string>没有程序在阻止睡眠。</string>
+	<key>没有程序阻止自动睡眠</key>
+	<string>没有程序阻止自动睡眠</string>
+	<key>没有第三方内核扩展</key>
+	<string>没有第三方内核扩展</string>
+	<key>没有第三方安装包收据（全是系统自带的）。</key>
+	<string>没有第三方安装包收据（全是系统自带的）。</string>
+	<key>没有第三方开机项</key>
+	<string>没有第三方开机项</string>
+	<key>没有第三方系统扩展</key>
+	<string>没有第三方系统扩展</string>
+	<key>没有第三方网络扩展</key>
+	<string>没有第三方网络扩展</string>
+	<key>没有第三方自启项</key>
+	<string>没有第三方自启项</string>
+	<key>没有被调度改动过的进程</key>
+	<string>没有被调度改动过的进程</string>
+	<key>没有读到 DNS 服务器</key>
+	<string>没有读到 DNS 服务器</string>
+	<key>没有读到任何 DNS 服务器。DNS 没配好时表现为「网页打不开但别的都正常」——在「系统设置 → 网络 → DNS」里检查。</key>
+	<string>没有读到任何 DNS 服务器。DNS 没配好时表现为「网页打不开但别的都正常」——在「系统设置 → 网络 → DNS」里检查。</string>
+	<key>没有读到任何卷的索引状态</key>
+	<string>没有读到任何卷的索引状态</string>
+	<key>没有读到任何已挂载卷</key>
+	<string>没有读到任何已挂载卷</string>
+	<key>没有读到任何音频设备。系统里看不到声卡时，程序没有声音却不会报错 —— 检查耳机 / 显示器是否被独占音频。</key>
+	<string>没有读到任何音频设备。系统里看不到声卡时，程序没有声音却不会报错 —— 检查耳机 / 显示器是否被独占音频。</string>
+	<key>没有读到内存信息</key>
+	<string>没有读到内存信息</string>
+	<key>没有读到启动模式</key>
+	<string>没有读到启动模式</string>
+	<key>没有读到安全虚拟内存状态</key>
+	<string>没有读到安全虚拟内存状态</string>
+	<key>没有读到核心构成</key>
+	<string>没有读到核心构成</string>
+	<key>没有读到激活锁状态</key>
+	<string>没有读到激活锁状态</string>
+	<key>没有读到物理磁盘信息</key>
+	<string>没有读到物理磁盘信息</string>
+	<key>没有读到负载值</key>
+	<string>没有读到负载值</string>
+	<key>没有读到进程列表</key>
+	<string>没有读到进程列表</string>
+	<key>没有读到音频设备</key>
+	<string>没有读到音频设备</string>
+	<key>没有这项授权时调节不会生效，应用的声音也会被摘走。到系统设置的隐私与安全性里打开，授权后会自动恢复。</key>
+	<string>没有这项授权时调节不会生效，应用的声音也会被摘走。到系统设置的隐私与安全性里打开，授权后会自动恢复。</string>
+	<key>没有配置 VPN 连接</key>
+	<string>没有配置 VPN 连接</string>
+	<key>没有配置打印机</key>
+	<string>没有配置打印机</string>
+	<key>没有重复安装的应用</key>
+	<string>没有重复安装的应用</string>
+	<key>没有需要授权的任务。</key>
+	<string>没有需要授权的任务。</string>
+	<key>没有需要检测的应用</key>
+	<string>没有需要检测的应用</string>
+	<key>没有需要结束的进程</key>
+	<string>没有需要结束的进程</string>
+	<key>没有需要退出的进程</key>
+	<string>没有需要退出的进程</string>
+	<key>没跑起来的自启项</key>
+	<string>没跑起来的自启项</string>
+	<key>没选任何一天，这条任务不会自动发送。</key>
+	<string>没选任何一天，这条任务不会自动发送。</string>
+	<key>注册 {0} 失败（OSStatus {1}）</key>
+	<string>注册 {0} 失败（OSStatus {1}）</string>
+	<key>注意</key>
+	<string>注意</string>
+	<key>注意 {0}</key>
+	<string>注意 {0}</string>
+	<key>注意 · 降温冷却中</key>
+	<string>注意 · 降温冷却中</string>
+	<key>洞察</key>
+	<string>洞察</string>
+	<key>测试消息，直接回复‘ping’即可</key>
+	<string>测试消息，直接回复‘ping’即可</string>
+	<key>添加</key>
+	<string>添加</string>
+	<key>添加应用</key>
+	<string>添加应用</string>
+	<key>添加循环唤醒</key>
+	<string>添加循环唤醒</string>
+	<key>添加白名单</key>
+	<string>添加白名单</string>
+	<key>清理应用配置</key>
+	<string>清理应用配置</string>
+	<key>清理应用配置失败</key>
+	<string>清理应用配置失败</string>
+	<key>清空</key>
+	<string>清空</string>
+	<key>清空名单</key>
+	<string>清空名单</string>
+	<key>清空名单？</key>
+	<string>清空名单？</string>
+	<key>清空日志？</key>
+	<string>清空日志？</string>
+	<key>清空结果</key>
+	<string>清空结果</string>
+	<key>清空记录</key>
+	<string>清空记录</string>
+	<key>清除</key>
+	<string>清除</string>
+	<key>清除 quarantine 失败：{0}</key>
+	<string>清除 quarantine 失败：{0}</string>
+	<key>清除 quarantine 失败：扫描过程中出错</key>
+	<string>清除 quarantine 失败：扫描过程中出错</string>
+	<key>清除 {0} 个，失败 {1} 个：{2}</key>
+	<string>清除 {0} 个，失败 {1} 个：{2}</string>
+	<key>清除 {0}：{1} / {2} 个文件</key>
+	<string>清除 {0}：{1} / {2} 个文件</string>
+	<key>清除全部</key>
+	<string>清除全部</string>
+	<key>清除全部？</key>
+	<string>清除全部？</string>
+	<key>清除后文件下次双击不再提示「未知开发者」。</key>
+	<string>清除后文件下次双击不再提示「未知开发者」。</string>
+	<key>清除失败：扫描过程中出错</key>
+	<string>清除失败：扫描过程中出错</string>
+	<key>清除所选（{0}）</key>
+	<string>清除所选（{0}）</string>
+	<key>清除目录下所有文件的 quarantine 属性</key>
+	<string>清除目录下所有文件的 quarantine 属性</string>
+	<key>温度 %.1f°C</key>
+	<string>温度 %.1f°C</string>
+	<key>温度 %.1f°C ≥ %.0f°C，强制所有风扇最大转速</key>
+	<string>温度 %.1f°C ≥ %.0f°C，强制所有风扇最大转速</string>
+	<key>温度 传感器 过热 散热 温度监控</key>
+	<string>温度 传感器 过热 散热 温度监控</string>
+	<key>温度偏高。把机器移到通风处、清理出风口积灰，关掉后台持续占 CPU 的任务；长期高温会加速降频与电池老化。</key>
+	<string>温度偏高。把机器移到通风处、清理出风口积灰，关掉后台持续占 CPU 的任务；长期高温会加速降频与电池老化。</string>
+	<key>温度分档</key>
+	<string>温度分档</string>
+	<key>温度到这个数时风扇强制最大转速，任何设置都不能压低它。</key>
+	<string>温度到这个数时风扇强制最大转速，任何设置都不能压低它。</string>
+	<key>温度回落且冷却期满，恢复原风扇模式</key>
+	<string>温度回落且冷却期满，恢复原风扇模式</string>
+	<key>温度已达 90°C，强制最大转速生效中，已拒绝降速</key>
+	<string>温度已达 90°C，强制最大转速生效中，已拒绝降速</string>
+	<key>温度概览</key>
+	<string>温度概览</string>
+	<key>温度监控</key>
+	<string>温度监控</string>
+	<key>温度读取不可用</key>
+	<string>温度读取不可用</string>
+	<key>温度读取当前不可用</key>
+	<string>温度读取当前不可用</string>
+	<key>温度达到 {0}°C 就告警。</key>
+	<string>温度达到 {0}°C 就告警。</string>
+	<key>温度阈值可以超过 90°C。</key>
+	<string>温度阈值可以超过 90°C。</string>
+	<key>渲染结果为空。</key>
+	<string>渲染结果为空。</string>
+	<key>渲染结果转成图片失败。</key>
+	<string>渲染结果转成图片失败。</string>
+	<key>源图转成像素缓冲失败。</key>
+	<string>源图转成像素缓冲失败。</string>
+	<key>源帧创建失败。</key>
+	<string>源帧创建失败。</string>
+	<key>满载</key>
+	<string>满载</string>
+	<key>演示时屏幕常亮</key>
+	<string>演示时屏幕常亮</string>
+	<key>演练</key>
+	<string>演练</string>
+	<key>演练一次</key>
+	<string>演练一次</string>
+	<key>激活锁</key>
+	<string>激活锁</string>
+	<key>点上面的「一键授权 Key」，在每个系统弹框里选「始终允许」——</key>
+	<string>点上面的「一键授权 Key」，在每个系统弹框里选「始终允许」——</string>
+	<key>点上面的「扫描」开始查找局域网里的设备。</key>
+	<string>点上面的「扫描」开始查找局域网里的设备。</string>
+	<key>点击「刷新」拉取进程列表。</key>
+	<string>点击「刷新」拉取进程列表。</string>
+	<key>点击「重新加载」读取 /etc/hosts。</key>
+	<string>点击「重新加载」读取 /etc/hosts。</string>
+	<key>点表头可按名称 / PID / RSS / CPU 排序。</key>
+	<string>点表头可按名称 / PID / RSS / CPU 排序。</string>
+	<key>热力状态</key>
+	<string>热力状态</string>
+	<key>热压力（系统热压力等级）</key>
+	<string>热压力（系统热压力等级）</string>
+	<key>照片</key>
+	<string>照片</string>
+	<key>父节点既不是字典也不是数组</key>
+	<string>父节点既不是字典也不是数组</string>
+	<key>版本 升级 检查 更新</key>
+	<string>版本 升级 检查 更新</string>
+	<key>版本不匹配</key>
+	<string>版本不匹配</string>
+	<key>物理内存合计</key>
+	<string>物理内存合计</string>
+	<key>特权 助手 root 管理员 禁止睡眠</key>
+	<string>特权 助手 root 管理员 禁止睡眠</string>
+	<key>特权助手</key>
+	<string>特权助手</string>
+	<key>特权助手不可用：{0}</key>
+	<string>特权助手不可用：{0}</string>
+	<key>特权助手安装脚本执行完成</key>
+	<string>特权助手安装脚本执行完成</string>
+	<key>特权助手已卸载</key>
+	<string>特权助手已卸载</string>
+	<key>特权助手已失去响应，待其恢复后将重建断言</key>
+	<string>特权助手已失去响应，待其恢复后将重建断言</string>
+	<key>特权助手未运行或不支持温度快照，拿不到传感器读数</key>
+	<string>特权助手未运行或不支持温度快照，拿不到传感器读数</string>
+	<key>特权助手版本</key>
+	<string>特权助手版本</string>
+	<key>特权助手补到了 {0} 台的 MAC 地址。</key>
+	<string>特权助手补到了 {0} 台的 MAC 地址。</string>
+	<key>特权助手运行中（协议 v{0}），提权操作只要求 {1} 确认</key>
+	<string>特权助手运行中（协议 v{0}），提权操作只要求 {1} 确认</string>
+	<key>特权助手这一轮补到了 {0} 台的 MAC 地址。</key>
+	<string>特权助手这一轮补到了 {0} 台的 MAC 地址。</string>
+	<key>状态</key>
+	<string>状态</string>
+	<key>状态 首页 概况 概览 overview</key>
+	<string>状态 首页 概况 概览 overview</string>
+	<key>环境</key>
+	<string>环境</string>
+	<key>现在是安全启动模式：第三方扩展与字体都被停用了，很多问题会「一重启就好」。查清是软件冲突还是磁盘问题后，正常重启一次。</key>
+	<string>现在是安全启动模式：第三方扩展与字体都被停用了，很多问题会「一重启就好」。查清是软件冲突还是磁盘问题后，正常重启一次。</string>
+	<key>现在更新</key>
+	<string>现在更新</string>
+	<key>生效 {0} 项：{1}</key>
+	<string>生效 {0} 项：{1}</string>
+	<key>生效中</key>
+	<string>生效中</string>
+	<key>用 content 覆盖 /etc/hosts；调用方必须在 hosts 编辑白名单内</key>
+	<string>用 content 覆盖 /etc/hosts；调用方必须在 hosts 编辑白名单内</string>
+	<key>用 cron 表达式描述时间，到点就在终端里执行你写的命令。</key>
+	<string>用 cron 表达式描述时间，到点就在终端里执行你写的命令。</string>
+	<key>用户</key>
+	<string>用户</string>
+	<key>用户 ID · 已在白名单</key>
+	<string>用户 ID · 已在白名单</string>
+	<key>用户 ID · 已移出白名单</key>
+	<string>用户 ID · 已移出白名单</string>
+	<key>用户 LaunchAgents</key>
+	<string>用户 LaunchAgents</string>
+	<key>用户主动退出应用后不会被强行唤起（KeepAlive=false）。</key>
+	<string>用户主动退出应用后不会被强行唤起（KeepAlive=false）。</string>
+	<key>用户关闭</key>
+	<string>用户关闭</string>
+	<key>用户关闭风扇控制</key>
+	<string>用户关闭风扇控制</string>
+	<key>用户名</key>
+	<string>用户名</string>
+	<key>用户名 · 已在白名单</key>
+	<string>用户名 · 已在白名单</string>
+	<key>用户名 · 已移出白名单</key>
+	<string>用户名 · 已移出白名单</string>
+	<key>用户名（逗号分隔）</key>
+	<string>用户名（逗号分隔）</string>
+	<key>用户在界面上看到的名字（Finder、应用菜单）。没写就用 CFBundleName。</key>
+	<string>用户在界面上看到的名字（Finder、应用菜单）。没写就用 CFBundleName。</string>
+	<key>用户规则</key>
+	<string>用户规则</string>
+	<key>用这个值</key>
+	<string>用这个值</string>
+	<key>电池</key>
+	<string>电池</string>
+	<key>电池健康</key>
+	<string>电池健康</string>
+	<key>电池属性字典里没有可解析的数值</key>
+	<string>电池属性字典里没有可解析的数值</string>
+	<key>电池循环与容量（ioreg 读取）</key>
+	<string>电池循环与容量（ioreg 读取）</string>
+	<key>电池时保持</key>
+	<string>电池时保持</string>
+	<key>电源</key>
+	<string>电源</string>
+	<key>电源事件监听未注册，睡前拦截与唤醒对账不可用</key>
+	<string>电源事件监听未注册，睡前拦截与唤醒对账不可用</string>
+	<key>电源断言</key>
+	<string>电源断言</string>
+	<key>电源来源与电量</key>
+	<string>电源来源与电量</string>
+	<key>电源状态</key>
+	<string>电源状态</string>
+	<key>电源管理（powerd）</key>
+	<string>电源管理（powerd）</string>
+	<key>电源设置</key>
+	<string>电源设置</string>
+	<key>电源设置的改动记录</key>
+	<string>电源设置的改动记录</string>
+	<key>界面按钮</key>
+	<string>界面按钮</string>
+	<key>界面演练</key>
+	<string>界面演练</string>
+	<key>界面语言</key>
+	<string>界面语言</string>
+	<key>留空表示不修改原 Key。</key>
+	<string>留空表示不修改原 Key。</string>
+	<key>留空表示谁都能改。填了之后只有名单里的人能改。uid 和用户名可以分开填。</key>
+	<string>留空表示谁都能改。填了之后只有名单里的人能改。uid 和用户名可以分开填。</string>
+	<key>登录 shell 启动时</key>
+	<string>登录 shell 启动时</string>
+	<key>登录 shell，在 .zshrc 之后</key>
+	<string>登录 shell，在 .zshrc 之后</string>
+	<key>登录之后要做的事</key>
+	<string>登录之后要做的事</string>
+	<key>登录时 .bash_profile、.bash_login、.profile 只会读第一个存在的那个。</key>
+	<string>登录时 .bash_profile、.bash_login、.profile 只会读第一个存在的那个。</string>
+	<key>登录时不会被自动读，要靠 .bash_profile 里 source 一次</key>
+	<string>登录时不会被自动读，要靠 .bash_profile 里 source 一次</string>
+	<key>登录时自动打开的应用</key>
+	<string>登录时自动打开的应用</string>
+	<key>登录用户</key>
+	<string>登录用户</string>
+	<key>登录窗口（loginwindow）</key>
+	<string>登录窗口（loginwindow）</string>
+	<key>白名单</key>
+	<string>白名单</string>
+	<key>白名单为空</key>
+	<string>白名单为空</string>
+	<key>白名单已保存：uid={0}，names={1}</key>
+	<string>白名单已保存：uid={0}，names={1}</string>
+	<key>白名单已清空：任何 uid 都可改 Hosts</key>
+	<string>白名单已清空：任何 uid 都可改 Hosts</string>
+	<key>白名单条目</key>
+	<string>白名单条目</string>
+	<key>监听全局键盘 / 鼠标事件，需要「辅助功能」授权；未授权时不会生效。</key>
+	<string>监听全局键盘 / 鼠标事件，需要「辅助功能」授权；未授权时不会生效。</string>
+	<key>监听端口</key>
+	<string>监听端口</string>
+	<key>监控未启用，还没有进程数据</key>
+	<string>监控未启用，还没有进程数据</string>
+	<key>监控未启用：CPU / 内存 / 磁盘等本机读数照常刷新，进程排行与告警不采样。</key>
+	<string>监控未启用：CPU / 内存 / 磁盘等本机读数照常刷新，进程排行与告警不采样。</string>
+	<key>监控这些目录；有新文件出现就启动作业。</key>
+	<string>监控这些目录；有新文件出现就启动作业。</string>
+	<key>监控这些路径；任何一个变化就启动作业一次（常用于轮转日志）。</key>
+	<string>监控这些路径；任何一个变化就启动作业一次（常用于轮转日志）。</string>
+	<key>目录已选，点击「扫描」开始。</key>
+	<string>目录已选，点击「扫描」开始。</string>
+	<key>目录服务（opendirectoryd）</key>
+	<string>目录服务（opendirectoryd）</string>
+	<key>目标 nice = {0} {1}。</key>
+	<string>目标 nice = {0} {1}。</string>
+	<key>目标 nice 值</key>
+	<string>目标 nice 值</string>
+	<key>目标像素缓冲分配失败。</key>
+	<string>目标像素缓冲分配失败。</string>
+	<key>目标全部落在受保护名单内，未结束任何进程</key>
+	<string>目标全部落在受保护名单内，未结束任何进程</string>
+	<key>目标帧创建失败。</key>
+	<string>目标帧创建失败。</string>
+	<key>目标应用当前没有在运行</key>
+	<string>目标应用当前没有在运行</string>
+	<key>目标机需在系统或网卡设置里开启「唤醒以供网络访问」，网卡也要支持唤醒。</key>
+	<string>目标机需在系统或网卡设置里开启「唤醒以供网络访问」，网卡也要支持唤醒。</string>
+	<key>目标转速</key>
+	<string>目标转速</string>
+	<key>目标风扇</key>
+	<string>目标风扇</string>
+	<key>省电优先于性能</key>
+	<string>省电优先于性能</string>
+	<key>睡眠中仍执行后台任务</key>
+	<string>睡眠中仍执行后台任务</string>
+	<key>睡眠加固</key>
+	<string>睡眠加固</string>
+	<key>睡眠已禁用</key>
+	<string>睡眠已禁用</string>
+	<key>睡眠时保持网络连接</key>
+	<string>睡眠时保持网络连接</string>
+	<key>知道了</key>
+	<string>知道了</string>
+	<key>短语没输对，按钮还是灰的。</key>
+	<string>短语没输对，按钮还是灰的。</string>
+	<key>硬件</key>
+	<string>硬件</string>
+	<key>硬件与固件</key>
+	<string>硬件与固件</string>
+	<key>硬盘睡眠</key>
+	<string>硬盘睡眠</string>
+	<key>确认删除</key>
+	<string>确认删除</string>
+	<key>确认散热口没被挡住。如果一直这么高，检查风扇是否正常转动。</key>
+	<string>确认散热口没被挡住。如果一直这么高，检查风扇是否正常转动。</string>
+	<key>磁盘</key>
+	<string>磁盘</string>
+	<key>磁盘 SMART 状态</key>
+	<string>磁盘 SMART 状态</string>
+	<key>磁盘 inode 使用</key>
+	<string>磁盘 inode 使用</string>
+	<key>磁盘仲裁（diskarbitrationd）</key>
+	<string>磁盘仲裁（diskarbitrationd）</string>
+	<key>磁盘使用率</key>
+	<string>磁盘使用率</string>
+	<key>磁盘剩余空间低于 10% 时，系统的虚拟内存与缓存都会受影响。清一些不用的文件。</key>
+	<string>磁盘剩余空间低于 10% 时，系统的虚拟内存与缓存都会受影响。清一些不用的文件。</string>
+	<key>磁盘容量</key>
+	<string>磁盘容量</string>
+	<key>磁盘用量</key>
+	<string>磁盘用量</string>
+	<key>磁盘（根卷）</key>
+	<string>磁盘（根卷）</string>
+	<key>神经网络模型还没下载完（{0}%）。等下载完再试。</key>
+	<string>神经网络模型还没下载完（{0}%）。等下载完再试。</string>
+	<key>神经网络超分</key>
+	<string>神经网络超分</string>
+	<key>神经网络超分只支持 4 倍，{0} 倍不支持。换别的算法可以用。</key>
+	<string>神经网络超分只支持 4 倍，{0} 倍不支持。换别的算法可以用。</string>
+	<key>神经网络超分的输入边长上限是 {0} 像素，这张图是 {1}×{2}。先用别的算法缩小，或者换成 Lanczos。</key>
+	<string>神经网络超分的输入边长上限是 {0} 像素，这张图是 {1}×{2}。先用别的算法缩小，或者换成 Lanczos。</string>
+	<key>秒</key>
+	<string>秒</string>
+	<key>移动文稿</key>
+	<string>移动文稿</string>
+	<key>移除所选</key>
+	<string>移除所选</string>
+	<key>程序坞（Dock）</key>
+	<string>程序坞（Dock）</string>
+	<key>程序里包含 pmset / 睡眠设置相关代码，可能自行修改系统电源设置。</key>
+	<string>程序里包含 pmset / 睡眠设置相关代码，可能自行修改系统电源设置。</string>
+	<key>稍后</key>
+	<string>稍后</string>
+	<key>空格</key>
+	<string>空格</string>
+	<key>空白名单：任何人都能改 Hosts。</key>
+	<string>空白名单：任何人都能改 Hosts。</string>
+	<key>空闲</key>
+	<string>空闲</string>
+	<key>空闲倒计时中</key>
+	<string>空闲倒计时中</string>
+	<key>空闲到点，正在关屏……</key>
+	<string>空闲到点，正在关屏……</string>
+	<key>空闲多久后关屏</key>
+	<string>空闲多久后关屏</string>
+	<key>空闲检测方式</key>
+	<string>空闲检测方式</string>
+	<key>窗口服务器（WindowServer）</key>
+	<string>窗口服务器（WindowServer）</string>
+	<key>立即卸载 Deep Sleep</key>
+	<string>立即卸载 Deep Sleep</string>
+	<key>立即发送一次</key>
+	<string>立即发送一次</string>
+	<key>立即更新并重启</key>
+	<string>立即更新并重启</string>
+	<key>立即检查</key>
+	<string>立即检查</string>
+	<key>立即检查并更新</key>
+	<string>立即检查并更新</string>
+	<key>立即睡眠</key>
+	<string>立即睡眠</string>
+	<key>立即评估</key>
+	<string>立即评估</string>
+	<key>立即评估一次</key>
+	<string>立即评估一次</string>
+	<key>立即进入睡眠</key>
+	<string>立即进入睡眠</string>
+	<key>立即退出全部</key>
+	<string>立即退出全部</string>
+	<key>立即退出全部？</key>
+	<string>立即退出全部？</string>
+	<key>端口</key>
+	<string>端口</string>
+	<key>端口 占用 文件 句柄</key>
+	<string>端口 占用 文件 句柄</string>
+	<key>端口不能为空。</key>
+	<string>端口不能为空。</string>
+	<key>端口只能是数字。</key>
+	<string>端口只能是数字。</string>
+	<key>端口号</key>
+	<string>端口号</string>
+	<key>端口号必须是 {0}–{1} 之间的整数。</key>
+	<string>端口号必须是 {0}–{1} 之间的整数。</string>
+	<key>端口号必须是 {0}–{1} 之间的整数（收到 {2}）。</key>
+	<string>端口号必须是 {0}–{1} 之间的整数（收到 {2}）。</string>
+	<key>端口要在 1–65535 之间。</key>
+	<string>端口要在 1–65535 之间。</string>
+	<key>第一次用神经网络超分，系统可能要先下载模型。</key>
+	<string>第一次用神经网络超分，系统可能要先下载模型。</string>
+	<key>第三方内核扩展</key>
+	<string>第三方内核扩展</string>
+	<key>第三方开机项</key>
+	<string>第三方开机项</string>
+	<key>第三方系统扩展</key>
+	<string>第三方系统扩展</string>
+	<key>等价于 `sudo renice &lt;值&gt; &lt;PID&gt;`。</key>
+	<string>等价于 `sudo renice &lt;值&gt; &lt;PID&gt;`。</string>
+	<key>等待助手响应超时</key>
+	<string>等待助手响应超时</string>
+	<key>等待授权</key>
+	<string>等待授权</string>
+	<key>等待管理员授权（安装 {0}）</key>
+	<string>等待管理员授权（安装 {0}）</string>
+	<key>等级</key>
+	<string>等级</string>
+	<key>简体中文</key>
+	<string>简体中文</string>
+	<key>算法</key>
+	<string>算法</string>
+	<key>算法和倍数都选好了，点上面的「放大」。</key>
+	<string>算法和倍数都选好了，点上面的「放大」。</string>
+	<key>管理员授权失败：</key>
+	<string>管理员授权失败：</string>
+	<key>类型</key>
+	<string>类型</string>
+	<key>系统</key>
+	<string>系统</string>
+	<key>系统 LaunchAgents</key>
+	<string>系统 LaunchAgents</string>
+	<key>系统 LaunchDaemons</key>
+	<string>系统 LaunchDaemons</string>
+	<key>系统不会因为长时间无操作而睡眠，合盖仍会睡眠。</key>
+	<string>系统不会因为长时间无操作而睡眠，合盖仍会睡眠。</string>
+	<key>系统不允许读取</key>
+	<string>系统不允许读取</string>
+	<key>系统不允许读取（多半是没给完全磁盘访问权限）</key>
+	<string>系统不允许读取（多半是没给完全磁盘访问权限）</string>
+	<key>系统代理</key>
+	<string>系统代理</string>
+	<key>系统代理处于开启状态。如果不是你有意配的（例如代理软件退出后没清理），检查「系统设置 → 网络 → 代理」里的 HTTP / HTTPS / SOCKS 开关。</key>
+	<string>系统代理处于开启状态。如果不是你有意配的（例如代理软件退出后没清理），检查「系统设置 → 网络 → 代理」里的 HTTP / HTTPS / SOCKS 开关。</string>
+	<key>系统会按正常的电源设置睡眠。</key>
+	<string>系统会按正常的电源设置睡眠。</string>
+	<key>系统判定为未响应（活动监视器同源判据）</key>
+	<string>系统判定为未响应（活动监视器同源判据）</string>
+	<key>系统判定可用</key>
+	<string>系统判定可用</string>
+	<key>系统判定接口不可用</key>
+	<string>系统判定接口不可用</string>
+	<key>系统判定接口不可用，无法检测</key>
+	<string>系统判定接口不可用，无法检测</string>
+	<key>系统卷（Macintosh HD）</key>
+	<string>系统卷（Macintosh HD）</string>
+	<key>系统固件版本</key>
+	<string>系统固件版本</string>
+	<key>系统在用压缩内存腾空间</key>
+	<string>系统在用压缩内存腾空间</string>
+	<key>系统完整性保护（SIP）</key>
+	<string>系统完整性保护（SIP）</string>
+	<key>系统已唤醒，正在核对电源设置</key>
+	<string>系统已唤醒，正在核对电源设置</string>
+	<key>系统数据卷</key>
+	<string>系统数据卷</string>
+	<key>系统永不睡眠</key>
+	<string>系统永不睡眠</string>
+	<key>系统没给自动化权限，读不到登录项</key>
+	<string>系统没给自动化权限，读不到登录项</string>
+	<key>系统没能完成授权，稍后重试一次。</key>
+	<string>系统没能完成授权，稍后重试一次。</string>
+	<key>系统状态</key>
+	<string>系统状态</string>
+	<key>系统状态与日志</key>
+	<string>系统状态与日志</string>
+	<key>系统电源设置</key>
+	<string>系统电源设置</string>
+	<key>系统界面服务（SystemUIServer）</key>
+	<string>系统界面服务（SystemUIServer）</string>
+	<key>系统登记的后台项</key>
+	<string>系统登记的后台项</string>
+	<key>系统监控</key>
+	<string>系统监控</string>
+	<key>系统盘的「聚焦」索引被关掉了 —— 搜索框搜不到文件和应用，Spotlight 建议也会失效。在「系统设置 → Siri 与 Spotlight → Spotlight 隐私」里把它打开。</key>
+	<string>系统盘的「聚焦」索引被关掉了 —— 搜索框搜不到文件和应用，Spotlight 建议也会失效。在「系统设置 → Siri 与 Spotlight → Spotlight 隐私」里把它打开。</string>
+	<key>系统盘的聚焦索引已关闭</key>
+	<string>系统盘的聚焦索引已关闭</string>
+	<key>系统睡眠</key>
+	<string>系统睡眠</string>
+	<key>系统睡眠已禁用</key>
+	<string>系统睡眠已禁用</string>
+	<key>系统睡眠设为 0 后不会自动休眠，重启后依然有效。</key>
+	<string>系统睡眠设为 0 后不会自动休眠，重启后依然有效。</string>
+	<key>系统睡眠设置反复被外部改回且恢复失败，请检查是否有其他电源管理工具在同时运行。</key>
+	<string>系统睡眠设置反复被外部改回且恢复失败，请检查是否有其他电源管理工具在同时运行。</string>
+	<key>系统空闲后自动恢复优先级</key>
+	<string>系统空闲后自动恢复优先级</string>
+	<key>系统自动控制</key>
+	<string>系统自动控制</string>
+	<key>系统自带神经网络模型，放大后保留更多细节。只支持 4 倍，输入边长不超过 1920 像素。</key>
+	<string>系统自带神经网络模型，放大后保留更多细节。只支持 4 倍，输入边长不超过 1920 像素。</string>
+	<key>系统要等它自己的超时周期（约 15 秒）才会把应用标成未响应，刚卡住的那十几秒里不会提示。</key>
+	<string>系统要等它自己的超时周期（约 15 秒）才会把应用标成未响应，刚卡住的那十几秒里不会提示。</string>
+	<key>系统设置</key>
+	<string>系统设置</string>
+	<key>系统负载</key>
+	<string>系统负载</string>
+	<key>系统负载偏高，降到 {0}</key>
+	<string>系统负载偏高，降到 {0}</string>
+	<key>系统负载均值超过 CPU 核数后，把最占 CPU 的用户进程降一档。</key>
+	<string>系统负载均值超过 CPU 核数后，把最占 CPU 的用户进程降一档。</string>
+	<key>系统负载过高时降低最占 CPU 的进程</key>
+	<string>系统负载过高时降低最占 CPU 的进程</string>
+	<key>系统负载（1 / 5 / 15 分钟）</key>
+	<string>系统负载（1 / 5 / 15 分钟）</string>
+	<key>系统超分处理失败：{0}</key>
+	<string>系统超分处理失败：{0}</string>
+	<key>系统过载</key>
+	<string>系统过载</string>
+	<key>系统过载：RAM {0}% / CPU {1}%</key>
+	<string>系统过载：RAM {0}% / CPU {1}%</string>
+	<key>系统进程与保护名单里的应用已被过滤掉，点「刷新」重新拉一次进程列表。</key>
+	<string>系统进程与保护名单里的应用已被过滤掉，点「刷新」重新拉一次进程列表。</string>
+	<key>系统进程与保护名单里的应用已过滤掉。改 nice 需要先启用「完全控制」。</key>
+	<string>系统进程与保护名单里的应用已过滤掉。改 nice 需要先启用「完全控制」。</string>
+	<key>系统进程指安装在「/System」下的应用。它们极少卡死，</key>
+	<string>系统进程指安装在「/System」下的应用。它们极少卡死，</string>
+	<key>系统里没有进程持有阻止睡眠的电源断言。</key>
+	<string>系统里没有进程持有阻止睡眠的电源断言。</string>
+	<key>紧急</key>
+	<string>紧急</string>
+	<key>紧急 · 已触发</key>
+	<string>紧急 · 已触发</string>
+	<key>紧急 · 正在强制降速</key>
+	<string>紧急 · 正在强制降速</string>
+	<key>紧急阈值</key>
+	<string>紧急阈值</string>
+	<key>紧急降速中：温度已达 {0}°C，</key>
+	<string>紧急降速中：温度已达 {0}°C，</string>
+	<key>累计 CPU 阈值</key>
+	<string>累计 CPU 阈值</string>
+	<key>经典高质量插值，边缘锐利，倍数任意。</key>
+	<string>经典高质量插值，边缘锐利，倍数任意。</string>
+	<key>结束</key>
+	<string>结束</string>
+	<key>结束 强杀 退出 进程 kill</key>
+	<string>结束 强杀 退出 进程 kill</string>
+	<key>结束时间早于开始时间表示跨零点（例如 22:00–06:00）。</key>
+	<string>结束时间早于开始时间表示跨零点（例如 22:00–06:00）。</string>
+	<key>结果</key>
+	<string>结果</string>
+	<key>结果保存在本地，不上传。</key>
+	<string>结果保存在本地，不上传。</string>
+	<key>结果转成图片失败。</key>
+	<string>结果转成图片失败。</string>
+	<key>维护</key>
+	<string>维护</string>
+	<key>缓存</key>
+	<string>缓存</string>
+	<key>编辑</key>
+	<string>编辑</string>
+	<key>编辑 .zshrc / .zprofile 等启动文件，保存前语法检查并自动备份。</key>
+	<string>编辑 .zshrc / .zprofile 等启动文件，保存前语法检查并自动备份。</string>
+	<key>编辑保活任务</key>
+	<string>编辑保活任务</string>
+	<key>编辑告警规则</key>
+	<string>编辑告警规则</string>
+	<key>编辑用户规则</key>
+	<string>编辑用户规则</string>
+	<key>编辑自动化规则</key>
+	<string>编辑自动化规则</string>
+	<key>编辑这条规则</key>
+	<string>编辑这条规则</string>
+	<key>缺少 Contents/Info.plist</key>
+	<string>缺少 Contents/Info.plist</string>
+	<key>缺少或为空的 content 参数</key>
+	<string>缺少或为空的 content 参数</string>
+	<key>缺少或非法的 path 参数</key>
+	<string>缺少或非法的 path 参数</string>
+	<key>缺少或非法的 pid 参数</key>
+	<string>缺少或非法的 pid 参数</string>
+	<key>缺少或非法的 value 参数（[-20, 19] 整数）</key>
+	<string>缺少或非法的 value 参数（[-20, 19] 整数）</string>
+	<key>缺少辅助功能授权</key>
+	<string>缺少辅助功能授权</string>
+	<key>网络上行（所有物理网卡合计）</key>
+	<string>网络上行（所有物理网卡合计）</string>
+	<key>网络与安全</key>
+	<string>网络与安全</string>
+	<key>网络保持服务</key>
+	<string>网络保持服务</string>
+	<key>网络唤醒</key>
+	<string>网络唤醒</string>
+	<key>网络唤醒 wol 局域网 魔术包</key>
+	<string>网络唤醒 wol 局域网 魔术包</string>
+	<key>网络唤醒（WOL）</key>
+	<string>网络唤醒（WOL）</string>
+	<key>网络扩展（过滤器 / 隧道）</key>
+	<string>网络扩展（过滤器 / 隧道）</string>
+	<key>网络时间同步</key>
+	<string>网络时间同步</string>
+	<key>网络服务与接口代理</key>
+	<string>网络服务与接口代理</string>
+	<key>网络速率</key>
+	<string>网络速率</string>
+	<key>网络错误：{0}</key>
+	<string>网络错误：{0}</string>
+	<key>网络（下行）</key>
+	<string>网络（下行）</string>
+	<key>置顶</key>
+	<string>置顶</string>
+	<key>置顶「{0}」</key>
+	<string>置顶「{0}」</string>
+	<key>置顶后这张卡会排在工具箱最前面</key>
+	<string>置顶后这张卡会排在工具箱最前面</string>
+	<key>而且误报的系统进程没法处理。</key>
+	<string>而且误报的系统进程没法处理。</string>
+	<key>耗时 %.2f 秒</key>
+	<string>耗时 %.2f 秒</string>
+	<key>联动（wired）</key>
+	<string>联动（wired）</string>
+	<key>聚焦索引状态</key>
+	<string>聚焦索引状态</string>
+	<key>聚焦（Spotlight）</key>
+	<string>聚焦（Spotlight）</string>
+	<key>能耗与电源</key>
+	<string>能耗与电源</string>
+	<key>自动化</key>
+	<string>自动化</string>
+	<key>自动化引擎</key>
+	<string>自动化引擎</string>
+	<key>自动化维持</key>
+	<string>自动化维持</string>
+	<key>自动化规则要求触发智能调度，但智能调度总开关是关的，已跳过</key>
+	<string>自动化规则要求触发智能调度，但智能调度总开关是关的，已跳过</string>
+	<key>自动操作、AppleScript 与 shell 脚本走 deepsleep:// 命令；`--automation` 能打印完整清单。</key>
+	<string>自动操作、AppleScript 与 shell 脚本走 deepsleep:// 命令；`--automation` 能打印完整清单。</string>
+	<key>自动调度不改动用户正在使用的前台应用。手动调整不受此限制。</key>
+	<string>自动调度不改动用户正在使用的前台应用。手动调整不受此限制。</string>
+	<key>自动调度已关闭</key>
+	<string>自动调度已关闭</string>
+	<key>自动调度运行中</key>
+	<string>自动调度运行中</string>
+	<key>自动降权最多把进程从基准值往下推这么多档，避免反复降权后进程几乎拿不到 CPU。</key>
+	<string>自动降权最多把进程从基准值往下推这么多档，避免反复降权后进程几乎拿不到 CPU。</string>
+	<key>自启已拉起</key>
+	<string>自启已拉起</string>
+	<key>自启已重新注册</key>
+	<string>自启已重新注册</string>
+	<key>自启路径已更新</key>
+	<string>自启路径已更新</string>
+	<key>至少要选一个星期</key>
+	<string>至少要选一个星期</string>
+	<key>节能设置</key>
+	<string>节能设置</string>
+	<key>芯片</key>
+	<string>芯片</string>
+	<key>范围 {0} 到 {1}；数字越大越让出 CPU</key>
+	<string>范围 {0} 到 {1}；数字越大越让出 CPU</string>
+	<key>蓝牙（bluetoothd）</key>
+	<string>蓝牙（bluetoothd）</string>
+	<key>装之前先问我一句</key>
+	<string>装之前先问我一句</string>
+	<key>装着的助手是旧版本，不认识自动更新命令，无法就地替换。</key>
+	<string>装着的助手是旧版本，不认识自动更新命令，无法就地替换。</string>
+	<key>要跑几十条系统命令，通常几秒钟。温度和进程列表要特权助手配合，助手不可用时会标成「无法读取」；需要管理员权限的项目也一样，那是读不到，不是坏了。</key>
+	<string>要跑几十条系统命令，通常几秒钟。温度和进程列表要特权助手配合，助手不可用时会标成「无法读取」；需要管理员权限的项目也一样，那是读不到，不是坏了。</string>
+	<key>要运行的**可执行文件绝对路径**。写相对路径或不存在的路径，作业会一直启动失败。</key>
+	<string>要运行的**可执行文件绝对路径**。写相对路径或不存在的路径，作业会一直启动失败。</string>
+	<key>规则</key>
+	<string>规则</string>
+	<key>规则 自动化 定时条件</key>
+	<string>规则 自动化 定时条件</string>
+	<key>规则「%@」触发：%@ %@ %@%@，当前 %@%@</key>
+	<string>规则「%@」触发：%@ %@ %@%@，当前 %@%@</string>
+	<key>规则从未满足变为满足时，发一封邮件到「完全控制」页配置的收件人。需要邮件告警渠道已配置好。</key>
+	<string>规则从未满足变为满足时，发一封邮件到「完全控制」页配置的收件人。需要邮件告警渠道已配置好。</string>
+	<key>规则从未满足变为满足时，按「智能进程调度」页的规则评估一次。需要那一页的总开关已打开。</key>
+	<string>规则从未满足变为满足时，按「智能进程调度」页的规则评估一次。需要那一页的总开关已打开。</string>
+	<key>规则内容</key>
+	<string>规则内容</string>
+	<key>规则名称</key>
+	<string>规则名称</string>
+	<key>规则条件成立时自动维持保持状态。总览页的「释放全部」会连这些一起放掉。</key>
+	<string>规则条件成立时自动维持保持状态。总览页的「释放全部」会连这些一起放掉。</string>
+	<key>规则条件成立时，申请到的保持状态会列在这里。</key>
+	<string>规则条件成立时，申请到的保持状态会列在这里。</string>
+	<key>规则生效的保持项</key>
+	<string>规则生效的保持项</string>
+	<key>规则调速</key>
+	<string>规则调速</string>
+	<key>规则调速参数</key>
+	<string>规则调速参数</string>
+	<key>规则：风扇 %d，%.0f–%.0f°C</key>
+	<string>规则：风扇 %d，%.0f–%.0f°C</string>
+	<key>解码失败：{0}</key>
+	<string>解码失败：{0}</string>
+	<key>触发时发邮件</key>
+	<string>触发时发邮件</string>
+	<key>触发时跑一次智能进程调度</key>
+	<string>触发时跑一次智能进程调度</string>
+	<key>触发条件</key>
+	<string>触发条件</string>
+	<key>计划</key>
+	<string>计划</string>
+	<key>计算机名</key>
+	<string>计算机名</string>
+	<key>让出 CPU</key>
+	<string>让出 CPU</string>
+	<key>让出大量 CPU，长时间运行可能假死。</key>
+	<string>让出大量 CPU，长时间运行可能假死。</string>
+	<key>记录改了什么、从什么变成什么、什么时候。</key>
+	<string>记录改了什么、从什么变成什么、什么时候。</string>
+	<key>记录本应用的全部电源操作。助手侧的日志位于 </key>
+	<string>记录本应用的全部电源操作。助手侧的日志位于 </string>
+	<key>设为 false 表示应用不参与系统的自动终止优化。</key>
+	<string>设为 false 表示应用不参与系统的自动终止优化。</string>
+	<key>设为 false 让应用保持深色外观，不跟随系统。</key>
+	<string>设为 false 让应用保持深色外观，不跟随系统。</string>
+	<key>设为 true 时作业在 launchd 载入时立刻启动一次。多数常驻服务都要开。</key>
+	<string>设为 true 时作业在 launchd 载入时立刻启动一次。多数常驻服务都要开。</string>
+	<key>设为 true 时应用纯后台运行：不显示界面、不抢焦点，但仍然占一个进程。</key>
+	<string>设为 true 时应用纯后台运行：不显示界面、不抢焦点，但仍然占一个进程。</string>
+	<key>设为 true 时，launchd 退出后不带走作业的整个进程组。</key>
+	<string>设为 true 时，launchd 退出后不带走作业的整个进程组。</string>
+	<key>设为 true 表示支持 Retina 屏。macOS 26 之后的系统默认支持，一般不用写。</key>
+	<string>设为 true 表示支持 Retina 屏。macOS 26 之后的系统默认支持，一般不用写。</string>
+	<key>设为 true 让作业的磁盘 IO 优先级低于其他作业。</key>
+	<string>设为 true 让作业的磁盘 IO 优先级低于其他作业。</string>
+	<key>设为 true（或 1）时应用不显示在 Dock 栏、不出现在 Force Quit 窗口，只在菜单栏有图标。菜单栏应用与后台 agent 都要开。</key>
+	<string>设为 true（或 1）时应用不显示在 Dock 栏、不出现在 Force Quit 窗口，只在菜单栏有图标。菜单栏应用与后台 agent 都要开。</string>
+	<key>设备</key>
+	<string>设备</string>
+	<key>设备名</key>
+	<string>设备名</string>
+	<key>设备诊断</key>
+	<string>设备诊断</string>
+	<key>设置 hosts 白名单失败：{0}</key>
+	<string>设置 hosts 白名单失败：{0}</string>
+	<key>设置 socket 选项失败：{0}</key>
+	<string>设置 socket 选项失败：{0}</string>
+	<key>访达（Finder）</key>
+	<string>访达（Finder）</string>
+	<key>评估间隔</key>
+	<string>评估间隔</string>
+	<key>诊断 体检 硬件 检查</key>
+	<string>诊断 体检 硬件 检查</string>
+	<key>该 Release 里没有 {0}</key>
+	<string>该 Release 里没有 {0}</string>
+	<key>该功能需要先启用完全控制</key>
+	<string>该功能需要先启用完全控制</string>
+	<key>语法检查无法运行：{0}</key>
+	<string>语法检查无法运行：{0}</string>
+	<key>语法检查未通过（{0} 退出码 {1}）</key>
+	<string>语法检查未通过（{0} 退出码 {1}）</string>
+	<key>语法检查没通过</key>
+	<string>语法检查没通过</string>
+	<key>说明</key>
+	<string>说明</string>
+	<key>请先在「完全控制」页安装助手</key>
+	<string>请先在「完全控制」页安装助手</string>
+	<key>请先在「完全控制」页安装助手。</key>
+	<string>请先在「完全控制」页安装助手。</string>
+	<key>请到 AI 保活页面把这条任务的 API Key 重新输入一次</key>
+	<string>请到 AI 保活页面把这条任务的 API Key 重新输入一次</string>
+	<key>请到 AI 保活页面把这条任务的 API Key 重新输入一次。</key>
+	<string>请到 AI 保活页面把这条任务的 API Key 重新输入一次。</string>
+	<key>请到「完全控制」页先「停用并卸载」，再点「启用完全控制」——</key>
+	<string>请到「完全控制」页先「停用并卸载」，再点「启用完全控制」——</string>
+	<key>请到「完全控制」页先「停用并卸载」，再点「启用完全控制」。</key>
+	<string>请到「完全控制」页先「停用并卸载」，再点「启用完全控制」。</string>
+	<key>请填写要查的文件或目录路径。</key>
+	<string>请填写要查的文件或目录路径。</string>
+	<key>请填写要查询的文件或目录路径。</key>
+	<string>请填写要查询的文件或目录路径。</string>
+	<key>请求内容</key>
+	<string>请求内容</string>
+	<key>请求很短，但仍会记进该服务的用量统计。</key>
+	<string>请求很短，但仍会记进该服务的用量统计。</string>
+	<key>请求格式</key>
+	<string>请求格式</string>
+	<key>请求立即睡眠</key>
+	<string>请求立即睡眠</string>
+	<key>请选择应用</key>
+	<string>请选择应用</string>
+	<key>请重新输入一次 API Key。</key>
+	<string>请重新输入一次 API Key。</string>
+	<key>读不出这张图 —— 可能不是图片文件，或者已经损坏。</key>
+	<string>读不出这张图 —— 可能不是图片文件，或者已经损坏。</string>
+	<key>读不到 /etc/hosts</key>
+	<string>读不到 /etc/hosts</string>
+	<key>读不到 · 助手未就绪</key>
+	<string>读不到 · 助手未就绪</string>
+	<key>读不到 · 可用量不可用</key>
+	<string>读不到 · 可用量不可用</string>
+	<key>读不到 · 读取失败</key>
+	<string>读不到 · 读取失败</string>
+	<key>读不到应用内置的助手，请重新下载安装应用</key>
+	<string>读不到应用内置的助手，请重新下载安装应用</string>
+	<key>读不到应用内置的助手，请重新安装应用</key>
+	<string>读不到应用内置的助手，请重新安装应用</string>
+	<key>读不到时区</key>
+	<string>读不到时区</string>
+	<key>读不到本机 IPv4 地址，无法扫描。</key>
+	<string>读不到本机 IPv4 地址，无法扫描。</string>
+	<key>读不到该卷的总容量</key>
+	<string>读不到该卷的总容量</string>
+	<key>读不到这个文件（没有权限），而且它不在助手可以代读的目录里。</key>
+	<string>读不到这个文件（没有权限），而且它不在助手可以代读的目录里。</string>
+	<key>读不到钥匙串条目的访问控制信息，无法确认是否已设为始终允许</key>
+	<string>读不到钥匙串条目的访问控制信息，无法确认是否已设为始终允许</string>
+	<key>读写 /etc/hosts，并管理「谁能改 hosts」白名单。</key>
+	<string>读写 /etc/hosts，并管理「谁能改 hosts」白名单。</string>
+	<key>读到了 CPU 信息，但没有可用数值</key>
+	<string>读到了 CPU 信息，但没有可用数值</string>
+	<key>读到了 TCP 参数，但没有可用数值</key>
+	<string>读到了 TCP 参数，但没有可用数值</string>
+	<key>读到了 launchd 上限，但没有可用数值</key>
+	<string>读到了 launchd 上限，但没有可用数值</string>
+	<key>读到了内核参数，但没有可用数值</key>
+	<string>读到了内核参数，但没有可用数值</string>
+	<key>读到了显卡信息，但没有可用数值</key>
+	<string>读到了显卡信息，但没有可用数值</string>
+	<key>读到了电池信息，但没有可用数值</key>
+	<string>读到了电池信息，但没有可用数值</string>
+	<key>读到了电池，但没有可用数值</key>
+	<string>读到了电池，但没有可用数值</string>
+	<key>读到了电源状态，但没有可用数值</key>
+	<string>读到了电源状态，但没有可用数值</string>
+	<key>读到了音频设备，但没有默认输出设备。没有默认输出时程序会「没声音」，但音量条还是能动。</key>
+	<string>读到了音频设备，但没有默认输出设备。没有默认输出时程序会「没声音」，但音量条还是能动。</string>
+	<key>读到系统判定状态的接口没有取到，本机暂时无法检测。</key>
+	<string>读到系统判定状态的接口没有取到，本机暂时无法检测。</string>
+	<key>读取 /etc/hosts 当前内容，助手操作需要先启用完全控制</key>
+	<string>读取 /etc/hosts 当前内容，助手操作需要先启用完全控制</string>
+	<key>读取 API Key 失败：{0}</key>
+	<string>读取 API Key 失败：{0}</string>
+	<key>读取 hosts 失败：{0}</key>
+	<string>读取 hosts 失败：{0}</string>
+	<key>读取不可用。</key>
+	<string>读取不可用。</string>
+	<key>读取失败</key>
+	<string>读取失败</string>
+	<key>读取失败：{0}</key>
+	<string>读取失败：{0}</string>
+	<key>读取捕获标识失败</key>
+	<string>读取捕获标识失败</string>
+	<key>读取白名单失败：{0}</key>
+	<string>读取白名单失败：{0}</string>
+	<key>读取风扇状态</key>
+	<string>读取风扇状态</string>
+	<key>读系统内核维护的空闲时间，不需要任何授权。</key>
+	<string>读系统内核维护的空闲时间，不需要任何授权。</string>
+	<key>谁在阻止休眠</key>
+	<string>谁在阻止休眠</string>
+	<key>谁能修改 Hosts</key>
+	<string>谁能修改 Hosts</string>
+	<key>调度已暂停</key>
+	<string>调度已暂停</string>
+	<key>调度未启用</key>
+	<string>调度未启用</string>
+	<key>调度运行中</key>
+	<string>调度运行中</string>
+	<key>调整 {0} 的 nice</key>
+	<string>调整 {0} 的 nice</string>
+	<key>调整…</key>
+	<string>调整…</string>
+	<key>负值会让进程抢更多 CPU，请确认无误后再应用。</key>
+	<string>负值会让进程抢更多 CPU，请确认无误后再应用。</string>
+	<key>负值会跟系统进程抢 CPU。</key>
+	<string>负值会跟系统进程抢 CPU。</string>
+	<key>负载倍数（相对 CPU 核数）</key>
+	<string>负载倍数（相对 CPU 核数）</string>
+	<key>负载均值（1 / 5 / 15 分钟）</key>
+	<string>负载均值（1 / 5 / 15 分钟）</string>
+	<key>负载超过核数两倍，用户操作会明显变卡。先找出占 CPU 的进程。</key>
+	<string>负载超过核数两倍，用户操作会明显变卡。先找出占 CPU 的进程。</string>
+	<key>起点：{0}</key>
+	<string>起点：{0}</string>
+	<key>超出后从最旧的开始丢弃（50 – 5000）</key>
+	<string>超出后从最旧的开始丢弃（50 – 5000）</string>
+	<key>超过阈值</key>
+	<string>超过阈值</string>
+	<key>超过阈值 · {0}</key>
+	<string>超过阈值 · {0}</string>
+	<key>超过阈值 · 整机 0–100%（全核合计）</key>
+	<string>超过阈值 · 整机 0–100%（全核合计）</string>
+	<key>跑一次只读体检，看看硬件、系统、能耗与配置有没有问题。</key>
+	<string>跑一次只读体检，看看硬件、系统、能耗与配置有没有问题。</string>
+	<key>跑一次智能调度</key>
+	<string>跑一次智能调度</string>
+	<key>路径不存在：{0}</key>
+	<string>路径不存在：{0}</string>
+	<key>路径为空</key>
+	<string>路径为空</string>
+	<key>软件与系统</key>
+	<string>软件与系统</string>
+	<key>轻度让出 CPU，对前台用户无感。</key>
+	<string>轻度让出 CPU，对前台用户无感。</string>
+	<key>输入 UNINSTALL 以确认</key>
+	<string>输入 UNINSTALL 以确认</string>
+	<key>输入不合法</key>
+	<string>输入不合法</string>
+	<key>输入法与键盘布局</key>
+	<string>输入法与键盘布局</string>
+	<key>输入的内容和这个键的类型对不上（当前类型：{0}）</key>
+	<string>输入的内容和这个键的类型对不上（当前类型：{0}）</string>
+	<key>输出设备变化</key>
+	<string>输出设备变化</string>
+	<key>输出设备已断开</key>
+	<string>输出设备已断开</string>
+	<key>输出设备消失</key>
+	<string>输出设备消失</string>
+	<key>达到上面的时长才关屏锁屏。</key>
+	<string>达到上面的时长才关屏锁屏。</string>
+	<key>过热阈值</key>
+	<string>过热阈值</string>
+	<key>过载时自动冻结 Top 3</key>
+	<string>过载时自动冻结 Top 3</string>
+	<key>过高</key>
+	<string>过高</string>
+	<key>过高 · 阈值 {0}°C</key>
+	<string>过高 · 阈值 {0}°C</string>
+	<key>运行中</key>
+	<string>运行中</string>
+	<key>运行日</key>
+	<string>运行日</string>
+	<key>运行日志</key>
+	<string>运行日志</string>
+	<key>返回工具箱</key>
+	<string>返回工具箱</string>
+	<key>还原</key>
+	<string>还原</string>
+	<key>还没扫描</key>
+	<string>还没扫描</string>
+	<key>还没有一次性排定</key>
+	<string>还没有一次性排定</string>
+	<key>还没有保活任务</key>
+	<string>还没有保活任务</string>
+	<key>还没有定时命令</key>
+	<string>还没有定时命令</string>
+	<key>还没有定时命令。点「新建定时命令」配置一个。</key>
+	<string>还没有定时命令。点「新建定时命令」配置一个。</string>
+	<key>还没有扫描结果。</key>
+	<string>还没有扫描结果。</string>
+	<key>还没有检测结果</key>
+	<string>还没有检测结果</string>
+	<key>还没有用户规则。没有规则时，只有内置安全规则和智能调度会动手。</key>
+	<string>还没有用户规则。没有规则时，只有内置安全规则和智能调度会动手。</string>
+	<key>还没有监听目标</key>
+	<string>还没有监听目标</string>
+	<key>还没有结果</key>
+	<string>还没有结果</string>
+	<key>还没有结果。</key>
+	<string>还没有结果。</string>
+	<key>还没有装过更新</key>
+	<string>还没有装过更新</string>
+	<key>还没有规则</key>
+	<string>还没有规则</string>
+	<key>还没有触发记录。</key>
+	<string>还没有触发记录。</string>
+	<key>还没有跑过。点上面的「立即评估一次」试一下。</key>
+	<string>还没有跑过。点上面的「立即评估一次」试一下。</string>
+	<key>还没有选图。</key>
+	<string>还没有选图。</string>
+	<key>还没有选定任何应用。到「快速退出」页把要一键结束的应用加进名单。</key>
+	<string>还没有选定任何应用。到「快速退出」页把要一键结束的应用加进名单。</string>
+	<key>还没有选定任何应用。按下快捷键或点「立即退出全部」时不会结束任何东西。</key>
+	<string>还没有选定任何应用。按下快捷键或点「立即退出全部」时不会结束任何东西。</string>
+	<key>还没设时刻。任务不会自动发送。</key>
+	<string>还没设时刻。任务不会自动发送。</string>
+	<key>还需填 host / 用户名 / 发件人 / 收件人才能发邮件。</key>
+	<string>还需填 host / 用户名 / 发件人 / 收件人才能发邮件。</string>
+	<key>这一档只告警，不冻结进程 —— 温度问题不是杀进程能解决的。</key>
+	<string>这一档只告警，不冻结进程 —— 温度问题不是杀进程能解决的。</string>
+	<key>这一步没法撤销。</key>
+	<string>这一步没法撤销。</string>
+	<key>这一组没有采集到任何内容。</key>
+	<string>这一组没有采集到任何内容。</string>
+	<key>这一项不需要完全控制权限。</key>
+	<string>这一项不需要完全控制权限。</string>
+	<key>这一项直接从内核的电池信息读，跟「存储与电池」组里的读数互相印证。</key>
+	<string>这一项直接从内核的电池信息读，跟「存储与电池」组里的读数互相印证。</string>
+	<key>这个 PID 没查到打开的文件。非特权只能看到自己的进程。</key>
+	<string>这个 PID 没查到打开的文件。非特权只能看到自己的进程。</string>
+	<key>这个助手是旧版本，不认识自动更新命令。</key>
+	<string>这个助手是旧版本，不认识自动更新命令。</string>
+	<key>这个应用包里没有 Contents/Info.plist</key>
+	<string>这个应用包里没有 Contents/Info.plist</string>
+	<key>这个操作不可撤销，尚未保存的工作会丢失。</key>
+	<string>这个操作不可撤销，尚未保存的工作会丢失。</string>
+	<key>这个目录下没有带 quarantine 属性的文件。换一个目录，或者打开「包含隐藏文件、子目录」再扫一次。</key>
+	<string>这个目录下没有带 quarantine 属性的文件。换一个目录，或者打开「包含隐藏文件、子目录」再扫一次。</string>
+	<key>这个目录里没有 plist 文件。</key>
+	<string>这个目录里没有 plist 文件。</string>
+	<key>这个目录里的文件需要助手才能读。先到「完全控制」页安装助手。</key>
+	<string>这个目录里的文件需要助手才能读。先到「完全控制」页安装助手。</string>
+	<key>这个端口没有占用</key>
+	<string>这个端口没有占用</string>
+	<key>这个端口确实没人占。</key>
+	<string>这个端口确实没人占。</string>
+	<key>这个网段没扫到设备。可以手填 MAC 发送，或到「系统设置 → 隐私与安全性 → 本地网络」允许 Deep Sleep 后重扫。</key>
+	<string>这个网段没扫到设备。可以手填 MAC 发送，或到「系统设置 → 隐私与安全性 → 本地网络」允许 Deep Sleep 后重扫。</string>
+	<key>这个路径没有被打开</key>
+	<string>这个路径没有被打开</string>
+	<key>这个路径没查到被打开的文件。非特权只能看到自己的进程。</key>
+	<string>这个路径没查到被打开的文件。非特权只能看到自己的进程。</string>
+	<key>这个进程没有打开的文件</key>
+	<string>这个进程没有打开的文件</string>
+	<key>这个键不在内置知识库里。它的含义由使用它的程序决定，可以看下面「原始值」自行判断。</key>
+	<string>这个键不在内置知识库里。它的含义由使用它的程序决定，可以看下面「原始值」自行判断。</string>
+	<key>这些值被改过（调低）时，程序会出现「Too many open files」「系统资源不足」这类说不清的失败。</key>
+	<string>这些值被改过（调低）时，程序会出现「Too many open files」「系统资源不足」这类说不清的失败。</string>
+	<key>这些文件带 macOS 的隔离标记，双击会提示「无法验证开发者」。确认来源安全后，用工具箱里的 Quarantine 清除隔离标记即可。</key>
+	<string>这些文件带 macOS 的隔离标记，双击会提示「无法验证开发者」。确认来源安全后，用工具箱里的 Quarantine 清除隔离标记即可。</string>
+	<key>这些自启项登记了但没能正常启动（常见原因：程序被删了、路径变了、依赖缺失）。多数情况下它们每次开机都会失败一次并留下日志；在「系统设置 → 通用 → 登录项」里把对应的项关掉，或者把程序重新装一次。</key>
+	<string>这些自启项登记了但没能正常启动（常见原因：程序被删了、路径变了、依赖缺失）。多数情况下它们每次开机都会失败一次并留下日志；在「系统设置 → 通用 → 登录项」里把对应的项关掉，或者把程序重新装一次。</string>
+	<key>这台 App 读不到本地网络的设备记录。到「系统设置 → 隐私与安全性 → 本地网络」里允许 Deep Sleep，再重新扫描一次。</key>
+	<string>这台 App 读不到本地网络的设备记录。到「系统设置 → 隐私与安全性 → 本地网络」里允许 Deep Sleep，再重新扫描一次。</string>
+	<key>这台 App 读不到本地网络的设备记录，特权助手（root 身份）这一轮也没读到。到「系统设置 → 隐私与安全性 → 本地网络」里允许 Deep Sleep，再重新扫描一次；如果仍然不行，说明这台 Mac 的系统没有把邻居缓存暴露出来。</key>
+	<string>这台 App 读不到本地网络的设备记录，特权助手（root 身份）这一轮也没读到。到「系统设置 → 隐私与安全性 → 本地网络」里允许 Deep Sleep，再重新扫描一次；如果仍然不行，说明这台 Mac 的系统没有把邻居缓存暴露出来。</string>
+	<key>这台机器上没有可恢复的备份。磁盘一旦出问题就找不回来了 —— 准备一块外置硬盘，在「系统设置 → 通用 → Time Machine」里设一个备份目标。</key>
+	<string>这台机器上没有可恢复的备份。磁盘一旦出问题就找不回来了 —— 准备一块外置硬盘，在「系统设置 → 通用 → Time Machine」里设一个备份目标。</string>
+	<key>这台机器暂时没有读到有效的温度通道。</key>
+	<string>这台机器暂时没有读到有效的温度通道。</string>
+	<key>这台机器没有交换空间。内存一紧张系统会直接杀进程，表现为应用莫名退出或系统卡死。</key>
+	<string>这台机器没有交换空间。内存一紧张系统会直接杀进程，表现为应用莫名退出或系统卡死。</string>
+	<key>这台机器没绑定 Apple ID。机器转手时对方可以用自己的账号激活锁住它，你的账号反而登不进去。</key>
+	<string>这台机器没绑定 Apple ID。机器转手时对方可以用自己的账号激活锁住它，你的账号反而登不进去。</string>
+	<key>这台机器的系统不支持神经网络超分。换 Lanczos 或双三次。</key>
+	<string>这台机器的系统不支持神经网络超分。换 Lanczos 或双三次。</string>
+	<key>这张图的尺寸读不出来。</key>
+	<string>这张图的尺寸读不出来。</string>
+	<key>这时机器不会醒。</key>
+	<string>这时机器不会醒。</string>
+	<key>这是不可逆操作。</key>
+	<string>这是不可逆操作。</string>
+	<key>这是实验性功能，可能不稳定。开启后会为每个正在输出音频的应用创建独立的音频引擎。</key>
+	<string>这是实验性功能，可能不稳定。开启后会为每个正在输出音频的应用创建独立的音频引擎。</string>
+	<key>这是容器节点，展开后在它的子项上编辑。</key>
+	<string>这是容器节点，展开后在它的子项上编辑。</string>
+	<key>这是应用包里的 Info.plist。改过之后 macOS 会因为签名不一致拒绝启动这个应用。原始文件会备份，可以恢复，但应用可能已经打不开了。</key>
+	<string>这是应用包里的 Info.plist。改过之后 macOS 会因为签名不一致拒绝启动这个应用。原始文件会备份，可以恢复，但应用可能已经打不开了。</string>
+	<key>这是性能下降最直接的原因。先关不用的应用；长期如此说明这台机器的内存对当前用法偏小。</key>
+	<string>这是性能下降最直接的原因。先关不用的应用；长期如此说明这台机器的内存对当前用法偏小。</string>
+	<key>这条任务的 Key 已经不在钥匙串里了，请在「编辑」里重新填一次。</key>
+	<string>这条任务的 Key 已经不在钥匙串里了，请在「编辑」里重新填一次。</string>
+	<key>这条排定没有时间信息</key>
+	<string>这条排定没有时间信息</string>
+	<key>这次拒绝了访问，任务读不到 Key。请重新点一次并选「始终允许」。</key>
+	<string>这次拒绝了访问，任务读不到 Key。请重新点一次并选「始终允许」。</string>
+	<key>这种情况不做任何判定，也不会弹误报的提示。</key>
+	<string>这种情况不做任何判定，也不会弹误报的提示。</string>
+	<key>这类客户端会接管网络过滤、软件安装与权限审批 —— 出问题时它们常常是根因。</key>
+	<string>这类客户端会接管网络过滤、软件安装与权限审批 —— 出问题时它们常常是根因。</string>
+	<key>进程</key>
+	<string>进程</string>
+	<key>进程 PID</key>
+	<string>进程 PID</string>
+	<key>进程 {0}</key>
+	<string>进程 {0}</string>
+	<key>进程与整机累计读数还没有新采样（监控未启用或助手未就绪）；</key>
+	<string>进程与整机累计读数还没有新采样（监控未启用或助手未就绪）；</string>
+	<key>进程与负载</key>
+	<string>进程与负载</string>
+	<key>进程优先级</key>
+	<string>进程优先级</string>
+	<key>进程优先级（nice）</key>
+	<string>进程优先级（nice）</string>
+	<key>进程名</key>
+	<string>进程名</string>
+	<key>进程名最多 16 个字符，按「包含」匹配。写 chrome 会同时命中所有 Chrome 相关进程。</key>
+	<string>进程名最多 16 个字符，按「包含」匹配。写 chrome 会同时命中所有 Chrome 相关进程。</string>
+	<key>进程排行</key>
+	<string>进程排行</string>
+	<key>进程数量（个）</key>
+	<string>进程数量（个）</string>
+	<key>进程资源上限（launchd）</key>
+	<string>进程资源上限（launchd）</string>
+	<key>进程：{0}</key>
+	<string>进程：{0}</string>
+	<key>进行中</key>
+	<string>进行中</string>
+	<key>远程登录保持唤醒</key>
+	<string>远程登录保持唤醒</string>
+	<key>连合上盖子也不会睡眠，需要完全控制权限。</key>
+	<string>连合上盖子也不会睡眠，需要完全控制权限。</string>
+	<key>连续运行时间</key>
+	<string>连续运行时间</string>
+	<key>退出 Deep Sleep 后该监听会失效。</key>
+	<string>退出 Deep Sleep 后该监听会失效。</string>
+	<key>退出 Deep Sleep 时会自动恢复为关闭，避免忘记后电池被耗尽。</key>
+	<string>退出 Deep Sleep 时会自动恢复为关闭，避免忘记后电池被耗尽。</string>
+	<key>退出 Deep Sleep 时的行为</key>
+	<string>退出 Deep Sleep 时的行为</string>
+	<key>退出全部</key>
+	<string>退出全部</string>
+	<key>退出前已恢复系统睡眠设置</key>
+	<string>退出前已恢复系统睡眠设置</string>
+	<key>退出后 Deep Sleep 无法再纠正外部的改动。</key>
+	<string>退出后 Deep Sleep 无法再纠正外部的改动。</string>
+	<key>退出应用</key>
+	<string>退出应用</string>
+	<key>退出应用时不释放阻止睡眠的请求，也不恢复「完全禁止系统睡眠」。</key>
+	<string>退出应用时不释放阻止睡眠的请求，也不恢复「完全禁止系统睡眠」。</string>
+	<key>退出时保留当前的阻止睡眠设置</key>
+	<string>退出时保留当前的阻止睡眠设置</string>
+	<key>选一个 plist 文件</key>
+	<string>选一个 plist 文件</string>
+	<key>选一个 plist 文件，或者一个 .app 应用包</key>
+	<string>选一个 plist 文件，或者一个 .app 应用包</string>
+	<key>选一张图片开始</key>
+	<string>选一张图片开始</string>
+	<key>选一张本地图片。放大在本地算，不联网、不需要额外权限。</key>
+	<string>选一张本地图片。放大在本地算，不联网、不需要额外权限。</string>
+	<key>选一张要放大的图片</key>
+	<string>选一张要放大的图片</string>
+	<key>选好时间后点「排定唤醒」，排好的条目会出现在这里。</key>
+	<string>选好时间后点「排定唤醒」，排好的条目会出现在这里。</string>
+	<key>选定的应用</key>
+	<string>选定的应用</string>
+	<key>选择</key>
+	<string>选择</string>
+	<key>选择一个 .plist，或者一个 .app（会读它里面的 Info.plist）</key>
+	<string>选择一个 .plist，或者一个 .app（会读它里面的 Info.plist）</string>
+	<key>选择一个目录开始扫描。无需启用「完全控制」。</key>
+	<string>选择一个目录开始扫描。无需启用「完全控制」。</string>
+	<key>选择图片…</key>
+	<string>选择图片…</string>
+	<key>选择目录…</key>
+	<string>选择目录…</string>
+	<key>选择目录失败：{0}</key>
+	<string>选择目录失败：{0}</string>
+	<key>选择要加入快速退出名单的应用</key>
+	<string>选择要加入快速退出名单的应用</string>
+	<key>逐应用音量：</key>
+	<string>逐应用音量：</string>
+	<key>逐条读取钥匙串里的 API Key（不发任何请求）。</key>
+	<string>逐条读取钥匙串里的 API Key（不发任何请求）。</string>
+	<key>通常出现在刚升级过应用、或应用与助手的版本错开的时候。</key>
+	<string>通常出现在刚升级过应用、或应用与助手的版本错开的时候。</string>
+	<key>通用</key>
+	<string>通用</string>
+	<key>通知</key>
+	<string>通知</string>
+	<key>通知 + 邮件</key>
+	<string>通知 + 邮件</string>
+	<key>通知中心</key>
+	<string>通知中心</string>
+	<key>通知总线（distnoted）</key>
+	<string>通知总线（distnoted）</string>
+	<key>通讯录</key>
+	<string>通讯录</string>
+	<key>遗留字段，与事务系统相关，现代 launchd 不再实现。</key>
+	<string>遗留字段，与事务系统相关，现代 launchd 不再实现。</string>
+	<key>遗留字段，早期的「立即退出」支持。</key>
+	<string>遗留字段，早期的「立即退出」支持。</string>
+	<key>遗留字段，现代 launchd 不再实现。</key>
+	<string>遗留字段，现代 launchd 不再实现。</string>
+	<key>邮件</key>
+	<string>邮件</string>
+	<key>邮件动作需要先配置好发信账号</key>
+	<string>邮件动作需要先配置好发信账号</string>
+	<key>邮件告警</key>
+	<string>邮件告警</string>
+	<key>配置与安全</key>
+	<string>配置与安全</string>
+	<key>配置就绪。</key>
+	<string>配置就绪。</string>
+	<key>配置描述文件与 MDM</key>
+	<string>配置描述文件与 MDM</string>
+	<key>采样间隔</key>
+	<string>采样间隔</string>
+	<key>释放全部</key>
+	<string>释放全部</string>
+	<key>释放全部保持</key>
+	<string>释放全部保持</string>
+	<key>释放全部保持项，包括由自动化规则维持的那些。</key>
+	<string>释放全部保持项，包括由自动化规则维持的那些。</string>
+	<key>重复</key>
+	<string>重复</string>
+	<key>重复安装的应用</key>
+	<string>重复安装的应用</string>
+	<key>重新加载</key>
+	<string>重新加载</string>
+	<key>重新开启一次风扇控制规则即可重新尝试接管。</key>
+	<string>重新开启一次风扇控制规则即可重新尝试接管。</string>
+	<key>重新扫描</key>
+	<string>重新扫描</string>
+	<key>重新扫描正在输出音频的应用</key>
+	<string>重新扫描正在输出音频的应用</string>
+	<key>重新检测</key>
+	<string>重新检测</string>
+	<key>重新读取</key>
+	<string>重新读取</string>
+	<key>钥匙串</key>
+	<string>钥匙串</string>
+	<key>钥匙串拒绝了访问 [{0}]：应用更新后系统认不出这是同一个应用，需要你重新授权一次</key>
+	<string>钥匙串拒绝了访问 [{0}]：应用更新后系统认不出这是同一个应用，需要你重新授权一次</string>
+	<key>钥匙串拒绝了访问这条 Key（应用更新后常见）。请把 API Key 重新输入一次再保存 —— 只需要这一次。</key>
+	<string>钥匙串拒绝了访问这条 Key（应用更新后常见）。请把 API Key 重新输入一次再保存 —— 只需要这一次。</string>
+	<key>钥匙串拒绝了访问：应用更新后系统认不出这是同一个应用。</key>
+	<string>钥匙串拒绝了访问：应用更新后系统认不出这是同一个应用。</string>
+	<key>钥匙串访问需要用户确认 [{0}]：当前没有可以弹授权框的界面</key>
+	<string>钥匙串访问需要用户确认 [{0}]：当前没有可以弹授权框的界面</string>
+	<key>钥匙串里没有这条</key>
+	<string>钥匙串里没有这条</string>
+	<key>钥匙串里的数据损坏</key>
+	<string>钥匙串里的数据损坏</string>
+	<key>钥匙串需要用户确认才能读取 API Key。</key>
+	<string>钥匙串需要用户确认才能读取 API Key。</string>
+	<key>锁屏节奏</key>
+	<string>锁屏节奏</string>
+	<key>锁屏需要系统设置 → 锁屏 →「立即要求密码」已勾选。</key>
+	<string>锁屏需要系统设置 → 锁屏 →「立即要求密码」已勾选。</string>
+	<key>错误</key>
+	<string>错误</string>
+	<key>键名</key>
+	<string>键名</string>
+	<key>键码 {0}</key>
+	<string>键码 {0}</string>
+	<key>键说明</key>
+	<string>键说明</string>
+	<key>间隔越短越及时，也越频繁地询问其他应用</key>
+	<string>间隔越短越及时，也越频繁地询问其他应用</string>
+	<key>阅读全文并同意</key>
+	<string>阅读全文并同意</string>
+	<key>阈值</key>
+	<string>阈值</string>
+	<key>阈值不能为负。</key>
+	<string>阈值不能为负。</string>
+	<key>阈值：%.2f GB</key>
+	<string>阈值：%.2f GB</string>
+	<key>防火墙状态</key>
+	<string>防火墙状态</string>
+	<key>阻止 抢占 外部 活动 断言</key>
+	<string>阻止 抢占 外部 活动 断言</string>
+	<key>阻止外部磁盘空闲休眠</key>
+	<string>阻止外部磁盘空闲休眠</string>
+	<key>阻止显示器睡眠</key>
+	<string>阻止显示器睡眠</string>
+	<key>阻止磁盘空闲休眠</key>
+	<string>阻止磁盘空闲休眠</string>
+	<key>阻止空闲睡眠</key>
+	<string>阻止空闲睡眠</string>
+	<key>阻止空闲系统睡眠</key>
+	<string>阻止空闲系统睡眠</string>
+	<key>阻止系统睡眠</key>
+	<string>阻止系统睡眠</string>
+	<key>阻止系统睡眠（含合盖）</key>
+	<string>阻止系统睡眠（含合盖）</string>
+	<key>阻止自动睡眠的进程</key>
+	<string>阻止自动睡眠的进程</string>
+	<key>降权幅度（档）</key>
+	<string>降权幅度（档）</string>
+	<key>降温冷却中，还剩 {0} 秒。</key>
+	<string>降温冷却中，还剩 {0} 秒。</string>
+	<key>限制作业只在哪种登录会话里运行（Aqua、Background、System）。写错会导致作业永远不被启动。</key>
+	<string>限制作业只在哪种登录会话里运行（Aqua、Background、System）。写错会导致作业永远不被启动。</string>
+	<key>限制单次改动的进程数量</key>
+	<string>限制单次改动的进程数量</string>
+	<key>限制单次降权幅度</key>
+	<string>限制单次降权幅度</string>
+	<key>隐藏</key>
+	<string>隐藏</string>
+	<key>隔离 解除 隔离属性 下载</key>
+	<string>隔离 解除 隔离属性 下载</string>
+	<key>雷雳 / USB4 接口</key>
+	<string>雷雳 / USB4 接口</string>
+	<key>需先同意风扇控制免责声明</key>
+	<string>需先同意风扇控制免责声明</string>
+	<key>需完全控制</key>
+	<string>需完全控制</string>
+	<key>需要 5 个字段，当前 {0} 个</key>
+	<string>需要 5 个字段，当前 {0} 个</string>
+	<key>需要「系统音频录制」授权</key>
+	<string>需要「系统音频录制」授权</string>
+	<key>需要「系统音频录制」权限</key>
+	<string>需要「系统音频录制」权限</string>
+	<key>需要先启用「完全控制」</key>
+	<string>需要先启用「完全控制」</string>
+	<key>需要先启用完全控制</key>
+	<string>需要先启用完全控制</string>
+	<key>需要先启用完全控制（写入 /etc/sudoers.d 需要 root）</key>
+	<string>需要先启用完全控制（写入 /etc/sudoers.d 需要 root）</string>
+	<key>需要助手的状态项将被跳过</key>
+	<string>需要助手的状态项将被跳过</string>
+	<key>需要助手返回进程快照（未安装 / 版本过旧 / 刚启动）。</key>
+	<string>需要助手返回进程快照（未安装 / 版本过旧 / 刚启动）。</string>
+	<key>需要处理</key>
+	<string>需要处理</string>
+	<key>需要完全控制</key>
+	<string>需要完全控制</string>
+	<key>需要手动停用「完全控制」或重启系统来恢复。</key>
+	<string>需要手动停用「完全控制」或重启系统来恢复。</string>
+	<key>需要提权的操作只要求 {0} 确认。</key>
+	<string>需要提权的操作只要求 {0} 确认。</string>
+	<key>需要特权助手才能写入</key>
+	<string>需要特权助手才能写入</string>
+	<key>需要重新授权安装一次</key>
+	<string>需要重新授权安装一次</string>
+	<key>需重新授权</key>
+	<string>需重新授权</string>
+	<key>静音</key>
+	<string>静音</string>
+	<key>静默</key>
+	<string>静默</string>
+	<key>非登录的交互式 shell 只读 .zshenv 和 .zshrc，.zprofile、.zlogin 都不读。</key>
+	<string>非登录的交互式 shell 只读 .zshenv 和 .zshrc，.zprofile、.zlogin 都不读。</string>
+	<key>面板高亮线</key>
+	<string>面板高亮线</string>
+	<key>音量 音频 应用 音量控制 静音</key>
+	<string>音量 音频 应用 音量控制 静音</string>
+	<key>音频控制</key>
+	<string>音频控制</string>
+	<key>音频聚合设备格式无效</key>
+	<string>音频聚合设备格式无效</string>
+	<key>音频设备</key>
+	<string>音频设备</string>
+	<key>音频（coreaudiod）</key>
+	<string>音频（coreaudiod）</string>
+	<key>顶层必须是字典</key>
+	<string>顶层必须是字典</string>
+	<key>顶层键「{0}」会从文件里删掉。原文件会备份，之后可以恢复。</key>
+	<string>顶层键「{0}」会从文件里删掉。原文件会备份，之后可以恢复。</string>
+	<key>颜色随占用率变化，分档说明见下方图例。</key>
+	<string>颜色随占用率变化，分档说明见下方图例。</string>
+	<key>风扇</key>
+	<string>风扇</string>
+	<key>风扇 {0}</key>
+	<string>风扇 {0}</string>
+	<key>风扇 {0} 当前不可写（读数或转速区间无效）</key>
+	<string>风扇 {0} 当前不可写（读数或转速区间无效）</string>
+	<key>风扇 {0} 连交回系统控制都失败，可能处于无法控制的状态。</key>
+	<string>风扇 {0} 连交回系统控制都失败，可能处于无法控制的状态。</string>
+	<key>风扇 {0} 连续 {1} 秒写不进，已停止修改它的转速并交回系统控制。</key>
+	<string>风扇 {0} 连续 {1} 秒写不进，已停止修改它的转速并交回系统控制。</string>
+	<key>风扇 转速 rpm 散热 降温</key>
+	<string>风扇 转速 rpm 散热 降温</string>
+	<key>风扇已全部强制到最大转速（%.1f°C）</key>
+	<string>风扇已全部强制到最大转速（%.1f°C）</string>
+	<key>风扇已强制最大转速，此处设置暂不生效。</key>
+	<string>风扇已强制最大转速，此处设置暂不生效。</string>
+	<key>风扇当前由系统接管，无需交回。</key>
+	<string>风扇当前由系统接管，无需交回。</string>
+	<key>风扇控制</key>
+	<string>风扇控制</string>
+	<key>风扇控制免责声明</key>
+	<string>风扇控制免责声明</string>
+	<key>风扇控制已开启</key>
+	<string>风扇控制已开启</string>
+	<key>风扇控制异常</key>
+	<string>风扇控制异常</string>
+	<key>风扇控制（未能生效）</key>
+	<string>风扇控制（未能生效）</string>
+	<key>风扇转速通过 SMC 写入，属于苹果未公开的接口。同一条指令在不同机型上的表现可能不同。</key>
+	<string>风扇转速通过 SMC 写入，属于苹果未公开的接口。同一条指令在不同机型上的表现可能不同。</string>
+	<key>高</key>
+	<string>高</string>
+	<key>高级选项</key>
+	<string>高级选项</string>
+	<key>魔术包已发送（{0} 字节，端口 {1}）</key>
+	<string>魔术包已发送（{0} 字节，端口 {1}）</string>
+	<key>魔术包没发出去：{0}</key>
+	<string>魔术包没发出去：{0}</string>
+	<key>默认</key>
+	<string>默认</string>
+	<key>默认值，不争不抢。</key>
+	<string>默认值，不争不抢。</string>
+	<key>默认关闭：这是应急按钮，多一步确认就慢一拍。</key>
+	<string>默认关闭：这是应急按钮，多一步确认就慢一拍。</string>
+	<key>默认存成 PNG，{0} 倍后是 {1}×{2} → {3}×{4}</key>
+	<string>默认存成 PNG，{0} 倍后是 {1}×{2} → {3}×{4}</string>
+	<key>默认模板：{0}</key>
+	<string>默认模板：{0}</string>
+	<key>默认输出设备变化</key>
+	<string>默认输出设备变化</string>
+	<key>（{0} 触发）</key>
+	<string>（{0} 触发）</string>
+	<key>（只需一次，之后更新不会再问）。</key>
+	<string>（只需一次，之后更新不会再问）。</string>
+	<key>（摘要 {0}）。</key>
+	<string>（摘要 {0}）。</string>
+	<key>（摘要 {0}）并重新启动，</key>
+	<string>（摘要 {0}）并重新启动，</string>
+	<key>（摘要 {0}），不需要更新。</key>
+	<string>（摘要 {0}），不需要更新。</string>
+	<key>（无）</key>
+	<string>（无）</string>
+	<key>（未命名规则）</key>
+	<string>（未命名规则）</string>
+	<key>（空字符串）</key>
+	<string>（空字符串）</string>
+	<key>（空）</key>
+	<string>（空）</string>
+	<key>（触发时发邮件）</key>
+	<string>（触发时发邮件）</string>
+	<key>（触发时跑智能调度）</key>
+	<string>（触发时跑智能调度）</string>
+	<key>（通常是 /Applications），更新时需要一次管理员授权。</key>
+	<string>（通常是 /Applications），更新时需要一次管理员授权。</string>
+	<key>（阈值 %.0f°C）</key>
+	<string>（阈值 %.0f°C）</string>
+	<key>（除非在「完全控制」页打开了「退出时保留当前的阻止睡眠设置」）。</key>
+	<string>（除非在「完全控制」页打开了「退出时保留当前的阻止睡眠设置」）。</string>
+	<key>，双向调整</key>
+	<string>，双向调整</string>
+	<key>，只让出 CPU</key>
+	<string>，只让出 CPU</string>
+	<key>，耗时 %.2f 秒</key>
+	<string>，耗时 %.2f 秒</string>
+	<key>🌀 风扇已交回系统控制</key>
+	<string>🌀 风扇已交回系统控制</string>
+	<key>🌡️ CPU 温度过高</key>
+	<string>🌡️ CPU 温度过高</string>
+</dict>
 </plist>

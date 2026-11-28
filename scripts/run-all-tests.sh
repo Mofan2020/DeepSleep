@@ -237,6 +237,13 @@ build_and_run "system-insights" /tmp/t_insights \
     Shared/SystemInsights.swift Shared/SystemMetrics.swift \
     scripts/test-system-insights.swift
 
+# -{40} 多语言查表与占位符替换
+# 用独立 suite，避免测试写掉用户真实选的语言。
+# L10n.swift 由 build_and_run_env 统一前置，这里不要再写一遍（会重复声明）。
+build_and_run_env "l10n-format" \
+    "DEEPSLEEP_L10N_SUITE=com.skyc8266.deepsleep.tests.l10n" \
+    /tmp/t_l10n scripts/test-l10n.swift
+
 echo
 echo "=== 结果 ==="
 echo "  断言通过: $PASS"
