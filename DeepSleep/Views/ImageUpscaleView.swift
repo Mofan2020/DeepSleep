@@ -136,13 +136,6 @@ struct ImageUpscaleView: View {
 
                 HStack(spacing: DS.Space.sm) {
                     Button {
-                        addCurrentSources()
-                    } label: {
-                        Label("加入队列", systemImage: "plus")
-                    }
-                    .disabled(sourcesToAdd.isEmpty)
-
-                    Button {
                         runner.cancelAll()
                     } label: {
                         Label("取消全部", systemImage: "xmark.circle")
@@ -454,11 +447,11 @@ struct ImageUpscaleView: View {
 
     // MARK: - 动作
 
-    /// 已选但还没进队列的图片。
-    @State private var pendingSources: [URL] = []
-
-    private var sourcesToAdd: [URL] { pendingSources }
-
+    /// 选图片，选完直接进队列。
+    ///
+    /// 曾经做过「先暂存、再按『加入队列』」的两段式，结果那个按钮永远是灰的：
+    /// 选完就立刻入队并清空暂存区，按钮判空恒为真。两段式在这里没有意义 ——
+    /// 选图这件事本身就是「我要处理这些」，多一次点击只是多一个可以按错的地方。
     private func pickSources() {
         let panel = NSOpenPanel()
         panel.allowsMultipleSelection = true
@@ -468,14 +461,7 @@ struct ImageUpscaleView: View {
         panel.prompt = L10n.t("选择")
 
         guard panel.runModal() == .OK else { return }
-        pendingSources = panel.urls
-        addCurrentSources()
-    }
-
-    private func addCurrentSources() {
-        guard !pendingSources.isEmpty else { return }
-        runner.add(urls: pendingSources, method: method, factor: factor)
-        pendingSources = []
+        runner.add(urls: panel.urls, method: method, factor: factor)
     }
 
     private func pickOutputDirectory() {

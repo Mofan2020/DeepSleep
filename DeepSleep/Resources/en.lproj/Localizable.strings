@@ -4542,8 +4542,6 @@ Top 3: %@</string>
 	<string>Automatic</string>
 	<key>手动</key>
 	<string>Manual</string>
-	<key>加入队列</key>
-	<string>Add to Queue</string>
 	<key>取消全部</key>
 	<string>Cancel All</string>
 	<key>取消 {0}</key>

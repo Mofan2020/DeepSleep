@@ -280,6 +280,23 @@ enum CodeSignService {
         return SecTrustEvaluateWithError(trust, &error)
     }
 
+    /// 把 Security 框架给的失败原因变成人话。
+    ///
+    /// 用 `SecCopyErrorMessageString` 拿系统那句说明：未签名时它给的是
+    /// 「code object is not signed at all」，正好是用户要看的。
+    ///
+    /// **不要改成 `(cfError as NSError?)`** —— 那个强转在 Xcode 26 的 SDK 上
+    /// 编译不过（CFError? 不能直接强转成 NSError?），而本机是 Xcode 27，
+    /// 本地能编过、CI 编不过。CFError 那条路给出的说明反而更笼统
+    /// （「The operation couldn't be completed. (OSStatus error -67062.)」），
+    /// 所以直接不用它。
+    private static func describe(status: OSStatus) -> String {
+        if let text = SecCopyErrorMessageString(status, nil) as String?, !text.isEmpty {
+            return text
+        }
+        return L10n.f("校验未通过（{0}）", String(status))
+    }
+
     // MARK: - 检查
 
     /// 检查一个路径的签名状态。
@@ -308,12 +325,18 @@ enum CodeSignService {
             )
         }
 
-        // 第四个参数是 UnsafeMutablePointer<Unmanaged<CFError>?>。
-        // 第三个参数是 SecRequirement?，这里传 nil —— 不额外指定要求，
+        // 用不带错误出参的那个版本：只要 OSStatus，失败原因再从
+        // SecCopyErrorMessageString 取。
+        //
+        // **为什么不用 SecStaticCodeCheckValidityWithErrors**：它的第四个参数
+        // 是 `CFErrorRef *`，带「调用方负责释放」的标注，Swift 导入成
+        // `Unmanaged<CFError>?`。这个导入形状在 Xcode 26 与 27 上不完全一致，
+        // 而这里根本用不上那个错误对象 —— 用它的唯一好处是拿到更详细的说明，
+        // 实测那条说明反而更笼统。
+        //
+        // 第二个参数是 SecRequirement?，这里传 nil —— 不额外指定要求，
         // 只问「这个签名本身站不站得住」。
-        var errorRef: Unmanaged<CFError>?
-        let validity = SecStaticCodeCheckValidityWithErrors(code, [], nil, &errorRef)
-        let systemError = errorRef?.takeRetainedValue()
+        let validity = SecStaticCodeCheckValidity(code, [], nil)
 
         // 签名信息要带上 kSecCSRequirementInformation，
         // 否则 designated requirement 那一项在字典里根本不存在。
@@ -366,8 +389,7 @@ enum CodeSignService {
 
         // 已签名但校验没过：把系统给的原文摆出来。
         if !isValid {
-            let reason = (systemError as NSError?)?.localizedDescription
-                ?? L10n.f("校验未通过（{0}）", String(validity))
+            let reason = Self.describe(status: validity)
             return CodeSignReport(
                 path: path,
                 isSigned: isSigned,
