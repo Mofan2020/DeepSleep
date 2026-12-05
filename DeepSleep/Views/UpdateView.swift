@@ -205,6 +205,7 @@ struct UpdateView: View {
         case .ready(let version):      return version
         case .installing(let version): return version
         case .awaitingAuthorization(let version): return version
+        case .relaunching(let version): return version
         case .installFailed(let version, _): return version
         default:                       return "—"
         }
@@ -219,6 +220,7 @@ struct UpdateView: View {
         case .ready:                  return L10n.t("已就绪")
         case .installing:              return L10n.t("安装中")
         case .awaitingAuthorization:   return L10n.t("等待授权")
+        case .relaunching:             return L10n.t("重启中")
         case .installFailed:           return L10n.t("安装失败")
         case .checking:                return L10n.t("正在检查")
         case .failed:                  return L10n.t("失败")
@@ -231,7 +233,8 @@ struct UpdateView: View {
         case .upToDate:  return DS.Tone.good
         case .available, .ready: return DS.Tone.caution
         case .installFailed, .failed: return DS.Tone.critical
-        case .checking, .downloading, .verifying, .installing, .awaitingAuthorization:
+        case .checking, .downloading, .verifying, .installing,
+             .awaitingAuthorization, .relaunching:
             return DS.Tone.info
         default:         return DS.Tone.idle
         }
@@ -243,7 +246,8 @@ struct UpdateView: View {
         case .ready:      return DS.Tone.caution
         case .installFailed, .failed: return DS.Tone.critical
         case .available:  return DS.Tone.info
-        case .checking, .downloading, .verifying, .installing, .awaitingAuthorization:
+        case .checking, .downloading, .verifying, .installing,
+             .awaitingAuthorization, .relaunching:
             return DS.Tone.info
         default:          return DS.Tone.idle
         }

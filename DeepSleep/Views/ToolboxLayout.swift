@@ -28,6 +28,10 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
     case audioControl
     /// 图片超分：把图片放大 2–4 倍，多种算法可选。
     case imageUpscale
+    /// 权限工具（chmod）：按需算出权限值，写到指定路径，可撤销。
+    case chmod
+    /// 代码签名：检查 app / 可执行文件的签名，或用证书重新签名。
+    case codeSign
     /// lsof：查端口 / 文件被哪个进程占用。
     case lsof
     /// Shell 配置：读写 .zshrc / .zprofile 等启动文件。
@@ -53,6 +57,8 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .aiKeepAlive:    return L10n.t("AI 保活")
         case .audioControl:   return L10n.t("音频控制")
         case .imageUpscale:   return L10n.t("图片超分")
+        case .chmod:          return L10n.t("权限工具")
+        case .codeSign:       return L10n.t("代码签名")
         case .lsof:           return L10n.t("lsof 查询")
         case .shellConfig:    return L10n.t("Shell 配置")
         case .deviceDiagnostics: return L10n.t("设备诊断")
@@ -72,6 +78,8 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .aiKeepAlive:    return L10n.t("按计划给指定接口发一次请求，避免会话闲置失效。")
         case .audioControl:   return L10n.t("实验性：独立调节不同应用的音量（不改系统主音量）。")
         case .imageUpscale:   return L10n.t("放大图片，可选神经网络超分、Lanczos、双三次、最近邻。")
+        case .chmod:          return L10n.t("按需算出权限值，写到指定路径，每一步都能撤销。")
+        case .codeSign:       return L10n.t("检查 app 或可执行文件的签名，或用证书重新签名。")
         case .lsof:           return L10n.t("查端口或文件被哪个进程占用，支持按端口、PID、路径查询。")
         case .shellConfig:    return L10n.t("编辑 .zshrc / .zprofile 等启动文件，保存前语法检查并自动备份。")
         case .deviceDiagnostics: return L10n.t("全面检查硬件、系统与配置，给出每一项的结论和处理建议。")
@@ -91,6 +99,8 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .aiKeepAlive:    return "bolt.heart.fill"
         case .audioControl:   return "slider.horizontal.3"
         case .imageUpscale:   return "arrow.up.left.and.arrow.down.right"
+        case .chmod:          return "lock.rotation"
+        case .codeSign:       return "checkmark.seal"
         case .lsof:           return "network"
         case .shellConfig:    return "terminal"
         case .deviceDiagnostics: return "stethoscope"

@@ -897,3 +897,108 @@ BOM 判编码，读出来是对的（实测构建产物里 `en.lproj` 查「进�
 - 中文目录写成**恒等映射**而不是空文件：纯 ASCII 的空 XML 在复制时同样会被
   转成 UTF-16，凭空多出一个坏文件；带中文内容时按 UTF-8 处理，声明与实际一致。
 
+## 2026-12-05 · 批量超分队列、chmod / 代码签名工具、更新安装流程
+
+### 批量超分：队列与自动并发
+
+单张超分扩成批量，加了队列。三个决定值得记：
+
+**并发数由算法决定，不是按核数。** 神经网络超分的输出边长上限 8192，
+一张的输出缓冲就是 256 MB，加上源图与 VideoToolbox 的中间缓冲，
+一个任务能吃掉几百 MB —— 8 GB 机器上同时跑两个就开始换页，比串行更慢。
+所以它固定 1 路。三种插值是纯 CPU 计算，按核数的一半给，封顶 4 ——
+再多也挤不出更多 CPU，只会让内存里的图片缓冲互相挤。用户可以在界面上改，
+改过之后就不再跟随算法；点「自动」交还给算法。
+
+**输出文件名在排队时就定下来。** 一批图里可能有两张同名（来自不同目录）。
+如果等算完再拼文件名，后一个会把前一个覆盖掉，而列表上两张都显示「已完成」，
+用户拿到的是被覆盖的那张。所以入队时按完整路径查重并加 `-2`、`-3` 序号。
+注意比对的是**完整路径**：不同目录的同名图本来就该各自输出，不该被序号挤开。
+
+**取消的语义是「结果丢弃，不写盘」。** 底层计算不感知取消（CoreImage /
+VideoToolbox 的调用没有中断点），所以取消一个正在跑的任务只能是「等它算完，
+但不要结果」。这与单张超分页原来的取消语义一致 —— 不假装已经算完。
+
+### chmod 工具
+
+读权限用 `FileManager.attributesOfItem(.posixPermissions)`，写用
+`setAttributes([.posixPermissions:])`，**不解析 `ls -l` 或 `stat` 的输出**：
+那两个的输出格式随系统语言和版本变化，正则只在一半机器上成立，
+另一半静默拿到错值。
+
+提权只在真正需要时发生：先直接改，只有在权限不足
+（`NSFileWriteNoPermissionError` / POSIX `EACCES` / `EPERM`）时才用
+`osascript … with administrator privileges` 跑一次 `/bin/chmod`，
+改完仍然用 `FileManager` 回读校验 —— 命令的退出码不算证据。
+这样用户自己的文件（脚本、下载目录）根本不弹密码框。
+
+撤销靠**改之前先读旧值**：每一步记成 `(路径, 旧值, 新值, 是否提权)`，
+逐条改回去。旧值不读就无从撤销，而「改完再想办法恢复」在这类操作上不成立。
+
+### 代码签名工具
+
+验证走 Security.framework（`SecStaticCodeCheckValidityWithErrors` +
+`SecCodeCopySigningInformation`），**不解析 `codesign -d` 的输出**：
+签名状态、证书链、entitlements、designated requirement 都是结构化字段，
+自己解析文本等于把一份已经有了的结构化数据重新降级成字符串。
+
+签名只能用 `/usr/bin/codesign` —— 没有公开 API 能对任意 bundle 用指定身份
+签名。命令输出只在失败时当错误信息给人看，签完立刻用 inspect 重新取状态，
+不用退出码推断结果。
+
+**签 .app 必须从里往外。** 外层 bundle 的封印记录了里面每个文件的哈希，
+先签外层再改内层，外层立刻失效。所以顺序是「最深的先签 → 逐层向外 →
+最后签 bundle 本身」，签完用 `codesign --verify --deep --strict` 收尾。
+主程序**不单独签**：对它单独跑 codesign 时，codesign 发现它在 bundle 里，
+会按整个外层 bundle 来签，等于外层封印提前生成，后面再签内层全废
+（实测报 `nested code is modified or invalid`）。
+
+身份列表用 `SecItemCopyMatching(kSecClassIdentity)` 拿，指纹是证书 DER 的
+SHA-1（40 位十六进制）—— 用指纹而不是名字，是因为钥匙串里可能有同名条目，
+写名字时 codesign 报 `ambiguous`（这条在 `sign-app.sh` 里已经踩过一次）。
+`SecPolicyCreateCodeSigningPolicy` 在公开 SDK 里不存在，用
+`SecPolicyCreateWithProperties(kSecPolicyAppleCodeSigning, nil)` 建同一个策略。
+
+### 更新安装流程：装完应用没回来
+
+用户报的现象是「点了安装，安装成功，但界面一直显示正在安装，
+不知道该做什么，建议装完自动重启」。
+
+根因有两个，都不是界面文案的问题：
+
+**一、提权路径下的 `open` 打不开用户看得见的地方。** 装在 /Applications
+时目标目录当前用户不可写，更新器脚本是通过 `osascript … with administrator
+privileges` **以 root 跑起来的**。root 没有图形会话，脚本里的
+`/usr/bin/open "$TARGET"` 要么失败、要么开到用户看不见的地方 ——
+更新装完了，应用却没回来，用户只能自己再点一次图标（或者根本没意识到
+已经装完了）。修法是脚本用 `launchctl asuser <登录用户 uid> open`，
+把命令挂到那个用户的图形会话上；`asuser` 只换 bootstrap 上下文、
+**不改凭证**，所以写 /Applications 的权限不受影响。脚本以非 root 身份跑的
+时候（开发版装在 ~/Applications）仍然用普通 `open`。
+
+**二、装完就不再有下文。** 之前 `phase` 停在 `.installing`，应用退出后就
+没有然后了。现在新增 `.relaunching` 阶段：说清「哪一版即将装好、
+应用会退出并自动重新打开」，同时把这句话放进横幅（关掉所有窗口也看得见）。
+重启后上一轮的结果会写进结果文件，`UpdateView` 的「上一次更新」那行照旧显示。
+
+顺带修的两处（都是守卫脚本抓出来的旧账，不是这次新写的）：
+
+- **`应用` 的英文译文是 `Apps`。** 这个 key 在 `Components.swift`、
+  `NiceView`、`PlistView`、`PowerSettingsView` 里的每一处都是「应用」按钮
+  （Apply），不是「应用」这个词。英文界面下那四个按钮一直写着 Apps。
+- **`CodeSignService` 里 `"Contents/MacOS/\\(name)"` 写成了字面量。**
+  双反斜杠在 Swift 里是「一个反斜杠加括号」，不是插值 —— 主程序路径会变成
+  字面上带 `\(name)` 的字符串，永远匹配不到真实文件，于是主程序被当成普通
+  内层单独签，正好触发上面说的「外层封印提前生成」。
+  `check-docs.py` 的「转义插值」那条检查抓到了它。
+
+### 没验证的部分
+
+- **chmod 的真实提权路径**：会弹系统密码框，不适合自动跑。验证的是同一段
+  引号转义代码经 `do shell script` 执行成功（路径含空格、单双引号、反斜杠
+  都试过），以及触发提权的错误码判断。真正点「好」那一下要人做。
+- **用受信任证书签 .app**：本机 16 张身份里只有证书链不受信任的自签证书，
+  测试走的是 ad-hoc 与自签两条路。真实 Developer ID 路径参数拼装相同，
+  但没有实跑。
+- **界面的实际观感**：新工具的排版只用 typecheck 与源码守卫验过，没有开
+  窗口看。需要人眼确认布局。

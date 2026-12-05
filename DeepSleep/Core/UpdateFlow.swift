@@ -183,7 +183,7 @@ public enum UpdateFlow {
     ///    1. 等本进程真的退出（替换正在运行的应用，必须先让它走）；
     ///    2. 先把旧的挪走，再把新的放进去 —— 挪不动就原样不动；
     ///    3. 新的放不进去就把旧的放回原位（宁可停在旧版本，也不留半残状态）；
-    ///    4. 把这一轮的结果写进结果文件 —— 用户只有重启之后才知道成没成。
+    ///    4. 把这一轮的结果写进结果文件，并且把应用重新打开。
     ///
     /// 做成静态函数有两个理由：一是 `--update-script` 要能在不执行任何东西的
     /// 前提下把它打印出来供人工检查（替换正在运行的应用是第二危险的动作）；
@@ -192,9 +192,13 @@ public enum UpdateFlow {
     /// - Parameters:
     ///   - resultPath: 结果文件路径。传空字符串则不写结果（供 `--update-script` 打印用）。
     ///   - version: 新版本号，写进结果里，方便用户对上号。
+    ///   - relaunchUID: 重新打开应用时要挂到哪个用户的图形会话上。
+    ///     装在 /Applications 时这个脚本是**以 root 跑的**，root 自己的 open
+    ///     落不到用户眼前 —— 必须显式指定登录用户的 uid。
     public static func updaterScript(target: String, source: String,
                                      workDirectory: String, pid: Int32,
-                                     resultPath: String, version: String) -> String {
+                                     resultPath: String, version: String,
+                                     relaunchUID: Int = 0) -> String {
         let old = target + ".updating"
         return """
         #!/bin/sh
@@ -212,6 +216,7 @@ public enum UpdateFlow {
         OLD=\(shellQuoted(old))
         RESULT=\(shellQuoted(resultPath))
         VERSION=\(shellQuoted(version))
+        RELAUNCH_UID=\(relaunchUID)
 
         write_result() {
             [ -n "$RESULT" ] || return 0
@@ -228,7 +233,25 @@ public enum UpdateFlow {
         }
 
         reopen() {
-            /usr/bin/open "$TARGET" 2>/dev/null || true
+            # 把应用重新打开，让用户不用手动再点一次。
+            #
+            # **为什么要看 uid 而不是无条件用 asuser**：
+            # 装在 /Applications 时这个脚本是**以 root 跑的**（osascript 的
+            # administrator privileges）。root 自己没有图形会话，
+            # 直接 `open` 会失败，或者开到一个用户看不见的地方 ——
+            # 结果就是「更新装完了，但应用没回来」，用户只能自己再点一次。
+            #
+            # launchctl asuser <uid> 把命令挂到那个用户的图形会话上，
+            # open 就能把应用送到用户眼前。注意它**不改凭证**
+            # （asuser 之后仍然以 root 身份运行），只换 bootstrap 上下文。
+            #
+            # 脚本不是 root 跑的时候（装在 ~/Applications 的开发版），
+            # 进程本来就在用户的会话里，普通 open 就够。
+            if [ "$(/usr/bin/id -u)" = "0" ] && [ "$RELAUNCH_UID" != "0" ]; then
+                /bin/launchctl asuser "$RELAUNCH_UID" /usr/bin/open "$TARGET" 2>/dev/null || true
+            else
+                /usr/bin/open "$TARGET" 2>/dev/null || true
+            fi
         }
 
         # 等应用真正退出（最多 30 秒）。不这么做的话，替换会发生在它还在运行时。

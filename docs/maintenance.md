@@ -95,10 +95,26 @@ python3 scripts/check-docs.py
 ### 3.3 加一个界面页面
 
 1. `DeepSleep/Views/` 下加 `XxxView.swift`
-2. `DeepSleep/Views/ContentView.swift` —— 加 `case xxx` 到标签枚举
+2. `DeepSleep/Views/ContentView.swift` —— 加 `case xxx` 到 `SidebarItem` 枚举，
+   并补上 `title` / `symbol` / `searchKeywords` / `detailContent` 四处 switch
 3. 沿用 `Views/Components.swift` 里的 `SectionCard` 等组件，别自己造一套样式
 4. **用户可见的 UI 里不要写开发笔记** —— 不写 `(A5.2)`、不写「按您说的…」、
    不写「TODO」。要解释设计写进这份文档或代码注释
+
+**想让它出现在工具箱（而不是侧边栏）里，还要改两处：**
+
+5. `DeepSleep/Views/ToolboxLayout.swift` —— `ToolboxTool` 加 case，并补
+   `title` / `detail` / `symbol` 三处 switch
+6. `DeepSleep/Views/ToolboxView.swift` —— `sidebarItem` 映射、`status`
+   （可用 / 需要助手 / 需要网络…）、`metric`（卡片上的数字，没有就返回 nil）
+   各自补一个分支
+
+工具箱里的工具**不出现在侧边栏**：侧边栏只有「工具箱」一项，点卡片才切过去。
+所以 `SidebarItem` 里那个 case 只用来路由，别顺手把它塞进侧边栏分组。
+
+**别忘了跑 `python3 scripts/check-l10n.py`。** 新页面的每一条中文都要有译文，
+漏一条它就会报「缺译」。它也会拦「译文和原文一样」和「英文里还留着中文」——
+这两种在英文界面下都是「冒中文」，但只查 key 存不存在的检查抓不到。
 
 ### 3.4 加一个 LLM Provider（v1.5.0+，网关恢复编译后才需要）
 

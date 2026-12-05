@@ -20,7 +20,7 @@ macOS has never had a real answer to: *"I want my Mac to stay awake until this d
 - **App name**: Deep Sleep
 - **Minimum system**: macOS 26.0
 - **Language / framework**: Swift 5, SwiftUI + AppKit, IOKit, LocalAuthentication
-- **当前版本**：1.16.1
+- **当前版本**：1.17.0
 
 ## Highlights
 
@@ -122,7 +122,9 @@ Every tool sits on one page. The sidebar has a single **Toolbox** entry; each to
 | Hosts editor | Read and write `/etc/hosts`, manage who is allowed to change it. |
 | Quarantine manager | Scan a directory and clear the `com.apple.quarantine` attribute from its files. |
 | AI keep-alive | Send a tiny request to a subscription AI service at set times each day. |
-| Image upscaler | Enlarge an image 2–4×: neural super-resolution, Lanczos, bicubic, or nearest neighbour. |
+| Image upscaler | Enlarge one image or a whole batch 2–4×: neural super-resolution, Lanczos, bicubic, or nearest neighbour. A queue picks how many run at once. |
+| Permissions (`chmod`) | Work out a permission value, see it as octal and symbolic form, write it to a file or folder, and undo any step. |
+| Code signing | Check an app's or executable's signature (validity, identifier, team, certificates, entitlements), or re-sign it with a certificate from the keychain. |
 | lsof query | Find which process holds a port or file — by port, PID, or path. |
 | Shell config | Edit `.zshrc` and friends, with a backup and a syntax check before saving. |
 | Device diagnostics | Check hardware, system, and configuration end to end, with a verdict and a fix for each item. |

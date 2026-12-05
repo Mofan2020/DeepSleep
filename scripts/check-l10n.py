@@ -210,17 +210,31 @@ def main():
         if sorted(PLACEHOLDER.findall(k)) != sorted(PLACEHOLDER.findall(str(v))):
             mismatch.append(k)
 
+    # 「有译文」不等于「译过了」。这里查两种没真正翻译的情况：
+    #   1. 译文和原文一模一样（复制粘贴时漏改）；
+    #   2. 英文里还留着中文（只翻了一半）。
+    # 这两种在界面上都表现为「英文界面里冒中文」，但 check 之前只查有没有 key，
+    # 所以一条也抓不到。表里 2400 多条不可能靠人逐条核对。
+    untranslated = []
+    for k, v in table.items():
+        value = str(v)
+        if value.strip() == k.strip() or CJK.search(value):
+            untranslated.append(k)
+
     print(f"源码 key：{len(keys)}｜译文：{len(table)}")
-    print(f"缺译：{len(missing)}｜占位符不匹配：{len(mismatch)}｜空值：{len(empty)}｜多余旧 key：{len(unused)}")
+    print(f"缺译：{len(missing)}｜占位符不匹配：{len(mismatch)}｜空值：{len(empty)}"
+          f"｜未真正翻译：{len(untranslated)}｜多余旧 key：{len(unused)}")
 
     for k in missing[:12]:
         print(f"  缺译  {keys[k]}  {k[:48]}")
     for k in mismatch[:12]:
         print(f"  占位符  {k[:60]}")
+    for k in untranslated[:12]:
+        print(f"  未翻译  {k[:40]} -> {str(table[k])[:40]}")
     for k in unused[:12]:
         print(f"  旧 key  {k[:60]}")
 
-    problems = len(missing) + len(mismatch) + len(empty)
+    problems = len(missing) + len(mismatch) + len(empty) + len(untranslated)
     return 0 if problems == 0 else 1
 
 

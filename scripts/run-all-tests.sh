@@ -170,7 +170,18 @@ build_and_run "toolbox-gate"         /tmp/t_tbgate   DeepSleep/Views/ToolboxLayo
 build_and_run "keepalive-schedule"   /tmp/t_kasch    scripts/test-support/KeepAliveTestStubs.swift DeepSleep/AIKeepAlive/KeepAliveModels.swift DeepSleep/AIKeepAlive/KeepAliveError.swift DeepSleep/AIKeepAlive/KeepAliveStore.swift DeepSleep/AIKeepAlive/KeepAliveKeychainAccess.swift DeepSleep/AIKeepAlive/KeepAliveClient.swift DeepSleep/AIKeepAlive/KeepAliveEngine.swift scripts/test-keepalive-schedule.swift
 build_and_run "keepalive-backoff"    /tmp/t_kabk     scripts/test-support/KeepAliveTestStubs.swift DeepSleep/AIKeepAlive/KeepAliveModels.swift DeepSleep/AIKeepAlive/KeepAliveError.swift DeepSleep/AIKeepAlive/KeepAliveStore.swift DeepSleep/AIKeepAlive/KeepAliveKeychainAccess.swift DeepSleep/AIKeepAlive/KeepAliveClient.swift DeepSleep/AIKeepAlive/KeepAliveEngine.swift scripts/test-keepalive-backoff-timing.swift
 build_and_run "shell-config"         /tmp/t_shellcfg DeepSleep/Core/ShellConfigService.swift scripts/test-shell-config.swift
-build_and_run_raw "image-upscaler"  /tmp/t_upscale -sdk $(xcrun --show-sdk-path --sdk macosx) -target arm64-apple-macos26.0 DeepSleep/Core/ImageUpscaler.swift scripts/test-image-upscaler.swift
+build_and_run_raw "image-upscaler"  /tmp/t_upscale -sdk $(xcrun --show-sdk-path --sdk macosx) -target arm64-apple-macos26.0 DeepSleep/Core/UpscaleMethod.swift DeepSleep/Core/ImageUpscaler.swift scripts/test-image-upscaler.swift
+# 批量超分的队列规则：并发数推荐 / 输出重名 / 先进先出 / 汇总。
+# 纯逻辑（UpscaleMethod 已拆出来，不必为了测队列把图像框架拖进来）。
+build_and_run "upscale-queue"       /tmp/t_upqueue DeepSleep/Core/UpscaleMethod.swift DeepSleep/Core/UpscaleQueue.swift scripts/test-upscale-queue.swift
+# 批量超分的**端到端**：真造 PNG、真跑队列、真检查输出尺寸。
+# 光测策略只能证明「该开几个」，证明不了「开了真能跑完」——
+# isBatchRunning 没置起来这种 bug 只有真跑一遍才看得见（已抓到一次）。
+build_and_run_raw "upscale-runner"  /tmp/t_uprunner -sdk $(xcrun --show-sdk-path --sdk macosx) -target arm64-apple-macos26.0 DeepSleep/Core/UpscaleMethod.swift DeepSleep/Core/ImageUpscaler.swift DeepSleep/Core/UpscaleQueue.swift DeepSleep/Core/UpscaleQueueRunner.swift scripts/test-upscale-runner.swift
+# chmod 的权限值换算：八进制↔符号互转、非法输入、特殊位、预设、边界。
+build_and_run "chmod-calculator"    /tmp/t_chmod   DeepSleep/Core/ChmodCalculator.swift DeepSleep/Core/ChmodService.swift scripts/test-chmod-calculator.swift
+# 代码签名：嵌套代码顺序、Mach-O 识别、未签名如实报告、真签名/真验证。
+build_and_run "code-sign-service"   /tmp/t_codesign DeepSleep/Core/CodeSignService.swift scripts/test-code-sign-service.swift
 # 音频控制的纯逻辑：增益曲线 / clamp / 同 bundleID 合并 / 存储键。
 # 音频引擎本身要真机才有意义，不进回归；能脱离硬件验证的部分全在这里。
 build_and_run "audio-control"      /tmp/t_audio   DeepSleep/Core/AudioControlModels.swift scripts/test-audio-control.swift

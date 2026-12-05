@@ -194,6 +194,44 @@ struct UpdateFlowTests {
             resultPath: "",
             version: "")
         check("不传结果路径时脚本不写结果", noResult.contains("RESULT=''"))
+
+        // MARK: - 重新打开应用
+
+        // 这条是 v1.17 修的「装完了但应用没回来」。
+        //
+        // 装在 /Applications 时更新器脚本是**以 root 跑的**。root 没有图形会话，
+        // 脚本里的普通 `open` 打不开用户看得见的地方 —— 更新装完了，应用却没回来，
+        // 用户只能自己再点一次图标。修法是 root 时用 launchctl asuser 挂到
+        // 登录用户的会话上。
+        let asUser = UpdateFlow.updaterScript(
+            target: "/Applications/Deep Sleep.app",
+            source: "/tmp/work/New.app",
+            workDirectory: "/tmp/work",
+            pid: 4242,
+            resultPath: "/tmp/result.txt",
+            version: "1.17.0",
+            relaunchUID: 501)
+        check("脚本带着要重新打开用的 uid", asUser.contains("RELAUNCH_UID=501"))
+        check("root 环境下用 launchctl asuser 重新打开",
+              asUser.contains("launchctl asuser \"$RELAUNCH_UID\""))
+        check("asuser 只在 root 身份下用",
+              asUser.contains("id -u") && asUser.contains("= \"0\""))
+        check("非 root 时退回普通 open",
+              asUser.contains("/usr/bin/open \"$TARGET\""))
+
+        // uid 为 0（读不到控制台用户）时不能去 asuser —— 那会把应用挂到
+        // 一个不存在的会话上，反而打不开。
+        let noUID = UpdateFlow.updaterScript(
+            target: "/tmp/Target.app",
+            source: "/tmp/New.app",
+            workDirectory: "/tmp",
+            pid: 1,
+            resultPath: "",
+            version: "",
+            relaunchUID: 0)
+        check("uid 为 0 时脚本带上 0", noUID.contains("RELAUNCH_UID=0"))
+        check("uid 为 0 时条件不会走 asuser 分支",
+              noUID.contains("[ \"$RELAUNCH_UID\" != \"0\" ]"))
     }
 
     // MARK: - 脚本真跑一遍

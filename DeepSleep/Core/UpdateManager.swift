@@ -76,6 +76,8 @@ final class UpdateManager: ObservableObject {
         case installing(version: String)
         /// 已经发起一次性管理员授权，正在等用户输密码。
         case awaitingAuthorization(version: String)
+        /// 安装器已经接手，应用正在退出并重新打开。
+        case relaunching(version: String)
         /// 替换失败（权限被拒、磁盘满、被取消…）。
         case installFailed(version: String, reason: String)
         /// 检查或准备阶段失败。
@@ -94,6 +96,8 @@ final class UpdateManager: ObservableObject {
             case .installing(let version):   return L10n.f("正在安装 {0}", version)
             case .awaitingAuthorization(let version):
                 return L10n.f("等待管理员授权（安装 {0}）", version)
+            case .relaunching(let version):
+                return L10n.f("{0} 即将装好，正在退出并重新打开 Deep Sleep", version)
             case .installFailed(let version, let reason):
                 return L10n.f("{0} 安装失败：{1}", version, reason)
             case .failed(let reason):        return L10n.f("失败：{0}", reason)
@@ -102,7 +106,8 @@ final class UpdateManager: ObservableObject {
 
         var isBusy: Bool {
             switch self {
-            case .checking, .downloading, .verifying, .installing, .awaitingAuthorization:
+            case .checking, .downloading, .verifying, .installing,
+                 .awaitingAuthorization, .relaunching:
                 return true
             default:                      return false
             }
@@ -408,7 +413,8 @@ final class UpdateManager: ObservableObject {
             workDirectory: prepared.workDirectory,
             pid: getpid(),
             resultPath: resultPath,
-            version: prepared.version)
+            version: prepared.version,
+            relaunchUID: Self.consoleUserUID())
         let scriptPath = prepared.workDirectory + "/updater.sh"
 
         do {
@@ -431,6 +437,7 @@ final class UpdateManager: ObservableObject {
                 return
             }
             markInstallPending()
+            announceRelaunch(prepared.version)
             terminateSoon()
 
         case .elevated:
@@ -448,8 +455,25 @@ final class UpdateManager: ObservableObject {
                 return
             }
             markInstallPending()
+            announceRelaunch(prepared.version)
             terminateSoon()
         }
+    }
+
+    /// 告诉用户「马上会退出并自己回来」。
+    ///
+    /// 以前这一步是**无声的**：点完「立即更新并重启」，界面停在「正在安装」，
+    /// 然后应用就没了。用户看到的是「应用自己关掉了」，不知道是更新装完了，
+    /// 还是崩了，还是要去手动打开 —— 只能自己再点一次图标。
+    ///
+    /// 现在明确说清三件事：正在装哪一版、马上要退出、退出后会自动回来。
+    /// 横幅放在最上面（关掉所有窗口后仍然能看到），状态词也一并更新。
+    private func announceRelaunch(_ version: String) {
+        phase = .relaunching(version: version)
+        updateLog("\(version) 即将装好，Deep Sleep 会退出并自动重新打开")
+        SleepController.shared.banner = Banner(
+            level: .info,
+            text: L10n.f("{0} 即将装好，Deep Sleep 会退出并自动重新打开", version))
     }
 
     /// 启动更新器脚本，并让它活过我们自己的退出。
@@ -589,10 +613,26 @@ final class UpdateManager: ObservableObject {
     static func updaterScript(target: String, source: String,
                               workDirectory: String, pid: Int32,
                               resultPath: String = "",
-                              version: String = "") -> String {
+                              version: String = "",
+                              relaunchUID: Int = 0) -> String {
         UpdateFlow.updaterScript(target: target, source: source,
                                  workDirectory: workDirectory, pid: pid,
-                                 resultPath: resultPath, version: version)
+                                 resultPath: resultPath, version: version,
+                                 relaunchUID: relaunchUID)
+    }
+
+    /// 当前登录用户的 uid。
+    ///
+    /// 更新器脚本在装到 /Applications 时是**以 root 跑的**。root 没有图形会话，
+    /// 脚本里的 `open` 打不开用户看得见的地方 —— 更新装完了，应用却没回来，
+    /// 用户只能自己再点一次。把这个 uid 传进脚本，脚本用
+    /// `launchctl asuser <uid> open` 就能把应用送到用户眼前。
+    ///
+    /// 读不到就返回 0，脚本会退回普通 open（脚本本来就不是 root 跑的那种情况）。
+    static func consoleUserUID() -> Int {
+        var info = stat()
+        guard stat("/dev/console", &info) == 0 else { return 0 }
+        return Int(info.st_uid)
     }
 
     // MARK: - 网络

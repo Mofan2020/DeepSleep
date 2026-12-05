@@ -58,6 +58,10 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case aiKeepAlive
     /// 图片超分：把图片放大，算法可选。从工具箱进入。
     case imageUpscale
+    /// 权限工具（chmod）：算权限值、改指定路径、可撤销。从工具箱进入。
+    case chmod
+    /// 代码签名：检查或重签 app / 可执行文件。从工具箱进入。
+    case codeSign
     /// lsof：查端口 / 文件被哪个进程占用。从工具箱进入。
     case lsof
     /// Shell 配置：编辑 .zshrc 等启动文件。从工具箱进入。
@@ -101,6 +105,8 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .toolbox:        return L10n.t("工具箱")
         case .aiKeepAlive:    return L10n.t("AI 保活")
         case .imageUpscale:   return L10n.t("图片超分")
+        case .chmod:          return L10n.t("权限工具")
+        case .codeSign:       return L10n.t("代码签名")
         case .lsof:           return L10n.t("lsof 查询")
         case .shellConfig:    return L10n.t("Shell 配置")
         case .deviceDiagnostics: return L10n.t("设备诊断")
@@ -136,6 +142,8 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .toolbox:        return "wrench.and.screwdriver.fill"
         case .aiKeepAlive:    return "bolt.heart.fill"
         case .imageUpscale:   return "arrow.up.left.and.arrow.down.right"
+        case .chmod:          return "lock.rotation"
+        case .codeSign:       return "checkmark.seal"
         case .lsof:           return "network"
         case .shellConfig:    return "terminal"
         case .deviceDiagnostics: return "stethoscope"
@@ -171,7 +179,9 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .audioControl:   return L10n.t("音量 音频 应用 音量控制 静音")
         case .toolbox:        return L10n.t("工具 全部 实用")
         case .aiKeepAlive:    return L10n.t("保活 ai 模型 接口 心跳")
-        case .imageUpscale:   return L10n.t("图片 放大 超分 清晰度")
+        case .imageUpscale:   return L10n.t("图片 放大 超分 清晰度 批量 队列")
+        case .chmod:          return L10n.t("权限 chmod 所有者 用户组 其他人 可执行")
+        case .codeSign:       return L10n.t("签名 codesign 证书 开发者身份 app 可执行文件")
         case .lsof:           return L10n.t("端口 占用 文件 句柄")
         case .shellConfig:    return L10n.t("shell zshrc 终端 启动文件")
         case .deviceDiagnostics: return L10n.t("诊断 体检 硬件 检查")
@@ -338,8 +348,8 @@ struct ContentView: View {
     private var showsBackToToolbox: Bool {
         switch selection {
         case .nice, .hosts, .quarantine, .aiKeepAlive, .audioControl,
-             .imageUpscale, .lsof, .shellConfig, .deviceDiagnostics, .wakeOnLAN,
-             .processScheduling, .plistEditor:
+             .imageUpscale, .chmod, .codeSign, .lsof, .shellConfig,
+             .deviceDiagnostics, .wakeOnLAN, .processScheduling, .plistEditor:
             return true
         default:
             return false
@@ -374,6 +384,8 @@ struct ContentView: View {
             }
         case .aiKeepAlive:    KeepAliveView()
         case .imageUpscale:   ImageUpscaleView()
+        case .chmod:          ChmodView()
+        case .codeSign:       CodeSignView()
         case .lsof:           LsofView()
         case .shellConfig:    ShellConfigView()
         case .deviceDiagnostics: DiagnosticsView()

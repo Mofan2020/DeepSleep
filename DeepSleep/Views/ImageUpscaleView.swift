@@ -2,7 +2,7 @@
 //  ImageUpscaleView.swift
 //  Deep Sleep
 //
-//  「图片超分」页面：把图片放大 2 到 4 倍，算法可选。
+//  「图片超分」页面：批量放大图片，算法可选。
 //
 //  四种算法的差别写在界面上，因为它们的**用途**不一样：
 //    - 神经网络超分：系统自带 ML 模型，放大后保留更多细节。但只支持 4 倍，
@@ -10,15 +10,16 @@
 //    - Lanczos / 双三次 / 最近邻：纯插值，倍数任意。
 //      最近邻不插值，只复制像素 —— 适合看像素放大后的原始结构。
 //
-//  交互上的两个决定：
+//  交互上的三个决定：
 //    - 放大是**本地计算**，不需要联网、不需要额外权限；
 //    - 结果默认存成 PNG（无损）。存 JPEG 会让已经有损压缩过的图片
-//      再糊一代，那不是用户想要的。
+//      再糊一代，那不是用户想要的；
+//    - 一次可以加多张图，队列按算法自动分配同时跑几张 —— 见 UpscaleQueueRunner。
 //
 //  2026-11 界面换新：
 //    - 间距、圆角走 DS.Space / DS.Radius。
 //    - 倍数用原生 Stepper，算法用原生 Picker(.segmented)。
-//    - 处理中有明确的进行中状态和取消入口；取消只放弃本次结果，
+//    - 批次进行中时每个任务有自己的状态与取消入口；取消只放弃本次结果，
 //      不假装已经算完（底层计算不感知取消，只能等它自己结束）。
 //
 
@@ -27,77 +28,77 @@ import AppKit
 
 struct ImageUpscaleView: View {
 
+    @StateObject private var runner = UpscaleQueueRunner()
+
     @State private var method: UpscaleMethod = .lanczos
     @State private var factor: Int = 2
 
-    /// 原图。
-    @State private var sourceImage: CGImage?
-    @State private var sourceURL: URL?
-    @State private var sourceSizeText: String = ""
+    /// 手动改过并发数之后，就不再跟随算法自动调整。
+    @State private var concurrencyManual = false
+    @State private var manualConcurrency = 2
 
-    /// 放大结果。
-    @State private var resultImage: CGImage?
-    @State private var isWorking = false
+    /// 结果预览（只预览当前选中的那张）。
+    @State private var previewJobID: UUID?
+    @State private var previewImage: CGImage?
     @State private var lastError: String?
-    /// 上次放大耗时（秒）。
-    @State private var elapsed: Double?
-    /// 用户点了取消。置位后本次结果不再采用。
-    @State private var cancelRequested = false
-    /// 当前这次放大的任务句柄。取消入口靠它。
-    @State private var workTask: Task<Void, Never>?
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
             sourceCard
             methodCard
-            resultCard
+            queueCard
         }
         .pageLayout()
+        .onAppear {
+            runner.setMethod(method)
+        }
+        .onChange(of: method) { _, newValue in
+            runner.setMethod(newValue)
+            // 切算法时把倍数拉到该算法支持的范围内 ——
+            // 停在不支持的倍数上，按钮会一直报错。
+            if !method.supportedFactors.contains(factor) {
+                factor = method.supportedFactors.first ?? 2
+            }
+        }
     }
 
     // MARK: - 原图
 
     private var sourceCard: some View {
         SectionCard(
-            title: L10n.t("原图"),
-            subtitle: L10n.t("选一张本地图片。放大在本地算，不联网、不需要额外权限。"),
+            title: L10n.t("图片"),
+            subtitle: L10n.t("可以一次选多张。放大在本机算，不联网、不需要额外权限。"),
             symbol: "photo",
             accessory: AnyView(
                 Button {
-                    pickSource()
+                    pickSources()
                 } label: {
-                    Label("选择图片…", systemImage: "folder")
+                    Label("添加图片…", systemImage: "plus")
                 }
             )
         ) {
-            if let sourceImage {
-                VStack(alignment: .leading, spacing: DS.Space.md) {
-                    LabeledContent("文件") {
-                        HStack(spacing: DS.Space.sm) {
-                            Text(sourceURL?.lastPathComponent ?? "未命名")
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                            if !sourceSizeText.isEmpty {
-                                Text(sourceSizeText)
-                                    .font(.caption)
-                                    .monospacedDigit()
-                                    .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: DS.Space.md) {
+                LabeledContent(L10n.t("输出位置")) {
+                    HStack(spacing: DS.Space.sm) {
+                        Text(outputDirectoryText)
+                            .font(.callout)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        Spacer(minLength: DS.Space.sm)
+                        Button("更改…") { pickOutputDirectory() }
+                        if runner.outputDirectory != nil {
+                            Button("与原图同放") {
+                                runner.outputDirectory = nil
                             }
                         }
                     }
-                    previewOf(sourceImage, maxHeight: 200)
-                        .frame(maxWidth: .infinity)
                 }
-            } else {
-                EmptyStateView(
-                    title: L10n.t("选一张图片开始"),
-                    message: L10n.t("支持 PNG、JPEG、TIFF、HEIC、BMP、GIF。放大在本机完成，不上传。"),
-                    systemImage: "photo",
-                    actionTitle: L10n.t("选择图片…"),
-                    action: pickSource
-                )
             }
         }
+    }
+
+    private var outputDirectoryText: String {
+        runner.outputDirectory?.path ?? L10n.t("与原图放在同一目录")
     }
 
     // MARK: - 算法
@@ -109,24 +110,15 @@ struct ImageUpscaleView: View {
             symbol: "wand.and.stars"
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
-                Picker("算法", selection: $method) {
+                Picker(L10n.t("算法"), selection: $method) {
                     ForEach(UpscaleMethod.allCases) { m in
                         Text(m.title).tag(m)
                     }
                 }
                 .pickerStyle(.segmented)
-                .onChange(of: method) { _, _ in
-                    // 切算法时把倍数拉到该算法支持的范围内 ——
-                    // 停在不支持的倍数上，按钮会一直报错。
-                    if !method.supportedFactors.contains(factor) {
-                        factor = method.supportedFactors.first ?? 2
-                    }
-                }
 
-                LabeledContent("倍数") {
-                    Stepper(value: factorBinding,
-                            in: factorRange,
-                            step: 1) {
+                LabeledContent(L10n.t("倍数")) {
+                    Stepper(value: factorBinding, in: factorRange, step: 1) {
                         Text(L10n.f("{0} 倍", factor))
                             .font(.body)
                             .monospacedDigit()
@@ -140,47 +132,84 @@ struct ImageUpscaleView: View {
                         .foregroundStyle(.secondary)
                 }
 
+                concurrencyRow
+
                 HStack(spacing: DS.Space.sm) {
                     Button {
-                        run()
+                        addCurrentSources()
                     } label: {
-                        if isWorking {
-                            ProgressView().controlSize(.small)
-                        } else {
-                            Label("放大", systemImage: "arrow.up.left.and.arrow.down.right")
-                        }
+                        Label("加入队列", systemImage: "plus")
                     }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(sourceImage == nil || isWorking)
-                    .keyboardShortcut(.defaultAction)
+                    .disabled(sourcesToAdd.isEmpty)
 
-                    if isWorking {
-                        Button(role: .cancel) {
-                            cancelWork()
-                        } label: {
-                            Label("取消", systemImage: "xmark.circle")
-                        }
-                        .controlSize(.small)
-                        .disabled(cancelRequested)
+                    Button {
+                        runner.cancelAll()
+                    } label: {
+                        Label("取消全部", systemImage: "xmark.circle")
                     }
+                    .disabled(!runner.summary.hasUnfinished)
 
                     Spacer(minLength: DS.Space.sm)
 
-                    StatusPill(text: workStatusText,
-                               isActive: isWorking,
-                               color: workStatusColor)
+                    StatusPill(text: batchStatusText,
+                               isActive: runner.isBatchRunning,
+                               color: batchStatusColor)
                 }
             }
         }
     }
 
-    // MARK: - 结果
+    /// 并发数一行。默认由算法自动定，用户可以手动改。
+    private var concurrencyRow: some View {
+        LabeledContent(L10n.t("同时处理")) {
+            HStack(spacing: DS.Space.sm) {
+                if concurrencyManual {
+                    Stepper(value: $manualConcurrency, in: 1...8, step: 1) {
+                        Text(L10n.f("{0} 张", manualConcurrency))
+                            .font(.body)
+                            .monospacedDigit()
+                    }
+                    .controlSize(.small)
+                    .onChange(of: manualConcurrency) { _, newValue in
+                        runner.isConcurrencyManual = true
+                        runner.maxConcurrent = newValue
+                    }
+                    Button("自动") {
+                        concurrencyManual = false
+                        runner.useAutomaticConcurrency()
+                    }
+                    .controlSize(.small)
+                } else {
+                    Text(L10n.f("{0} 张（按算法自动）", runner.effectiveConcurrency))
+                        .font(.body)
+                        .monospacedDigit()
+                    Button("手动") {
+                        concurrencyManual = true
+                        manualConcurrency = runner.effectiveConcurrency
+                        runner.isConcurrencyManual = true
+                        runner.maxConcurrent = manualConcurrency
+                    }
+                    .controlSize(.small)
+                }
+            }
+        }
+    }
 
-    private var resultCard: some View {
+    // MARK: - 队列
+
+    private var queueCard: some View {
         SectionCard(
-            title: L10n.t("结果"),
-            subtitle: resultSubtitle,
-            symbol: "photo.badge.arrow.down"
+            title: L10n.t("队列"),
+            subtitle: queueSubtitle,
+            symbol: "list.bullet.rectangle",
+            accessory: AnyView(
+                Button {
+                    runner.clearFinished()
+                } label: {
+                    Label("清除已完成", systemImage: "trash")
+                }
+                .disabled(runner.jobs.allSatisfy { !$0.state.isFinished })
+            )
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
                 if let lastError {
@@ -195,82 +224,203 @@ struct ImageUpscaleView: View {
                     }
                 }
 
-                if let resultImage {
-                    previewOf(resultImage, maxHeight: 320)
-                        .frame(maxWidth: .infinity)
-
-                    HStack(spacing: DS.Space.sm) {
-                        Button {
-                            saveResult()
-                        } label: {
-                            Label("保存…", systemImage: "square.and.arrow.down")
-                        }
-                        .keyboardShortcut("s", modifiers: .command)
-
-                        if sourceURL != nil {
-                            Text(L10n.f("默认存成 PNG，{0} 倍后是 {1}×{2} → {3}×{4}", factor, sourceImage?.width ?? 0, sourceImage?.height ?? 0, resultImage.width, resultImage.height))
-                                .font(.caption)
-                                .monospacedDigit()
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer(minLength: DS.Space.sm)
-                    }
-                } else if isWorking {
-                    // 处理中：不定进度 —— 底层算多久说不准，
-                    // 画一个假百分比比什么都不显示更糟。
-                    VStack(alignment: .leading, spacing: DS.Space.sm) {
-                        ProgressView()
-                            .controlSize(.small)
-                        Text(cancelRequested
-                             ? L10n.t("正在取消：等当前这一步算完就丢弃结果，不会写盘。")
-                             : L10n.t("处理中，放大在本机算。神经网络超分可能要等模型下载。"))
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                } else if sourceImage == nil {
+                if runner.jobs.isEmpty {
                     EmptyStateView(
-                        title: L10n.t("选一张图片开始"),
-                        message: L10n.t("还没有选图。"),
-                        systemImage: "photo.badge.arrow.down"
+                        title: L10n.t("队列是空的"),
+                        message: L10n.t("选几张图片加进来，可以一起跑。"),
+                        systemImage: "photo.stack"
                     )
+                    .frame(minHeight: 160)
                 } else {
-                    EmptyStateView(
-                        title: L10n.t("还没有结果"),
-                        message: L10n.t("算法和倍数都选好了，点上面的「放大」。"),
-                        systemImage: "photo.badge.arrow.down",
-                        actionTitle: L10n.t("放大"),
-                        action: run
-                    )
+                    summaryRow
+                    ForEach(runner.jobs) { job in
+                        jobRow(job)
+                    }
+                }
+
+                if let previewJobID,
+                   let job = runner.jobs.first(where: { $0.id == previewJobID }),
+                   job.state == .succeeded {
+                    previewSection(job)
                 }
             }
         }
     }
 
-    private var resultSubtitle: String {
-        if let elapsed {
-            return String(format: L10n.t("耗时 %.2f 秒"), elapsed)
+    private var summaryRow: some View {
+        let summary = runner.summary
+        return HStack(spacing: DS.Space.sm) {
+            Text(L10n.f("共 {0} 张", summary.total))
+                .font(.callout)
+                .monospacedDigit()
+            if summary.succeeded > 0 {
+                Tag(text: L10n.f("完成 {0}", summary.succeeded), color: DS.Tone.good)
+            }
+            if summary.failed > 0 {
+                Tag(text: L10n.f("失败 {0}", summary.failed), color: DS.Tone.critical)
+            }
+            if summary.cancelled > 0 {
+                Tag(text: L10n.f("取消 {0}", summary.cancelled), color: DS.Tone.idle)
+            }
+            Spacer(minLength: 0)
         }
-        return L10n.t("结果保存在本地，不上传。")
+    }
+
+    private func jobRow(_ job: UpscaleJob) -> some View {
+        HStack(spacing: DS.Space.md) {
+            Image(systemName: job.state == .succeeded ? "checkmark.circle.fill" : "photo")
+                .foregroundStyle(job.state == .succeeded ? DS.Tone.good : DS.Tone.info)
+                .font(.system(size: 13))
+
+            VStack(alignment: .leading, spacing: DS.Space.xxs) {
+                Text(job.sourceURL.lastPathComponent)
+                    .font(.callout)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Text(jobDetail(job))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+
+            Spacer(minLength: DS.Space.sm)
+
+            StatusPill(text: job.stateLabel,
+                       isActive: job.state == .running,
+                       color: jobStateColor(job))
+
+            if job.state == .running || job.state == .queued {
+                Button(role: .cancel) {
+                    runner.cancel(id: job.id)
+                } label: {
+                    Image(systemName: "xmark.circle")
+                }
+                .buttonStyle(.plain)
+                .help(L10n.t("取消这张"))
+            } else if job.state == .succeeded {
+                Button {
+                    runner.reveal(job)
+                } label: {
+                    Image(systemName: "folder")
+                }
+                .buttonStyle(.plain)
+                .help(L10n.t("在访达中显示"))
+            }
+
+            Button(role: .destructive) {
+                runner.remove(id: job.id)
+            } label: {
+                Image(systemName: "trash")
+            }
+            .buttonStyle(.plain)
+            .help(L10n.t("从队列移除"))
+        }
+        .padding(.vertical, DS.Space.xs)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            select(job)
+        }
+    }
+
+    /// 任务下面那行小字。
+    private func jobDetail(_ job: UpscaleJob) -> String {
+        switch job.state {
+        case .failed(let reason):
+            return reason
+        case .succeeded:
+            if let elapsed = job.elapsed {
+                return L10n.f("{0} · 耗时 {1} 秒", job.outputURL.lastPathComponent,
+                              String(format: "%.2f", elapsed))
+            }
+            return job.outputURL.lastPathComponent
+        case .cancelled:
+            return L10n.t("已取消，结果没有写盘")
+        case .queued:
+            return L10n.f("{0} · {1} 倍", job.outputURL.lastPathComponent, job.factor)
+        case .running:
+            return L10n.f("{0} · {1} 倍", job.outputURL.lastPathComponent, job.factor)
+        }
+    }
+
+    private func jobStateColor(_ job: UpscaleJob) -> Color {
+        switch job.state {
+        case .queued:    return DS.Tone.idle
+        case .running:   return DS.Tone.info
+        case .succeeded: return DS.Tone.good
+        case .failed:    return DS.Tone.critical
+        case .cancelled: return DS.Tone.idle
+        }
+    }
+
+    // MARK: - 预览
+
+    @ViewBuilder
+    private func previewSection(_ job: UpscaleJob) -> some View {
+        Divider()
+        VStack(alignment: .leading, spacing: DS.Space.md) {
+            Text(L10n.t("结果"))
+                .font(.headline)
+            if let previewImage {
+                Image(decorative: previewImage, scale: 1, orientation: .up)
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fit)
+                    .frame(maxHeight: 320)
+                    .frame(maxWidth: .infinity)
+                    .background(Color.primary.opacity(0.04),
+                                in: RoundedRectangle(cornerRadius: DS.Radius.control,
+                                                     style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous)
+                            .strokeBorder(DS.Tone.hairline)
+                    )
+                HStack(spacing: DS.Space.sm) {
+                    Text(L10n.f("输出到 {0}", job.outputURL.path))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    Spacer(minLength: DS.Space.sm)
+                    Button {
+                        runner.reveal(job)
+                    } label: {
+                        Label("在访达中显示", systemImage: "folder")
+                    }
+                }
+            } else {
+                Text(L10n.t("读不出这张放大后的图。"))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+        }
     }
 
     // MARK: - 状态文案
 
-    private var workStatusText: String {
-        if isWorking {
-            return cancelRequested ? L10n.t("取消中") : L10n.t("处理中")
+    private var queueSubtitle: String {
+        guard !runner.jobs.isEmpty else {
+            return L10n.t("加进来的图片在这里排队，按算法自动分配同时跑几张。")
         }
-        if resultImage != nil {
-            return L10n.t("已完成")
-        }
-        return L10n.t("待处理")
+        return L10n.f("共 {0} 张，按算法自动分配同时跑几张。",
+                      runner.summary.total)
     }
 
-    private var workStatusColor: Color {
-        if isWorking {
-            return cancelRequested ? DS.Tone.caution : DS.Tone.info
+    private var batchStatusText: String {
+        let summary = runner.summary
+        if !runner.isBatchRunning {
+            return summary.succeeded > 0 ? L10n.t("已完成") : L10n.t("待处理")
         }
-        return resultImage != nil ? DS.Tone.good : DS.Tone.idle
+        if summary.running > 0 {
+            return L10n.f("处理中（{0}）", summary.running)
+        }
+        return L10n.t("排队中")
+    }
+
+    private var batchStatusColor: Color {
+        let summary = runner.summary
+        if runner.isBatchRunning { return DS.Tone.info }
+        if summary.failed > 0 { return DS.Tone.caution }
+        return summary.succeeded > 0 ? DS.Tone.good : DS.Tone.idle
     }
 
     // MARK: - 倍数绑定
@@ -302,113 +452,53 @@ struct ImageUpscaleView: View {
         )
     }
 
-    // MARK: - 预览
-
-    /// 图片预览。
-    private func previewOf(_ image: CGImage, maxHeight: CGFloat) -> some View {
-        Image(decorative: image, scale: 1, orientation: .up)
-            .resizable()
-            .interpolation(.high)
-            .aspectRatio(contentMode: .fit)
-            .frame(maxHeight: maxHeight)
-            .frame(maxWidth: .infinity)
-            .background(Color.primary.opacity(0.04),
-                        in: RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous)
-                    .strokeBorder(DS.Tone.hairline)
-            )
-    }
-
     // MARK: - 动作
 
-    private func pickSource() {
+    /// 已选但还没进队列的图片。
+    @State private var pendingSources: [URL] = []
+
+    private var sourcesToAdd: [URL] { pendingSources }
+
+    private func pickSources() {
         let panel = NSOpenPanel()
-        panel.allowsMultipleSelection = false
+        panel.allowsMultipleSelection = true
         panel.canChooseDirectories = false
         panel.allowedContentTypes = [.png, .jpeg, .tiff, .heic, .bmp, .gif]
-        panel.message = L10n.t("选一张要放大的图片")
+        panel.message = L10n.t("选要放大的图片")
+        panel.prompt = L10n.t("选择")
+
+        guard panel.runModal() == .OK else { return }
+        pendingSources = panel.urls
+        addCurrentSources()
+    }
+
+    private func addCurrentSources() {
+        guard !pendingSources.isEmpty else { return }
+        runner.add(urls: pendingSources, method: method, factor: factor)
+        pendingSources = []
+    }
+
+    private func pickOutputDirectory() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.message = L10n.t("选一个放放大结果的文件夹")
         panel.prompt = L10n.t("选择")
 
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        loadSource(url)
+        runner.outputDirectory = url
     }
 
-    private func loadSource(_ url: URL) {
+    /// 点一行看它的结果。
+    private func select(_ job: UpscaleJob) {
+        previewJobID = job.id
+        previewImage = nil
         lastError = nil
+        guard job.state == .succeeded else { return }
         do {
-            let image = try ImageUpscaler.loadImage(at: url)
-            sourceImage = image
-            sourceURL = url
-            sourceSizeText = "\(image.width) × \(image.height)"
-            // 换图了，之前的结果就没意义了。
-            resultImage = nil
-            elapsed = nil
-        } catch {
-            lastError = error.localizedDescription
-            sourceImage = nil
-            sourceURL = nil
-            sourceSizeText = ""
-        }
-    }
-
-    /// 开始放大。任务句柄存下来，取消按钮靠它。
-    ///
-    /// 底层的放大过程不感知取消（VideoToolbox / CoreImage 那一段没法中断），
-    /// 所以「取消」的语义是**放弃本次结果**：算完直接丢掉，不写盘、不显示。
-    private func run() {
-        guard let sourceImage, !isWorking else { return }
-        isWorking = true
-        cancelRequested = false
-        lastError = nil
-        elapsed = nil
-        let start = Date()
-        let method = method
-        let factor = factor
-
-        workTask = Task { @MainActor in
-            do {
-                let output = try await ImageUpscaler.upscale(
-                    image: sourceImage, method: method, factor: factor)
-                if cancelRequested || Task.isCancelled {
-                    // 算了但不要了：结果丢弃，不进界面。
-                    elapsed = nil
-                } else {
-                    resultImage = output
-                    elapsed = Date().timeIntervalSince(start)
-                }
-            } catch {
-                if cancelRequested || Task.isCancelled {
-                    elapsed = nil
-                } else {
-                    lastError = error.localizedDescription
-                    resultImage = nil
-                }
-            }
-            isWorking = false
-            cancelRequested = false
-            workTask = nil
-        }
-    }
-
-    /// 请求取消本次放大。
-    private func cancelWork() {
-        cancelRequested = true
-        workTask?.cancel()
-    }
-
-    private func saveResult() {
-        guard let resultImage, let sourceURL else { return }
-        let panel = NSSavePanel()
-        panel.allowedContentTypes = [.png]
-        panel.nameFieldStringValue = ImageUpscaler.suggestedOutputName(
-            for: sourceURL, factor: factor)
-        panel.message = L10n.t("保存放大后的图片")
-        panel.prompt = L10n.t("保存")
-
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        do {
-            try ImageUpscaler.writeImage(resultImage, to: url)
+            previewImage = try ImageUpscaler.loadImage(at: job.outputURL)
         } catch {
             lastError = error.localizedDescription
         }

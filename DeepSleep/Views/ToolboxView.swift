@@ -30,6 +30,8 @@ extension ToolboxTool {
         case .aiKeepAlive:    return .aiKeepAlive
         case .audioControl:   return .audioControl
         case .imageUpscale:   return .imageUpscale
+        case .chmod:          return .chmod
+        case .codeSign:       return .codeSign
         case .lsof:           return .lsof
         case .shellConfig:    return .shellConfig
         case .deviceDiagnostics: return .deviceDiagnostics
@@ -147,6 +149,13 @@ struct ToolboxView: View {
         case .imageUpscale, .shellConfig, .deviceDiagnostics, .plistEditor, .hermesWeb:
             // 纯本地能力：不依赖助手，也不依赖网络。
             return ToolCard.Status(text: L10n.t("可用"), isActive: true, color: DS.Tone.good)
+        case .chmod:
+            // chmod 本地能改用户自己的文件；只有改不动时才问一次管理员授权，
+            // 不依赖助手常驻。
+            return ToolCard.Status(text: L10n.t("可用"), isActive: true, color: DS.Tone.good)
+        case .codeSign:
+            // 签名用钥匙串里的证书，不需要助手。
+            return ToolCard.Status(text: L10n.t("可用"), isActive: true, color: DS.Tone.good)
         case .wakeOnLAN:
             // WOL 要往局域网广播，只在同一网段内有效。
             return ToolCard.Status(text: L10n.t("可用"), isActive: true, color: DS.Tone.good)
@@ -187,6 +196,9 @@ struct ToolboxView: View {
             return nil
         case .imageUpscale, .lsof, .shellConfig, .deviceDiagnostics, .wakeOnLAN, .plistEditor, .hermesWeb:
             // 这几个工具不做常驻采样，卡片上不放数字（工具箱页不触发任何重 IO）。
+            return nil
+        case .chmod, .codeSign:
+            // 同上：卡片上不显示任何数字，避免为了一个数字去跑重 IO。
             return nil
         case .processScheduling:
             // 已存的用户规则条数是个纯内存读，不触发任何 IO。

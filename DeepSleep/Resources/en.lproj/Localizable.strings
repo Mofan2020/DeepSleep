@@ -804,8 +804,6 @@ Top 3: %@</string>
 	<string>For example: stay awake during work hours</string>
 	<key>保存</key>
 	<string>Save</string>
-	<key>保存…</key>
-	<string>Save…</string>
 	<key>保存会写入家目录下的 {0}，并在同目录留一份 {1}.deepsleep.bak。</key>
 	<string>Saving writes {0} in your home directory and leaves a {1}.deepsleep.bak copy alongside it.</string>
 	<key>保存会新建家目录下的 {0}，并在同目录留一份 {1}.deepsleep.bak。</key>
@@ -818,8 +816,6 @@ Top 3: %@</string>
 	<string>Save failed: {0}</string>
 	<key>保存密码</key>
 	<string>Save password</string>
-	<key>保存放大后的图片</key>
-	<string>Save upscaled image</string>
 	<key>保存白名单</key>
 	<string>Save Whitelist</string>
 	<key>保护前台应用</key>
@@ -1258,8 +1254,6 @@ Top 3: %@</string>
 	<string>No .app found in the archive</string>
 	<key>压缩包里的应用不是 Deep Sleep</key>
 	<string>The app in the archive isn't Deep Sleep</string>
-	<key>原图</key>
-	<string>Original</string>
 	<key>原文备份在 `/etc/hosts.deepsleep.bak`，下次写入会覆盖。</key>
 	<string>The original is backed up at `/etc/hosts.deepsleep.bak`; the next save overwrites it.</string>
 	<key>原有的断言与设置会自动重建。</key>
@@ -1296,8 +1290,6 @@ Top 3: %@</string>
 	<string>Send magic packets to {0} selected</string>
 	<key>取消</key>
 	<string>Cancel</string>
-	<key>取消中</key>
-	<string>Canceling</string>
 	<key>取消倒计时</key>
 	<string>Cancel timer</string>
 	<key>取消全选</key>
@@ -1480,8 +1472,6 @@ Top 3: %@</string>
 	<string>Fixed speed</string>
 	<key>图像处理失败：{0}</key>
 	<string>Image processing failed: {0}</string>
-	<key>图片 放大 超分 清晰度</key>
-	<string>image enlarge upscale sharpness</string>
 	<key>图片超分</key>
 	<string>Image Upscaling</string>
 	<key>在左边的树里点一个键，这里会说明它是做什么的、当前值是什么。</key>
@@ -1498,10 +1488,6 @@ Top 3: %@</string>
 	<string>Declares whether non-exempt encryption is used. Setting it to false skips the export compliance questionnaire.</string>
 	<key>处理</key>
 	<string>Address</string>
-	<key>处理中</key>
-	<string>Processing</string>
-	<key>处理中，放大在本机算。神经网络超分可能要等模型下载。</key>
-	<string>Processing; upscaling runs on this Mac. Neural upscaling may wait on a model download.</string>
 	<key>处理参数创建失败。</key>
 	<string>Failed to create processing parameters.</string>
 	<key>备份目标挂载失败（备份盘可能没插上或已损坏）</key>
@@ -1877,7 +1863,7 @@ Top 3: %@</string>
 	<key>广播地址不对：{0}。要填 IPv4 点分地址，比如 255.255.255.255。</key>
 	<string>Invalid broadcast address: {0}. Enter a dotted IPv4 address, e.g. 255.255.255.255.</string>
 	<key>应用</key>
-	<string>Apps</string>
+	<string>Apply</string>
 	<key>应用 Info.plist</key>
 	<string>App Info.plist</string>
 	<key>应用产生的电源操作会记录在这里。</key>
@@ -2290,8 +2276,6 @@ Top 3: %@</string>
 	<string>The list refreshes automatically once music, video, or system sounds start playing.</string>
 	<key>操作</key>
 	<string>Action</string>
-	<key>支持 PNG、JPEG、TIFF、HEIC、BMP、GIF。放大在本机完成，不上传。</key>
-	<string>Supports PNG, JPEG, TIFF, HEIC, BMP, GIF. Upscaling happens on this Mac and nothing is uploaded.</string>
 	<key>收件人</key>
 	<string>To</string>
 	<key>改 nice 失败：{0}</key>
@@ -2304,8 +2288,6 @@ Top 3: %@</string>
 	<string>Change Log</string>
 	<key>改完新开终端窗口生效。</key>
 	<string>Open a new terminal window for the change to take effect.</string>
-	<key>放大</key>
-	<string>Upscale</string>
 	<key>放大后是 %d×%d，超出本工具的处理上限（边长 8192、总像素 4000 万）。</key>
 	<string>Upscaled size would be %d×%d, over this tool’s limit (8192 px per edge, 40 megapixels total).</string>
 	<key>放大图片，可选神经网络超分、Lanczos、双三次、最近邻。</key>
@@ -2346,8 +2328,6 @@ Top 3: %@</string>
 	<string>When total memory use passes the threshold, drop the top memory user process one priority step.</string>
 	<key>整机负载回落后，把此前被自动降权的进程恢复到原来的优先级。</key>
 	<string>Once overall load drops, restore previously auto-deprioritized processes to their original priority.</string>
-	<key>文件</key>
-	<string>File</string>
 	<key>文件不存在：{0}</key>
 	<string>File doesn't exist: {0}</string>
 	<key>文件或目录路径</key>
@@ -2648,8 +2628,6 @@ Top 3: %@</string>
 	<string>Disabled. Full Control is required to enable it.</string>
 	<key>未启用系统监控时不主动抓进程快照；打开下面的「启用系统监控」后这里会出数据。</key>
 	<string>Process snapshots are not captured while System Monitor is off; turn on Enable System Monitor below and data will appear here.</string>
-	<key>未命名</key>
-	<string>Untitled</string>
 	<key>未命名任务</key>
 	<string>Untitled task</string>
 	<key>未命名命令</key>
@@ -2840,8 +2818,6 @@ Top 3: %@</string>
 	<string>Handshaking with the privileged helper</string>
 	<key>正在保持清醒</key>
 	<string>Keeping awake</string>
-	<key>正在取消：等当前这一步算完就丢弃结果，不会写盘。</key>
-	<string>Canceling: the result is discarded once the current step finishes and nothing is written to disk.</string>
 	<key>正在安装 {0}</key>
 	<string>Installing {0}</string>
 	<key>正在扫描…</key>
@@ -3524,8 +3500,6 @@ Top 3: %@</string>
 	<string>Simplified Chinese</string>
 	<key>算法</key>
 	<string>Algorithm</string>
-	<key>算法和倍数都选好了，点上面的「放大」。</key>
-	<string>Algorithm and scale are set; click “Upscale” above.</string>
 	<key>管理员授权失败：</key>
 	<string>Admin authorization failed: </string>
 	<key>类型</key>
@@ -3654,8 +3628,6 @@ Top 3: %@</string>
 	<string>An end time earlier than the start time spans midnight (for example 22:00–06:00).</string>
 	<key>结果</key>
 	<string>Result</string>
-	<key>结果保存在本地，不上传。</key>
-	<string>The result is saved locally and not uploaded.</string>
 	<key>结果转成图片失败。</key>
 	<string>Failed to convert the result into an image.</string>
 	<key>维护</key>
@@ -3720,8 +3692,6 @@ Top 3: %@</string>
 	<string>Once pinned, this card moves to the front of the Toolbox</string>
 	<key>而且误报的系统进程没法处理。</key>
 	<string>and a false positive on a system process can’t be acted on.</string>
-	<key>耗时 %.2f 秒</key>
-	<string>Took %.2f sec</string>
 	<key>联动（wired）</key>
 	<string>Wired</string>
 	<key>聚焦索引状态</key>
@@ -4054,8 +4024,6 @@ Top 3: %@</string>
 	<string>No user rules yet. Without any rules, only the built-in safety rules and smart scheduling act.</string>
 	<key>还没有监听目标</key>
 	<string>No watched targets yet</string>
-	<key>还没有结果</key>
-	<string>No result yet</string>
 	<key>还没有结果。</key>
 	<string>No results yet.</string>
 	<key>还没有装过更新</key>
@@ -4066,8 +4034,6 @@ Top 3: %@</string>
 	<string>No trigger records yet.</string>
 	<key>还没有跑过。点上面的「立即评估一次」试一下。</key>
 	<string>It has not run yet. Click Evaluate now above to try it.</string>
-	<key>还没有选图。</key>
-	<string>No image selected yet.</string>
 	<key>还没有选定任何应用。到「快速退出」页把要一键结束的应用加进名单。</key>
 	<string>No apps selected yet. On the Quick Quit page, add the apps you want to quit in one click.</string>
 	<key>还没有选定任何应用。按下快捷键或点「立即退出全部」时不会结束任何东西。</key>
@@ -4214,12 +4180,6 @@ Top 3: %@</string>
 	<string>Select a plist file</string>
 	<key>选一个 plist 文件，或者一个 .app 应用包</key>
 	<string>Select a plist file, or an .app bundle</string>
-	<key>选一张图片开始</key>
-	<string>Choose an image to start</string>
-	<key>选一张本地图片。放大在本地算，不联网、不需要额外权限。</key>
-	<string>Pick a local image. Upscaling runs locally — no network, no extra permissions.</string>
-	<key>选一张要放大的图片</key>
-	<string>Choose an image to upscale</string>
 	<key>选好时间后点「排定唤醒」，排好的条目会出现在这里。</key>
 	<string>Pick a time and click Schedule wake; scheduled entries appear here.</string>
 	<key>选定的应用</key>
@@ -4230,8 +4190,6 @@ Top 3: %@</string>
 	<string>Pick a .plist, or an .app (its Info.plist will be read)</string>
 	<key>选择一个目录开始扫描。无需启用「完全控制」。</key>
 	<string>Choose a directory to start scanning. Full Control is not required.</string>
-	<key>选择图片…</key>
-	<string>Choose Image…</string>
 	<key>选择目录…</key>
 	<string>Choose directory…</string>
 	<key>选择目录失败：{0}</key>
@@ -4474,8 +4432,6 @@ Top 3: %@</string>
 	<string>Default; neither grabs nor yields.</string>
 	<key>默认关闭：这是应急按钮，多一步确认就慢一拍。</key>
 	<string>Off by default: this is an emergency button, and an extra confirmation costs a beat.</string>
-	<key>默认存成 PNG，{0} 倍后是 {1}×{2} → {3}×{4}</key>
-	<string>Saved as PNG by default; at {0}× it goes from {1}×{2} → {3}×{4}</string>
 	<key>默认模板：{0}</key>
 	<string>Default template: {0}</string>
 	<key>默认输出设备变化</key>
@@ -4556,5 +4512,363 @@ Top 3: %@</string>
 	<string>Locate hermes and run webapp to open the workspace panel.</string>
 	<key>hermes webapp dashboard 面板 打开</key>
 	<string>hermes webapp dashboard panel open</string>
+	<key>排队中</key>
+	<string>Queued</string>
+	<key>放大中</key>
+	<string>Upscaling</string>
+	<key>已取消</key>
+	<string>Cancelled</string>
+	<key>图片</key>
+	<string>Images</string>
+	<key>可以一次选多张。放大在本机算，不联网、不需要额外权限。</key>
+	<string>You can select several at once. Upscaling runs locally — no network, no extra permissions.</string>
+	<key>输出位置</key>
+	<string>Output location</string>
+	<key>与原图放在同一目录</key>
+	<string>Next to the original image</string>
+	<key>与原图同放</key>
+	<string>Next to original</string>
+	<key>更改…</key>
+	<string>Change…</string>
+	<key>添加图片…</key>
+	<string>Add Images…</string>
+	<key>同时处理</key>
+	<string>At the same time</string>
+	<key>{0} 张（按算法自动）</key>
+	<string>{0} at once (set by algorithm)</string>
+	<key>{0} 张</key>
+	<string>{0}</string>
+	<key>自动</key>
+	<string>Automatic</string>
+	<key>手动</key>
+	<string>Manual</string>
+	<key>加入队列</key>
+	<string>Add to Queue</string>
+	<key>取消全部</key>
+	<string>Cancel All</string>
+	<key>取消 {0}</key>
+	<string>Cancelled {0}</string>
+	<key>取消这张</key>
+	<string>Cancel this</string>
+	<key>从队列移除</key>
+	<string>Remove from queue</string>
+	<key>队列</key>
+	<string>Queue</string>
+	<key>队列是空的</key>
+	<string>The queue is empty</string>
+	<key>选几张图片加进来，可以一起跑。</key>
+	<string>Add a few images to run them together.</string>
+	<key>加进来的图片在这里排队，按算法自动分配同时跑几张。</key>
+	<string>Images queue up here; the queue decides how many run at once.</string>
+	<key>共 {0} 张，按算法自动分配同时跑几张。</key>
+	<string>{0} images. The queue decides how many run at once.</string>
+	<key>共 {0} 张</key>
+	<string>{0} images</string>
+	<key>完成 {0}</key>
+	<string>{0} done</string>
+	<key>失败 {0}</key>
+	<string>{0} failed</string>
+	<key>清除已完成</key>
+	<string>Clear Finished</string>
+	<key>已取消，结果没有写盘</key>
+	<string>Cancelled — the result was not written to disk</string>
+	<key>{0} · {1} 倍</key>
+	<string>{0} · {1}×</string>
+	<key>{0} · 耗时 {1} 秒</key>
+	<string>{0} · {1}s</string>
+	<key>在访达中显示</key>
+	<string>Reveal in Finder</string>
+	<key>读不出这张放大后的图。</key>
+	<string>Can't read the upscaled image.</string>
+	<key>输出到 {0}</key>
+	<string>Saved to {0}</string>
+	<key>处理中（{0}）</key>
+	<string>Working ({0})</string>
+	<key>选要放大的图片</key>
+	<string>Choose images to upscale</string>
+	<key>选一个放放大结果的文件夹</key>
+	<string>Choose a folder for the results</string>
+	<key>{0} 即将装好，正在退出并重新打开 Deep Sleep</key>
+	<string>{0} is almost ready — Deep Sleep is exiting and reopening</string>
+	<key>{0} 即将装好，Deep Sleep 会退出并自动重新打开</key>
+	<string>{0} is almost ready. Deep Sleep will exit and reopen automatically</string>
+	<key>重启中</key>
+	<string>Restarting</string>
+	<key>755（目录常用）</key>
+	<string>755 (common for directories)</string>
+	<key>644（文件常用）</key>
+	<string>644 (common for files)</string>
+	<key>700（仅本人可用）</key>
+	<string>700 (owner only)</string>
+	<key>600（仅本人可读写）</key>
+	<string>600 (owner read/write only)</string>
+	<key>750（本人与同组可用）</key>
+	<string>750 (owner and group)</string>
+	<key>640（本人可读写，同组只读）</key>
+	<string>640 (owner read/write, group read)</string>
+	<key>664（同组可写）</key>
+	<string>664 (group writable)</string>
+	<key>777（所有人可读写执行）</key>
+	<string>777 (everyone can read/write/execute)</string>
+	<key>444（所有人只读）</key>
+	<string>444 (everyone read-only)</string>
+	<key>{0} 的权限 {1} → {2}</key>
+	<string>{0} permissions {1} → {2}</string>
+	<key>读不到 {0} 的权限，它可能已经不存在。</key>
+	<string>Couldn't read the permissions of {0}; it may no longer exist.</string>
+	<key>无法请求管理员授权：{0}</key>
+	<string>Couldn't request administrator authorization: {0}</string>
+	<key>已取消管理员授权，权限没有改动。</key>
+	<string>Administrator authorization was cancelled; nothing was changed.</string>
+	<key>命令没有成功执行</key>
+	<string>the command didn't succeed</string>
+	<key>改 {0} 的权限失败：{1}</key>
+	<string>Failed to change the permissions of {0}: {1}</string>
+	<key>{0} 的权限没能变成 {1}，现在是 {2}。</key>
+	<string>The permissions of {0} couldn't be set to {1}; they are {2} now.</string>
+	<key>权限值</key>
+	<string>Permission Value</string>
+	<key>勾选三组权限，或直接填八进制（0755、4755 都认）。改一边，另一边立刻跟着变。</key>
+	<string>Tick the three sets, or type octal directly (both 0755 and 4755 work). Change one side and the other follows.</string>
+	<key>所有者</key>
+	<string>Owner</string>
+	<key>同组用户</key>
+	<string>Group</string>
+	<key>其他人</key>
+	<string>Other</string>
+	<key>特殊位</key>
+	<string>Special bits</string>
+	<key>八进制</key>
+	<string>Octal</string>
+	<key>三位是权限组，第四位是特殊位</key>
+	<string>Three digits are the permission sets; the fourth is the special bits</string>
+	<key>符号形式</key>
+	<string>Symbolic</string>
+	<key>r 读、w 写、x 执行</key>
+	<string>r read, w write, x execute</string>
+	<key>八进制值</key>
+	<string>Octal value</string>
+	<key>填错了</key>
+	<string>Invalid</string>
+	<key>还没填完</key>
+	<string>Incomplete</string>
+	<key>常用值</key>
+	<string>Common values</string>
+	<key>目标路径</key>
+	<string>Target Path</string>
+	<key>选一个文件或目录。下面显示它现在的权限；权限值填好后，这里填的值就是要写进去的值。</key>
+	<string>Pick a file or folder. Its current permissions show below; the value entered here is what gets written.</string>
+	<key>选择路径…</key>
+	<string>Choose Path…</string>
+	<key>还没选路径</key>
+	<string>No path selected</string>
+	<key>现在的权限</key>
+	<string>Current permissions</string>
+	<key>填入上面的输入框</key>
+	<string>Enter in the field above</string>
+	<key>与要写入的值相同</key>
+	<string>Same as the value to write</string>
+	<key>将被改成 {0}</key>
+	<string>Will be changed to {0}</string>
+	<key>要写入的权限值</key>
+	<string>Value to write</string>
+	<key>改之前会先读一遍旧权限并记下来，之后可以逐条改回去。文件当前用户改不动时才会问你要管理员授权。</key>
+	<string>The old permissions are read and recorded first, so every change can be reverted. Administrator authorization is only requested when your user can't change the file.</string>
+	<key>应用权限</key>
+	<string>Apply Permissions</string>
+	<key>撤销上一次</key>
+	<string>Undo Last</string>
+	<key>这一轮还没有改过任何东西</key>
+	<string>Nothing has been changed yet</string>
+	<key>改过的权限会记在这里，随时可以改回去。</key>
+	<string>Changes are listed here so you can revert them at any time.</string>
+	<key>管理员授权</key>
+	<string>Admin authorization</string>
+	<key>撤销</key>
+	<string>Undo</string>
+	<key>看不懂这个值。填三位八进制（755），或者带特殊位的四位（4755）。</key>
+	<string>Can't read this value. Enter three octal digits (755), or four with the special bits (4755).</string>
+	<key>选一个要改权限的文件或目录</key>
+	<string>Pick a file or folder to change permissions for</string>
+	<key>先选一个路径。</key>
+	<string>Choose a path first.</string>
+	<key>权限值填错了，没有改任何东西。</key>
+	<string>The permission value is invalid; nothing was changed.</string>
+	<key>已用管理员权限改了 {0}。</key>
+	<string>Changed {0} with administrator privileges.</string>
+	<key>已改了 {0}。</key>
+	<string>Changed {0}.</string>
+	<key>已撤销：{0}。</key>
+	<string>Reverted: {0}.</string>
+	<key>读</key>
+	<string>Read</string>
+	<key>写</key>
+	<string>Write</string>
+	<key>执行</key>
+	<string>Execute</string>
+	<key>有效</key>
+	<string>Valid</string>
+	<key>无效</key>
+	<string>Invalid</string>
+	<key>无法读取代码对象（{0}）</key>
+	<string>Cannot read the code object ({0})</string>
+	<key>未签名</key>
+	<string>Not signed</string>
+	<key>校验未通过（{0}）</key>
+	<string>Validation failed ({0})</string>
+	<key>已签名，但签名无效：{0}</key>
+	<string>Signed, but the signature is invalid: {0}</string>
+	<key>已签名，签名有效</key>
+	<string>Signed — the signature is valid</string>
+	<key>codesign 退出码 {0}</key>
+	<string>codesign exited with {0}</string>
+	<key>无法启动 codesign：{0}</key>
+	<string>Cannot launch codesign: {0}</string>
+	<key>签名失败：{0}</key>
+	<string>Signing failed: {0}</string>
+	<key>嵌套代码签名失败（{0}）：{1}</key>
+	<string>Nested code signing failed ({0}): {1}</string>
+	<key>目标</key>
+	<string>Target</string>
+	<key>选一个 .app 应用包或可执行文件。签名状态、证书链、权限都会显示在这里。</key>
+	<string>Choose an .app bundle or an executable. Signature status, certificate chain and entitlements appear here.</string>
+	<key>重新检查</key>
+	<string>Re-check</string>
+	<key>还没选文件。点「选择路径…」挑一个 .app 或可执行文件。</key>
+	<string>No file selected yet. Click "Choose Path…" to pick an .app or an executable.</string>
+	<key>验证</key>
+	<string>Verify</string>
+	<key>用系统自己的代码签名接口检查，不解析命令输出。未签名不是错误，会如实显示为「未签名」。</key>
+	<string>Checked through the system's own code-signing API, not by parsing command output. Unsigned is not an error — it is reported as "Not signed".</string>
+	<key>检查签名</key>
+	<string>Check Signature</string>
+	<key>点「检查签名」看当前状态。</key>
+	<string>Click "Check Signature" to see the current status.</string>
+	<key>是否已签名</key>
+	<string>Signed</string>
+	<key>已签名</key>
+	<string>Signed</string>
+	<key>签名是否有效</key>
+	<string>Signature Valid</string>
+	<key>校验通过</key>
+	<string>Validation passed</string>
+	<key>校验未通过</key>
+	<string>Validation failed</string>
+	<key>失败原因：{0}</key>
+	<string>Reason: {0}</string>
+	<key>标识符</key>
+	<string>Identifier</string>
+	<key>团队标识符</key>
+	<string>Team Identifier</string>
+	<key>证书链</key>
+	<string>Certificate Chain</string>
+	<key>无（ad-hoc 签名没有证书）</key>
+	<string>None (ad-hoc signing has no certificate)</string>
+	<key>{0} 张证书</key>
+	<string>{0} certificates</string>
+	<key>ad-hoc 签名不绑定证书，所以没有证书链。</key>
+	<string>Ad-hoc signing is not bound to a certificate, so there is no chain.</string>
+	<key>权限（entitlements）</key>
+	<string>Entitlements</string>
+	<key>{0} 项</key>
+	<string>{0} items</string>
+	<key>这个签名里没有嵌权限。</key>
+	<string>This signature embeds no entitlements.</string>
+	<key>指定要求（designated requirement）</key>
+	<string>Designated Requirement</string>
+	<key>没有读到指定要求（未签名或读不到时会是空的）。</key>
+	<string>No designated requirement was read (it is empty when unsigned or unreadable).</string>
+	<key>签名</key>
+	<string>Sign</string>
+	<key>用 /usr/bin/codesign 重新签名。签 .app 时包里的 helper、XPC、framework 会先签，再签外层 —— 顺序反了外层封印会让内层签名失效。</key>
+	<string>Re-sign with /usr/bin/codesign. For an .app the helpers, XPC services and frameworks inside are signed first, then the outer bundle — the reverse order makes the outer seal invalidate the inner signatures.</string>
+	<key>签名身份</key>
+	<string>Signing Identity</string>
+	<key>临时签名（ad-hoc，不绑定证书）</key>
+	<string>Temporary signing (ad-hoc, no certificate)</string>
+	<key>本机钥匙串里没有带私钥的签名身份，先用临时签名，或者导入一张证书。</key>
+	<string>No signing identity with a private key in the keychain. Use temporary signing, or import a certificate.</string>
+	<key>带私钥</key>
+	<string>Has private key</string>
+	<key>证书链不受信任</key>
+	<string>Certificate chain untrusted</string>
+	<key>指纹 {0}</key>
+	<string>Fingerprint {0}</string>
+	<key>选项</key>
+	<string>Options</string>
+	<key>强制覆盖已有签名（--force）</key>
+	<string>Force overwrite the existing signature (--force)</string>
+	<key>递归签嵌套代码（--deep）</key>
+	<string>Recursively sign nested code (--deep)</string>
+	<key>加固运行时（--options runtime）</key>
+	<string>Hardened runtime (--options runtime)</string>
+	<key>生成 DER 形式的权限（--generate-entitlement-der）</key>
+	<string>Generate DER entitlements (--generate-entitlement-der)</string>
+	<key>时间戳</key>
+	<string>Timestamp</string>
+	<key>权限文件（entitlements）</key>
+	<string>Entitlements file</string>
+	<key>不指定就不带权限</key>
+	<string>Leave empty for no entitlements</string>
+	<key>Requirement 文件</key>
+	<string>Requirements file</string>
+	<key>不指定就由系统生成</key>
+	<string>Leave empty to let the system generate it</string>
+	<key>选择…</key>
+	<string>Choose…</string>
+	<key>本机可用身份</key>
+	<string>Identities on This Mac</string>
+	<key>钥匙串里能拿来签名的身份。没有私钥的证书不能签名，这里会标出来。</key>
+	<string>Identities in the keychain that can be used for signing. Certificates without a private key cannot sign and are marked as such.</string>
+	<key>没有可用身份</key>
+	<string>No identities available</string>
+	<key>钥匙串里没有代码签名身份。可以先用临时签名，或在「钥匙串访问」里导入一张证书。</key>
+	<string>There is no code-signing identity in the keychain. Use temporary signing, or import a certificate in Keychain Access.</string>
+	<key>无私钥</key>
+	<string>No private key</string>
+	<key>可用于签名</key>
+	<string>Usable for signing</string>
+	<key>没有私钥，签不了。</key>
+	<string>No private key, so it cannot sign.</string>
+	<key>选一个 .app 应用包或可执行文件</key>
+	<string>Choose an .app bundle or an executable</string>
+	<key>选一个文件</key>
+	<string>Choose a file</string>
+	<key>先选一个文件再检查。</key>
+	<string>Choose a file before checking.</string>
+	<key>检查完成，但有问题：{0}</key>
+	<string>Check finished with problems: {0}</string>
+	<key>检查完成：{0}</key>
+	<string>Check finished: {0}</string>
+	<key>先选一个文件再签名。</key>
+	<string>Choose a file before signing.</string>
+	<key>签名完成：{0}</key>
+	<string>Signing finished: {0}</string>
+	<key>签名命令跑完了，但结果不对：{0}</key>
+	<string>codesign ran, but the result is wrong: {0}</string>
+	<key>不加时间戳</key>
+	<string>No timestamp</string>
+	<key>安全时间戳（--timestamp）</key>
+	<string>Secure timestamp (--timestamp)</string>
+	<key>明确不加时间戳（--timestamp=none）</key>
+	<string>Explicitly no timestamp (--timestamp=none)</string>
+	<key>先选一个路径，再点「应用权限」。</key>
+	<string>Choose a path first, then click "Apply Permissions".</string>
+	<key>八进制值还没填对，填好之后才能应用。</key>
+	<string>The octal value isn't valid yet; fix it before applying.</string>
+	<key>权限工具</key>
+	<string>Permissions</string>
+	<key>代码签名</key>
+	<string>Code Signing</string>
+	<key>图片 放大 超分 清晰度 批量 队列</key>
+	<string>image upscale super resolution sharpness batch queue</string>
+	<key>权限 chmod 所有者 用户组 其他人 可执行</key>
+	<string>permissions chmod owner group other executable</string>
+	<key>签名 codesign 证书 开发者身份 app 可执行文件</key>
+	<string>signature codesign certificate developer identity app executable</string>
+	<key>按需算出权限值，写到指定路径，每一步都能撤销。</key>
+	<string>Work out a permission value, write it to a path, and undo any step.</string>
+	<key>检查 app 或可执行文件的签名，或用证书重新签名。</key>
+	<string>Check the signature of an app or executable, or re-sign it with a certificate.</string>
 </dict>
 </plist>
