@@ -16,6 +16,7 @@
 """
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -217,6 +218,78 @@ def run_checker(work):
     return result.returncode, result.stdout + result.stderr
 
 
+def _extract_release_body_awk(work):
+    """把 release workflow 里那段 awk 原样抠出来。
+
+    抠出来而不是重抄一份：重抄的那份会跟 workflow 漂移，workflow 坏了
+    测试照样绿 —— 这正是这个 bug 当初能溜过去的原因（CI 把 body 打到
+    日志里，没人看；所有检查都绿）。
+
+    匹配时不认具体写法（`-v ver=` 还是别的变量名、程序体长什么样），
+    只认「一段 awk，输入 release-notes.md」。写法变了也要拿新写法去跑一遍，
+    而不是报「没找到」—— 后者虽然也是失败，但没告诉对方真正发生了什么。
+    """
+    path = os.path.join(work, ".github/workflows/release.yml")
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    match = re.search(r"awk\s+(?:-v\s+\w+=\"[^\"]*\"\s+)*'(.*?)'\s*release-notes\.md",
+                       text, re.DOTALL)
+    if not match:
+        return None
+    return match.group(1)
+
+
+def _awk_variable_names(work):
+    """workflow 里那段 awk 用了哪些 -v 变量（取第一个当版本变量）。"""
+    path = os.path.join(work, ".github/workflows/release.yml")
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    match = re.search(r"awk\s+-v\s+(\w+)=", text)
+    return match.group(1) if match else "ver"
+
+
+def test_release_body_extraction(work):
+    """跑一遍 workflow 里真正的 awk，确认它截得出本版那一段。
+
+    这条测的是「发布说明会不会真的出现在 release 页面上」。原先的写法
+    要求整行等于 "## v<版本>"，而本仓库标题是 "## DeepSleep v<版本> - Beta"，
+    于是永远匹配不到、永远走兜底分支，发出去的 body 只剩一行标题。
+    没有任何检查能发现它 —— 所以这里必须有一条。
+    """
+    program = _extract_release_body_awk(work)
+    if program is None:
+        return ["[失败] 找不到 release workflow 里截取发布说明的 awk"]
+
+    notes = os.path.join(work, "release-notes.md")
+    with open(notes, "w", encoding="utf-8") as handle:
+        handle.write(
+            "## DeepSleep v9.9.9 - Beta\n\n"
+            "### 本次更新中做出了下列优化：\n\n"
+            "- 这是新版的内容\n\n"
+            "## DeepSleep v1.0.0 - Beta\n\n"
+            "- 这是旧版的内容\n"
+        )
+
+    failures = []
+    # 变量名从 workflow 里读，值按 workflow 的写法给（"v" + 版本号）。
+    variable = _awk_variable_names(work)
+    for version, must_have, must_not in [
+        ("9.9.9", "这是新版的内容", "这是旧版的内容"),
+        ("1.0.0", "这是旧版的内容", "这是新版的内容"),
+    ]:
+        result = subprocess.run(
+            ["awk", "-v", f"{variable}=v{version}", program, notes],
+            capture_output=True, text=True)
+        body = result.stdout
+        if must_have not in body:
+            failures.append(f"[失败] v{version} 的发布说明没截出来（实际: {body.strip()!r}）")
+        if must_not in body:
+            failures.append(f"[失败] v{version} 的发布说明混进了别的版本")
+    if not failures:
+        print("[通过] 发布说明按版本截取正确（跑的是 workflow 里真正的 awk）")
+    return failures
+
+
 def main():
     print("负向测试：故意改坏文档/代码，确认 check-docs.py 会拦")
     print("=" * 52)
@@ -259,6 +332,16 @@ def main():
         print(f"[失败] 未改动的副本不该失败，实际退出码 {code}")
         print(output)
         failed += 1
+
+    # 正向测试：发布说明能不能按版本截出来。
+    # 这一条不看 check-docs 的输出，而是直接跑 workflow 里那段 awk。
+    prepare(work)
+    extraction_failures = test_release_body_extraction(work)
+    for line in extraction_failures:
+        print(line)
+        failed += 1
+    if not extraction_failures:
+        passed += 1
 
     print("=" * 52)
     print(f"测试结论: {passed} 项通过，{failed} 项失败")
