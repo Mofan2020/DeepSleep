@@ -992,6 +992,33 @@ privileges` **以 root 跑起来的**。root 没有图形会话，脚本里的
   内层单独签，正好触发上面说的「外层封印提前生成」。
   `check-docs.py` 的「转义插值」那条检查抓到了它。
 
+### 本地 Xcode 比 CI 新：本地能编过不代表 CI 能编过
+
+v1.17.0 第一次推 tag 时 CI 编译没过：
+
+```
+CodeSignService.swift:369:27: error: cannot convert value of type
+'CFError?' to type 'NSError?' in coercion
+```
+
+`(cfError as NSError?)` 在本机（Xcode 27.2 / SDK 27.2）能编过，
+CI 的 macos-26 runner 上是 Xcode 26，编不过。**这不是代码写错了，
+是工具链比 CI 新** —— 本地只证明「新工具链接受」，不证明「CI 那套接受」。
+
+教训落在具体写法上：这类 CF→NS 的强制转换不要用。改成
+`SecStaticCodeCheckValidity`（不带错误出参）+ `SecCopyErrorMessageString`，
+两个都是十来年没变过签名的 C 接口。而且换过之后**说明反而更准**：
+未签名时系统给「code object is not signed at all」，CFError 那条路给的是
+笼统的「The operation couldn't be completed. (OSStatus error -67062.)」。
+
+`SecStaticCodeCheckValidityWithErrors` 的第四个参数带「调用方负责释放」的
+标注，Swift 导入成 `Unmanaged<CFError>?`；这个导入形状在两个 Xcode 版本上
+不一致 —— 用不上就别用。
+
+**tag 的处理**：这次 tag 推上去时 CI 构建就红了，一个资产都没生成，
+也没有 release 建出来，所以按规矩删掉远端 tag、删本地、重新打，
+指向修好之后的提交。已经发过 release 的 tag 不能这么做。
+
 ### 没验证的部分
 
 - **chmod 的真实提权路径**：会弹系统密码框，不适合自动跑。验证的是同一段

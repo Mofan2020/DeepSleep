@@ -728,6 +728,37 @@ macOS 26 上签名变了（Swift 枚举 / `kCGAnyInputEventType = 0xFFFFFFFF`
 
 ---
 
+## 25. 本地 Xcode 比 CI 新，本地能编过不代表 CI 能编过
+
+CI 跑在 `macos-26` runner 上（Xcode 26），本机装的往往是更新的 Xcode。
+两个工具链对同一段 Swift 的接受度**不一样**，而本地的 `xcodebuild` 只证明
+「新工具链接受」。
+
+实际踩到过一次：`(cfError as NSError?)` 在 Xcode 27 上正常，在 Xcode 26 上报
+
+```
+error: cannot convert value of type 'CFError?' to type 'NSError?' in coercion
+```
+
+这种地方本地永远看不出来，只能等 CI 红。
+
+**两条规矩：**
+
+1. **CF→NS 的强制转换不要用。** `CFError` / `CFString` 这些 toll-free
+   bridge 在不同 SDK 的 Swift 导入里形状会变。要消息就用
+   `SecCopyErrorMessageString(status, nil) as String?`（本项目已有三处这么写，
+   两个工具链都编得过）。
+2. **带「调用方负责释放」标注的 C 参数，Swift 会导入成 `Unmanaged<T>?`。**
+   这个导入形状在两个 Xcode 版本上不一致。`SecStaticCodeCheckValidityWithErrors`
+   的错误出参就是这种 —— 如果用不上那个错误对象，就换成不带它的
+   `SecStaticCodeCheckValidity`，少一层依赖。
+
+**推 tag 前留一条路。** tag 推上去才发现 CI 红了，处置办法取决于有没有产出：
+构建就红、一个资产都没生成、也没建出 release 的，删掉远端 tag 与本地 tag，
+指向修好后的提交重新打；已经发过 release 的 tag 不能重打，得开新版本号。
+
+---
+
 ## 附：排查问题的通用姿势
 
 从这个项目的经历里提炼出来的：
