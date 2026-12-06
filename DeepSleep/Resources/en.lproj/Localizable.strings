@@ -4868,5 +4868,7 @@ Top 3: %@</string>
 	<string>Work out a permission value, write it to a path, and undo any step.</string>
 	<key>检查 app 或可执行文件的签名，或用证书重新签名。</key>
 	<string>Check the signature of an app or executable, or re-sign it with a certificate.</string>
+	<key>助手文件已就位，但进程暂时没有响应。先点「重新检测」，多数情况下它只是刚重启，还没就绪。</key>
+	<string>The helper files are in place, but the process is not responding. Try Check Again first — most of the time it just restarted and needs a moment.</string>
 </dict>
 </plist>

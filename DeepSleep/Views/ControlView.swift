@@ -29,6 +29,22 @@ struct ControlView: View {
 
     private var helperState: HelperState { controller.helperState }
 
+    /// 装好了但进程没响应。
+    ///
+    /// 这一态不能引导用户重装：重装要输管理员密码，而多数时候它只是
+    /// 刚重启没就绪，点一次「重新检测」就好。把它和「未安装」分开处理，
+    /// 是为了别为一次可以自愈的抖动赔上一次授权。
+    private var isInstalledButSilent: Bool {
+        if case .installedNotRunning = helperState { return true }
+        return false
+    }
+
+    /// 助手文件是否已经落在磁盘上。决定「重新检测」值不值得给：
+    /// 什么都没装的时候，再检测一次也还是什么都没装。
+    private var helperFilesPresent: Bool {
+        HelperInstaller.isInstalled || helperState.isReady || isInstalledButSilent
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
             helperCard
@@ -80,14 +96,18 @@ struct ControlView: View {
                 }
 
                 HStack(spacing: DS.Space.sm) {
-                    if helperState.isReady {
+                    if helperState.isReady || isInstalledButSilent {
                         Button {
                             showUninstallConfirm = true
                         } label: {
                             Label("停用并卸载", systemImage: "trash")
                         }
                         .disabled(isWorking)
+                    }
 
+                    // 「重新检测」不要密码，是「文件在但没响应」时唯一该做的事。
+                    // 什么都没装的时候不给它 —— 再检测也还是什么都没装。
+                    if helperFilesPresent {
                         Button {
                             isWorking = true
                             Task {
@@ -98,7 +118,9 @@ struct ControlView: View {
                             Label("重新检测", systemImage: "arrow.clockwise")
                         }
                         .disabled(isWorking)
-                    } else {
+                    }
+
+                    if !helperState.isReady && !isInstalledButSilent {
                         Button {
                             isWorking = true
                             Task {
@@ -113,6 +135,13 @@ struct ControlView: View {
                     }
 
                     Spacer(minLength: 0)
+                }
+
+                if isInstalledButSilent {
+                    Text("助手文件已就位，但进程暂时没有响应。先点「重新检测」，多数情况下它只是刚重启，还没就绪。")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 if helperState.isReady {

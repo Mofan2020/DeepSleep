@@ -218,7 +218,17 @@ final class HelperVersionManager: ObservableObject {
             return .notInstalled
         }
 
-        let probe = await HelperClient.shared.probe()
+        var probe = await HelperClient.shared.probe()
+        // 开机后应用往往比守护进程就绪得晚一点点，也可能正好赶上助手重启。
+        // 一次探不通就判「不可用」，界面会闪出「已安装但没有响应」并把人
+        // 引向重装；这里给三次机会，加起来一秒出头。
+        if !probe.reachable {
+            for _ in 0..<2 {
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                probe = await HelperClient.shared.probe()
+                if probe.reachable { break }
+            }
+        }
         guard probe.reachable else {
             // 装了但没跑起来：这是 launchd 层面的问题，不是版本问题。
             // 不去更新它 —— 对没响应的助手发更新命令也不会成功。

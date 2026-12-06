@@ -1779,15 +1779,19 @@ private final class HelperServer {
     private let handler = CommandHandler()
     private let queue = DispatchQueue(label: "com.skyc8266.deepsleep.helper.server", attributes: .concurrent)
     private var listener: Int32 = -1
-    private var allowedUID: uid_t?
     private var running = true
 
+    /// 控制台用户缓存，见 currentConsoleUID()。
+    private var cachedConsoleUID: uid_t?
+    private var consoleCacheAt: UInt64 = 0
+    private let consoleLock = NSLock()
+
     func start() {
+        // 只作为诊断输出，不据此决定谁能连 —— 见下面 socket 权限那段。
         if let console = consoleUser() {
-            allowedUID = console.uid
             logLine("console user: \(console.name) (uid \(console.uid))")
         } else {
-            logLine("warning: 未能确定控制台用户，将只接受 root 连接")
+            logLine("启动时还没有控制台用户（开机早期属正常），连接时再判")
         }
 
         do {
@@ -1797,13 +1801,18 @@ private final class HelperServer {
             exit(1)
         }
 
-        // 让当前登录用户可以连接，其他用户无权访问。
-        if let uid = allowedUID {
-            if chown(HelperConstants.socketPath, uid, 0) != 0 {
-                logLine("warning: chown socket 失败：\(String(cString: strerror(errno)))")
-            }
+        // socket 文件对所有人可连，谁有资格发请求由 serve() 里的
+        // getpeereid 判定：那个 uid 由内核填写、伪造不了，而且每次连接都现算。
+        //
+        // 不能在这里 chown 给「启动那一刻的」控制台用户再 chmod 0600。
+        // 开机时守护进程比用户登录起得早，那一刻没有控制台用户，
+        // 文件就落在 root 名下并锁成 0600，应用（普通用户）从此连不上：
+        // 界面显示「已安装但没有响应」，用户只能再输一次管理员密码重装，
+        // 而下次开机照旧。权限写在文件模式上，就会被启动时机永久卡住。
+        if chown(HelperConstants.socketPath, 0, 0) != 0 {
+            logLine("warning: chown socket 失败：\(String(cString: strerror(errno)))")
         }
-        if chmod(HelperConstants.socketPath, 0o600) != 0 {
+        if chmod(HelperConstants.socketPath, 0o666) != 0 {
             logLine("warning: chmod socket 失败：\(String(cString: strerror(errno)))")
         }
 
@@ -1812,6 +1821,22 @@ private final class HelperServer {
         installSignalHandlers()
         startSnapshotWarmer()
         acceptLoop()
+    }
+
+    /// 当前控制台用户，最多缓存 2 秒。
+    ///
+    /// 应用每隔几秒就来一次连接，每次都问一次 SCDynamicStore 没必要；
+    /// 但也不能缓存太久 —— 快速切换用户时控制台用户会变。
+    private func currentConsoleUID() -> uid_t? {
+        consoleLock.lock()
+        defer { consoleLock.unlock() }
+        let now = DispatchTime.now().uptimeNanoseconds
+        if consoleCacheAt != 0, now &- consoleCacheAt < 2_000_000_000 {
+            return cachedConsoleUID
+        }
+        cachedConsoleUID = consoleUser()?.uid
+        consoleCacheAt = now
+        return cachedConsoleUID
     }
 
     private func installSignalHandlers() {
@@ -1917,14 +1942,13 @@ private final class HelperServer {
             return
         }
         if credentials.uid != 0 {
-            if let allowed = allowedUID {
-                guard credentials.uid == allowed else {
-                    logLine("拒绝连接：uid \(credentials.uid) 非控制台用户 \(allowed)")
-                    _ = try? UnixSocket.sendFrame(client, HelperResponse.failure("权限不足"))
-                    return
-                }
-            } else {
-                logLine("拒绝连接：uid \(credentials.uid) 不在允许列表")
+            guard let consoleUID = currentConsoleUID() else {
+                logLine("拒绝连接：uid \(credentials.uid)，当前没有用户登录")
+                _ = try? UnixSocket.sendFrame(client, HelperResponse.failure("当前没有用户登录"))
+                return
+            }
+            guard credentials.uid == consoleUID else {
+                logLine("拒绝连接：uid \(credentials.uid) 非控制台用户 \(consoleUID)")
                 _ = try? UnixSocket.sendFrame(client, HelperResponse.failure("权限不足"))
                 return
             }

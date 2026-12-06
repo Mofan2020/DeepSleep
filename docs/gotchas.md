@@ -759,6 +759,38 @@ error: cannot convert value of type 'CFError?' to type 'NSError?' in coercion
 
 ---
 
+## 26. 助手把「谁能连」冻在启动那一刻，开机后排在用户登录之前
+
+症状：每次重启都要重新输一次管理员密码装助手 —— 装完能用，下次开机又不行。
+`launchctl print system/com.skyc8266.deepsleep.helper` 显示 running、
+`ps` 里进程在、socket 文件也在，可应用就是连不上。
+
+根因：`HelperServer.start()` 在启动时读一次控制台用户，把 uid 记进
+`allowedUID`，再把 socket `chown` 给它、`chmod 0600`。开机时 launchd 拉起
+守护进程比用户登录早（本例：守护进程 10:43:35 起，用户会话 10:45 才就绪，
+那一刻控制台用户还是 `loginwindow`，`consoleUser()` 按设计返回 nil）。
+socket 于是落在 root 名下、锁成 0600，普通用户 `connect()` 直接 EACCES，
+而且这个决定**整个进程生命周期里不会再算第二次**（KeepAlive，不重启就不变）。
+应用探不到 → 界面显示「已安装但没有响应」→ 按钮是「启用完全控制」→
+用户输密码重装 → 重装发生在登录之后，控制台用户已经有了，于是能用，直到下次开机。
+
+规矩：
+
+1. **访问控制不要写在文件模式上。** socket 用 0666，谁有权发请求交给
+   `getpeereid` 拿到的 uid 现判（`currentConsoleUID()`，缓存 2 秒）。
+   内核填的 peer 凭证伪造不了，安全性不降；文件模式一旦被启动时机决定，
+   就再也纠不回来。
+2. **「启动时读一次的环境」在开机早期多半是空的。** 控制台用户、
+   登录会话、显示器、网络可达性都属于这一类。要用就现读，或者重试。
+3. **「装了但没响应」不要引导用户重装。** 重装要一次管理员授权，而这一态
+   多数能自愈。界面把它和「未安装」分开：给「重新检测」，不给授权按钮。
+
+验证办法：重启后先看 `/var/log/com.skyc8266.deepsleep.helper.log` 里有没有
+`启动时还没有控制台用户`，再看 `ls -l /var/run/com.skyc8266.deepsleep.sock`
+是不是 `srw-rw-rw- root wheel`，最后确认应用直接显示「已启用」、没让人输密码。
+
+---
+
 ## 附：排查问题的通用姿势
 
 从这个项目的经历里提炼出来的：

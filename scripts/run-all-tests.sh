@@ -142,6 +142,21 @@ if [ -f scripts/check-l10n.py ]; then
     fi
 fi
 
+# 助手 socket 的访问控制：权限必须写在连接时的现算上，不能冻结在启动那一刻。
+# 写错的那一版编译得过、跑得起来，只有在真机重启之后才会暴露（开机时
+# 守护进程比用户登录起得早，那一刻没有控制台用户），所以只能靠读源码守。
+if [ -f scripts/check-helper-socket-acl.py ]; then
+    if python3 scripts/check-helper-socket-acl.py > /tmp/t_helper_acl.log 2>&1; then
+        printf '  ✓ %-42s 通过 %s 项\n' "助手 socket 访问控制" "$(grep -c '^\[通过\]' /tmp/t_helper_acl.log)"
+        PASS=$((PASS + 1))
+    else
+        printf '  ✗ %-42s 有失败项\n' "助手 socket 访问控制"
+        grep '^\[失败\]' /tmp/t_helper_acl.log | head -5 | sed 's/^/      /'
+        FAILED_LIST+=("助手 socket 访问控制")
+        FAIL=$((FAIL + 1))
+    fi
+fi
+
 # 保活独立性检查：保活不许依赖网关（网关随时可能被移除）。
 # 这是 Python 脚本不是 Swift，单独跑。
 if [ -f scripts/check-keepalive-isolation.py ]; then
