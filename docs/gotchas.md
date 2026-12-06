@@ -791,6 +791,41 @@ socket 于是落在 root 名下、锁成 0600，普通用户 `connect()` 直接 
 
 ---
 
+## 27. `launchctl asuser` 里的 `open` 打不开应用
+
+症状：自动更新装完了，应用没有自己回来，用户只能手动再打开一次。
+装到 /Applications 时必现，装在 `~/Applications` 的开发版不会。
+
+根因：更新器脚本是 `osascript … with administrator privileges` 拉起的
+**root 进程**。root 没有图形会话，`open` 到不了用户眼前。以为
+`launchctl asuser <uid> open` 能把命令挂进用户会话 —— 真机上不行：
+`asuser` 只换 bootstrap 上下文、**不改审计会话**，LaunchServices 在
+`open` 的日志里写的是
+
+```
+LAUNCH: Asking CSUI to launch 0 items
+```
+
+一个程序都没起来。而脚本里那句 `2>/dev/null || true` 把错误全丢掉了，
+所以现场只有「更新成功了」的结果文件，没有任何失败痕迹。
+
+规矩：
+
+1. **要在用户眼前打开东西，就让用户身份的进程去做。** 重开由一个在应用退出前
+   派生、以普通用户运行、已经脱离父子关系的看门狗负责
+   （`UpdateFlow.relaunchWatcherScript`），不要试图从 root 跨会话伸手。
+2. **判断进程死没死不能只看 `kill -0`。** 退出到被回收之间是僵尸，PID 还在，
+   `kill -0` 照样成功。看门狗额外看 `ps -o stat=` 里的 `Z`，否则会白等到
+   超时然后放弃。
+3. **别把重开失败吞掉。** 现在 `open` 的输出会写进
+   `Application Support/DeepSleep/relaunch-error.txt`，下次启动时读出来进日志。
+   上一次查这个问题，就是因为什么都没留下。
+
+验证办法：`open` 一个临时造的 .app（里面是写标记文件的脚本），看标记文件
+有没有出现；再做一次「目标不存在」的，看 `relaunch-error.txt` 有没有内容。
+
+---
+
 ## 附：排查问题的通用姿势
 
 从这个项目的经历里提炼出来的：

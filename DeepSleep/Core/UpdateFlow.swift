@@ -192,17 +192,18 @@ public enum UpdateFlow {
     /// - Parameters:
     ///   - resultPath: 结果文件路径。传空字符串则不写结果（供 `--update-script` 打印用）。
     ///   - version: 新版本号，写进结果里，方便用户对上号。
-    ///   - relaunchUID: 重新打开应用时要挂到哪个用户的图形会话上。
-    ///     装在 /Applications 时这个脚本是**以 root 跑的**，root 自己的 open
-    ///     落不到用户眼前 —— 必须显式指定登录用户的 uid。
+    ///
+    /// **这个脚本不负责把应用重新打开。** 它是 osascript 提权跑的 root 进程，
+    /// 即使套一层 `launchctl asuser <uid>`，`open` 也落不到用户会话里（日志是
+    /// `LAUNCH: Asking CSUI to launch 0 items`，一个都没起来）。重开交给
+    /// `relaunchWatcherScript` 生成的看门狗，那个以用户身份跑。
     public static func updaterScript(target: String, source: String,
                                      workDirectory: String, pid: Int32,
-                                     resultPath: String, version: String,
-                                     relaunchUID: Int = 0) -> String {
+                                     resultPath: String, version: String) -> String {
         let old = target + ".updating"
         return """
         #!/bin/sh
-        # 由 Deep Sleep 生成：等应用退出后替换它，然后重新打开。
+        # 由 Deep Sleep 生成：等应用退出后替换它。
         # 这个脚本在临时目录里，因此不会被它自己要替换的 .app 带走。
         #
         # 结果写进 RESULT 指的文件：应用退出前读不到没关系，
@@ -216,7 +217,6 @@ public enum UpdateFlow {
         OLD=\(shellQuoted(old))
         RESULT=\(shellQuoted(resultPath))
         VERSION=\(shellQuoted(version))
-        RELAUNCH_UID=\(relaunchUID)
 
         write_result() {
             [ -n "$RESULT" ] || return 0
@@ -230,28 +230,6 @@ public enum UpdateFlow {
                 printf 'message=%s\n' "$2"
             } > "$RESULT" 2>/dev/null || true
             /bin/chmod 644 "$RESULT" 2>/dev/null || true
-        }
-
-        reopen() {
-            # 把应用重新打开，让用户不用手动再点一次。
-            #
-            # **为什么要看 uid 而不是无条件用 asuser**：
-            # 装在 /Applications 时这个脚本是**以 root 跑的**（osascript 的
-            # administrator privileges）。root 自己没有图形会话，
-            # 直接 `open` 会失败，或者开到一个用户看不见的地方 ——
-            # 结果就是「更新装完了，但应用没回来」，用户只能自己再点一次。
-            #
-            # launchctl asuser <uid> 把命令挂到那个用户的图形会话上，
-            # open 就能把应用送到用户眼前。注意它**不改凭证**
-            # （asuser 之后仍然以 root 身份运行），只换 bootstrap 上下文。
-            #
-            # 脚本不是 root 跑的时候（装在 ~/Applications 的开发版），
-            # 进程本来就在用户的会话里，普通 open 就够。
-            if [ "$(/usr/bin/id -u)" = "0" ] && [ "$RELAUNCH_UID" != "0" ]; then
-                /bin/launchctl asuser "$RELAUNCH_UID" /usr/bin/open "$TARGET" 2>/dev/null || true
-            else
-                /usr/bin/open "$TARGET" 2>/dev/null || true
-            fi
         }
 
         # 等应用真正退出（最多 30 秒）。不这么做的话，替换会发生在它还在运行时。
@@ -272,18 +250,91 @@ public enum UpdateFlow {
                 write_result success "已更新到 $VERSION"
                 /bin/rm -rf "$OLD" 2>/dev/null || true
                 /bin/rm -rf "$WORK" 2>/dev/null || true
-                reopen
             else
                 # 新的放不进去（磁盘满、权限不足…）就把旧的放回原位。
                 # 宁可停在旧版本，也不能留下一个装不上的应用。
                 /bin/mv -f "$OLD" "$TARGET" 2>/dev/null || true
                 write_result failure "新版本放不进去：$ERR2"
-                reopen
             fi
         else
-            # 旧的压根没挪动，说明原状未被破坏，直接重开即可。
+            # 旧的压根没挪动，说明原状未被破坏。
             write_result failure "无法移动旧版本（可能需要管理员权限）：$ERR"
-            reopen
+        fi
+
+        /bin/rm -f "$0" 2>/dev/null || true
+        """
+    }
+
+    /// 生成「看门狗」脚本：等替换完成，再以**用户身份**把应用重新打开。
+    ///
+    /// 为什么要单独一个进程，而不是让更新器脚本自己 open：
+    ///
+    /// 更新器在装到 /Applications 时是 osascript 提权跑的 root 进程。root 没有
+    /// 图形会话，`open` 打不开用户看得见的地方；套 `launchctl asuser <uid>` 只换
+    /// bootstrap 上下文、不改审计会话，实测仍然失败 —— 系统日志里那一行是
+    /// `LAUNCH: Asking CSUI to launch 0 items`，一个都没起来，而 stderr 被
+    /// `2>/dev/null` 吞掉，用户只看到「更新装完了，应用没回来」。
+    ///
+    /// 看门狗由应用在退出前以普通用户身份派生，`open` 直接生效。它也不随应用
+    /// 退出而死：父进程退出后子进程被 launchd 接管。
+    ///
+    /// 打开失败时把 `open` 的输出写进 relaunchLogPath —— 静默失败正是上一次
+    /// 最难查的地方。
+    public static func relaunchWatcherScript(pid: Int32, resultPath: String,
+                                             relaunchLogPath: String,
+                                             target: String) -> String {
+        return """
+        #!/bin/sh
+        # 由 Deep Sleep 生成：等应用退出、等替换完成，再以用户身份打开应用。
+        set -u
+
+        PID=\(pid)
+        RESULT=\(shellQuoted(resultPath))
+        RELAUNCH_LOG=\(shellQuoted(relaunchLogPath))
+        TARGET=\(shellQuoted(target))
+
+        # 1. 等应用退出（最多 60 秒）。它没退出就什么都不做 ——
+        #    应用还活着，用户没被晾在外面，不需要谁替他打开。
+        #
+        # 不能只看 kill -0：进程退出后在被父进程回收之前是僵尸，PID 还在，
+        # kill -0 一样返回成功。真机上是 launchd 负责回收，通常很快，
+        # 但一旦慢下来，这里就会白等满 60 秒然后放弃 —— 表现又回到
+        # 「说了会重开却没重开」。所以顺带看一眼状态里的 Z。
+        pid_alive() {
+            /bin/kill -0 "$PID" 2>/dev/null || return 1
+            case "$(/bin/ps -o stat= -p "$PID" 2>/dev/null)" in
+                *Z*) return 1 ;;
+            esac
+            return 0
+        }
+
+        i=0
+        while [ "$i" -lt 300 ]; do
+            pid_alive || break
+            /bin/sleep 0.2
+            i=$((i + 1))
+        done
+        if pid_alive; then
+            /bin/rm -f "$0" 2>/dev/null || true
+            exit 0
+        fi
+
+        # 2. 等替换完成。结果文件是更新器在 mv 之后写的，出现即代表可以开了。
+        i=0
+        while [ "$i" -lt 150 ]; do
+            [ -f "$RESULT" ] && break
+            /bin/sleep 0.2
+            i=$((i + 1))
+        done
+
+        # 刚 mv 完就 open，LaunchServices 有时还认着旧的那一份。
+        /bin/sleep 1
+
+        # 3. 打开。失败要说出来，别静默。
+        if ! OUT=$(/usr/bin/open "$TARGET" 2>&1); then
+            {
+                printf '重新打开失败：%s\n' "$OUT"
+            } > "$RELAUNCH_LOG" 2>/dev/null || true
         fi
 
         /bin/rm -f "$0" 2>/dev/null || true

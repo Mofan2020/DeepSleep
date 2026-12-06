@@ -413,8 +413,7 @@ final class UpdateManager: ObservableObject {
             workDirectory: prepared.workDirectory,
             pid: getpid(),
             resultPath: resultPath,
-            version: prepared.version,
-            relaunchUID: Self.consoleUserUID())
+            version: prepared.version)
         let scriptPath = prepared.workDirectory + "/updater.sh"
 
         do {
@@ -425,6 +424,13 @@ final class UpdateManager: ObservableObject {
             phase = .installFailed(version: prepared.version,
                                    reason: "无法写入更新器：\(error.localizedDescription)")
             return
+        }
+
+        // 重开由用户身份的看门狗负责（原因见 UpdateFlow.relaunchWatcherScript）。
+        // 必须在更新器之前派生好：更新器等本进程退出，退出之后再派生怕来不及。
+        // 派生失败不拦安装 —— 装还是要装，只是要如实告诉用户这次得手动打开。
+        if !Self.startRelaunchWatcher(target: targetPath, resultPath: resultPath) {
+            updateLog("没能安排自动重新打开：这次装完后请手动打开 Deep Sleep")
         }
 
         switch method {
@@ -588,6 +594,9 @@ final class UpdateManager: ObservableObject {
         let cached = UserDefaults.standard.string(forKey: lastResultKey) ?? ""
 
         if pending {
+            // 上一轮我们真的动过手 —— 顺手把「没能自动重开」的原因读出来，
+            // 只提示一次。没有这一步，重开失败的表现就只有「应用没回来」。
+            consumeRelaunchError()
             let text = (try? String(contentsOfFile: resultFilePath(),
                                     encoding: .utf8)) ?? ""
             UserDefaults.standard.set(false, forKey: pendingInstallKey)
@@ -613,26 +622,76 @@ final class UpdateManager: ObservableObject {
     static func updaterScript(target: String, source: String,
                               workDirectory: String, pid: Int32,
                               resultPath: String = "",
-                              version: String = "",
-                              relaunchUID: Int = 0) -> String {
+                              version: String = "") -> String {
         UpdateFlow.updaterScript(target: target, source: source,
                                  workDirectory: workDirectory, pid: pid,
-                                 resultPath: resultPath, version: version,
-                                 relaunchUID: relaunchUID)
+                                 resultPath: resultPath, version: version)
     }
 
-    /// 当前登录用户的 uid。
+    /// 派生重开看门狗：等本进程退出、等替换完成，再以**当前用户身份**打开应用。
     ///
-    /// 更新器脚本在装到 /Applications 时是**以 root 跑的**。root 没有图形会话，
-    /// 脚本里的 `open` 打不开用户看得见的地方 —— 更新装完了，应用却没回来，
-    /// 用户只能自己再点一次。把这个 uid 传进脚本，脚本用
-    /// `launchctl asuser <uid> open` 就能把应用送到用户眼前。
+    /// 为什么不交给更新器脚本自己做：那个脚本在 /Applications 场景下是
+    /// osascript 提权跑的 root 进程，`open` 落不到用户会话里 —— 套
+    /// `launchctl asuser` 也不行，实测系统日志里只有一句
+    /// 「Asking CSUI to launch 0 items」。这里的流程是普通用户的进程，
+    /// `open` 直接生效。
     ///
-    /// 读不到就返回 0，脚本会退回普通 open（脚本本来就不是 root 跑的那种情况）。
-    static func consoleUserUID() -> Int {
-        var info = stat()
-        guard stat("/dev/console", &info) == 0 else { return 0 }
-        return Int(info.st_uid)
+    /// 脚本放临时目录而不是更新器的工作目录：更新器成功后会把工作目录
+    /// `rm -rf` 掉，没必要让看门狗踩这个。
+    static func startRelaunchWatcher(target: String, resultPath: String) -> Bool {
+        let watcherPath = FileManager.default.temporaryDirectory
+            .appendingPathComponent("deepsleep-relaunch-\(getpid()).sh").path
+        let script = UpdateFlow.relaunchWatcherScript(
+            pid: getpid(),
+            resultPath: resultPath,
+            relaunchLogPath: relaunchLogPath(),
+            target: target)
+        do {
+            try script.write(toFile: watcherPath, atomically: true, encoding: .utf8)
+            try FileManager.default.setAttributes([.posixPermissions: 0o700],
+                                                  ofItemAtPath: watcherPath)
+        } catch {
+            return false
+        }
+
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/sh")
+        process.arguments = ["-c",
+            "/usr/bin/nohup /bin/sh \(UpdateFlow.shellQuoted(watcherPath)) >/dev/null 2>&1 &"]
+        do {
+            try process.run()
+            // sh -c 把看门狗丢到后台后立刻返回；等它退出再继续，
+            // 是为了确保我们这边 terminate 的时候看门狗已经脱离父子关系。
+            process.waitUntilExit()
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    /// 看门狗打不开应用时写原因的地方。
+    ///
+    /// 放在用户自己的 Application Support 下：那个目录由应用（普通用户）
+    /// 建好，看门狗也是普通用户身份，写得进去。
+    static func relaunchLogPath() -> String {
+        let base = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Application Support/DeepSleep",
+                                    isDirectory: true)
+        try? FileManager.default.createDirectory(at: base,
+                                                 withIntermediateDirectories: true)
+        return base.appendingPathComponent("relaunch-error.txt").path
+    }
+
+    /// 上一次更新「没能自动重开」的原因。读一次就删，只提示一次。
+    static func consumeRelaunchError() {
+        let path = relaunchLogPath()
+        guard let text = try? String(contentsOfFile: path, encoding: .utf8),
+              !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return
+        }
+        try? FileManager.default.removeItem(atPath: path)
+        SleepController.shared.appendLog(
+            text.trimmingCharacters(in: .whitespacesAndNewlines), isError: true)
     }
 
     // MARK: - 网络

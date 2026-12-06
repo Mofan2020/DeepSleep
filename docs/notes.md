@@ -974,12 +974,23 @@ SHA-1（40 位十六进制）—— 用指纹而不是名字，是因为钥匙�
 **一、提权路径下的 `open` 打不开用户看得见的地方。** 装在 /Applications
 时目标目录当前用户不可写，更新器脚本是通过 `osascript … with administrator
 privileges` **以 root 跑起来的**。root 没有图形会话，脚本里的
-`/usr/bin/open "$TARGET"` 要么失败、要么开到用户看不见的地方 ——
-更新装完了，应用却没回来，用户只能自己再点一次图标（或者根本没意识到
-已经装完了）。修法是脚本用 `launchctl asuser <登录用户 uid> open`，
-把命令挂到那个用户的图形会话上；`asuser` 只换 bootstrap 上下文、
-**不改凭证**，所以写 /Applications 的权限不受影响。脚本以非 root 身份跑的
-时候（开发版装在 ~/Applications）仍然用普通 `open`。
+`/usr/bin/open "$TARGET"` 到不了用户眼前 —— 更新装完了，应用却没回来，
+用户只能自己再点一次图标。
+
+v1.17 试过在脚本里套 `launchctl asuser <uid> open`，**真机上仍然不行**。
+系统日志里那一行是 `LAUNCH: Asking CSUI to launch 0 items`（一个都没起来），
+而 stderr 被 `2>/dev/null` 吞掉，界面上只表现为「装完了但应用没回来」。
+
+现在的做法是把「重开」从 root 上下文里整个拿出来：应用在退出前以
+**普通用户身份**派生一个看门狗（`UpdateFlow.relaunchWatcherScript`），
+它等应用退出、等结果文件出现（代表替换完成），然后自己 `open`。
+同一用户在同一会话里 `open`，不涉及跨会话那套东西。打不开时把 `open`
+的输出写进 `Application Support/DeepSleep/relaunch-error.txt`，
+下次启动读出来显示 —— 静默失败正是上一次最难查的地方。
+
+还有一条：**僵尸进程**。应用退出后到被 launchd 回收之间，PID 还在、
+`kill -0` 仍然成功。看门狗只认 `kill -0` 就会白等 60 秒然后放弃，
+表现又回到「说了会重开却没重开」。所以它额外看一眼 `ps -o stat=` 里的 `Z`。
 
 **二、装完就不再有下文。** 之前 `phase` 停在 `.installing`，应用退出后就
 没有然后了。现在新增 `.relaunching` 阶段：说清「哪一版即将装好、

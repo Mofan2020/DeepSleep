@@ -42,6 +42,8 @@ struct UpdateFlowTests {
         testLastOutcome()
         testScriptText()
         testScriptRuns()
+        testWatcherRuns()
+        testWatcherTreatsZombieAsGone()
 
         print(failures == 0 ? "\n测试结论: 全部通过" : "\n测试结论: \(failures) 项失败")
         exit(failures == 0 ? 0 : 1)
@@ -197,41 +199,27 @@ struct UpdateFlowTests {
 
         // MARK: - 重新打开应用
 
-        // 这条是 v1.17 修的「装完了但应用没回来」。
-        //
-        // 装在 /Applications 时更新器脚本是**以 root 跑的**。root 没有图形会话，
-        // 脚本里的普通 `open` 打不开用户看得见的地方 —— 更新装完了，应用却没回来，
-        // 用户只能自己再点一次图标。修法是 root 时用 launchctl asuser 挂到
-        // 登录用户的会话上。
-        let asUser = UpdateFlow.updaterScript(
-            target: "/Applications/Deep Sleep.app",
-            source: "/tmp/work/New.app",
-            workDirectory: "/tmp/work",
+        // v1.17 试过让更新器脚本自己重开（root 时套 launchctl asuser）。
+        // 真机上不成立：脚本是 osascript 提权的 root 进程，`open` 落不到用户
+        // 会话里，系统日志只有一句「LAUNCH: Asking CSUI to launch 0 items」，
+        // 而 stderr 被 2>/dev/null 吞掉。现在更新器只负责替换，重开交给
+        // 用户身份的看门狗。
+        check("更新器脚本不再自己重开", !script.contains("/usr/bin/open"))
+        check("更新器脚本不再套 launchctl asuser", !script.contains("launchctl asuser"))
+
+        let watcher = UpdateFlow.relaunchWatcherScript(
             pid: 4242,
             resultPath: "/tmp/result.txt",
-            version: "1.17.0",
-            relaunchUID: 501)
-        check("脚本带着要重新打开用的 uid", asUser.contains("RELAUNCH_UID=501"))
-        check("root 环境下用 launchctl asuser 重新打开",
-              asUser.contains("launchctl asuser \"$RELAUNCH_UID\""))
-        check("asuser 只在 root 身份下用",
-              asUser.contains("id -u") && asUser.contains("= \"0\""))
-        check("非 root 时退回普通 open",
-              asUser.contains("/usr/bin/open \"$TARGET\""))
-
-        // uid 为 0（读不到控制台用户）时不能去 asuser —— 那会把应用挂到
-        // 一个不存在的会话上，反而打不开。
-        let noUID = UpdateFlow.updaterScript(
-            target: "/tmp/Target.app",
-            source: "/tmp/New.app",
-            workDirectory: "/tmp",
-            pid: 1,
-            resultPath: "",
-            version: "",
-            relaunchUID: 0)
-        check("uid 为 0 时脚本带上 0", noUID.contains("RELAUNCH_UID=0"))
-        check("uid 为 0 时条件不会走 asuser 分支",
-              noUID.contains("[ \"$RELAUNCH_UID\" != \"0\" ]"))
+            relaunchLogPath: "/tmp/relaunch-error.txt",
+            target: "/Applications/Deep Sleep.app")
+        check("看门狗等应用退出", watcher.contains("kill -0 \"$PID\""))
+        check("看门狗带着结果文件路径", watcher.contains("/tmp/result.txt"))
+        check("看门狗带着应用路径", watcher.contains("'/Applications/Deep Sleep.app'"))
+        check("看门狗用普通 open（用户身份，不需要 asuser）",
+              watcher.contains("/usr/bin/open \"$TARGET\"") && !watcher.contains("launchctl"))
+        check("看门狗把打开失败写进日志文件",
+              watcher.contains("/tmp/relaunch-error.txt"))
+        check("看门狗不静默吞掉 open 的错误", watcher.contains("2>&1"))
     }
 
     // MARK: - 脚本真跑一遍
@@ -336,6 +324,94 @@ struct UpdateFlowTests {
             check("失败原因里点明可能要管理员权限",
                   parsed2?.message.contains("管理员权限") == true, parsed2?.message ?? "")
         }
+    }
+
+    // MARK: - 看门狗真跑一遍
+
+    /// 看门狗是「重开」的唯一执行者，它的失败路径必须验证：
+    /// 打不开应用时要把原因写下来，而不是静默退出 —— 静默正是上一次
+    /// 「更新装完了但应用没回来」最难查的地方。
+    ///
+    /// 这里故意把 TARGET 指向一个不存在的路径，`open` 必然失败。不会弹出
+    /// 任何窗口：没有可打开的东西。
+    static func testWatcherRuns() {
+        print("\n== 重开看门狗实跑（打不开的场景）==")
+
+        guard let deadPID = findDeadPID() else {
+            check("找一个已经退出的进程号", false, "找不到")
+            return
+        }
+
+        let root = makeTempRoot()
+        defer { try? FileManager.default.removeItem(atPath: root) }
+
+        let result = root + "/result.txt"
+        let relaunchLog = root + "/relaunch-error.txt"
+        let missingApp = root + "/NotThere.app"
+        let watcherPath = root + "/watcher.sh"
+
+        // 结果文件提前放好，代表「替换已经完成」——看门狗不必等满 30 秒。
+        try? "status=success\nversion=1.11.1\nmessage=x\n"
+            .write(toFile: result, atomically: true, encoding: .utf8)
+
+        let script = UpdateFlow.relaunchWatcherScript(
+            pid: deadPID,
+            resultPath: result,
+            relaunchLogPath: relaunchLog,
+            target: missingApp)
+        write(script: script, to: watcherPath)
+
+        check("看门狗语法合法", shellSyntaxOK(watcherPath))
+        runShell(watcherPath)
+
+        let text = (try? String(contentsOfFile: relaunchLog, encoding: .utf8)) ?? ""
+        check("打不开应用时写下了原因", text.contains("重新打开失败"), text)
+        check("原因里带着 open 的输出（不是空话）", text.count > "重新打开失败：".count, text)
+        check("看门狗跑完把自己删掉了",
+              !FileManager.default.fileExists(atPath: watcherPath))
+    }
+
+    /// 应用退出后、被父进程回收之前是僵尸：PID 还在，`kill -0` 仍然成功。
+    /// 看门狗必须把这一态当成「已经退出」，否则会白等满 60 秒然后放弃 ——
+    /// 表现就又回到「说了会重开却没重开」。
+    static func testWatcherTreatsZombieAsGone() {
+        print("\n== 看门狗把僵尸当成已退出 ==")
+
+        let root = makeTempRoot()
+        defer { try? FileManager.default.removeItem(atPath: root) }
+
+        // 起一个 1 秒后自己退出的进程，**故意不 wait**：它会停在僵尸态。
+        let child = Process()
+        child.executableURL = URL(fileURLWithPath: "/bin/sh")
+        child.arguments = ["-c", "sleep 1"]
+        guard (try? child.run()) != nil else {
+            check("能起一个短命进程", false)
+            return
+        }
+
+        let result = root + "/result.txt"
+        let relaunchLog = root + "/relaunch-error.txt"
+        let watcherPath = root + "/watcher.sh"
+        try? "status=success\n".write(toFile: result, atomically: true, encoding: .utf8)
+
+        write(script: UpdateFlow.relaunchWatcherScript(
+                pid: child.processIdentifier,
+                resultPath: result,
+                relaunchLogPath: relaunchLog,
+                target: root + "/NotThere.app"),
+              to: watcherPath)
+
+        let started = Date()
+        runShell(watcherPath)
+        let elapsed = Date().timeIntervalSince(started)
+
+        check("僵尸态不会被当成还活着（耗时 \(Int(elapsed)) 秒）", elapsed < 15,
+              "耗时 \(Int(elapsed)) 秒，说明它又回去死等 60 秒了")
+        check("僵尸之后仍然尝试了打开（写下了失败原因）",
+              (try? String(contentsOfFile: relaunchLog, encoding: .utf8))?
+                  .contains("重新打开失败") == true)
+
+        child.waitUntilExit()
     }
 
     // MARK: - 工具

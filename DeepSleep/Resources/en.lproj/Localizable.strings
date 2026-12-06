@@ -4870,5 +4870,7 @@ Top 3: %@</string>
 	<string>Check the signature of an app or executable, or re-sign it with a certificate.</string>
 	<key>助手文件已就位，但进程暂时没有响应。先点「重新检测」，多数情况下它只是刚重启，还没就绪。</key>
 	<string>The helper files are in place, but the process is not responding. Try Check Again first — most of the time it just restarted and needs a moment.</string>
+	<key>没能安排自动重新打开：这次装完后请手动打开 Deep Sleep</key>
+	<string>Could not schedule the automatic relaunch: open Deep Sleep manually after this install.</string>
 </dict>
 </plist>
