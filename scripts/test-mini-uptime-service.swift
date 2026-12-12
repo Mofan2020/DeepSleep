@@ -75,6 +75,17 @@ final class SleepLog: @unchecked Sendable {
     }
 }
 
+/// 等某个条件成立（最多 timeout 秒）。循环类用例靠它避开「睡死等」。
+func waitUntil(_ timeout: TimeInterval = 5,
+                      _ condition: () -> Bool) async -> Bool {
+    let deadline = Date().addingTimeInterval(timeout)
+    while Date() < deadline {
+        if condition() { return true }
+        try? await Task.sleep(nanoseconds: 20_000_000)
+    }
+    return condition()
+}
+
 /// 可以拨的时钟。间隔与落盘节流都靠它，测试不用真的等一分钟。
 final class MutableClock: @unchecked Sendable {
     private let lock = NSLock()
@@ -437,6 +448,42 @@ struct MiniUptimeServiceTests {
         pauseClock.advance(10)
         await pauseService.tickDue()
         checkEqual("重新启用后恢复探测", pauseScript.callCount, 2)
+
+        // MARK: - 服务：循环启停
+
+        print("\n== 服务：循环启停 ==")
+
+        // 这里的 sleeper 是真的 `Task.sleep`：取消要能把它打断，
+        // 否则「停止」只是不再调探测，循环还挂着。
+        let loopScript = ScriptedProbe([])
+        let loopService = MiniUptimeService(
+            probe: { loopScript.next($0) },
+            sleeper: { seconds in
+                let clamped = max(0, seconds)
+                try? await Task.sleep(nanoseconds: UInt64(clamped * 1_000_000_000))
+            },
+            store: MiniUptimeMemoryStore(),
+            now: { Date() },
+            historyCapacity: 3)
+        _ = loopService.addMonitor(MiniUptimeMonitorConfig(
+            name: "循环", kind: .http, target: "127.0.0.1", intervalSeconds: 5))
+
+        loopService.start()
+        let firstProbe = await waitUntil { loopScript.callCount >= 1 }
+        check("启动后自己跑了一轮", firstProbe)
+        check("isRunning 为真", loopService.isRunning)
+
+        // 幂等：再启动一次不该多出一条循环。
+        let afterFirst = loopScript.callCount
+        loopService.start()
+        try? await Task.sleep(nanoseconds: 150_000_000)
+        checkEqual("重复启动不会再开一条循环", loopScript.callCount, afterFirst)
+
+        loopService.stop()
+        check("停止后 isRunning 为假", !loopService.isRunning)
+        let afterStop = loopScript.callCount
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        checkEqual("停止后不再启动新探测", loopScript.callCount, afterStop)
 
         // MARK: - 服务：历史上限
 
