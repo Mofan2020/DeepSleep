@@ -5264,8 +5264,6 @@ Top 3: %@</string>
 	<string>Not available on macOS</string>
 	<key>ProBalance 式负载感知降权</key>
 	<string>ProBalance-style load-aware deprioritization</string>
-	<key>整机 CPU、内存或负载均值连续 {0} 轮越线才降一档；恢复也要求连续 {0} 轮没有触发条件。</key>
-	<string>Only after total CPU, memory or load average stays above its threshold for {0} consecutive rounds is a process dropped one step; restore also requires {0} consecutive rounds with no trigger condition.</string>
 	<key>持续占用 CPU 的进程管理</key>
 	<string>Sustained CPU consumer handling</string>
 	<key>进程连续排在 CPU 占用首位、且整机确实忙时降一档；单次尖峰不动作。</key>
@@ -5322,5 +5320,7 @@ Top 3: %@</string>
 	<string>When load average stays above the CPU core count for {0} consecutive rounds, drop the top CPU user process one step.</string>
 	<key>整机 CPU 与负载均值连续 {0} 轮回落后，把此前被自动降权的进程恢复到基准值。</key>
 	<string>After total CPU and load average stay low for {0} consecutive rounds, restore auto-deprioritized processes to their baseline.</string>
+	<key>整机 CPU、内存或负载均值连续 {0} 轮越线才降一档；恢复也要求连续 {1} 轮没有触发条件。</key>
+	<string>Only after total CPU, memory or load average stays above its threshold for {0} consecutive rounds is a process dropped one step; restore also requires {1} consecutive rounds with no trigger condition.</string>
 </dict>
 </plist>

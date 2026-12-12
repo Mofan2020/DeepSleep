@@ -279,7 +279,8 @@ struct ProcessSchedulingView: View {
                 capabilityRow(
                     .available,
                     L10n.t("ProBalance 式负载感知降权"),
-                    L10n.f("整机 CPU、内存或负载均值连续 {0} 轮越线才降一档；恢复也要求连续 {0} 轮没有触发条件。",
+                    L10n.f("整机 CPU、内存或负载均值连续 {0} 轮越线才降一档；恢复也要求连续 {1} 轮没有触发条件。",
+                           SchedulingEngine.sustainedSamplesRequired,
                            SchedulingEngine.sustainedSamplesRequired)
                 )
                 Divider()
