@@ -526,9 +526,14 @@ public enum SchedulingEngine {
         // 只恢复「被自动层改过」的进程，且只在前三层都没认领时。
         // 恢复不受前台保护限制：它把优先级**还给**基准值，不是降权。
         if !input.automaticallyAdjustedPIDs.isEmpty, isIdle(input) {
+            // 内存条件还在成立时，不恢复「当前内存榜首」那个进程：它这一轮可能
+            // 只是因为已经降到幅度上限才没被再次降权，恢复它下一轮又会被降，
+            // 变成「降满 → 恢复 → 再降」的锯齿。别的进程照常恢复。
+            let memoryTargetPID = memoryPressureHolds(input) ? input.topMemoryProcess?.pid : nil
             for pid in input.automaticallyAdjustedPIDs.sorted() {
                 guard budget > 0 else { break }
                 guard !claimed.contains(pid) else { continue }
+                guard pid != memoryTargetPID else { continue }
                 guard let baseline = input.baselines[pid] else { continue }
                 guard let process = allowed.first(where: { $0.pid == pid }) else { continue }
                 let current = process.nice ?? NiceLevel.defaultValue
@@ -765,6 +770,18 @@ public enum SchedulingEngine {
         }
         if !released(smartCPUThreshold, { $0.cpuPercent }) { return false }
         return true
+    }
+
+    /// 内存侧是否还有生效的触发条件（连续采样意义下）。
+    ///
+    /// 只用于「恢复时要不要放过内存榜首」这一件事：恢复本身不要求内存回落，
+    /// 但正在被内存条件盯着的那个进程不能在这一轮被恢复。
+    static func memoryPressureHolds(_ input: SchedulingInput) -> Bool {
+        if let rule = safetyRule(of: .lowerTopMemoryConsumer, among: input.safetyRules),
+           isSustained(input, { ($0.memoryPercent ?? -1) >= rule.threshold }) {
+            return true
+        }
+        return isSustained(input, { ($0.memoryPercent ?? -1) >= smartMemoryThreshold })
     }
 
     // MARK: - 共用判据

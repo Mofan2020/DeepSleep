@@ -485,6 +485,23 @@ private func testRestoreRespectsRoundBudget() {
     check(out.first?.pid == 200, "空闲恢复：按 pid 升序先恢复 200")
 }
 
+private func testRestoreSkipsCurrentMemoryTarget() {
+    // 内存一直高、CPU 空闲：内存榜首那个进程即使停在幅度上限，也不能被恢复，
+    // 否则下一轮又会被降，来回锯齿。别的进程照常恢复。
+    let safety = safetyReplacing(.limitLoweringDepth, enabled: true, threshold: 5, in: defaultSafety())
+    let memoryHog = makeProcess(pid: 200, name: "RamHog", nice: 5)
+    let cpuHog = makeProcess(pid: 201, name: "CPUHog", nice: 2)
+    let out = SchedulingEngine.decide(SchedulingInput(
+        processes: [memoryHog, cpuHog], safetyRules: safety,
+        loadHistory: series(sample(cpu: 10, memory: 92), count: 3),
+        topMemoryProcess: memoryHog,
+        baselines: [200: 0, 201: 0],
+        automaticallyAdjustedPIDs: [200, 201]))
+    check(out.count == 1 && out.first?.pid == 201,
+          "空闲恢复：内存条件仍在时不恢复内存榜首，其它进程照常恢复")
+    check(out.first?.source == .restore, "空闲恢复：另一条仍是恢复决定")
+}
+
 private func testRestoreRespectsHardBoundary() {
     let launchd = makeProcess(pid: 1, name: "NotLaunchd", path: "/sbin/launchd", bundleID: nil, nice: 3)
     let out = SchedulingEngine.decide(SchedulingInput(
@@ -628,6 +645,7 @@ struct TestEntry {
         testRestoreSkipsUserClaimed()
         testRestoreOnlyForAutomaticAdjustments()
         testRestoreRespectsRoundBudget()
+        testRestoreSkipsCurrentMemoryTarget()
         testRestoreRespectsHardBoundary()
         testUnknownMetricsBlockAutomaticActions()
         testEmptyHistoryDoesNothingAutomatically()
