@@ -2316,14 +2316,10 @@ Top 3: %@</string>
 	<string>Integer</string>
 	<key>整数，例如 30</key>
 	<string>Integer, e.g. 30</string>
-	<key>整机 CPU 占用 {0}%，该进程排在占用首位，降到 {1}</key>
-	<string>Total CPU use {0}%; this process is the top consumer, dropped to {1}</string>
 	<key>整机 CPU 占用超过阈值后，把当前最占 CPU 的用户进程降一档优先级。</key>
 	<string>When total CPU use passes the threshold, drop the top CPU user process one priority step.</string>
 	<key>整机不高但个别核心打满，通常说明有个任务无法并行化（单线程瓶颈）。</key>
 	<string>Overall load is low but some cores are maxed — usually a task that can't be parallelized (a single-thread bottleneck).</string>
-	<key>整机内存占用 {0}%，该进程占用内存最多，降到 {1}</key>
-	<string>Total memory use {0}%; this process uses the most memory, dropped to {1}</string>
 	<key>整机内存占用超过阈值后，把当前最占内存的用户进程降一档优先级。</key>
 	<string>When total memory use passes the threshold, drop the top memory user process one priority step.</string>
 	<key>整机负载回落后，把此前被自动降权的进程恢复到原来的优先级。</key>
@@ -3584,8 +3580,6 @@ Top 3: %@</string>
 	<string>System Settings</string>
 	<key>系统负载</key>
 	<string>System load</string>
-	<key>系统负载偏高，降到 {0}</key>
-	<string>System load is high, dropped to {0}</string>
 	<key>系统负载均值超过 CPU 核数后，把最占 CPU 的用户进程降一档。</key>
 	<string>When load average passes the CPU core count, drop the top CPU user process one step.</string>
 	<key>系统负载过高时降低最占 CPU 的进程</key>
@@ -5258,5 +5252,19 @@ Top 3: %@</string>
 	<string>Raw Output</string>
 	<key>复制输出</key>
 	<string>Copy Output</string>
+	<key>空闲恢复</key>
+	<string>Idle restore</string>
+	<key>整机 CPU 连续 {0} 轮超过 {1}%，该进程排在占用首位，降到 {2}</key>
+	<string>Total CPU stayed above {1}% for {0} consecutive rounds; this process is the top consumer, dropped to {2}</string>
+	<key>整机内存连续 {0} 轮超过 {1}%，该进程占用内存最多，降到 {2}</key>
+	<string>Total memory stayed above {1}% for {0} consecutive rounds; this process uses the most memory, dropped to {2}</string>
+	<key>系统负载连续 {0} 轮超过 {1} 核 × {2} 倍，该进程排在 CPU 首位，降到 {3}</key>
+	<string>System load stayed above {1} cores × {2} for {0} consecutive rounds; this process tops CPU use, dropped to {3}</string>
+	<key>整机 CPU 连续 {0} 轮达到 {1}% 以上，该进程排在占用首位，降到 {2}</key>
+	<string>Total CPU stayed at or above {1}% for {0} consecutive rounds; this process is the top consumer, dropped to {2}</string>
+	<key>整机内存连续 {0} 轮达到 {1}% 以上，该进程占用内存最多，降到 {2}</key>
+	<string>Total memory stayed at or above {1}% for {0} consecutive rounds; this process uses the most memory, dropped to {2}</string>
+	<key>连续 {0} 轮没有触发条件，恢复到基准 nice {1}</key>
+	<string>No trigger condition held for {0} consecutive rounds, restored to baseline nice {1}</string>
 </dict>
 </plist>

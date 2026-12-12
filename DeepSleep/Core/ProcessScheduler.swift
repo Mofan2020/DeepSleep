@@ -42,6 +42,22 @@ final class ProcessScheduler: ObservableObject {
     @Published private(set) var lastRunAt: Date?
     /// 当前被调度改动过的进程（pid → 基准 nice 值）。
     private var baselines: [pid_t: Int] = [:]
+    /// 其中哪些是被**自动层**（安全规则 / 智能调度）改过的。
+    ///
+    /// 空闲恢复只碰这些进程：用户规则改过的是用户的明确意图，
+    /// 不能由自动调度顺手改回去。用户手动点「恢复」仍然恢复全部。
+    private var automaticallyAdjustedPIDs: Set<pid_t> = []
+    /// 最近的整机负载观测（旧的在前、最近的在后）。
+    ///
+    /// 引擎按「连续 N 轮」判定触发与恢复，所以这里不只存当前一轮。
+    /// 只保留最近几条：引擎最多看 3 条，留 9 条是为了容纳手动「立即评估」
+    /// 与定时轮混在一起的节奏。
+    private var loadHistory: [LoadObservation] = []
+    /// 上一次记录观测的时刻。间隔太久（睡眠唤醒、调度关了又开）时清空 ——
+    /// 中间隔了几小时的「连续」不是连续，拿旧样本凑数会凭空触发降权。
+    private var lastObservationAt: Date?
+    /// 负载观测保留条数。
+    private static let loadHistoryLimit = 9
     /// 定时器。
     private var timer: Timer?
     /// 上一轮看到过的 pid。用来发现「进程退出了」，清掉它的基准。
@@ -68,6 +84,9 @@ final class ProcessScheduler: ObservableObject {
         isEnabled = false
         timer?.invalidate()
         timer = nil
+        // 停掉之后到再打开之间没有「连续采样」，旧记录不能拿来说事。
+        loadHistory.removeAll()
+        lastObservationAt = nil
     }
 
     /// 改评估间隔。
@@ -99,6 +118,8 @@ final class ProcessScheduler: ObservableObject {
     func runOnce() async {
         let store = SchedulingStore.shared
         guard store.isEnabled else {
+            loadHistory.removeAll()
+            lastObservationAt = nil
             lastDecisions = []
             lastRunSummary = "调度未启用"
             return
@@ -117,12 +138,16 @@ final class ProcessScheduler: ObservableObject {
         // 3) 组装输入。
         //
         // 整机指标从轻量采集器读（每秒一次，不依赖助手）。
-        // 助手不可用时这两项是 nil —— 记 0，规则里「超过阈值」自然不成立。
+        // 读不到就是 nil，不填 0 —— 0 在持续判据里等于「机器很闲」，
+        // 会把「看不见」伪装成「没负载」。
         let sample = SystemMetricsCollector.shared.sample
-        let cpuPercent = sample.overallCPUPercent ?? 0
-        let memoryPercent = sample.memory?.usedPercent ?? 0
-        let loadAverage = sample.loadAverage.first ?? 0
-        let coreCount = ProcessInfo.processInfo.activeProcessorCount
+        let observation = LoadObservation(
+            cpuPercent: sample.overallCPUPercent,
+            memoryPercent: sample.memory?.usedPercent,
+            loadAverage: sample.loadAverage.first,
+            cpuCoreCount: ProcessInfo.processInfo.activeProcessorCount
+        )
+        appendObservation(observation)
 
         let byPID = Dictionary(snapshot.map { ($0.pid, $0) }, uniquingKeysWith: { first, _ in first })
 
@@ -144,15 +169,13 @@ final class ProcessScheduler: ObservableObject {
             processes: snapshot,
             userRules: store.userRules,
             safetyRules: store.safetyRules,
-            cpuPercent: cpuPercent,
-            memoryPercent: memoryPercent,
-            loadAverage: loadAverage,
-            cpuCoreCount: coreCount,
+            loadHistory: loadHistory,
             foregroundBundleID: foregroundBundleID,
             foregroundPID: foregroundPID,
             topCPUProcess: topCPU,
             topMemoryProcess: topMemory,
-            baselines: baselines
+            baselines: baselines,
+            automaticallyAdjustedPIDs: automaticallyAdjustedPIDs
         )
 
         // 4) 裁决。
@@ -162,6 +185,7 @@ final class ProcessScheduler: ObservableObject {
         // 5) 清理已经退出的进程的基准。
         let alivePIDs = Set(snapshot.map(\.pid))
         baselines = baselines.filter { alivePIDs.contains($0.key) }
+        automaticallyAdjustedPIDs.formIntersection(alivePIDs)
         knownPIDs = alivePIDs
 
         guard !decisions.isEmpty else {
@@ -178,13 +202,29 @@ final class ProcessScheduler: ObservableObject {
                 arguments: ["assignments": assignments]
             ))
             if response.success {
-                // 记录基准：第一次改动的进程，基准就是它改动前的 nice。
-                for decision in decisions {
-                    if baselines[decision.pid] == nil {
-                        baselines[decision.pid] = decision.currentNice
+                // 只给**真正改成功**的进程记基准：助手拒绝或进程已退出的
+                // 那一批没被动过，给它们记基准会让「降权幅度上限」按一个
+                // 并不存在的改动算额度。
+                let appliedPIDs = Set(decisions.compactMap { decision -> pid_t? in
+                    response.payload["applied:\(decision.pid)"] != nil ? decision.pid : nil
+                })
+                for decision in decisions where appliedPIDs.contains(decision.pid) {
+                    switch decision.source {
+                    case .restore:
+                        // 已经回到基准值，这一条不用再记着。
+                        baselines.removeValue(forKey: decision.pid)
+                        automaticallyAdjustedPIDs.remove(decision.pid)
+                    case .userRule, .safetyRule, .smartRule:
+                        // 基准 = 第一次改动**之前**的 nice，之后一直留着。
+                        if baselines[decision.pid] == nil {
+                            baselines[decision.pid] = decision.currentNice
+                        }
+                        if decision.source.isAutomatic {
+                            automaticallyAdjustedPIDs.insert(decision.pid)
+                        }
                     }
                 }
-                let applied = decisions.filter { response.payload["applied:\($0.pid)"] != nil }.count
+                let applied = appliedPIDs.count
                 let skipped = decisions.count - applied
                 lastRunSummary = skipped == 0
                     ? "已调整 \(applied) 个进程"
@@ -200,6 +240,23 @@ final class ProcessScheduler: ObservableObject {
         }
 
         lastRunAt = Date()
+    }
+
+    /// 把这一轮观测追加进历史。
+    ///
+    /// 间隔太久（睡眠唤醒、调度关了又开、用户把间隔调大）时先清空 ——
+    /// 中间隔了几小时的「连续」不是连续，拿旧样本凑数会凭空触发降权。
+    private func appendObservation(_ observation: LoadObservation) {
+        let now = Date()
+        let staleAfter = max(300, Double(intervalSeconds) * 3)
+        if let last = lastObservationAt, now.timeIntervalSince(last) > staleAfter {
+            loadHistory.removeAll()
+        }
+        lastObservationAt = now
+        loadHistory.append(observation)
+        if loadHistory.count > Self.loadHistoryLimit {
+            loadHistory.removeFirst(loadHistory.count - Self.loadHistoryLimit)
+        }
     }
 
     /// 把被调度改动过的进程恢复成基准值。
@@ -219,6 +276,7 @@ final class ProcessScheduler: ObservableObject {
             if response.success {
                 let count = baselines.count
                 baselines.removeAll()
+                automaticallyAdjustedPIDs.removeAll()
                 lastRunSummary = "已恢复 \(count) 个进程的优先级"
                 SleepController.shared.appendLog("智能调度：已恢复 \(count) 个进程的优先级")
             } else {

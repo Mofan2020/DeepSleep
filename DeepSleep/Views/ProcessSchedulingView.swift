@@ -234,6 +234,7 @@ struct ProcessSchedulingView: View {
         case .userRule:   return DS.Tone.info
         case .safetyRule: return DS.Tone.caution
         case .smartRule:  return DS.Tone.idle
+        case .restore:    return DS.Tone.good
         }
     }
 
