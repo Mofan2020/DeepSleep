@@ -1237,3 +1237,59 @@ JSON 渲染 14 条、双栈真连（IPv4 与 IPv6 各走健康检查与状态端
 **没验证**：页面在真实窗口里的排版与观感（按项目约定不在本机自动开窗口）。
 **接线不在本阶段**：`ContentView` / `ToolboxLayout` / `ToolboxView` 的注册由父代理统一做，
 本阶段没有改那三个文件。
+
+## 2026-12-12 · 问题导向诊断（工具箱诊断页）
+
+在现有「设备诊断」上加「选一个症状，只看相关结论」。全量采集与判定一行没动：
+聚焦层只从已有报告里挑条目，不复制采集命令、不新造阈值。
+
+### D1 症状映射与结论聚合
+
+文件：`DeepSleep/Core/DiagnosticFocus.swift`（`DiagnosticSymptom` /
+`DiagnosticItemSelector` / `DiagnosticFocusVerdict` / `DiagnosticFocusResult` / `DiagnosticFocus`）。
+
+八种症状对应到现有条目 id，映射写在 `DiagnosticFocus.selectors(for:)` 里，逐条注了出处
+（`hw.* storage.* sw.* sec.* proc.*` 在 `Shared/DiagnosticModel.swift`，`dg.*` 在
+`DeepSleep/Core/DiagnosticsExtras.swift`，`dg2.*` 在 `DeepSleep/Core/DiagnosticsExtras2.swift`）。
+只有 `storage.volume` 用前缀匹配 —— 它是按卷序号生成的 id（`storage.volume.0`、
+`storage.volume.1`），卷数每台机器不同。
+
+四条定下来的规则：
+
+- **id 必须真实存在，而且要有机制保证。** 映射写错一个字在编译期看不出来，运行时只表现为
+  「这个症状永远查不到东西」。`scripts/test-diagnostic-focus.swift` 用 `#filePath` 定位仓库根，
+  回读那三个源文件，抽出现实产出的 id（`id: "…"` / `unavailable("…"` /
+  `unavailableItem("…"` 三种写法），再逐条核对选择器。猜一个不存在的 id 当场红。
+  抽取本身也有抽查断言（`hw.memory_usage`、`proc.load`、`dg2.dns`、`storage.volume` 等），
+  防止「一条都没抽到、于是全部靠空集合通过」。
+- **「读不到」按值的写法判定。** 采集层与两个扩展层统一把读不到的条目写成
+  `无法读取（原因）`、严重度留在 info（三处 `unavailable` 构造）。聚焦层按前缀
+  `无法读取` 分出不可读条目，**它们不参与「有没有问题」的统计**：读不到的 info 表示
+  「不知道」，不表示「正常」。防御性用例还挡了一种错法 —— 即便哪天不可读条目带上了
+  `critical`，也不能算成问题。
+- **结论四态，不拿「正常」兜底。**
+  `problems(highest:criticalCount:warningCount:unreadableCount:)`（挑出来的条目里有问题，
+  标题取最高严重度）、`normal(checkedCount:)`（全部可读到且都正常）、
+  `incomplete(checkedCount:unreadableCount:)`（能读到的都正常，但还有读不到的 → 标题是
+  「无法完整判断」）、`undetermined(reason:)`（没有相关条目，或相关条目全部读不到 →
+  「无法判断」）。`isHealthy` 只有 `normal` 为真；`isConclusive` 在 `incomplete` /
+  `undetermined` 为假，界面据此不许出现「正常」字样。
+- **聚焦报告的摘要不复用 `DiagnosticReport.summaryText(for:)`。** 那句话零问题就写
+  「共检查 N 项，全部正常」—— 而这里零问题也可能是「没查到」或「只查到一部分」。
+  摘要按结论单独写（`DiagnosticFocus.summaryText`）。
+
+其余两条：建议只从问题项取，按去掉首尾空白后的文本去重、保持首次出现顺序；
+聚焦报告只做减法 —— 分组与组内顺序、条目内容（严重度 / 建议 / 详情）、生成时间全部沿用。
+聚焦不改原报告。
+
+新增 29 条文案（8 个症状名、8 句范围说明、结论与摘要的 13 条模板）。其中 `无法读取`
+这四条字本身也进了译文表：它是源码里真实存在的中文字面量，`check-l10n.py` 要求进表，
+而判定用的是原文前缀、不走翻译。
+
+**验证**：`bash scripts/run-all-tests.sh` 退出码 0，断言通过 3074，脚本失败 0，
+其中 `diagnostic-focus` 153 项（含用真实 id 造的目录报告：每个症状至少命中一条）；
+`python3 scripts/check-docs.py` 退出码 0。
+
+**没做的事**：不改采集层，所以「针对性排查」目前仍是一次全量采集再过滤，不节省采集时间
+（计划里这条是默认答案，要省时间得单独拆选择性采集）；本阶段没有界面入口，`DiagnosticsView`
+在 D3 接。

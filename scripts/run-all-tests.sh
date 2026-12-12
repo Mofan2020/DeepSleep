@@ -210,6 +210,10 @@ build_and_run "npu-gpu-metrics"     /tmp/t_npngpu Shared/NgAcceleratorMetrics.sw
 build_and_run "diagnostic-rules"    /tmp/t_diag    Shared/DiagnosticModel.swift DeepSleep/Core/DiagnosticsExtras.swift scripts/test-diagnostic-rules.swift
 # 第二批设备诊断检查项（系统隐藏配置 + 已安装软件 / 开发环境）的判定层。
 build_and_run "diagnostic-rules2"   /tmp/t_diag2   Shared/DiagnosticModel.swift DeepSleep/Core/DiagnosticsExtras.swift DeepSleep/Core/DiagnosticsExtras2.swift scripts/test-diagnostic-rules2.swift
+# 问题导向诊断的聚焦层：症状 → 现有报告条目 → 结论聚合。
+# 这条会回读产出诊断条目的三个源文件核对映射里的 id ——
+# 映射里猜一个不存在的 id（`dg2.dns` 写成 `dg.dns`）只有这里能抓住。
+build_and_run "diagnostic-focus"    /tmp/t_diagfocus Shared/DiagnosticModel.swift DeepSleep/Core/DiagnosticFocus.swift scripts/test-diagnostic-focus.swift
 # WOL 的魔术包构造与 MAC 解析：发错了在界面上看不出来，只能在这里挡。
 # 依赖里带上了助手协议 / socket / 客户端：WOLService 现在会请特权助手
 # 读邻居表（兜底），编译期需要这几个文件。ExternalCommand 是 WOL 跑外部

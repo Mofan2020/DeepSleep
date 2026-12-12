@@ -5080,5 +5080,63 @@ Top 3: %@</string>
 	<string>{0} failed: {1}</string>
 	<key>没有拿到结果</key>
 	<string>No result yet</string>
+	<key>无法读取</key>
+	<string>Unavailable</string>
+	<key>机器卡顿或 CPU 忙</key>
+	<string>Slowness or high CPU</string>
+	<key>内存紧张</key>
+	<string>Low memory</string>
+	<key>磁盘空间不足</key>
+	<string>Low disk space</string>
+	<key>网络或 DNS 异常</key>
+	<string>Network or DNS problems</string>
+	<key>睡眠或唤醒异常</key>
+	<string>Sleep or wake problems</string>
+	<key>电池、温度或散热异常</key>
+	<string>Battery, temperature, or cooling problems</string>
+	<key>安全或隐私配置</key>
+	<string>Security or privacy settings</string>
+	<key>启动项或后台项目异常</key>
+	<string>Startup or background items</string>
+	<key>看系统负载、单进程 CPU 占用与内存占用前几名。</key>
+	<string>Checks system load, per-process CPU, and the top memory processes.</string>
+	<key>看内存使用率、交换空间与内存占用最高的进程。</key>
+	<string>Checks memory usage, swap, and the processes using the most memory.</string>
+	<key>看各卷剩余空间、APFS 本地快照、Time Machine 备份与磁盘健康。</key>
+	<string>Checks free space on each volume, APFS local snapshots, Time Machine backups, and disk health.</string>
+	<key>看 DNS 配置、网络服务、VPN、网络扩展与系统代理。</key>
+	<string>Checks DNS settings, network services, VPN, network extensions, and the system proxy.</string>
+	<key>看电源断言、节能设置与阻止睡眠的程序。</key>
+	<string>Checks power assertions, energy settings, and apps that block sleep.</string>
+	<key>看电池健康与最高传感器温度。</key>
+	<string>Checks battery health and the hottest sensor temperature.</string>
+	<key>看 SIP、Gatekeeper、FileVault、防火墙与现有安全检查项。</key>
+	<string>Checks SIP, Gatekeeper, FileVault, the firewall, and the existing security checks.</string>
+	<key>看开机自启项、登录项与没跑起来的后台项目。</key>
+	<string>Checks startup items, login items, and background items that failed to start.</string>
+	<key>发现 {0} 项严重问题</key>
+	<string>Found {0} serious problems</string>
+	<key>发现 {0} 项需要注意的问题</key>
+	<string>Found {0} issues to watch</string>
+	<key>相关 {0} 项检查都正常</key>
+	<string>All {0} related checks look fine</string>
+	<key>无法完整判断</key>
+	<string>Cannot fully determine</string>
+	<key>无法判断</key>
+	<string>Cannot determine</string>
+	<key>另有 {0} 项无法读取，结论只覆盖能读到的部分。</key>
+	<string>{0} more items could not be read, so the conclusion covers only what was readable.</string>
+	<key>能读到的 {0} 项都正常，另有 {1} 项读不到，不能当成全部正常。</key>
+	<string>The {0} readable checks look fine, but {1} could not be read; that is not the same as everything being fine.</string>
+	<key>现有报告里没有与这个问题相关的检查项。</key>
+	<string>The current report has no checks related to this problem.</string>
+	<key>相关 {0} 项检查都读不到，无法判断。</key>
+	<string>None of the {0} related checks could be read, so no conclusion can be drawn.</string>
+	<key>相关检查 {0} 项，其中 {1} 项需要处理。</key>
+	<string>{0} related checks, {1} of them need attention.</string>
+	<key>相关检查 {0} 项，没有发现问题。</key>
+	<string>{0} related checks, nothing wrong found.</string>
+	<key>相关检查 {0} 项，能读到的都正常，另有 {1} 项读不到。</key>
+	<string>{0} related checks; the readable ones look fine and {1} could not be read.</string>
 </dict>
 </plist>
