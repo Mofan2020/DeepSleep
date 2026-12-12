@@ -4632,5 +4632,27 @@ Top 3：%@</string>
 	<string>没有权限监听端口 {0}</string>
 	<key>监听失败：{0}</key>
 	<string>监听失败：{0}</string>
+	<key>Mini Uptime 状态</key>
+	<string>Mini Uptime 状态</string>
+	<key>更新于 {0}</key>
+	<string>更新于 {0}</string>
+	<key>延迟</key>
+	<string>延迟</string>
+	<key>间隔</key>
+	<string>间隔</string>
+	<key>成功率</key>
+	<string>成功率</string>
+	<key>最近一次</key>
+	<string>最近一次</string>
+	<key>每 {0} 秒</key>
+	<string>每 {0} 秒</string>
+	<key>还没测过</key>
+	<string>还没测过</string>
+	<key>还没有监控。在 Deep Sleep 的「Mini Uptime」里添加。</key>
+	<string>还没有监控。在 Deep Sleep 的「Mini Uptime」里添加。</string>
+	<key>只读页面，数据来自这台电脑上的 Deep Sleep。</key>
+	<string>只读页面，数据来自这台电脑上的 Deep Sleep。</string>
+	<key>未监听</key>
+	<string>未监听</string>
 </dict>
 </plist>

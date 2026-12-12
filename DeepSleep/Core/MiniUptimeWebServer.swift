@@ -542,11 +542,12 @@ public final class MiniUptimeWebServer: ObservableObject {
                                                                            state: state),
                                     headOnly: headOnly)
         case .page:
-            // U3 只有端点，页面在 U4 加。这里先回一行纯文本，
-            // 保证路由与响应链路本身就是通的。
             return Self.rawResponse(status: 200, reason: "OK",
-                                    contentType: "text/plain; charset=utf-8",
-                                    body: Data("Mini Uptime".utf8),
+                                    contentType: "text/html; charset=utf-8",
+                                    body: MiniUptimeWebRenderer.page(payload: payload,
+                                                                     state: state,
+                                                                     translator: translator,
+                                                                     languageCode: languageCode()),
                                     headOnly: headOnly)
         case .notFound:
             return Self.rawResponse(status: 404, reason: "Not Found",
@@ -676,5 +677,249 @@ extension MiniUptimeWebServer {
             }
         }
         return .bind(L10n.f("监听失败：{0}", shortText(error.localizedDescription)))
+    }
+}
+
+// MARK: - 状态页面
+
+//
+//  页面是**只读**的：没有表单、没有按钮、没有写入型请求。
+//  刷新用 `<meta http-equiv="refresh">`，不引 JS —— 少一段可执行内容，
+//  就少一类能被注入的东西。
+//
+//  文案全部走注入的 `translator`（应用里是 `L10n.t`），
+//  所以中文与英文两套渲染都能在测试里跑出来：给中文用原样返回的翻译器，
+//  给英文用真的 `en.lproj/Localizable.strings` 表。两张表缺一条，
+//  英文页面里就会冒出中文 —— 测试按「英文页面里不许有汉字」判。
+//
+
+extension MiniUptimeWebRenderer {
+
+    /// 拼状态页面。
+    ///
+    /// - Parameters:
+    ///   - translator: 把中文 key 翻成当前语言的函数。
+    ///   - languageCode: 写进 `<html lang>`。
+    @MainActor
+    public static func page(payload: MiniUptimeWebPayload,
+                            state: MiniUptimeWebServerState,
+                            translator: @MainActor (String) -> String,
+                            languageCode: String) -> Data {
+        func t(_ key: String) -> String { translator(key) }
+
+        /// 带占位符的文案：先翻模板，再按位置替换。
+        func f(_ template: String, _ args: String...) -> String {
+            var text = translator(template)
+            for (index, argument) in args.enumerated() {
+                text = text.replacingOccurrences(of: "{\(index)}", with: argument)
+            }
+            return text
+        }
+
+        let timeFormatter = DateFormatter()
+        timeFormatter.locale = Locale(identifier: "en_US_POSIX")
+        timeFormatter.dateFormat = "MM-dd HH:mm:ss"
+
+        func timeText(_ date: Date?) -> String {
+            guard let date else { return t("还没测过") }
+            return timeFormatter.string(from: date)
+        }
+
+        func latencyText(_ milliseconds: Double?) -> String {
+            guard let milliseconds else { return t("—") }
+            if milliseconds >= 1000 {
+                return String(format: "%.2f s", milliseconds / 1000)
+            }
+            return String(format: "%.0f ms", milliseconds)
+        }
+
+        func rateText(_ rate: Double?) -> String {
+            guard let rate else { return t("—") }
+            return String(format: "%.0f%%", rate * 100)
+        }
+
+        /// 状态文字按**页面语言**翻，不读 `monitor.statusText`：
+        /// 那个字段跟随应用界面语言，浏览器语言和应用语言不一致时，
+        /// 英文页面会冒出一行中文。状态是枚举，映射到 key 再翻最稳。
+        func statusLabel(_ status: String) -> String {
+            switch status {
+            case "up": return "正常"
+            case "down": return "故障"
+            case "paused": return "已暂停"
+            default: return "等待首次探测"
+            }
+        }
+
+        func badgeClass(_ status: String) -> String {
+            switch status {
+            case "up": return "up"
+            case "down": return "down"
+            case "paused": return "paused"
+            default: return "pending"
+            }
+        }
+
+        func bars(_ samples: [Bool]) -> String {
+            guard !samples.isEmpty else {
+                return "<span class=\"empty\">\(escapeHTML(t("还没有结果")))</span>"
+            }
+            return samples.map { sample in
+                "<span class=\"bar \(sample ? "ok" : "bad")\"></span>"
+            }.joined()
+        }
+
+        // 页面里的固定文案**都在多行字符串外面先算好**。
+        // 放在 `"""…"""` 里的话，check-l10n.py 的词法扫描会跳过整段，
+        // 这些 key 就永远轮不到「缺译」检查（渲染测试倒是能抓到，但那是第二道）。
+        let titleText = t("Mini Uptime 状态")
+        let updatedText = f("更新于 {0}", timeFormatter.string(from: payload.generatedAt))
+        let latencyLabel = t("延迟")
+        let intervalLabel = t("间隔")
+        let rateLabel = t("成功率")
+        let lastCheckLabel = t("最近一次")
+        let noResultText = t("还没有结果")
+        let emptyStateText = t("还没有监控。在 Deep Sleep 的「Mini Uptime」里添加。")
+        let footerText = t("只读页面，数据来自这台电脑上的 Deep Sleep。")
+        let notListeningText = t("未监听")
+
+        func intervalText(_ seconds: Int) -> String {
+            f("每 {0} 秒", String(seconds))
+        }
+
+        let rows: String
+        if payload.monitors.isEmpty {
+            rows = """
+            <p class="empty-state">\(escapeHTML(emptyStateText))</p>
+            """
+        } else {
+            rows = payload.monitors.map { monitor in
+                """
+                <article class="card \(badgeClass(monitor.status))">
+                  <header>
+                    <span class="name">\(escapeHTML(monitor.name))</span>
+                    <span class="badge \(badgeClass(monitor.status))">\(escapeHTML(t(statusLabel(monitor.status))))</span>
+                  </header>
+                  <p class="target">\(escapeHTML(monitor.target))</p>
+                  <dl>
+                    <div><dt>\(escapeHTML(latencyLabel))</dt><dd>\(escapeHTML(latencyText(monitor.latencyMilliseconds)))</dd></div>
+                    <div><dt>\(escapeHTML(intervalLabel))</dt><dd>\(escapeHTML(intervalText(monitor.intervalSeconds)))</dd></div>
+                    <div><dt>\(escapeHTML(rateLabel))</dt><dd>\(escapeHTML(rateText(monitor.successRate)))</dd></div>
+                    <div><dt>\(escapeHTML(lastCheckLabel))</dt><dd>\(escapeHTML(timeText(monitor.lastCheckAt)))</dd></div>
+                  </dl>
+                  <p class="detail">\(escapeHTML(monitor.detail.isEmpty ? noResultText : monitor.detail))</p>
+                  <div class="bars">\(bars(monitor.samples))</div>
+                </article>
+                """
+            }.joined(separator: "\n")
+        }
+
+        func summaryPill(_ count: Int, _ label: String, _ css: String) -> String {
+            """
+            <span class="pill \(css)"><strong>\(count)</strong> \(escapeHTML(label))</span>
+            """
+        }
+
+        let summary = [
+            summaryPill(payload.upCount, t("正常"), "up"),
+            summaryPill(payload.downCount, t("故障"), "down"),
+            summaryPill(payload.pendingCount, t("等待首次探测"), "pending"),
+            summaryPill(payload.pausedCount, t("已暂停"), "paused"),
+        ].joined()
+
+        let address = state.localAddress.map { escapeHTML($0) } ?? escapeHTML(notListeningText)
+
+        let html = """
+        <!DOCTYPE html>
+        <html lang="\(escapeHTML(languageCode))">
+        <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta http-equiv="refresh" content="15">
+        <title>\(escapeHTML(titleText))</title>
+        <style>
+        :root {
+          --bg: #f6f7f9; --card: #ffffff; --text: #1c1c1e; --muted: #6b7280;
+          --line: #e5e7eb; --up: #16a34a; --down: #dc2626; --pending: #d97706; --paused: #6b7280;
+        }
+        @media (prefers-color-scheme: dark) {
+          :root {
+            --bg: #111214; --card: #1c1d20; --text: #f2f2f7; --muted: #9ca3af;
+            --line: #2c2d31; --up: #4ade80; --down: #f87171; --pending: #fbbf24; --paused: #9ca3af;
+          }
+        }
+        * { box-sizing: border-box; }
+        body {
+          margin: 0; padding: 24px; background: var(--bg); color: var(--text);
+          font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+        }
+        main, header, footer { max-width: 880px; margin: 0 auto; }
+        h1 { font-size: 20px; margin: 0 0 4px; }
+        .sub { color: var(--muted); margin: 0 0 16px; font-size: 13px; }
+        .summary { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+        .pill {
+          border: 1px solid var(--line); background: var(--card); border-radius: 999px;
+          padding: 4px 12px; font-size: 13px;
+        }
+        .pill.up strong { color: var(--up); }
+        .pill.down strong { color: var(--down); }
+        .pill.pending strong { color: var(--pending); }
+        .pill.paused strong { color: var(--paused); }
+        .card {
+          background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+          padding: 14px 16px; margin-bottom: 12px;
+        }
+        .card.down { border-color: var(--down); }
+        .card header { display: flex; align-items: center; gap: 10px; }
+        .name { font-weight: 600; font-size: 15px; }
+        .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
+        .badge.up { color: var(--up); }
+        .badge.down { color: var(--down); }
+        .badge.pending { color: var(--pending); }
+        .badge.paused { color: var(--paused); }
+        .target { color: var(--muted); font-size: 13px; margin: 6px 0 10px; word-break: break-all; }
+        dl { display: flex; flex-wrap: wrap; gap: 18px; margin: 0 0 8px; }
+        dl div { display: flex; flex-direction: column; }
+        dt { color: var(--muted); font-size: 11px; }
+        dd { margin: 0; font-variant-numeric: tabular-nums; }
+        .detail { color: var(--muted); font-size: 13px; margin: 4px 0 10px; }
+        .bars { display: flex; gap: 2px; flex-wrap: wrap; }
+        .bar { width: 8px; height: 16px; border-radius: 2px; display: inline-block; }
+        .bar.ok { background: var(--up); }
+        .bar.bad { background: var(--down); }
+        .empty { color: var(--muted); font-size: 12px; }
+        .empty-state {
+          background: var(--card); border: 1px dashed var(--line); border-radius: 14px;
+          padding: 24px; text-align: center; color: var(--muted);
+        }
+        footer { color: var(--muted); font-size: 12px; margin-top: 20px; }
+        </style>
+        </head>
+        <body>
+        <header>
+          <h1>\(escapeHTML(titleText))</h1>
+          <p class="sub">\(escapeHTML(updatedText))</p>
+          <div class="summary">\(summary)</div>
+        </header>
+        <main>
+        \(rows)
+        </main>
+        <footer>\(escapeHTML(footerText)) · \(address)</footer>
+        </body>
+        </html>
+        """
+
+        return Data(html.utf8)
+    }
+
+    /// HTML 转义。用户填的监控名、目标都可能带尖括号引号，
+    /// 不转义就是给页面留一个注入点。
+    public static func escapeHTML(_ text: String) -> String {
+        var escaped = text
+        escaped = escaped.replacingOccurrences(of: "&", with: "&amp;")
+        escaped = escaped.replacingOccurrences(of: "<", with: "&lt;")
+        escaped = escaped.replacingOccurrences(of: ">", with: "&gt;")
+        escaped = escaped.replacingOccurrences(of: "\"", with: "&quot;")
+        escaped = escaped.replacingOccurrences(of: "'", with: "&#39;")
+        return escaped
     }
 }

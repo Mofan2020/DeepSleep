@@ -64,6 +64,29 @@ struct MiniUptimeWebTests {
         return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
     }
 
+    /// 读真实的英文译文表（源码里那份 XML plist）。
+    ///
+    /// 页面渲染要证明「英文下每条文案都有译文」：拿真表当翻译器渲染一遍，
+    /// 再断言页面里没有汉字。缺一条译文就会在页面上冒中文 —— 这是唯一
+    /// 能抓到「代码里写了新文案、表里忘了加」的办法。
+    static func loadEnglishTable() -> [String: String] {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let url = root.appendingPathComponent("DeepSleep/Resources/en.lproj/Localizable.strings")
+        guard let data = try? Data(contentsOf: url),
+              let plist = try? PropertyListSerialization.propertyList(
+                from: data, options: [], format: nil),
+              let table = plist as? [String: String] else { return [:] }
+        return table
+    }
+
+    static func containsCJK(_ text: String) -> Bool {
+        text.unicodeScalars.contains { scalar in
+            (0x4E00...0x9FFF).contains(scalar.value) || (0x3000...0x303F).contains(scalar.value)
+        }
+    }
+
     // MARK: - 测试
 
     @MainActor
@@ -266,6 +289,83 @@ struct MiniUptimeWebTests {
         check("HEAD 仍带 Content-Length",
               headText.contains("Content-Length: \(healthData.count)"))
 
+        // MARK: 状态页面
+
+        print("\n== 状态页面 ==")
+
+        let zhPage = String(decoding: MiniUptimeWebRenderer.page(
+            payload: payload, state: state,
+            translator: { $0 }, languageCode: "zh-Hans"), as: UTF8.self)
+        check("中文页面是完整 HTML",
+              zhPage.contains("<!DOCTYPE html>") && zhPage.contains("</html>"))
+        check("中文页面有标题", zhPage.contains("Mini Uptime 状态"))
+        check("中文页面有延迟标签", zhPage.contains("延迟"), "")
+        check("中文页面列出监控名", zhPage.contains("官网"))
+        check("中文页面有状态徽标", zhPage.contains("正常"))
+        check("中文页面写明只读", zhPage.contains("只读页面"))
+        check("页面带自动刷新", zhPage.contains("http-equiv=\"refresh\""))
+        checkEqual("页面语言标记", zhPage.contains("lang=\"zh-Hans\""), true)
+        check("页面没有表单控件（只读）",
+              !zhPage.contains("<form") && !zhPage.contains("<input"),
+              "页面里出现了表单元素")
+        check("页面里没有内联脚本", !zhPage.contains("<script"))
+
+        let englishTable = Self.loadEnglishTable()
+        check("读到英文译文表", !englishTable.isEmpty,
+              "读不到 DeepSleep/Resources/en.lproj/Localizable.strings")
+        let englishTranslator: @MainActor (String) -> String = { key in
+            englishTable[key] ?? key
+        }
+
+        // 这个用例要判「英文页面里没有汉字」，所以监控名和目标都用 ASCII ——
+        // 监控名是用户数据，混进来会误判。
+        var asciiMonitor = MiniUptimeMonitor(config: MiniUptimeMonitorConfig(
+            name: "Example Site", kind: .http, target: "https://example.com/health",
+            intervalSeconds: 30, timeoutSeconds: 5))
+        asciiMonitor.ingest(MiniUptimeProbeResult(monitorID: asciiMonitor.id,
+                                                 timestamp: Date(), kind: .http,
+                                                 succeeded: true,
+                                                 latencyMilliseconds: 88,
+                                                 detail: "HTTP 200"))
+        let asciiPayload = MiniUptimeWebPayload.make(from: [asciiMonitor])
+
+        let enPage = String(decoding: MiniUptimeWebRenderer.page(
+            payload: asciiPayload, state: state,
+            translator: englishTranslator, languageCode: "en"), as: UTF8.self)
+        check("英文页面有英文标题", enPage.contains("Mini Uptime Status"))
+        check("英文页面有英文标签",
+              enPage.contains("Latency") && enPage.contains("Success rate"))
+        checkEqual("英文页面语言标记", enPage.contains("lang=\"en\""), true)
+        check("英文页面里的状态徽标是英文", enPage.contains("Normal"))
+        check("英文页面里没有汉字（缺译会在这里暴露）",
+              !Self.containsCJK(enPage),
+              Self.containsCJK(enPage)
+                ? "仍有汉字：" + String(enPage.filter { $0.unicodeScalars.contains { s in
+                    (0x4E00...0x9FFF).contains(s.value) } }.prefix(40))
+                : "")
+
+        let emptyPageZH = String(decoding: MiniUptimeWebRenderer.page(
+            payload: MiniUptimeWebPayload.make(from: []), state: state,
+            translator: { $0 }, languageCode: "zh-Hans"), as: UTF8.self)
+        check("没有监控时给出空状态说明", emptyPageZH.contains("还没有监控"))
+
+        let emptyPageEN = String(decoding: MiniUptimeWebRenderer.page(
+            payload: MiniUptimeWebPayload.make(from: []), state: state,
+            translator: englishTranslator, languageCode: "en"), as: UTF8.self)
+        check("英文空状态也有译文", emptyPageEN.contains("No monitors yet"))
+        check("英文空状态里没有汉字", !Self.containsCJK(emptyPageEN))
+
+        // 用户输入里的尖括号必须被转义，不能变成真的脚本标签。
+        let xssMonitor = MiniUptimeMonitor(config: MiniUptimeMonitorConfig(
+            name: "<script>alert(1)</script>", kind: .http,
+            target: "https://example.com/\"onmouseover=alert(2)", intervalSeconds: 30))
+        let xssPage = String(decoding: MiniUptimeWebRenderer.page(
+            payload: MiniUptimeWebPayload.make(from: [xssMonitor]), state: state,
+            translator: { $0 }, languageCode: "zh-Hans"), as: UTF8.self)
+        check("尖括号被转义", xssPage.contains("&lt;script&gt;alert(1)&lt;/script&gt;"))
+        check("页面里没有可执行的 script 标签", !xssPage.contains("<script"))
+        check("引号被转义", xssPage.contains("&quot;onmouseover"))
+
         // MARK: 双栈监听
 
         print("\n== 双栈监听 ==")
@@ -318,6 +418,12 @@ struct MiniUptimeWebTests {
 
             let page = await httpRequest(method: "GET", urlString: "http://127.0.0.1:\(port)/")
             checkEqual("首页 200", page.status, 200)
+            check("首页是 HTML 页面", page.body.contains("<!DOCTYPE html>"), page.body.prefix(80).description)
+            check("首页写着页面标题", page.body.contains("Mini Uptime 状态"))
+            check("首页内容类型是 text/html",
+                  (page.headers["Content-Type"] ?? page.headers["content-type"] ?? "")
+                    .contains("text/html"),
+                  "\(page.headers)")
 
             let missing = await httpRequest(method: "GET",
                                            urlString: "http://127.0.0.1:\(port)/nope")

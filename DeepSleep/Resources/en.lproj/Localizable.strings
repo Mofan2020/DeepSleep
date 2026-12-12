@@ -4986,5 +4986,29 @@ Top 3: %@</string>
 	<string>No permission to listen on port {0}</string>
 	<key>监听失败：{0}</key>
 	<string>Could not listen: {0}</string>
+	<key>Mini Uptime 状态</key>
+	<string>Mini Uptime Status</string>
+	<key>更新于 {0}</key>
+	<string>Updated {0}</string>
+	<key>延迟</key>
+	<string>Latency</string>
+	<key>间隔</key>
+	<string>Interval</string>
+	<key>成功率</key>
+	<string>Success rate</string>
+	<key>最近一次</key>
+	<string>Last check</string>
+	<key>每 {0} 秒</key>
+	<string>every {0} s</string>
+	<key>还没测过</key>
+	<string>Not checked yet</string>
+	<key>还没有结果</key>
+	<string>No results yet</string>
+	<key>还没有监控。在 Deep Sleep 的「Mini Uptime」里添加。</key>
+	<string>No monitors yet. Add one in Mini Uptime inside Deep Sleep.</string>
+	<key>只读页面，数据来自这台电脑上的 Deep Sleep。</key>
+	<string>Read-only page. Data comes from Deep Sleep on this Mac.</string>
+	<key>未监听</key>
+	<string>Not listening</string>
 </dict>
 </plist>
