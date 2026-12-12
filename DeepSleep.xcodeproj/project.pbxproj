@@ -103,6 +103,7 @@
 		7D58AB1F21F49369B387DFB7 /* AudioControlManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFBB541B2C358418FE044051 /* AudioControlManager.swift */; };
 		7D67EE9A219FAB797919FF33 /* ThermalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B2F82075D9BCAEBCCF8EA45 /* ThermalView.swift */; };
 		7E9BB0ED0884AB7842D45981 /* ExternalActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 596F4304321F89BFF2BEC9DB /* ExternalActivityView.swift */; };
+		80D72DC679CF63BCF3BF532C /* NetworkToolCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ECAD0EA41C95A5F3AAD52F8 /* NetworkToolCommand.swift */; };
 		821BC1B933F63E1D2E0BBB95 /* HangDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADF8BD245306888F8A3A0AB6 /* HangDetector.swift */; };
 		8497605C3EFAAF988C2007FB /* SystemMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = E13408104C16C642713945FC /* SystemMonitor.swift */; };
 		84F5D460858BA98B403006FD /* KeepAliveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8EA071AFAF53B9AAEAEC928 /* KeepAliveView.swift */; };
@@ -122,6 +123,7 @@
 		9551EFBCD9BC4F0B0C324544 /* DeepSleepIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09E4540A7ED2046DEB126599 /* DeepSleepIntents.swift */; };
 		962025AC87890118AA8A8109 /* ToolboxLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4357ED9709A5548477BE6FE /* ToolboxLayout.swift */; };
 		96B9805390360EA5C74046EA /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68C220F0234E6DBFD6EE48FB /* L10n.swift */; };
+		9708AE92B72A6928C1FE1C43 /* NetworkToolsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FE6E167F93FD2B5D9646DD6 /* NetworkToolsView.swift */; };
 		9B520028425E910C9468C1F2 /* KeepAliveModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410BF27C14819844BBBF1AD9 /* KeepAliveModels.swift */; };
 		9C6985268F6B8781B2C5A955 /* UninstallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4F0B4163E1F57C80031517F /* UninstallView.swift */; };
 		9DBAAA0D4B32E9EF2E3289A8 /* FanMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D28D1837B362CAF3FC59D63 /* FanMode.swift */; };
@@ -195,6 +197,7 @@
 		F21DB4CD51453F39B234299D /* ShellConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97F9B8DB97EBAB1D7BF69631 /* ShellConfigView.swift */; };
 		F3EC1D687C622CB696EB4D7B /* CPUAccounting.swift in Sources */ = {isa = PBXBuildFile; fileRef = D35C972BF2F66DC560213914 /* CPUAccounting.swift */; };
 		F46459160672CE1350637D97 /* Version.swift in Sources */ = {isa = PBXBuildFile; fileRef = F67CFF72B57B6842BFE84727 /* Version.swift */; };
+		F70A5F9486009EED0B5F27B8 /* NetworkToolService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18D0C36B9529531BFA998DB0 /* NetworkToolService.swift */; };
 		F713B9284B547ADB96E645A3 /* AudioControlModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89356118F72CE61E9F6D68AC /* AudioControlModels.swift */; };
 		F89E51313B3D9C4CB42EA07D /* ShellConfigService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0957277560CE8A4B64F4A27 /* ShellConfigService.swift */; };
 		F8A1EBF991FDCFCE7E3A3B26 /* PlistDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 678CE04E14B034A9FE71C752 /* PlistDocument.swift */; };
@@ -236,9 +239,11 @@
 		17210D6CB4894B79813780AD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		178D52B0BEF95859AB8B6D88 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		1847DB3E6319E2977622DDB0 /* UpscaleQueueRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpscaleQueueRunner.swift; sourceTree = "<group>"; };
+		18D0C36B9529531BFA998DB0 /* NetworkToolService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkToolService.swift; sourceTree = "<group>"; };
 		1907402270B25684EACE7C26 /* SchedulingStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchedulingStore.swift; sourceTree = "<group>"; };
 		1DAFF6F4654DCF7056F1BA67 /* QuickQuit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickQuit.swift; sourceTree = "<group>"; };
 		1DFE7EA8FCC931540BB46584 /* URLCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLCommands.swift; sourceTree = "<group>"; };
+		1ECAD0EA41C95A5F3AAD52F8 /* NetworkToolCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkToolCommand.swift; sourceTree = "<group>"; };
 		208F03A64FF92975883CA9D7 /* SMCTemperatureIOHID.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SMCTemperatureIOHID.swift; sourceTree = "<group>"; };
 		20C2989D6B7ADF1E570BCCB0 /* SystemMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemMetrics.swift; sourceTree = "<group>"; };
 		214A9E90F394CC9723FD747F /* ProcessSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessSnapshot.swift; sourceTree = "<group>"; };
@@ -307,6 +312,7 @@
 		76A414E466231BC9EA4876AB /* SystemNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemNotifier.swift; sourceTree = "<group>"; };
 		78F748CFEB3C9AEC6F6976EE /* UpdateFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateFlow.swift; sourceTree = "<group>"; };
 		7C643740D2392EB1F876E8BA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		7FE6E167F93FD2B5D9646DD6 /* NetworkToolsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkToolsView.swift; sourceTree = "<group>"; };
 		8630B1F7F5FE29DBDEDE3332 /* ChmodService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChmodService.swift; sourceTree = "<group>"; };
 		89356118F72CE61E9F6D68AC /* AudioControlModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioControlModels.swift; sourceTree = "<group>"; };
 		8D28D1837B362CAF3FC59D63 /* FanMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanMode.swift; sourceTree = "<group>"; };
@@ -478,6 +484,8 @@
 				6B5EFF66E6FA0C446DF9DB7C /* MiniUptimeWebServer.swift */,
 				93466523D815E2238BF5E8FA /* MonitorConfig.swift */,
 				E75BB13FF2F018F746DC727B /* MonitoringCoordinator.swift */,
+				1ECAD0EA41C95A5F3AAD52F8 /* NetworkToolCommand.swift */,
+				18D0C36B9529531BFA998DB0 /* NetworkToolService.swift */,
 				AA55B6B5C6AC4BF4906831F0 /* NgAcceleratorReader.swift */,
 				A18E8CA33600C322966BE468 /* PlistExplorer.swift */,
 				C993F30605CB3C3BB8F0EC18 /* PowerActivityMonitor.swift */,
@@ -659,6 +667,7 @@
 				3417D1F55CFBCFEE933EBB6B /* LsofView.swift */,
 				C5F8260BC0B7845A55AE5DE9 /* MiniUptimeView.swift */,
 				DA7EDBC6464CD66EEAAC2519 /* MonitoringView.swift */,
+				7FE6E167F93FD2B5D9646DD6 /* NetworkToolsView.swift */,
 				005259E71AECD16B7A5CE1A1 /* NiceView.swift */,
 				E6F028331155A7B8FD0CD65F /* PlistView.swift */,
 				E0E2DA26DEFB4FB3396D7063 /* PowerSettingsView.swift */,
@@ -896,6 +905,9 @@
 				A7E27ED5426A3136EBE40F08 /* MonitorConfig.swift in Sources */,
 				2E04E5FA5A3F0EE1C6D77B07 /* MonitoringCoordinator.swift in Sources */,
 				FE67385E6FABA2694AF79A83 /* MonitoringView.swift in Sources */,
+				80D72DC679CF63BCF3BF532C /* NetworkToolCommand.swift in Sources */,
+				F70A5F9486009EED0B5F27B8 /* NetworkToolService.swift in Sources */,
+				9708AE92B72A6928C1FE1C43 /* NetworkToolsView.swift in Sources */,
 				BF1A0FB9C43CA2D257E63BEF /* NgAcceleratorMetrics.swift in Sources */,
 				4AB25F4953CEC0D898530878 /* NgAcceleratorReader.swift in Sources */,
 				55F671363B5B444E79AD7D65 /* NicePageSize.swift in Sources */,

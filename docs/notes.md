@@ -1446,3 +1446,42 @@ unavailable / launchFailed / exited。`unavailable` 是「进程根本没启动�
 
 **没做**：whois / dig 的真实执行没有进自动化（会连公网），只断言参数构造与解析；
 真实 whois / dig 的结果留给 N3 页面由人点一次确认。
+
+### N3 网络工具页面
+
+文件：`DeepSleep/Views/NetworkToolsView.swift`（新）、两份 `Localizable.strings`。
+
+页面结构：顶部一张卡（标题、说明、Whois / DNS 查询 / Ping 三选一的分段控件）
+→ 当前工具的表单卡。
+
+- **三个工具各一份状态**：运行中、结果、校验错误互不影响，切标签不串。
+- **校验在启动子进程前**：点「查询」先用 N1 的构造器校验；不通过只显示一行
+  内联提示，一个 Task 都不起，正在跑的同类查询也一并停掉。
+- **新查询取消同类旧查询**：每次查询带一个 runID，旧 Task 的迟到结果按 runID
+  丢弃；旧子进程由 `ExternalCommand` 真正终止。取消按钮走 `Task.cancel()`。
+- **结果三块**：状态行（成功 / 取消 / 超时 / 不可用 / 启动失败 / 非零退出码
+  各有颜色与图标）→ 摘要（逐条字段，可选中复制）→ 原始输出（等宽、可滚动、
+  可复制）。命令行本身也显示（executable + arguments），用户能看清跑了什么。
+- Ping 固定 4 包；IPv6 地址（含 zone）自动用 ping6。离开页面时取消所有在跑的查询。
+- 不弹窗：错误与状态都是内联文字。
+
+**真机自查（页面之外、同一条服务链路）**：`whois example.com` 返回 IANA 记录
+（`domain=EXAMPLE.COM`、`organisation=Internet Assigned Numbers Authority`）——
+example.com 是 IANA 保留域名，referral 不再往下走；`whois github.com` 会跟到
+Verisign，132 行、能取到 `Registrar: MarkMonitor Inc.`。`dig A example.com` 摘要为
+`状态=NOERROR`、`DNS 服务器=8.8.8.8#53(8.8.8.8)`、两条 A 记录。
+
+新增 19 条界面文案（工具名、表单占位符、状态与按钮），中英两张表同步。
+
+**验证**：`python3 scripts/check-l10n.py` 缺译 0｜占位符 0｜空值 0｜未真正翻译 0｜
+多余 0（源码 key 2544｜译文 2613）；`python3 scripts/check-docs.py` 全部一致；
+`bash scripts/run-all-tests.sh` 退出码 0（断言通过 3320，含 `network-tool-command`
+137 项、`network-tools` 54 项）；`xcodegen generate && xcodebuild -project DeepSleep.xcodeproj
+-scheme DeepSleep -configuration Debug build` 得到 `** BUILD SUCCEEDED **`，新文件零警告。
+
+**没验证**：真实窗口里的排版与观感 —— 三个标签切换、窄窗口下 DNS 那一行会不会挤成
+两行、深色模式配色都没开窗口看过，按项目约定要人眼过一遍。页面上也没有手动点过
+真实 whois / dig（自动化只测参数与解析）。
+
+**接线不在本阶段**：`ToolboxLayout` / `ContentView` / `ToolboxView` 一个字没动，
+`NetworkToolsView` 等父代理挂进工具箱。

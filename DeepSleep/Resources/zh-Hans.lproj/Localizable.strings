@@ -4864,5 +4864,43 @@ Top 3：%@</string>
 	<string>无法启动命令：{0}</string>
 	<key>命令以退出码 {0} 结束，原始输出仍可查看。</key>
 	<string>命令以退出码 {0} 结束，原始输出仍可查看。</string>
+	<key>DNS 查询</key>
+	<string>DNS 查询</string>
+	<key>网络工具</key>
+	<string>网络工具</string>
+	<key>用系统自带的 whois、dig 与 ping 查询域名、DNS 记录和连通性。只启动系统命令，不经过 shell。</key>
+	<string>用系统自带的 whois、dig 与 ping 查询域名、DNS 记录和连通性。只启动系统命令，不经过 shell。</string>
+	<key>Whois 查询</key>
+	<string>Whois 查询</string>
+	<key>查询域名或 IP 的注册信息。结果原文完整保留，摘要只是附加的一层。</key>
+	<string>查询域名或 IP 的注册信息。结果原文完整保留，摘要只是附加的一层。</string>
+	<key>域名或 IP，例如 example.com</key>
+	<string>域名或 IP，例如 example.com</string>
+	<key>查询指定域名的 DNS 记录，可以指定使用的 DNS 服务器。</key>
+	<string>查询指定域名的 DNS 记录，可以指定使用的 DNS 服务器。</string>
+	<key>域名，例如 example.com</key>
+	<string>域名，例如 example.com</string>
+	<key>记录类型</key>
+	<string>记录类型</string>
+	<key>DNS 服务器 IP（可选）</key>
+	<string>DNS 服务器 IP（可选）</string>
+	<key>DNS 服务器留空时使用系统默认。</key>
+	<string>DNS 服务器留空时使用系统默认。</string>
+	<key>向目标发送 4 个 ICMP 包并统计往返时间。IPv6 地址自动使用 ping6。</key>
+	<string>向目标发送 4 个 ICMP 包并统计往返时间。IPv6 地址自动使用 ping6。</string>
+	<key>域名或 IP，例如 1.1.1.1</key>
+	<string>域名或 IP，例如 1.1.1.1</string>
+	<key>正在执行查询……</key>
+	<string>正在执行查询……</string>
+	<key>命令：{0}</key>
+	<string>命令：{0}</string>
+	<key>命令没有输出。</key>
+	<string>命令没有输出。</string>
+	<key>摘要</key>
+	<string>摘要</string>
+	<key>原始输出</key>
+	<string>原始输出</string>
+	<key>复制输出</key>
+	<string>复制输出</string>
 </dict>
 </plist>

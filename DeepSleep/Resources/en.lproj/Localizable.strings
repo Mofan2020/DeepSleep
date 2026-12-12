@@ -5220,5 +5220,43 @@ Top 3: %@</string>
 	<string>Could not start the command: {0}</string>
 	<key>命令以退出码 {0} 结束，原始输出仍可查看。</key>
 	<string>The command exited with code {0}; its raw output is still available.</string>
+	<key>DNS 查询</key>
+	<string>DNS Lookup</string>
+	<key>网络工具</key>
+	<string>Network Tools</string>
+	<key>用系统自带的 whois、dig 与 ping 查询域名、DNS 记录和连通性。只启动系统命令，不经过 shell。</key>
+	<string>Look up domains, DNS records, and reachability with the built-in whois, dig, and ping. Only system commands are launched, never through a shell.</string>
+	<key>Whois 查询</key>
+	<string>Whois Lookup</string>
+	<key>查询域名或 IP 的注册信息。结果原文完整保留，摘要只是附加的一层。</key>
+	<string>Look up registration information for a domain or IP. The raw output is kept in full; the summary is an extra layer.</string>
+	<key>域名或 IP，例如 example.com</key>
+	<string>Domain or IP, e.g. example.com</string>
+	<key>查询指定域名的 DNS 记录，可以指定使用的 DNS 服务器。</key>
+	<string>Look up DNS records for a domain, optionally through a specific DNS server.</string>
+	<key>域名，例如 example.com</key>
+	<string>Domain, e.g. example.com</string>
+	<key>记录类型</key>
+	<string>Record Type</string>
+	<key>DNS 服务器 IP（可选）</key>
+	<string>DNS Server IP (optional)</string>
+	<key>DNS 服务器留空时使用系统默认。</key>
+	<string>Leave the DNS server empty to use the system default.</string>
+	<key>向目标发送 4 个 ICMP 包并统计往返时间。IPv6 地址自动使用 ping6。</key>
+	<string>Send 4 ICMP packets to the target and measure round-trip time. IPv6 addresses automatically use ping6.</string>
+	<key>域名或 IP，例如 1.1.1.1</key>
+	<string>Domain or IP, e.g. 1.1.1.1</string>
+	<key>正在执行查询……</key>
+	<string>Running the query…</string>
+	<key>命令：{0}</key>
+	<string>Command: {0}</string>
+	<key>命令没有输出。</key>
+	<string>The command produced no output.</string>
+	<key>摘要</key>
+	<string>Summary</string>
+	<key>原始输出</key>
+	<string>Raw Output</string>
+	<key>复制输出</key>
+	<string>Copy Output</string>
 </dict>
 </plist>
