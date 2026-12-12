@@ -5144,5 +5144,39 @@ Top 3: %@</string>
 	<string>Failed to collect the diagnostic report for an unknown reason.</string>
 	<key>采集诊断报告失败：{0}</key>
 	<string>Failed to collect the diagnostic report: {0}</string>
+	<key>针对性排查</key>
+	<string>Targeted troubleshooting</string>
+	<key>选一个现在遇到的问题，只显示相关的检查结论。</key>
+	<string>Pick a problem you are having now; only the related findings are shown.</string>
+	<key>问题类型</key>
+	<string>Problem type</string>
+	<key>开始针对性排查</key>
+	<string>Start targeted check</string>
+	<key>取消排查</key>
+	<string>Cancel check</string>
+	<key>返回全量报告</key>
+	<string>Back to full report</string>
+	<key>正在采集本机状态，并筛选相关的检查项……</key>
+	<string>Collecting this Mac's state and filtering the related checks…</string>
+	<key>下面只显示与「{0}」相关的 {1} 项检查。</key>
+	<string>Only the {1} checks related to “{0}” are shown below.</string>
+	<key>处理建议（{0} 条）</key>
+	<string>Suggested fixes ({0})</string>
+	<key>{0} 项无法读取</key>
+	<string>{0} items could not be read</string>
+	<key>这些项这次没读到数据，不算正常，也不代表有问题。</key>
+	<string>These items returned no data this time. They are not fine, and they are not necessarily broken either.</string>
+	<key>{0} 项需要处理</key>
+	<string>{0} need attention</string>
+	<key>{0} 项正常</key>
+	<string>{0} fine</string>
+	<key>这一组没有内容</key>
+	<string>Nothing in this group</string>
+	<key>筛选后的检查项（{0} 项）</key>
+	<string>Filtered checks ({0})</string>
+	<key>没有相关的检查项</key>
+	<string>No related checks</string>
+	<key>已取消这次排查。</key>
+	<string>This check was cancelled.</string>
 </dict>
 </plist>

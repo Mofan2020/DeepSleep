@@ -4788,5 +4788,39 @@ Top 3：%@</string>
 	<string>采集诊断报告失败，原因未知。</string>
 	<key>采集诊断报告失败：{0}</key>
 	<string>采集诊断报告失败：{0}</string>
+	<key>针对性排查</key>
+	<string>针对性排查</string>
+	<key>选一个现在遇到的问题，只显示相关的检查结论。</key>
+	<string>选一个现在遇到的问题，只显示相关的检查结论。</string>
+	<key>问题类型</key>
+	<string>问题类型</string>
+	<key>开始针对性排查</key>
+	<string>开始针对性排查</string>
+	<key>取消排查</key>
+	<string>取消排查</string>
+	<key>返回全量报告</key>
+	<string>返回全量报告</string>
+	<key>正在采集本机状态，并筛选相关的检查项……</key>
+	<string>正在采集本机状态，并筛选相关的检查项……</string>
+	<key>下面只显示与「{0}」相关的 {1} 项检查。</key>
+	<string>下面只显示与「{0}」相关的 {1} 项检查。</string>
+	<key>处理建议（{0} 条）</key>
+	<string>处理建议（{0} 条）</string>
+	<key>{0} 项无法读取</key>
+	<string>{0} 项无法读取</string>
+	<key>这些项这次没读到数据，不算正常，也不代表有问题。</key>
+	<string>这些项这次没读到数据，不算正常，也不代表有问题。</string>
+	<key>{0} 项需要处理</key>
+	<string>{0} 项需要处理</string>
+	<key>{0} 项正常</key>
+	<string>{0} 项正常</string>
+	<key>这一组没有内容</key>
+	<string>这一组没有内容</string>
+	<key>筛选后的检查项（{0} 项）</key>
+	<string>筛选后的检查项（{0} 项）</string>
+	<key>没有相关的检查项</key>
+	<string>没有相关的检查项</string>
+	<key>已取消这次排查。</key>
+	<string>已取消这次排查。</string>
 </dict>
 </plist>

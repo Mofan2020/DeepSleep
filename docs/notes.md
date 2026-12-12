@@ -1324,3 +1324,55 @@ JSON 渲染 14 条、双栈真连（IPv4 与 IPv6 各走健康检查与状态端
 其中 `diagnostic-focus-runner` 42 项（假提供器数调用次数：一次运行 = 1 次，两次运行 = 2 次，
 开跑前取消 = 0 次；抛错 / `CancellationError` / 空报告 / 只有空分组 / 无相关条目 / 部分读不到
 逐条断言状态与文案）；`python3 scripts/check-docs.py` 退出码 0。
+
+### D3 选择问题的诊断界面
+
+文件：`DeepSleep/Views/DiagnosticsView.swift`、两份 `Localizable.strings`。
+
+页面从上到下：原来的全量结论卡（重新检测 / 复制报告全文 / 显示正常项，一行没改）→
+新的「针对性排查」卡（问题下拉、开始针对性排查、取消排查、返回全量报告）→ 正文。
+
+- **没选结果时**正文还是全量报告，与从前完全一致。
+- **有聚焦结果时**进入「聚焦模式」：正文换成筛选后的分组，底部再放一个「返回全量报告」。
+  头部那张卡显示的一直是全量结论 —— 它回答的是「这台机器整体怎么样」，
+  聚焦卡回答的是「你选的这个问题怎么样」，两件事不混。
+- 下拉下面是所选症状的范围说明（`DiagnosticSymptom.scopeNote`），
+  选「内存紧张」时能提前知道会看交换空间与进程排行。
+- 运行中：按钮换成禁用、出现取消与「正在采集本机状态，并筛选相关的检查项……」。
+  取消走 `Task.cancel()`，结果落成 `.cancelled`，只显示一行灰字「已取消这次排查。」。
+
+**聚焦分组卡**（`focusedSectionCard`）与全量报告的 `sectionCard` 有两处刻意的不同：
+
+1. **读不到项单独一组、默认展开。** 全量报告里它们混在「正常项」后面、要点开折叠才看得见。
+   在聚焦模式里那是错的 —— 这几项恰恰是「没能判断」的部分，藏起来等于把
+   「不知道」当成「没事」。
+2. **副标题不写「全部正常」**，按「N 项需要处理 · N 项无法读取 · N 项正常」分开计数
+   （为 0 的那一段不出现）。
+
+**行本身也改了**：`DiagnosticItemRow` 新增 `isUnreadable`（默认 false，全量报告不受影响）。
+读不到的行原来右侧按严重度印「正常」，现在印「无法读取」、图标换成 `questionmark.circle` ——
+它旁边明明写着「无法读取（原因）」，右边却说「正常」，那种自相矛盾必须消掉。
+
+**建议去重之后单独列一遍**：聚焦结论下面按 `result.suggestions` 列出处理建议并带条数，
+原报告里同一句建议常挂在一组条目上，不列一遍会就在每一行里各出现一次。
+
+**一次采集，两处一起刷新。** `LiveDiagnosticReportProvider` 在调用
+`DeviceDiagnostics.collectReport()` 之后把报告留一份，`runFocus` 拿它同时更新 `report`
+与存档。不这么做的话，聚焦用的是新报告、页面顶部与「返回全量报告」还是上一次的旧报告，
+两边对不上，而且顶部会写着旧的「检测完成于」。
+
+新增 17 条文案（卡片标题与说明、按钮、运行中、结论补充、分组副标题、空结果标题），
+中英两张表同步。
+
+**验证**：`python3 scripts/check-l10n.py` 缺译 0、占位符不匹配 0、未真正翻译 0、
+多余 key 0（源码 key 2506｜译文 2575）；`python3 scripts/check-docs.py` 全部一致；
+`bash scripts/run-all-tests.sh` 退出码 0（3116 项，含两个诊断聚焦用例）；
+`xcodegen generate && xcodebuild -project DeepSleep.xcodeproj -scheme DeepSleep -configuration Debug build`
+得到 `** BUILD SUCCEEDED **`，本阶段涉及的文件零警告
+（`Shared/PlistDocument.swift:133` 那条 `Any` 非 Sendable 的 Swift 6 警告是既有的，与本阶段无关）。
+
+**没验证**：真实窗口里的排版与观感 —— 下拉与三个按钮在同一行，窗口窄的时候会不会挤成两行
+没看过；深色模式下的配色也没人眼确认。按项目约定不在本机自动开窗口，这一项要人眼过一遍。
+
+**接线不在本阶段**：`ToolboxLayout` / `ContentView` / `ToolboxView` 一个字没动，
+诊断页仍挂在原有的 `deviceDiagnostics` 入口，聚焦模式是页面内部的一个状态。
