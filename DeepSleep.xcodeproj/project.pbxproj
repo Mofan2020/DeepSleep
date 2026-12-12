@@ -202,6 +202,7 @@
 		FB6B830682F795680CE6DFFD /* KeepAliveStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F1CCE72967AB0DD99C9E36F /* KeepAliveStore.swift */; };
 		FBE1B06A9F086A979060AEAD /* ProcessInventory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7D2FBFD81DFC7D2B76F709D /* ProcessInventory.swift */; };
 		FE67385E6FABA2694AF79A83 /* MonitoringView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7EDBC6464CD66EEAAC2519 /* MonitoringView.swift */; };
+		FF090C4E8C9C7B97769104B1 /* MiniUptimeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5F8260BC0B7845A55AE5DE9 /* MiniUptimeView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -349,6 +350,7 @@
 		C18BBFBDC3F900E09E0FE4CC /* ExternalCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalCommand.swift; sourceTree = "<group>"; };
 		C4357ED9709A5548477BE6FE /* ToolboxLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolboxLayout.swift; sourceTree = "<group>"; };
 		C5E62C0007249862FA0CCB8C /* PlistKnowledge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlistKnowledge.swift; sourceTree = "<group>"; };
+		C5F8260BC0B7845A55AE5DE9 /* MiniUptimeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniUptimeView.swift; sourceTree = "<group>"; };
 		C621046B4A0FEBDD66540895 /* DeepSleep.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeepSleep.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C993F30605CB3C3BB8F0EC18 /* PowerActivityMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PowerActivityMonitor.swift; sourceTree = "<group>"; };
 		CAB733FD825537CF3DA93F8A /* AutomationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationView.swift; sourceTree = "<group>"; };
@@ -649,6 +651,7 @@
 				5DAF3C6A60D4EA7E2A137094 /* ImageUpscaleView.swift */,
 				E329CAE64699407C2EF03425 /* LogView.swift */,
 				3417D1F55CFBCFEE933EBB6B /* LsofView.swift */,
+				C5F8260BC0B7845A55AE5DE9 /* MiniUptimeView.swift */,
 				DA7EDBC6464CD66EEAAC2519 /* MonitoringView.swift */,
 				005259E71AECD16B7A5CE1A1 /* NiceView.swift */,
 				E6F028331155A7B8FD0CD65F /* PlistView.swift */,
@@ -880,6 +883,7 @@
 				E74FED0A823FAF3D052AE1C3 /* MiniUptimeModels.swift in Sources */,
 				9E239C3CA1276136F73CBC4A /* MiniUptimePersistence.swift in Sources */,
 				513C89DE5DAA2A51C1A77A10 /* MiniUptimeService.swift in Sources */,
+				FF090C4E8C9C7B97769104B1 /* MiniUptimeView.swift in Sources */,
 				AB4841348E06FD7F94084AAC /* MiniUptimeWebServer.swift in Sources */,
 				A7E27ED5426A3136EBE40F08 /* MonitorConfig.swift in Sources */,
 				2E04E5FA5A3F0EE1C6D77B07 /* MonitoringCoordinator.swift in Sources */,

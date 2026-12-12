@@ -4654,5 +4654,75 @@ Top 3：%@</string>
 	<string>只读页面，数据来自这台电脑上的 Deep Sleep。</string>
 	<key>未监听</key>
 	<string>未监听</string>
+	<key>按间隔探测站点与端口，状态、延迟与历史都记下来。离开这一页也继续监控。</key>
+	<string>按间隔探测站点与端口，状态、延迟与历史都记下来。离开这一页也继续监控。</string>
+	<key>上一次检查：{0}</key>
+	<string>上一次检查：{0}</string>
+	<key>共 {0} 条监控</key>
+	<string>共 {0} 条监控</string>
+	<key>继续监控</key>
+	<string>继续监控</string>
+	<key>暂停监控</key>
+	<string>暂停监控</string>
+	<key>添加监控</key>
+	<string>添加监控</string>
+	<key>监控中</key>
+	<string>监控中</string>
+	<key>监控</key>
+	<string>监控</string>
+	<key>每条监控独立计时；暂停或停用的那条不探测。</key>
+	<string>每条监控独立计时；暂停或停用的那条不探测。</string>
+	<key>还没有监控。点右上角的「添加监控」开始。</key>
+	<string>还没有监控。点右上角的「添加监控」开始。</string>
+	<key>立即检测</key>
+	<string>立即检测</string>
+	<key>删除监控</key>
+	<string>删除监控</string>
+	<key>删除「{0}」？它的历史与当前状态会一起删掉。</key>
+	<string>删除「{0}」？它的历史与当前状态会一起删掉。</string>
+	<key>最近结果</key>
+	<string>最近结果</string>
+	<key>本机 WebUI</key>
+	<string>本机 WebUI</string>
+	<key>在这台电脑上开一个只读状态页，方便用浏览器看，也方便投到别的屏幕。</key>
+	<string>在这台电脑上开一个只读状态页，方便用浏览器看，也方便投到别的屏幕。</string>
+	<key>已响应 {0} 次请求</key>
+	<string>已响应 {0} 次请求</string>
+	<key>停止</key>
+	<string>停止</string>
+	<key>启动</key>
+	<string>启动</string>
+	<key>复制</key>
+	<string>复制</string>
+	<key>两个栈都绑上才算启动成功；只剩一个栈时不会静默降级。</key>
+	<string>两个栈都绑上才算启动成功；只剩一个栈时不会静默降级。</string>
+	<key>新建监控</key>
+	<string>新建监控</string>
+	<key>编辑监控</key>
+	<string>编辑监控</string>
+	<key>填域名、IP 或完整 URL（IPv6 可直接写 ::1）。</key>
+	<string>填域名、IP 或完整 URL（IPv6 可直接写 ::1）。</string>
+	<key>路径</key>
+	<string>路径</string>
+	<key>地址族</key>
+	<string>地址族</string>
+	<key>间隔（秒）</key>
+	<string>间隔（秒）</string>
+	<key>超时（秒）</key>
+	<string>超时（秒）</string>
+	<key>失败重试</key>
+	<string>失败重试</string>
+	<key>连续失败几次算故障</key>
+	<string>连续失败几次算故障</string>
+	<key>连续成功几次算恢复</key>
+	<string>连续成功几次算恢复</string>
+	<key>故障时发本机通知</key>
+	<string>故障时发本机通知</string>
+	<key>监控故障</key>
+	<string>监控故障</string>
+	<key>{0} 探测失败：{1}</key>
+	<string>{0} 探测失败：{1}</string>
+	<key>没有拿到结果</key>
+	<string>没有拿到结果</string>
 </dict>
 </plist>

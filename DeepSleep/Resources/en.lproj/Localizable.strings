@@ -5010,5 +5010,75 @@ Top 3: %@</string>
 	<string>Read-only page. Data comes from Deep Sleep on this Mac.</string>
 	<key>未监听</key>
 	<string>Not listening</string>
+	<key>按间隔探测站点与端口，状态、延迟与历史都记下来。离开这一页也继续监控。</key>
+	<string>Checks sites and ports on a schedule and keeps status, latency and history. Monitoring continues after you leave this page.</string>
+	<key>上一次检查：{0}</key>
+	<string>Last check: {0}</string>
+	<key>共 {0} 条监控</key>
+	<string>{0} monitors</string>
+	<key>继续监控</key>
+	<string>Resume monitoring</string>
+	<key>暂停监控</key>
+	<string>Pause monitoring</string>
+	<key>添加监控</key>
+	<string>Add monitor</string>
+	<key>监控中</key>
+	<string>Monitoring</string>
+	<key>监控</key>
+	<string>Monitors</string>
+	<key>每条监控独立计时；暂停或停用的那条不探测。</key>
+	<string>Each monitor keeps its own schedule; paused or disabled ones are not checked.</string>
+	<key>还没有监控。点右上角的「添加监控」开始。</key>
+	<string>No monitors yet. Use Add monitor in the top right.</string>
+	<key>立即检测</key>
+	<string>Check now</string>
+	<key>删除监控</key>
+	<string>Delete monitor</string>
+	<key>删除「{0}」？它的历史与当前状态会一起删掉。</key>
+	<string>Delete "{0}"? Its history and current status are removed too.</string>
+	<key>最近结果</key>
+	<string>Recent results</string>
+	<key>本机 WebUI</key>
+	<string>Local WebUI</string>
+	<key>在这台电脑上开一个只读状态页，方便用浏览器看，也方便投到别的屏幕。</key>
+	<string>Runs a read-only status page on this Mac for browser viewing or a second screen.</string>
+	<key>已响应 {0} 次请求</key>
+	<string>{0} requests served</string>
+	<key>停止</key>
+	<string>Stop</string>
+	<key>启动</key>
+	<string>Start</string>
+	<key>复制</key>
+	<string>Copy</string>
+	<key>两个栈都绑上才算启动成功；只剩一个栈时不会静默降级。</key>
+	<string>Both stacks must bind for the server to start; it never silently falls back to one.</string>
+	<key>新建监控</key>
+	<string>New monitor</string>
+	<key>编辑监控</key>
+	<string>Edit monitor</string>
+	<key>填域名、IP 或完整 URL（IPv6 可直接写 ::1）。</key>
+	<string>Enter a host name, IP address or full URL (IPv6 can be written as ::1).</string>
+	<key>路径</key>
+	<string>Path</string>
+	<key>地址族</key>
+	<string>Address family</string>
+	<key>间隔（秒）</key>
+	<string>Interval (s)</string>
+	<key>超时（秒）</key>
+	<string>Timeout (s)</string>
+	<key>失败重试</key>
+	<string>Retries</string>
+	<key>连续失败几次算故障</key>
+	<string>Failures before marking down</string>
+	<key>连续成功几次算恢复</key>
+	<string>Successes before recovering</string>
+	<key>故障时发本机通知</key>
+	<string>Notify when a monitor goes down</string>
+	<key>监控故障</key>
+	<string>Monitor down</string>
+	<key>{0} 探测失败：{1}</key>
+	<string>{0} failed: {1}</string>
+	<key>没有拿到结果</key>
+	<string>No result yet</string>
 </dict>
 </plist>
