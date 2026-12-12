@@ -4916,5 +4916,51 @@ Top 3: %@</string>
 	<string>Waiting for the first check</string>
 	<key>故障</key>
 	<string>Down</string>
+	<key>目标无法解析</key>
+	<string>Cannot parse the target</string>
+	<key>该地址族没有可用的地址</key>
+	<string>No address is available for the selected address family</string>
+	<key>URL 不合法</key>
+	<string>Invalid URL</string>
+	<key>没有拿到 HTTP 状态码</key>
+	<string>No HTTP status code was returned</string>
+	<key>端口不合法</key>
+	<string>Invalid port</string>
+	<key>连接超时（{0} 秒）</key>
+	<string>Connection timed out after {0} s</string>
+	<key>TCP {0} 端口可连接</key>
+	<string>TCP port {0} is reachable</string>
+	<key>连接失败</key>
+	<string>Connection failed</string>
+	<key>这台机器上没有 {0} 命令</key>
+	<string>This Mac has no {0} command</string>
+	<key>Ping 超时（{0} 秒）</key>
+	<string>Ping timed out after {0} s</string>
+	<key>Ping 失败（退出码 {0}）</key>
+	<string>Ping failed (exit code {0})</string>
+	<key>没有收到回包</key>
+	<string>No reply was received</string>
+	<key>往返 {0} ms</key>
+	<string>Round trip {0} ms</string>
+	<key>这台机器上没有 dig 命令</key>
+	<string>This Mac has no dig command</string>
+	<key>DNS 查询超时（{0} 秒）</key>
+	<string>DNS lookup timed out after {0} s</string>
+	<key>没有解析到 {0} 记录</key>
+	<string>No {0} record was returned</string>
+	<key>{0} 记录 {1} 条：{2}</key>
+	<string>{0} records ({1} found): {2}</string>
+	<key>请求失败</key>
+	<string>Request failed</string>
+	<key>监控配置写盘失败</key>
+	<string>Could not save the monitor settings</string>
+	<key>监控存档异常大，已跳过读取</key>
+	<string>The saved monitor file is unusually large and was skipped</string>
+	<key>监控存档读取失败：{0}</key>
+	<string>Could not read the saved monitors: {0}</string>
+	<key>监控存档写入失败：{0}</key>
+	<string>Could not write the saved monitors: {0}</string>
+	<key>监控存档删除失败：{0}</key>
+	<string>Could not delete the saved monitors: {0}</string>
 </dict>
 </plist>

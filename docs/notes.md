@@ -1079,3 +1079,56 @@ CI 的 macos-26 runner 上是 Xcode 26，编不过。**这不是代码写错了�
 
 顺手改了 `scripts/add-l10n.py`：加 `--zh`，新增 key 同时写进 `zh-Hans.lproj`。
 只有 en 表时中文环境会拿 en 当兜底、整界面变英文，两张表必须同时有这几条。
+
+### U2 探测、循环与持久化
+
+文件：`DeepSleep/Core/MiniUptimeService.swift`（探测 + 调度 + 服务）、
+`DeepSleep/Core/MiniUptimePersistence.swift`（一个 JSON 文件）、
+`scripts/test-mini-uptime-service.swift`。
+
+**四类探测**：HTTP 走 URLSession（关缓存、关 cookie、超时按配置），
+TCP 走 `NWConnection`，Ping 调 `ping` / `ping6` 子进程，DNS 调 `dig`。
+子进程一律绝对路径 + 参数数组，走项目已有的 `ExternalCommand`
+（临时文件收输出、超时用专用串行队列），不另写一套管道。
+
+两个踩过的命令行坑，写进测试守住了：
+
+- **`ping6` 的 `-W` 不是超时**。macOS 上它是「Node Information 查询」开关，
+  传 `ping6 -c 1 -W 1000 ::1` 会把 `1000` 当主机名，报
+  `nodename nor servname provided, or not known`。ping6 只传 `-c 1` 与主机，
+  超时交给命令层 kill。IPv4 的 `ping -W` 才是毫秒超时，两者写法不同。
+- **`dig` 对 NXDOMAIN 也返回退出码 0**。判据只能是「有没有答案行」，
+  看退出码会把「域名不存在」记成成功。
+
+**地址族**：字面地址直接用；写了域名又选「仅 IPv4 / 仅 IPv6」时，
+先用 `getaddrinfo` 解析成对应族的字面地址再连（URLSession / NWConnection
+自己解析时不做族限定，选 v6 却连上 v4 地址会让结果和用户的理解对不上）。
+
+**重试在一轮之内**。失败按 `base × 次数` 退避，最多 5 次；
+一轮只记一条历史 —— 把每次重试都记成一条会让成功率看起来比实际更差。
+「这一轮到底通不通」才是历史要回答的。
+
+**探测串行**。一轮里逐条探，不并发开连接：条数是个位数，
+最坏一轮 = 条数 × 超时，行为容易解释，也不会在用户机器上突然开几十个 socket。
+条数上去之后再说。
+
+**循环生命周期**：`MiniUptimeService` 是 `@MainActor` 的 `ObservableObject`，
+循环是它自己管的 `Task`，**页面关掉不停**（只有 `stop()` 和应用退出才停），
+这一点与 `MonitoringView` 的页面采样刻意不同。`start()` 幂等。
+
+**落盘**：`Data.write(options: .atomic)`（先写临时文件再换名），
+读不出来时先复制一份 `*.broken-<原因>-<时间戳>` 再返回空 —— 否则第一次保存
+就把用户的监控列表覆盖没了。写盘节流 10 秒，配置改动立刻写。
+`DEEPSLEEP_MINIUPTIME_DIR` 可以把默认目录整体挪走，测试用它和临时目录
+两层隔离，绝不碰用户真实配置。
+
+**Info.plist 加了 ATS 例外**（`NSAllowsArbitraryLoads`）：监控要测用户自己填的
+http 地址，内网设备和老站点大量没有 TLS，ATS 默认只放行 https 会让这类监控
+永远失败在策略上。回环地址本身不受 ATS 限制，这条只为非回环的明文地址开。
+这是本工具的功能前提，不是顺手放松安全边界。
+
+**测试**（`mini-uptime-service`，`run-all-tests.sh` 里登记）：
+本进程内起 IPv4 / IPv6 两个回环监听器，真跑 HTTP 与 TCP 探测；
+真的对 `127.0.0.1` 打一次 ping；端口没人监听要失败并带原因；
+重试次数与等待秒数、失败阈值、暂停与停用、历史裁到上限、落盘失败报错、
+坏存档留现场副本，全部断言。

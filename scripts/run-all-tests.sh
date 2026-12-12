@@ -281,6 +281,16 @@ build_and_run "mini-uptime-models" /tmp/t_miniuptime_models \
     DeepSleep/Core/MiniUptimeModels.swift \
     scripts/test-mini-uptime-models.swift
 
+# 探测层与常驻循环：HTTP（URLSession）/ TCP（Network）/ Ping（ping6 参数有坑）/
+# DNS（dig 对 NXDOMAIN 也返回 0）。真实用例在本进程里起回环监听器，
+# IPv4 与 IPv6 各通一遍 —— v4 通了不代表 v6 通。不连公网。
+build_and_run "mini-uptime-service" /tmp/t_miniuptime_service \
+    DeepSleep/Core/MiniUptimeModels.swift \
+    DeepSleep/Core/ExternalCommand.swift \
+    DeepSleep/Core/MiniUptimeService.swift \
+    DeepSleep/Core/MiniUptimePersistence.swift \
+    scripts/test-mini-uptime-service.swift
+
 echo
 echo "=== 结果 ==="
 echo "  断言通过: $PASS"

@@ -32,6 +32,15 @@
 	<string>Copyright © 2026 Skyc8266. All rights reserved.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>需要访问本地网络才能扫描同一网段里的设备并发送网络唤醒包。</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<!-- 可用性监控要测用户自己填的 http 地址（内网设备、老站点很多没有 TLS）。
+		     ATS 默认只放行 https，会让「http 监控」永远失败在策略上，
+		     而用户看到的只是一个连不上的站点。回环地址本身不受 ATS 限制，
+		     这条是为非回环的明文地址开的。 -->
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSSupportsAutomaticTermination</key>

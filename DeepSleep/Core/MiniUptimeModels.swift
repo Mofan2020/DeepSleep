@@ -490,7 +490,7 @@ public enum MiniUptimeTargetParser {
 // MARK: - 探测结果
 
 /// 一次探测的结果。
-public struct MiniUptimeProbeResult: Equatable, Sendable {
+public struct MiniUptimeProbeResult: Codable, Equatable, Sendable {
     public var monitorID: UUID
     public var timestamp: Date
     public var kind: MiniUptimeProbeKind
@@ -755,7 +755,7 @@ public enum MiniUptimeRetryPolicy {
 // MARK: - 运行时状态
 
 /// 一条监控的运行时全貌：配置 + 状态 + 最近一次结果 + 历史。
-public struct MiniUptimeMonitor: Identifiable, Equatable, Sendable {
+public struct MiniUptimeMonitor: Codable, Identifiable, Equatable, Sendable {
 
     public var config: MiniUptimeMonitorConfig
     public var transition: MiniUptimeTransition
