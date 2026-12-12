@@ -214,6 +214,8 @@ build_and_run "diagnostic-rules2"   /tmp/t_diag2   Shared/DiagnosticModel.swift 
 # 这条会回读产出诊断条目的三个源文件核对映射里的 id ——
 # 映射里猜一个不存在的 id（`dg2.dns` 写成 `dg.dns`）只有这里能抓住。
 build_and_run "diagnostic-focus"    /tmp/t_diagfocus Shared/DiagnosticModel.swift DeepSleep/Core/DiagnosticFocus.swift scripts/test-diagnostic-focus.swift
+# 针对性排查的执行协调器：一次采集 → 聚焦；空报告 / 失败 / 取消各自是一种状态。
+build_and_run "diagnostic-focus-runner" /tmp/t_diagfocus_runner Shared/DiagnosticModel.swift DeepSleep/Core/DiagnosticFocus.swift DeepSleep/Core/DiagnosticFocusRunner.swift scripts/test-diagnostic-focus-runner.swift
 # WOL 的魔术包构造与 MAC 解析：发错了在界面上看不出来，只能在这里挡。
 # 依赖里带上了助手协议 / socket / 客户端：WOLService 现在会请特权助手
 # 读邻居表（兜底），编译期需要这几个文件。ExternalCommand 是 WOL 跑外部

@@ -5138,5 +5138,11 @@ Top 3: %@</string>
 	<string>{0} related checks, nothing wrong found.</string>
 	<key>相关检查 {0} 项，能读到的都正常，另有 {1} 项读不到。</key>
 	<string>{0} related checks; the readable ones look fine and {1} could not be read.</string>
+	<key>这次采集没有拿到任何检查结果，无法判断。</key>
+	<string>This run produced no check results at all, so no conclusion can be drawn.</string>
+	<key>采集诊断报告失败，原因未知。</key>
+	<string>Failed to collect the diagnostic report for an unknown reason.</string>
+	<key>采集诊断报告失败：{0}</key>
+	<string>Failed to collect the diagnostic report: {0}</string>
 </dict>
 </plist>

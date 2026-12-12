@@ -1293,3 +1293,34 @@ JSON 渲染 14 条、双栈真连（IPv4 与 IPv6 各走健康检查与状态端
 **没做的事**：不改采集层，所以「针对性排查」目前仍是一次全量采集再过滤，不节省采集时间
 （计划里这条是默认答案，要省时间得单独拆选择性采集）；本阶段没有界面入口，`DiagnosticsView`
 在 D3 接。
+
+### D2 聚焦执行协调器
+
+文件：`DeepSleep/Core/DiagnosticFocusRunner.swift`（`DiagnosticFocusReportProvider` /
+`DiagnosticFocusRunOutcome` / `DiagnosticFocusRunner`）。
+
+协调器是**无状态**的：`run(symptom:provider:)` 要一次报告、做一次聚焦、返回一种 outcome。
+报告提供器是注入的协议，生产环境由页面把 `DeviceDiagnostics.collectReport()` 包一层传进来
+（`DiagnosticsView.swift` 里的 `LiveDiagnosticReportProvider`）。`DiagnosticFocusRunner.swift`
+故意不引用采集层 —— 一引用，测试就得把 `DeviceDiagnostics` 与它的一串依赖
+（特权助手客户端、`ExternalCommand`、`ThermalMonitor`…）全部编进来。
+
+四种互斥状态，任何一条都不允许被界面当成「正常」：
+
+- `.completed(result)`：采到了报告并做完了聚焦。结论在 `result.verdict` 里，
+  只有它可能是正常。
+- `.emptyReport`：采集成功但一条都没有。这不是「机器一切正常」，是「什么都没查到」。
+- `.failed(reason)`：采集失败，`reason` 已包含底层错误描述（`L10n.f("采集诊断报告失败：{0}", …)`）。
+- `.cancelled`：运行被取消。`problemText` 为 nil —— 取消不该在界面上变成一条红字报错。
+
+两条顺序上的规矩：开跑前先看 `Task.isCancelled`（已取消就不启动采集，省掉几十条命令）；
+等采集回来之后再检查一次（取消掉的结果没人要）。`catch CancellationError` 归到取消，
+其它错误在任务已取消时也归到取消 —— 否则用户取消会显示成「采集失败」。
+
+`emptyReport` 与「报告有内容但没有相关条目」是两件事：后者仍是 `.completed`，
+结论由 D1 给 `undetermined`（采集是好的，只是这个症状没有对应检查项）。
+
+**验证**：`bash scripts/run-all-tests.sh` 退出码 0，断言通过 3116，脚本失败 0，
+其中 `diagnostic-focus-runner` 42 项（假提供器数调用次数：一次运行 = 1 次，两次运行 = 2 次，
+开跑前取消 = 0 次；抛错 / `CancellationError` / 空报告 / 只有空分组 / 无相关条目 / 部分读不到
+逐条断言状态与文案）；`python3 scripts/check-docs.py` 退出码 0。
