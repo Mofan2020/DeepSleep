@@ -5210,5 +5210,15 @@ Top 3: %@</string>
 	<string>Round Trip (min / avg / max)</string>
 	<key>没有收到任何回应。</key>
 	<string>No replies were received.</string>
+	<key>查询完成。</key>
+	<string>Query finished.</string>
+	<key>已取消这次查询。</key>
+	<string>This lookup was cancelled.</string>
+	<key>命令超时，已终止。</key>
+	<string>The command timed out and was terminated.</string>
+	<key>无法启动命令：{0}</key>
+	<string>Could not start the command: {0}</string>
+	<key>命令以退出码 {0} 结束，原始输出仍可查看。</key>
+	<string>The command exited with code {0}; its raw output is still available.</string>
 </dict>
 </plist>

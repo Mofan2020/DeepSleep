@@ -4854,5 +4854,15 @@ Top 3：%@</string>
 	<string>往返时间（最小 / 平均 / 最大）</string>
 	<key>没有收到任何回应。</key>
 	<string>没有收到任何回应。</string>
+	<key>查询完成。</key>
+	<string>查询完成。</string>
+	<key>已取消这次查询。</key>
+	<string>已取消这次查询。</string>
+	<key>命令超时，已终止。</key>
+	<string>命令超时，已终止。</string>
+	<key>无法启动命令：{0}</key>
+	<string>无法启动命令：{0}</string>
+	<key>命令以退出码 {0} 结束，原始输出仍可查看。</key>
+	<string>命令以退出码 {0} 结束，原始输出仍可查看。</string>
 </dict>
 </plist>

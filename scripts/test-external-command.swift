@@ -60,7 +60,10 @@ struct ExternalCommandTests {
         check("标准输出正确", echo.stdout.trimmingCharacters(in: .whitespacesAndNewlines) == "hello world",
               "实际「\(echo.stdout)」")
         check("没有超时", !echo.timedOut)
+        check("没有取消", !echo.cancelled)
         check("没有启动失败", echo.launchFailure == nil)
+        check("正常结束带上进程 PID", echo.processIdentifier != nil,
+              "实际 \(echo.processIdentifier.map(String.init) ?? "nil")")
 
         let stderrResult = await ExternalCommand.run("/bin/sh", ["-c", "echo oops >&2"], timeout: 5)
         check("标准错误被单独捕获", stderrResult.stderr.trimmingCharacters(in: .whitespacesAndNewlines) == "oops",
@@ -83,6 +86,70 @@ struct ExternalCommandTests {
         check("超时的命令会自己返回", slow.timedOut)
         check("超时用时接近设定值（不超过 4 秒）", elapsed < 4.0, String(format: "实际 %.2f 秒", elapsed))
         check("超时标记为失败", !slow.succeeded)
+        check("超时不算取消", !slow.cancelled)
+
+        // MARK: 取消
+
+        print("")
+        print("== 取消 ==")
+
+        // 真终止的判据不能只看返回值：子进程把 PID 写进文件，取消之后
+        // 用 kill(pid, 0) 探测它是否还存在。`exec` 让 sleep 继承同一个 PID，
+        // 所以「探测的 PID」就是 ExternalCommand 亲手启动的那个进程。
+        let pidFile = FileManager.default.temporaryDirectory
+            .appendingPathComponent("deepsleep-cancel-\(UUID().uuidString).pid")
+        let script = "echo $$ > \(pidFile.path); exec /bin/sleep 30"
+        let cancelStart = Date()
+        let cancelTask = Task { () -> ExternalCommandResult in
+            await ExternalCommand.run("/bin/sh", ["-c", script], timeout: 30)
+        }
+
+        var childPID: Int32?
+        for _ in 0..<60 {
+            if let text = try? String(contentsOf: pidFile, encoding: .utf8),
+               let value = Int32(text.trimmingCharacters(in: .whitespacesAndNewlines)) {
+                childPID = value
+                break
+            }
+            try? await Task.sleep(nanoseconds: 50_000_000)
+        }
+        check("取消前子进程已启动并写出 PID", childPID != nil)
+
+        cancelTask.cancel()
+        let cancelled = await cancelTask.value
+        let cancelElapsed = Date().timeIntervalSince(cancelStart)
+        try? FileManager.default.removeItem(at: pidFile)
+
+        check("取消后返回 cancelled", cancelled.cancelled)
+        check("取消不计为成功", !cancelled.succeeded)
+        check("取消不算超时", !cancelled.timedOut)
+        check("取消在 3 秒内返回", cancelElapsed < 3.0,
+              String(format: "实际 %.2f 秒", cancelElapsed))
+        check("取消结果带着子进程 PID", cancelled.processIdentifier == childPID,
+              "结果 \(cancelled.processIdentifier.map(String.init) ?? "nil")，文件 \(childPID.map(String.init) ?? "nil")")
+
+        if let childPID {
+            let probe = kill(childPID, 0)
+            check("取消之后子进程确实已退出", probe == -1 && errno == ESRCH,
+                  "kill 返回 \(probe)，errno \(errno)")
+        } else {
+            check("取消之后子进程确实已退出（拿不到 PID）", false)
+        }
+
+        // 启动前就取消：一个子进程都不该起。
+        let preCancelled = Task { () -> ExternalCommandResult in
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            return await ExternalCommand.run("/bin/sleep", ["30"], timeout: 30)
+        }
+        preCancelled.cancel()
+        let preStart = Date()
+        let preResult = await preCancelled.value
+        let preElapsed = Date().timeIntervalSince(preStart)
+        check("启动前取消返回 cancelled", preResult.cancelled)
+        check("启动前取消没有启动进程", preResult.processIdentifier == nil,
+              "实际 \(preResult.processIdentifier.map(String.init) ?? "nil")")
+        check("启动前取消立即返回", preElapsed < 1.0, String(format: "实际 %.2f 秒", preElapsed))
+
 
         // MARK: 并发不死锁（核心回归）
 

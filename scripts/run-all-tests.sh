@@ -315,6 +315,15 @@ build_and_run "network-tool-command" /tmp/t_nettool_cmd \
     DeepSleep/Core/NetworkToolCommand.swift \
     scripts/test-network-tool-command.swift
 
+# 可取消的执行服务：参数转交、校验在启动前、命令缺失、失败映射、取消。
+# 最后一段用本机回环地址跑真实的 ping / ping6（不连公网），
+# 取消用例同时验证子进程确实退出（kill(pid, 0) 探测）。
+build_and_run "network-tools" /tmp/t_nettool_svc \
+    DeepSleep/Core/NetworkToolCommand.swift \
+    DeepSleep/Core/ExternalCommand.swift \
+    DeepSleep/Core/NetworkToolService.swift \
+    scripts/test-network-tools.swift
+
 echo
 echo "=== 结果 ==="
 echo "  断言通过: $PASS"

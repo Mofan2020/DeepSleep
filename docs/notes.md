@@ -1412,3 +1412,37 @@ JSON 渲染 14 条、双栈真连（IPv4 与 IPv6 各走健康检查与状态端
 
 **没做**：N1 不执行任何命令，真实运行在 N2；本机工具路径（`/usr/bin/whois`、
 `/usr/bin/dig`、`/sbin/ping`、`/sbin/ping6`）只由测试断言存在，页面上没有任何探针。
+
+### N2 可取消的命令执行服务
+
+文件：`DeepSleep/Core/ExternalCommand.swift`（扩展）、`DeepSleep/Core/NetworkToolService.swift`（新）、
+`scripts/test-network-tools.swift`（新）、`scripts/test-external-command.swift`（补取消用例）。
+
+**`ExternalCommand` 的取消**：`withTaskCancellationHandler` 在 Task 取消时
+`terminate` 子进程，0.5 秒宽限后 SIGKILL。取消**不在回调里立即返回**，
+而是等 `terminationHandler` 回调之后才恢复等待方 —— 所以 `run` 返回
+`cancelled == true` 时进程确实已经退出，不是只把进度条藏起来。
+`cancelled`、`timedOut`、`launchFailure`、退出码各是独立字段，互不覆盖。
+Task 在启动前已被取消时一个进程都不起；恰好在启动瞬间取消时
+`attach(process:)` 补一次 terminate。结果新增 `processIdentifier`，
+测试拿它 `kill(pid, 0)` 探测进程是否真的没了（不是靠耗时推断）。
+
+既有行为一个没动：临时文件捕获 stdout/stderr、专用串行队列做超时、
+不经过 shell、`succeeded` 的语义（现在是「没超时、没取消、没启动失败」）。
+`LsofService`、WOL、Mini Uptime 仍然走同一条 `run`，全量回归全部通过。
+
+**`NetworkToolService` 的六种结局**：succeeded / cancelled / timedOut /
+unavailable / launchFailed / exited。`unavailable` 是「进程根本没启动」
+（校验没过或命令缺失），测试断言执行器调用次数为 0。原始输出与摘要都保留，
+非零退出码也照样带回 stdout/stderr。执行器是注入的，所以参数转交、失败映射、
+取消传播都能在不连网的前提下断言。
+
+**验证**：`bash scripts/run-all-tests.sh` 退出码 0，断言通过 3320，脚本失败 0；
+其中 `network-tools` 54 项、`network-tool-command` 137 项、`external-command` 29 项
+（取消用例用 PID 文件 + `kill(pid, 0)` 确认子进程退出，启动前取消确认没有起进程）。
+服务层用本机回环 `127.0.0.1` / `::1` 真跑 ping / ping6，并在 0.4 秒后取消
+20 包的查询验证提前返回与进程退出，不连公网。`python3 scripts/check-docs.py`、
+`python3 scripts/check-l10n.py` 均退出码 0（新增 5 条文案，中英同步）。
+
+**没做**：whois / dig 的真实执行没有进自动化（会连公网），只断言参数构造与解析；
+真实 whois / dig 的结果留给 N3 页面由人点一次确认。
