@@ -1407,7 +1407,14 @@ JSON 渲染 14 条、双栈真连（IPv4 与 IPv6 各走健康检查与状态端
 `nan` 这种非数字的第四段，正是只有固定样本才会撞到的形状 —— 本轮测试确实抓到三处
 （IPv6 往返行、超时行的 `icmp_seq` 没有等号、DNS 主机名校验放过了 IP 字面量）。
 
-**验证**：`bash scripts/run-all-tests.sh` 退出码 0，`network-tool-command` 137 项通过；
+**CRLF 的坑（真机自查抓到，晚于 N3 提交）**：Swift 里 `"\r\n"` 是**一个** Character
+（扩展字形簇），`split(separator: "\n")` 切不开 CRLF 文本 —— 整份 whois 输出会变成
+一个字段，value 里带着后面所有行，而界面上只表现为「摘要少了一大半」。真实 whois
+输出从 macOS 工具出来就是 CRLF。三个解析器现在统一先归一化换行再切行，
+测试里有 whois / dig / ping 各一条 CRLF 样本。
+
+**验证**：`bash scripts/run-all-tests.sh` 退出码 0，`network-tool-command` 142 项通过
+（N1 完成时 137 项，CRLF 修正补了 5 项）；
 `python3 scripts/check-docs.py` 退出码 0。中英两张表同步新增 16 条文案。
 
 **没做**：N1 不执行任何命令，真实运行在 N2；本机工具路径（`/usr/bin/whois`、
@@ -1437,8 +1444,8 @@ unavailable / launchFailed / exited。`unavailable` 是「进程根本没启动�
 非零退出码也照样带回 stdout/stderr。执行器是注入的，所以参数转交、失败映射、
 取消传播都能在不连网的前提下断言。
 
-**验证**：`bash scripts/run-all-tests.sh` 退出码 0，断言通过 3320，脚本失败 0；
-其中 `network-tools` 54 项、`network-tool-command` 137 项、`external-command` 29 项
+**验证**：`bash scripts/run-all-tests.sh` 退出码 0，断言通过 3325，脚本失败 0；
+其中 `network-tools` 54 项、`network-tool-command` 142 项、`external-command` 29 项
 （取消用例用 PID 文件 + `kill(pid, 0)` 确认子进程退出，启动前取消确认没有起进程）。
 服务层用本机回环 `127.0.0.1` / `::1` 真跑 ping / ping6，并在 0.4 秒后取消
 20 包的查询验证提前返回与进程退出，不连公网。`python3 scripts/check-docs.py`、
@@ -1475,8 +1482,8 @@ Verisign，132 行、能取到 `Registrar: MarkMonitor Inc.`。`dig A example.co
 
 **验证**：`python3 scripts/check-l10n.py` 缺译 0｜占位符 0｜空值 0｜未真正翻译 0｜
 多余 0（源码 key 2544｜译文 2613）；`python3 scripts/check-docs.py` 全部一致；
-`bash scripts/run-all-tests.sh` 退出码 0（断言通过 3320，含 `network-tool-command`
-137 项、`network-tools` 54 项）；`xcodegen generate && xcodebuild -project DeepSleep.xcodeproj
+`bash scripts/run-all-tests.sh` 退出码 0（断言通过 3325，含 `network-tool-command`
+142 项、`network-tools` 54 项）；`xcodegen generate && xcodebuild -project DeepSleep.xcodeproj
 -scheme DeepSleep -configuration Debug build` 得到 `** BUILD SUCCEEDED **`，新文件零警告。
 
 **没验证**：真实窗口里的排版与观感 —— 三个标签切换、窄窗口下 DNS 那一行会不会挤成

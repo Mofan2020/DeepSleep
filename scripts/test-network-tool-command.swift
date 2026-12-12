@@ -573,6 +573,32 @@ struct NetworkToolCommandTests {
         checkEqual("空 ping 输出没有字段", emptyPing.fields.count, 0)
         check("空 ping 输出没有 note", emptyPing.note == nil)
 
+        // MARK: - CRLF
+
+        print("\n== CRLF 换行 ==")
+
+        // Swift 里 "\r\n" 是一个 Character，直接按 "\n" 切行切不开 CRLF 文本。
+        // 真实 whois 输出就是 CRLF，第一版解析器把整份输出当成了一个字段。
+        let crlfWhois = "domain:       EXAMPLE.COM\r\norganisation: Internet Assigned Numbers Authority\r\ncreated:      1992-01-01\r\n\r\n"
+        let crlfWhoisSummary = NetworkToolParser.parseWhois(crlfWhois)
+        checkEqual("CRLF whois 按行解析出三条", crlfWhoisSummary.fields.count, 3)
+        checkEqual("CRLF whois 的 domain 值", crlfWhoisSummary.fields.first?.value ?? "", "EXAMPLE.COM")
+        check("CRLF whois 的值里没有回车",
+              crlfWhoisSummary.fields.allSatisfy { !$0.value.contains("\r") },
+              "\(crlfWhoisSummary.fields)")
+
+        let crlfDig = ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 1\r\n;; ANSWER SECTION:\r\nexample.com.\t\t300\tIN\tA\t1.2.3.4\r\n"
+        let crlfDigSummary = NetworkToolParser.parseDNS(crlfDig)
+        check("CRLF dig 取到 A 记录",
+              crlfDigSummary.fields.contains(NetworkToolSummaryField(label: "A", value: "1.2.3.4")),
+              "\(crlfDigSummary.fields)")
+
+        let crlfPing = "PING 127.0.0.1 (127.0.0.1): 56 data bytes\r\n64 bytes from 127.0.0.1: icmp_seq=0 ttl=64 time=0.1 ms\r\n\r\n--- 127.0.0.1 ping statistics ---\r\n1 packets transmitted, 1 packets received, 0.0% packet loss\r\n"
+        let crlfPingSummary = NetworkToolParser.parsePing(crlfPing)
+        check("CRLF ping 取到已接收",
+              crlfPingSummary.fields.contains(NetworkToolSummaryField(label: "已接收", value: "1")),
+              "\(crlfPingSummary.fields)")
+
         // MARK: - 分发
 
         print("\n== 按命令种类分发 ==")

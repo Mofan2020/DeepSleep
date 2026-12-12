@@ -355,6 +355,20 @@ enum NetworkToolParser {
         charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -_"
     )
 
+    /// 按行切分，先统一换行。
+    ///
+    /// **CRLF 在 Swift 里是一个 Character**（`"\r\n"` 是一个扩展字形簇），
+    /// 直接 `split(separator: "\n")` 切不开 CRLF 文本 —— 整份输出会变成
+    /// 一行。真实 whois 输出从 macOS 工具出来就是 CRLF，第一版解析器因此
+    /// 把整份输出当成一个字段（value 里带着后面所有行），而界面上只表现为
+    /// 「摘要少了一大半」。先归一化再切，测试里有 CRLF 样本。
+    private static func lines(of text: String) -> [String] {
+        text.replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+            .split(separator: "\n", omittingEmptySubsequences: false)
+            .map(String.init)
+    }
+
     /// 解析 Whois 输出。
     ///
     /// 不同注册局的格式差别很大（IANA 用小写 `domain:`，Verisign 用
@@ -365,7 +379,7 @@ enum NetworkToolParser {
         var fields: [NetworkToolSummaryField] = []
         var seen = Set<String>()
 
-        for rawLine in output.split(separator: "\n", omittingEmptySubsequences: false) {
+        for rawLine in lines(of: output) {
             let line = rawLine.trimmingCharacters(in: .whitespaces)
             guard !line.isEmpty else { continue }
             // `%` / `#` 是各注册局的注释；`>>>` 是 ARIN 的提示行。
@@ -407,7 +421,7 @@ enum NetworkToolParser {
         var inAnswer = false
         var answers: [NetworkToolSummaryField] = []
 
-        for rawLine in output.split(separator: "\n", omittingEmptySubsequences: false) {
+        for rawLine in lines(of: output) {
             let line = rawLine.trimmingCharacters(in: .whitespaces)
             if line.hasPrefix(";;") {
                 if line.hasPrefix(";; ANSWER SECTION") {
@@ -495,7 +509,7 @@ enum NetworkToolParser {
             lossPercent = stats[2]
         } else {
             // 兜底：数回应行与超时行，不依赖统计行的文案。
-            let lines = output.split(separator: "\n", omittingEmptySubsequences: false)
+            let lines = lines(of: output)
             let replies = lines.filter { $0.contains("icmp_seq") && $0.contains("time=") }.count
             let timeouts = lines.filter { $0.contains("icmp_seq") && $0.contains("timeout") }.count
             if replies + timeouts > 0 {
