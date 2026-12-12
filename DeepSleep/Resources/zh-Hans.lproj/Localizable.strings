@@ -904,8 +904,6 @@ Top 3：%@</string>
 	<string>全部</string>
 	<key>全部正常</key>
 	<string>全部正常</string>
-	<key>全面检查硬件、系统与配置，给出每一项的结论和处理建议。</key>
-	<string>全面检查硬件、系统与配置，给出每一项的结论和处理建议。</string>
 	<key>六</key>
 	<string>六</string>
 	<key>共 {0} 个传感器读数</key>
@@ -2214,8 +2212,6 @@ Top 3：%@</string>
 	<string>按「包含」匹配。写一个目录前缀就能命中这一类进程。</string>
 	<key>按「包含」匹配，最精确。可以从「进程优先级」页选中某个应用后看到它的 bundle id。</key>
 	<string>按「包含」匹配，最精确。可以从「进程优先级」页选中某个应用后看到它的 bundle id。</string>
-	<key>按「用户规则 &gt; 安全规则 &gt; 智能规则」自动调整进程优先级。</key>
-	<string>按「用户规则 &gt; 安全规则 &gt; 智能规则」自动调整进程优先级。</string>
 	<key>按下快捷键，把名单里的应用连同它们的全部子进程一起强制结束。</key>
 	<string>按下快捷键，把名单里的应用连同它们的全部子进程一起强制结束。</string>
 	<key>按下新的组合…</key>
@@ -4966,5 +4962,19 @@ Top 3：%@</string>
 	<string>整机 CPU 与负载均值连续 {0} 轮回落后，把此前被自动降权的进程恢复到基准值。</string>
 	<key>整机 CPU、内存或负载均值连续 {0} 轮越线才降一档；恢复也要求连续 {1} 轮没有触发条件。</key>
 	<string>整机 CPU、内存或负载均值连续 {0} 轮越线才降一档；恢复也要求连续 {1} 轮没有触发条件。</string>
+	<key>监控网站与端口的可用性，本机 WebUI 看状态与历史。</key>
+	<string>监控网站与端口的可用性，本机 WebUI 看状态与历史。</string>
+	<key>图形化执行 Whois、DNS 查询与 Ping。</key>
+	<string>图形化执行 Whois、DNS 查询与 Ping。</string>
+	<key>按症状做针对性排查，也能一键全量体检，每项都有结论和处理建议。</key>
+	<string>按症状做针对性排查，也能一键全量体检，每项都有结论和处理建议。</string>
+	<key>三层规则自动调整进程优先级：持续负载才降权，空闲恢复基准值。</key>
+	<string>三层规则自动调整进程优先级：持续负载才降权，空闲恢复基准值。</string>
+	<key>{0} 个监控</key>
+	<string>{0} 个监控</string>
+	<key>监控 可用性 网站 端口 服务器 uptime 状态</key>
+	<string>监控 可用性 网站 端口 服务器 uptime 状态</string>
+	<key>whois dns ping 网络 查询 解析 域名</key>
+	<string>whois dns ping 网络 查询 解析 域名</string>
 </dict>
 </plist>

@@ -900,8 +900,6 @@ Top 3: %@</string>
 	<string>All</string>
 	<key>全部正常</key>
 	<string>All good</string>
-	<key>全面检查硬件、系统与配置，给出每一项的结论和处理建议。</key>
-	<string>Check hardware, system and configuration thoroughly, with a verdict and suggested fix for each item.</string>
 	<key>六</key>
 	<string>Sat</string>
 	<key>共 {0} 个传感器读数</key>
@@ -2200,8 +2198,6 @@ Top 3: %@</string>
 	<string>Matches by "contains". A directory prefix is enough to hit that whole family of processes.</string>
 	<key>按「包含」匹配，最精确。可以从「进程优先级」页选中某个应用后看到它的 bundle id。</key>
 	<string>Matches by "contains"; the most precise option. Select an app on the Process Priority page to see its bundle id.</string>
-	<key>按「用户规则 &gt; 安全规则 &gt; 智能规则」自动调整进程优先级。</key>
-	<string>Automatically adjust process priority by User Rules &gt; Safety Rules &gt; Smart Rules.</string>
 	<key>按下快捷键，把名单里的应用连同它们的全部子进程一起强制结束。</key>
 	<string>Press the shortcut to force-quit every app on the list together with all of its child processes.</string>
 	<key>按下新的组合…</key>
@@ -5322,5 +5318,19 @@ Top 3: %@</string>
 	<string>After total CPU and load average stay low for {0} consecutive rounds, restore auto-deprioritized processes to their baseline.</string>
 	<key>整机 CPU、内存或负载均值连续 {0} 轮越线才降一档；恢复也要求连续 {1} 轮没有触发条件。</key>
 	<string>Only after total CPU, memory or load average stays above its threshold for {0} consecutive rounds is a process dropped one step; restore also requires {1} consecutive rounds with no trigger condition.</string>
+	<key>监控网站与端口的可用性，本机 WebUI 看状态与历史。</key>
+	<string>Watch websites and ports for availability, with status and history in the local web UI.</string>
+	<key>图形化执行 Whois、DNS 查询与 Ping。</key>
+	<string>Run Whois, DNS lookups and Ping in a window.</string>
+	<key>按症状做针对性排查，也能一键全量体检，每项都有结论和处理建议。</key>
+	<string>Pick a symptom for a focused check, or run the full physical; every item comes with a verdict and advice.</string>
+	<key>三层规则自动调整进程优先级：持续负载才降权，空闲恢复基准值。</key>
+	<string>Adjust process priority with three rule layers: throttle only under sustained load, restore the baseline when idle.</string>
+	<key>{0} 个监控</key>
+	<string>{0} monitors</string>
+	<key>监控 可用性 网站 端口 服务器 uptime 状态</key>
+	<string>uptime monitor availability website port server status</string>
+	<key>whois dns ping 网络 查询 解析 域名</key>
+	<string>whois dns ping network lookup resolve domain</string>
 </dict>
 </plist>

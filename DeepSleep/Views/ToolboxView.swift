@@ -39,6 +39,8 @@ extension ToolboxTool {
         case .processScheduling: return .processScheduling
         case .plistEditor:    return .plistEditor
         case .hermesWeb:      return .hermesWeb
+        case .miniUptime:     return .miniUptime
+        case .networkTools:   return .networkTools
         }
     }
 }
@@ -51,6 +53,7 @@ struct ToolboxView: View {
     @EnvironmentObject private var controller: SleepController
     @ObservedObject private var keepAlive = KeepAliveEngine.shared
     @ObservedObject private var store = SchedulingStore.shared
+    @ObservedObject private var uptime = MiniUptimeService.shared
 
     /// 选中某个工具。调用方（ContentView）负责切 selection。
     let onSelect: (ToolboxTool) -> Void
@@ -146,9 +149,20 @@ struct ToolboxView: View {
             return ToolCard.Status(text: L10n.t("可用"), isActive: true, color: DS.Tone.good)
         case .audioControl:
             return ToolCard.Status(text: L10n.t("实验性"), isActive: true, color: DS.Tone.info)
-        case .imageUpscale, .shellConfig, .deviceDiagnostics, .plistEditor, .hermesWeb:
+        case .imageUpscale, .shellConfig, .deviceDiagnostics, .plistEditor, .hermesWeb, .networkTools:
             // 纯本地能力：不依赖助手，也不依赖网络。
             return ToolCard.Status(text: L10n.t("可用"), isActive: true, color: DS.Tone.good)
+        case .miniUptime:
+            // 监控循环在应用内跑，不依赖助手；状态跟随服务的真实运行态。
+            if uptime.monitors.isEmpty {
+                return ToolCard.Status(text: L10n.t("未配置"), isActive: false, color: DS.Tone.idle)
+            }
+            if uptime.isPaused {
+                return ToolCard.Status(text: L10n.t("已暂停"), isActive: false, color: DS.Tone.idle)
+            }
+            return uptime.isRunning
+                ? ToolCard.Status(text: L10n.t("运行中"), isActive: true, color: DS.Tone.good)
+                : ToolCard.Status(text: L10n.t("已停止"), isActive: false, color: DS.Tone.idle)
         case .chmod:
             // chmod 本地能改用户自己的文件；只有改不动时才问一次管理员授权，
             // 不依赖助手常驻。
@@ -194,9 +208,13 @@ struct ToolboxView: View {
             return L10n.f("共 {0} 个进程", ToolboxProcessCounter.count)
         case .hosts, .quarantine, .audioControl:
             return nil
-        case .imageUpscale, .lsof, .shellConfig, .deviceDiagnostics, .wakeOnLAN, .plistEditor, .hermesWeb:
+        case .imageUpscale, .lsof, .shellConfig, .deviceDiagnostics, .wakeOnLAN, .plistEditor, .hermesWeb, .networkTools:
             // 这几个工具不做常驻采样，卡片上不放数字（工具箱页不触发任何重 IO）。
             return nil
+        case .miniUptime:
+            // 监控条数是纯内存读，不触发任何 IO。
+            let count = uptime.monitors.count
+            return count == 0 ? nil : L10n.f("{0} 个监控", count)
         case .chmod, .codeSign:
             // 同上：卡片上不显示任何数字，避免为了一个数字去跑重 IO。
             return nil

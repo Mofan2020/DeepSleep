@@ -46,6 +46,10 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
     case plistEditor
     /// Hermes Web 面板：执行 hermes webapp 打开工作台。
     case hermesWeb
+    /// Mini Uptime：网站与端口的可用性监控，带本机 WebUI。
+    case miniUptime
+    /// 网络工具：图形化执行 Whois、DNS 查询与 Ping。
+    case networkTools
 
     var id: String { rawValue }
 
@@ -66,6 +70,8 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .processScheduling: return L10n.t("智能进程调度")
         case .plistEditor:    return L10n.t("Plist 编辑器")
         case .hermesWeb:      return L10n.t("Hermes Web 面板")
+        case .miniUptime:     return "Mini Uptime"
+        case .networkTools:   return L10n.t("网络工具")
         }
     }
 
@@ -82,11 +88,13 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .codeSign:       return L10n.t("检查 app 或可执行文件的签名，或用证书重新签名。")
         case .lsof:           return L10n.t("查端口或文件被哪个进程占用，支持按端口、PID、路径查询。")
         case .shellConfig:    return L10n.t("编辑 .zshrc / .zprofile 等启动文件，保存前语法检查并自动备份。")
-        case .deviceDiagnostics: return L10n.t("全面检查硬件、系统与配置，给出每一项的结论和处理建议。")
+        case .deviceDiagnostics: return L10n.t("按症状做针对性排查，也能一键全量体检，每项都有结论和处理建议。")
         case .wakeOnLAN:      return L10n.t("扫描局域网设备，向选定设备发送 WOL 魔术包（需对方开启网络唤醒）。")
-        case .processScheduling: return L10n.t("按「用户规则 > 安全规则 > 智能规则」自动调整进程优先级。")
+        case .processScheduling: return L10n.t("三层规则自动调整进程优先级：持续负载才降权，空闲恢复基准值。")
         case .plistEditor:    return L10n.t("树形浏览 plist，逐键解释含义，可可视化修改与保存。")
         case .hermesWeb:      return L10n.t("自动定位 hermes 并执行 webapp，打开工作台面板。")
+        case .miniUptime:     return L10n.t("监控网站与端口的可用性，本机 WebUI 看状态与历史。")
+        case .networkTools:   return L10n.t("图形化执行 Whois、DNS 查询与 Ping。")
         }
     }
 
@@ -108,6 +116,8 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .processScheduling: return "speedometer"
         case .plistEditor:    return "list.bullet.rectangle"
         case .hermesWeb:      return "safari"
+        case .miniUptime:     return "server.rack"
+        case .networkTools:   return "globe"
         }
     }
 }

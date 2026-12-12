@@ -78,6 +78,10 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case plistEditor
     /// Hermes Web 面板：执行 hermes webapp 打开工作台。
     case hermesWeb
+    /// Mini Uptime：网站与端口的可用性监控。从工具箱进入。
+    case miniUptime
+    /// 网络工具：Whois / DNS / Ping。从工具箱进入。
+    case networkTools
 
     var id: String { rawValue }
 
@@ -115,6 +119,8 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .processScheduling: return L10n.t("智能进程调度")
         case .plistEditor:    return L10n.t("Plist 编辑器")
         case .hermesWeb:      return L10n.t("Hermes Web 面板")
+        case .miniUptime:     return "Mini Uptime"
+        case .networkTools:   return L10n.t("网络工具")
         }
     }
 
@@ -152,6 +158,8 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .processScheduling: return "speedometer"
         case .plistEditor:    return "list.bullet.rectangle"
         case .hermesWeb:      return "safari"
+        case .miniUptime:     return "server.rack"
+        case .networkTools:   return "globe"
         }
     }
 
@@ -190,6 +198,8 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .processScheduling: return L10n.t("智能 进程 调度 优先级 nice 自动")
         case .plistEditor:    return "plist 属性列表 编辑 解释 launchd info"
         case .hermesWeb:      return "hermes webapp dashboard 面板 打开"
+        case .miniUptime:     return L10n.t("监控 可用性 网站 端口 服务器 uptime 状态")
+        case .networkTools:   return L10n.t("whois dns ping 网络 查询 解析 域名")
         }
     }
 }
@@ -349,7 +359,8 @@ struct ContentView: View {
         switch selection {
         case .nice, .hosts, .quarantine, .aiKeepAlive, .audioControl,
              .imageUpscale, .chmod, .codeSign, .lsof, .shellConfig,
-             .deviceDiagnostics, .wakeOnLAN, .processScheduling, .plistEditor:
+             .deviceDiagnostics, .wakeOnLAN, .processScheduling, .plistEditor,
+             .miniUptime, .networkTools:
             return true
         default:
             return false
@@ -394,6 +405,8 @@ struct ContentView: View {
         case .processScheduling: ProcessSchedulingView()
         case .plistEditor:    PlistView()
         case .hermesWeb:      HermesWebView()
+        case .miniUptime:     MiniUptimeView()
+        case .networkTools:   NetworkToolsView()
         }
     }
 }
