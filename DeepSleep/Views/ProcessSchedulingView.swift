@@ -43,6 +43,8 @@ struct ProcessSchedulingView: View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
             introCard
             statusCard
+            capabilityCard
+            mechanicsCard
             userRulesCard
             safetyRulesCard
             smartRulesCard
@@ -85,7 +87,7 @@ struct ProcessSchedulingView: View {
     private var introCard: some View {
         SectionCard(
             title: L10n.t("智能进程调度"),
-            subtitle: L10n.t("按优先级自动调整用户进程的 nice 值，让该让出 CPU 的进程让出来。规则层级：用户规则 > 内置安全规则 > 智能调度规则。"),
+            subtitle: L10n.t("调整的是每个进程的 POSIX nice 值（让出 CPU 的程度），不是 Windows 的优先级类。规则层级：用户规则 > 内置安全规则 > 智能调度规则，低层不覆盖高层。"),
             symbol: "slider.horizontal.3"
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
@@ -238,6 +240,151 @@ struct ProcessSchedulingView: View {
         }
     }
 
+    // MARK: - 能力对照
+
+    /// 一条能力在 macOS 上的可用程度。
+    private enum CapabilityLevel {
+        /// 可用：行为与说明一致。
+        case available
+        /// 有限支持：能做一部分，语义与 Windows 不同。
+        case partial
+        /// macOS 不支持：没有公开通用接口，不提供开关。
+        case unsupported
+
+        var label: String {
+            switch self {
+            case .available:   return L10n.t("可用")
+            case .partial:     return L10n.t("有限支持")
+            case .unsupported: return L10n.t("macOS 不支持")
+            }
+        }
+
+        var color: Color {
+            switch self {
+            case .available:   return DS.Tone.good
+            case .partial:     return DS.Tone.caution
+            case .unsupported: return DS.Tone.idle
+            }
+        }
+    }
+
+    private var capabilityCard: some View {
+        SectionCard(
+            title: L10n.t("能力对照（对齐 Process Lasso）"),
+            subtitle: L10n.t("macOS 只开放了其中一部分能力。做不到的项只说明原因，不提供开关。"),
+            symbol: "checklist",
+            accent: DS.Tone.info
+        ) {
+            VStack(alignment: .leading, spacing: DS.Space.sm) {
+                capabilityRow(
+                    .available,
+                    L10n.t("ProBalance 式负载感知降权"),
+                    L10n.f("整机 CPU、内存或负载均值连续 {0} 轮越线才降一档；恢复也要求连续 {0} 轮没有触发条件。",
+                           SchedulingEngine.sustainedSamplesRequired)
+                )
+                Divider()
+                capabilityRow(
+                    .available,
+                    L10n.t("持续占用 CPU 的进程管理"),
+                    L10n.t("进程连续排在 CPU 占用首位、且整机确实忙时降一档；单次尖峰不动作。")
+                )
+                Divider()
+                capabilityRow(
+                    .partial,
+                    L10n.t("每进程 CPU 优先级"),
+                    L10n.f("调整 nice（{0} 到 {1}，数字越大越让出 CPU）。不提供 Windows 的 priority class 选择，也不承诺线程级或实时优先级。",
+                           NiceLevel.minValue, NiceLevel.maxValue)
+                )
+                Divider()
+                capabilityRow(
+                    .available,
+                    L10n.t("前台保护"),
+                    L10n.t("可开关。自动层不改动前台应用；用户规则与手动恢复不受这条限制。")
+                )
+                Divider()
+                capabilityRow(
+                    .unsupported,
+                    L10n.t("I/O 优先级"),
+                    L10n.t("macOS 没有与 Windows I/O priority class 对应的公开通用接口，因此不做这个设置项。")
+                )
+                Divider()
+                capabilityRow(
+                    .unsupported,
+                    L10n.t("CPU 亲和性（强制绑定核心）"),
+                    L10n.t("macOS 没有 Windows 式把进程强制绑定到指定核心的公开接口，因此不提供这个开关。")
+                )
+                Divider()
+                capabilityRow(
+                    .available,
+                    L10n.t("进程保护与助手复核"),
+                    L10n.t("保护名单、系统路径前缀与 pid 小于等于 1 是硬边界，任何规则都改不了；助手在执行前用自己的快照再算一遍。")
+                )
+            }
+        }
+    }
+
+    private func capabilityRow(_ level: CapabilityLevel,
+                               _ title: String,
+                               _ detail: String) -> some View {
+        VStack(alignment: .leading, spacing: DS.Space.xxs) {
+            HStack(alignment: .firstTextBaseline, spacing: DS.Space.sm) {
+                Tag(text: level.label, color: level.color)
+                Text(title)
+                    .font(.callout.weight(.medium))
+            }
+            Text(detail)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, DS.Space.xxs)
+    }
+
+    // MARK: - 规则怎么生效
+
+    private var mechanicsCard: some View {
+        SectionCard(
+            title: L10n.t("调度规则怎么生效"),
+            subtitle: L10n.t("自动调度每次只动一点点，而且随时可以撤销。"),
+            symbol: "gearshape.2",
+            accent: DS.Tone.info
+        ) {
+            VStack(alignment: .leading, spacing: DS.Space.sm) {
+                mechanicsRow(
+                    L10n.t("基准值"),
+                    L10n.t("每个进程第一次被调度改动前的 nice。降权幅度按基准值算，不会因为反复评估越降越深。")
+                )
+                Divider()
+                mechanicsRow(
+                    L10n.t("单轮上限"),
+                    L10n.t("一次评估最多改动设定数量的进程；安全规则、智能调度与自动恢复共用这一份名额。")
+                )
+                Divider()
+                mechanicsRow(
+                    L10n.t("恢复"),
+                    L10n.t("手动恢复会把记着基准值的进程全部改回去；自动恢复只处理被安全规则或智能调度改过的进程，连续空闲后回到基准值。")
+                )
+                Divider()
+                mechanicsRow(
+                    L10n.t("助手复核"),
+                    L10n.t("界面算出的只是目标值。特权助手执行前会用自己的进程快照重算保护名单，被保护的进程一律跳过。")
+                )
+            }
+        }
+    }
+
+    private func mechanicsRow(_ title: String, _ detail: String) -> some View {
+        VStack(alignment: .leading, spacing: DS.Space.xxs) {
+            Text(title)
+                .font(.callout.weight(.medium))
+            Text(detail)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, DS.Space.xxs)
+    }
+
     // MARK: - 用户规则
 
     private var userRulesCard: some View {
@@ -323,7 +470,8 @@ struct ProcessSchedulingView: View {
     private var safetyRulesCard: some View {
         SectionCard(
             title: L10n.t("内置安全规则"),
-            subtitle: L10n.t("中优先级。参数可调，但「哪些进程根本不能碰」由系统保护名单决定，不在这里放开。"),
+            subtitle: L10n.f("中优先级。阈值是触发线，要连续 {0} 轮越线才动作；「哪些进程根本不能碰」由系统保护名单决定，不在这里放开。",
+                             SchedulingEngine.sustainedSamplesRequired),
             symbol: "checkmark.shield",
             accent: DS.Tone.caution,
             accessory: AnyView(
@@ -395,7 +543,7 @@ struct ProcessSchedulingView: View {
     private var smartRulesCard: some View {
         SectionCard(
             title: L10n.t("智能调度规则"),
-            subtitle: L10n.t("最低优先级。只在前两层都没说话时生效，没有可调参数。"),
+            subtitle: L10n.t("最低优先级。只在前两层都没说话时生效，没有可调参数；触发与恢复都要求连续多轮成立。"),
             symbol: "brain",
             accent: DS.Tone.idle
         ) {

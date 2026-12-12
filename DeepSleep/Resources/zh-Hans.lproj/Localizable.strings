@@ -640,8 +640,6 @@ Top 3：%@</string>
 	<string>个</string>
 	<key>个应用</key>
 	<string>个应用</string>
-	<key>中优先级。参数可调，但「哪些进程根本不能碰」由系统保护名单决定，不在这里放开。</key>
-	<string>中优先级。参数可调，但「哪些进程根本不能碰」由系统保护名单决定，不在这里放开。</string>
 	<key>为每个正在输出音频的应用创建独立音频引擎，可单独调节音量。不改变系统主音量。</key>
 	<string>为每个正在输出音频的应用创建独立音频引擎，可单独调节音量。不改变系统主音量。</string>
 	<key>主对象类名（一般是 NSApplication）。极少需要改。</key>
@@ -2222,8 +2220,6 @@ Top 3：%@</string>
 	<string>按下快捷键，把名单里的应用连同它们的全部子进程一起强制结束。</string>
 	<key>按下新的组合…</key>
 	<string>按下新的组合…</string>
-	<key>按优先级自动调整用户进程的 nice 值，让该让出 CPU 的进程让出来。规则层级：用户规则 &gt; 内置安全规则 &gt; 智能调度规则。</key>
-	<string>按优先级自动调整用户进程的 nice 值，让该让出 CPU 的进程让出来。规则层级：用户规则 &gt; 内置安全规则 &gt; 智能调度规则。</string>
 	<key>按名字或路径过滤</key>
 	<string>按名字或路径过滤</string>
 	<key>按文件</key>
@@ -2334,14 +2330,8 @@ Top 3：%@</string>
 	<string>整数</string>
 	<key>整数，例如 30</key>
 	<string>整数，例如 30</string>
-	<key>整机 CPU 占用超过阈值后，把当前最占 CPU 的用户进程降一档优先级。</key>
-	<string>整机 CPU 占用超过阈值后，把当前最占 CPU 的用户进程降一档优先级。</string>
 	<key>整机不高但个别核心打满，通常说明有个任务无法并行化（单线程瓶颈）。</key>
 	<string>整机不高但个别核心打满，通常说明有个任务无法并行化（单线程瓶颈）。</string>
-	<key>整机内存占用超过阈值后，把当前最占内存的用户进程降一档优先级。</key>
-	<string>整机内存占用超过阈值后，把当前最占内存的用户进程降一档优先级。</string>
-	<key>整机负载回落后，把此前被自动降权的进程恢复到原来的优先级。</key>
-	<string>整机负载回落后，把此前被自动降权的进程恢复到原来的优先级。</string>
 	<key>文件</key>
 	<string>文件</string>
 	<key>文件不存在：{0}</key>
@@ -2524,8 +2514,6 @@ Top 3：%@</string>
 	<string>替换期间它会重启一次，随后自动恢复原有的断言与设置。
 
 </string>
-	<key>最低优先级。只在前两层都没说话时生效，没有可调参数。</key>
-	<string>最低优先级。只在前两层都没说话时生效，没有可调参数。</string>
 	<key>最低温度</key>
 	<string>最低温度</string>
 	<key>最低温度必须低于最高温度。</key>
@@ -3606,8 +3594,6 @@ Top 3：%@</string>
 	<string>系统设置</string>
 	<key>系统负载</key>
 	<string>系统负载</string>
-	<key>系统负载均值超过 CPU 核数后，把最占 CPU 的用户进程降一档。</key>
-	<string>系统负载均值超过 CPU 核数后，把最占 CPU 的用户进程降一档。</string>
 	<key>系统负载过高时降低最占 CPU 的进程</key>
 	<string>系统负载过高时降低最占 CPU 的进程</string>
 	<key>系统负载（1 / 5 / 15 分钟）</key>
@@ -4910,5 +4896,75 @@ Top 3：%@</string>
 	<string>整机内存连续 {0} 轮达到 {1}% 以上，该进程占用内存最多，降到 {2}</string>
 	<key>连续 {0} 轮没有触发条件，恢复到基准 nice {1}</key>
 	<string>连续 {0} 轮没有触发条件，恢复到基准 nice {1}</string>
+	<key>调整的是每个进程的 POSIX nice 值（让出 CPU 的程度），不是 Windows 的优先级类。规则层级：用户规则 &gt; 内置安全规则 &gt; 智能调度规则，低层不覆盖高层。</key>
+	<string>调整的是每个进程的 POSIX nice 值（让出 CPU 的程度），不是 Windows 的优先级类。规则层级：用户规则 &gt; 内置安全规则 &gt; 智能调度规则，低层不覆盖高层。</string>
+	<key>能力对照（对齐 Process Lasso）</key>
+	<string>能力对照（对齐 Process Lasso）</string>
+	<key>macOS 只开放了其中一部分能力。做不到的项只说明原因，不提供开关。</key>
+	<string>macOS 只开放了其中一部分能力。做不到的项只说明原因，不提供开关。</string>
+	<key>有限支持</key>
+	<string>有限支持</string>
+	<key>macOS 不支持</key>
+	<string>macOS 不支持</string>
+	<key>ProBalance 式负载感知降权</key>
+	<string>ProBalance 式负载感知降权</string>
+	<key>整机 CPU、内存或负载均值连续 {0} 轮越线才降一档；恢复也要求连续 {0} 轮没有触发条件。</key>
+	<string>整机 CPU、内存或负载均值连续 {0} 轮越线才降一档；恢复也要求连续 {0} 轮没有触发条件。</string>
+	<key>持续占用 CPU 的进程管理</key>
+	<string>持续占用 CPU 的进程管理</string>
+	<key>进程连续排在 CPU 占用首位、且整机确实忙时降一档；单次尖峰不动作。</key>
+	<string>进程连续排在 CPU 占用首位、且整机确实忙时降一档；单次尖峰不动作。</string>
+	<key>每进程 CPU 优先级</key>
+	<string>每进程 CPU 优先级</string>
+	<key>调整 nice（{0} 到 {1}，数字越大越让出 CPU）。不提供 Windows 的 priority class 选择，也不承诺线程级或实时优先级。</key>
+	<string>调整 nice（{0} 到 {1}，数字越大越让出 CPU）。不提供 Windows 的 priority class 选择，也不承诺线程级或实时优先级。</string>
+	<key>前台保护</key>
+	<string>前台保护</string>
+	<key>可开关。自动层不改动前台应用；用户规则与手动恢复不受这条限制。</key>
+	<string>可开关。自动层不改动前台应用；用户规则与手动恢复不受这条限制。</string>
+	<key>I/O 优先级</key>
+	<string>I/O 优先级</string>
+	<key>macOS 没有与 Windows I/O priority class 对应的公开通用接口，因此不做这个设置项。</key>
+	<string>macOS 没有与 Windows I/O priority class 对应的公开通用接口，因此不做这个设置项。</string>
+	<key>CPU 亲和性（强制绑定核心）</key>
+	<string>CPU 亲和性（强制绑定核心）</string>
+	<key>macOS 没有 Windows 式把进程强制绑定到指定核心的公开接口，因此不提供这个开关。</key>
+	<string>macOS 没有 Windows 式把进程强制绑定到指定核心的公开接口，因此不提供这个开关。</string>
+	<key>进程保护与助手复核</key>
+	<string>进程保护与助手复核</string>
+	<key>保护名单、系统路径前缀与 pid 小于等于 1 是硬边界，任何规则都改不了；助手在执行前用自己的快照再算一遍。</key>
+	<string>保护名单、系统路径前缀与 pid 小于等于 1 是硬边界，任何规则都改不了；助手在执行前用自己的快照再算一遍。</string>
+	<key>调度规则怎么生效</key>
+	<string>调度规则怎么生效</string>
+	<key>自动调度每次只动一点点，而且随时可以撤销。</key>
+	<string>自动调度每次只动一点点，而且随时可以撤销。</string>
+	<key>基准值</key>
+	<string>基准值</string>
+	<key>每个进程第一次被调度改动前的 nice。降权幅度按基准值算，不会因为反复评估越降越深。</key>
+	<string>每个进程第一次被调度改动前的 nice。降权幅度按基准值算，不会因为反复评估越降越深。</string>
+	<key>单轮上限</key>
+	<string>单轮上限</string>
+	<key>一次评估最多改动设定数量的进程；安全规则、智能调度与自动恢复共用这一份名额。</key>
+	<string>一次评估最多改动设定数量的进程；安全规则、智能调度与自动恢复共用这一份名额。</string>
+	<key>恢复</key>
+	<string>恢复</string>
+	<key>手动恢复会把记着基准值的进程全部改回去；自动恢复只处理被安全规则或智能调度改过的进程，连续空闲后回到基准值。</key>
+	<string>手动恢复会把记着基准值的进程全部改回去；自动恢复只处理被安全规则或智能调度改过的进程，连续空闲后回到基准值。</string>
+	<key>助手复核</key>
+	<string>助手复核</string>
+	<key>界面算出的只是目标值。特权助手执行前会用自己的进程快照重算保护名单，被保护的进程一律跳过。</key>
+	<string>界面算出的只是目标值。特权助手执行前会用自己的进程快照重算保护名单，被保护的进程一律跳过。</string>
+	<key>中优先级。阈值是触发线，要连续 {0} 轮越线才动作；「哪些进程根本不能碰」由系统保护名单决定，不在这里放开。</key>
+	<string>中优先级。阈值是触发线，要连续 {0} 轮越线才动作；「哪些进程根本不能碰」由系统保护名单决定，不在这里放开。</string>
+	<key>最低优先级。只在前两层都没说话时生效，没有可调参数；触发与恢复都要求连续多轮成立。</key>
+	<string>最低优先级。只在前两层都没说话时生效，没有可调参数；触发与恢复都要求连续多轮成立。</string>
+	<key>整机 CPU 连续 {0} 轮超过阈值后，把当前最占 CPU 的用户进程降一档优先级。</key>
+	<string>整机 CPU 连续 {0} 轮超过阈值后，把当前最占 CPU 的用户进程降一档优先级。</string>
+	<key>整机内存连续 {0} 轮超过阈值后，把当前最占内存的用户进程降一档优先级。</key>
+	<string>整机内存连续 {0} 轮超过阈值后，把当前最占内存的用户进程降一档优先级。</string>
+	<key>系统负载均值连续 {0} 轮超过 CPU 核数后，把最占 CPU 的用户进程降一档。</key>
+	<string>系统负载均值连续 {0} 轮超过 CPU 核数后，把最占 CPU 的用户进程降一档。</string>
+	<key>整机 CPU 与负载均值连续 {0} 轮回落后，把此前被自动降权的进程恢复到基准值。</key>
+	<string>整机 CPU 与负载均值连续 {0} 轮回落后，把此前被自动降权的进程恢复到基准值。</string>
 </dict>
 </plist>

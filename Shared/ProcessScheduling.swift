@@ -172,11 +172,14 @@ public struct SafetyRule: Codable, Equatable, Sendable, Identifiable {
         public var explanation: String {
             switch self {
             case .lowerTopCPUConsumer:
-                return L10n.t("整机 CPU 占用超过阈值后，把当前最占 CPU 的用户进程降一档优先级。")
+                return L10n.f("整机 CPU 连续 {0} 轮超过阈值后，把当前最占 CPU 的用户进程降一档优先级。",
+                              SchedulingEngine.sustainedSamplesRequired)
             case .lowerTopMemoryConsumer:
-                return L10n.t("整机内存占用超过阈值后，把当前最占内存的用户进程降一档优先级。")
+                return L10n.f("整机内存连续 {0} 轮超过阈值后，把当前最占内存的用户进程降一档优先级。",
+                              SchedulingEngine.sustainedSamplesRequired)
             case .lowerOnHighLoadAverage:
-                return L10n.t("系统负载均值超过 CPU 核数后，把最占 CPU 的用户进程降一档。")
+                return L10n.f("系统负载均值连续 {0} 轮超过 CPU 核数后，把最占 CPU 的用户进程降一档。",
+                              SchedulingEngine.sustainedSamplesRequired)
             case .protectForegroundApp:
                 return L10n.t("自动调度不改动用户正在使用的前台应用。手动调整不受此限制。")
             case .limitLoweringDepth:
@@ -261,7 +264,8 @@ public enum SmartSchedulingPolicy: String, Codable, Equatable, Sendable, CaseIte
         case .growingMemoryConsumer:
             return L10n.t("某个用户进程的内存占用连续多轮上涨时，把它降一档优先级。")
         case .restoreWhenIdle:
-            return L10n.t("整机负载回落后，把此前被自动降权的进程恢复到原来的优先级。")
+            return L10n.f("整机 CPU 与负载均值连续 {0} 轮回落后，把此前被自动降权的进程恢复到基准值。",
+                          SchedulingEngine.releaseSamplesRequired)
         }
     }
 }

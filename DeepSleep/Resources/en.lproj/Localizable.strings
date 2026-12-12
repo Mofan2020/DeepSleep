@@ -640,8 +640,6 @@ Top 3: %@</string>
 	<string>apps</string>
 	<key>个应用</key>
 	<string>apps</string>
-	<key>中优先级。参数可调，但「哪些进程根本不能碰」由系统保护名单决定，不在这里放开。</key>
-	<string>Medium priority. Parameters are adjustable, but which processes must never be touched is decided by the system protection list and cannot be relaxed here.</string>
 	<key>为每个正在输出音频的应用创建独立音频引擎，可单独调节音量。不改变系统主音量。</key>
 	<string>Creates a separate audio engine for each app outputting audio so its volume can be adjusted independently. The system master volume is unchanged.</string>
 	<key>主对象类名（一般是 NSApplication）。极少需要改。</key>
@@ -2208,8 +2206,6 @@ Top 3: %@</string>
 	<string>Press the shortcut to force-quit every app on the list together with all of its child processes.</string>
 	<key>按下新的组合…</key>
 	<string>Press a new combination…</string>
-	<key>按优先级自动调整用户进程的 nice 值，让该让出 CPU 的进程让出来。规则层级：用户规则 &gt; 内置安全规则 &gt; 智能调度规则。</key>
-	<string>Automatically adjusts the nice value of user processes by priority so that processes which should yield CPU do so. Rule precedence: User Rules &gt; Built-in Safety Rules &gt; Smart Scheduling Rules.</string>
 	<key>按名字或路径过滤</key>
 	<string>Filter by name or path</string>
 	<key>按文件</key>
@@ -2316,14 +2312,8 @@ Top 3: %@</string>
 	<string>Integer</string>
 	<key>整数，例如 30</key>
 	<string>Integer, e.g. 30</string>
-	<key>整机 CPU 占用超过阈值后，把当前最占 CPU 的用户进程降一档优先级。</key>
-	<string>When total CPU use passes the threshold, drop the top CPU user process one priority step.</string>
 	<key>整机不高但个别核心打满，通常说明有个任务无法并行化（单线程瓶颈）。</key>
 	<string>Overall load is low but some cores are maxed — usually a task that can't be parallelized (a single-thread bottleneck).</string>
-	<key>整机内存占用超过阈值后，把当前最占内存的用户进程降一档优先级。</key>
-	<string>When total memory use passes the threshold, drop the top memory user process one priority step.</string>
-	<key>整机负载回落后，把此前被自动降权的进程恢复到原来的优先级。</key>
-	<string>Once overall load drops, restore previously auto-deprioritized processes to their original priority.</string>
 	<key>文件不存在：{0}</key>
 	<string>File doesn't exist: {0}</string>
 	<key>文件或目录路径</key>
@@ -2504,8 +2494,6 @@ Top 3: %@</string>
 	<string>it restarts once during the swap, then restores the existing assertions and settings automatically.
 
 </string>
-	<key>最低优先级。只在前两层都没说话时生效，没有可调参数。</key>
-	<string>Lowest priority. Only applies when neither of the first two layers has a say; no adjustable parameters.</string>
 	<key>最低温度</key>
 	<string>Min temperature</string>
 	<key>最低温度必须低于最高温度。</key>
@@ -3580,8 +3568,6 @@ Top 3: %@</string>
 	<string>System Settings</string>
 	<key>系统负载</key>
 	<string>System load</string>
-	<key>系统负载均值超过 CPU 核数后，把最占 CPU 的用户进程降一档。</key>
-	<string>When load average passes the CPU core count, drop the top CPU user process one step.</string>
 	<key>系统负载过高时降低最占 CPU 的进程</key>
 	<string>Deprioritize the top CPU process when load is high</string>
 	<key>系统负载（1 / 5 / 15 分钟）</key>
@@ -5266,5 +5252,75 @@ Top 3: %@</string>
 	<string>Total memory stayed at or above {1}% for {0} consecutive rounds; this process uses the most memory, dropped to {2}</string>
 	<key>连续 {0} 轮没有触发条件，恢复到基准 nice {1}</key>
 	<string>No trigger condition held for {0} consecutive rounds, restored to baseline nice {1}</string>
+	<key>调整的是每个进程的 POSIX nice 值（让出 CPU 的程度），不是 Windows 的优先级类。规则层级：用户规则 &gt; 内置安全规则 &gt; 智能调度规则，低层不覆盖高层。</key>
+	<string>This adjusts each process's POSIX nice value (how readily it yields CPU), not a Windows priority class. Rule hierarchy: user rules &gt; built-in safety rules &gt; smart scheduling; a lower layer never overrides a higher one.</string>
+	<key>能力对照（对齐 Process Lasso）</key>
+	<string>Capability comparison (vs. Process Lasso)</string>
+	<key>macOS 只开放了其中一部分能力。做不到的项只说明原因，不提供开关。</key>
+	<string>macOS exposes only some of these capabilities. Items that can't be done are explained here and get no switch.</string>
+	<key>有限支持</key>
+	<string>Limited support</string>
+	<key>macOS 不支持</key>
+	<string>Not available on macOS</string>
+	<key>ProBalance 式负载感知降权</key>
+	<string>ProBalance-style load-aware deprioritization</string>
+	<key>整机 CPU、内存或负载均值连续 {0} 轮越线才降一档；恢复也要求连续 {0} 轮没有触发条件。</key>
+	<string>Only after total CPU, memory or load average stays above its threshold for {0} consecutive rounds is a process dropped one step; restore also requires {0} consecutive rounds with no trigger condition.</string>
+	<key>持续占用 CPU 的进程管理</key>
+	<string>Sustained CPU consumer handling</string>
+	<key>进程连续排在 CPU 占用首位、且整机确实忙时降一档；单次尖峰不动作。</key>
+	<string>A process is dropped one step only when it tops CPU use for several rounds while the machine is actually busy; a single spike does nothing.</string>
+	<key>每进程 CPU 优先级</key>
+	<string>Per-process CPU priority</string>
+	<key>调整 nice（{0} 到 {1}，数字越大越让出 CPU）。不提供 Windows 的 priority class 选择，也不承诺线程级或实时优先级。</key>
+	<string>Adjusts nice ({0} to {1}; higher numbers yield more CPU). It is not a Windows priority class picker and makes no promise about thread-level or real-time priority.</string>
+	<key>前台保护</key>
+	<string>Foreground app protection</string>
+	<key>可开关。自动层不改动前台应用；用户规则与手动恢复不受这条限制。</key>
+	<string>Can be toggled. The automatic layers never touch the foreground app; user rules and manual restore are not limited by it.</string>
+	<key>I/O 优先级</key>
+	<string>I/O priority</string>
+	<key>macOS 没有与 Windows I/O priority class 对应的公开通用接口，因此不做这个设置项。</key>
+	<string>macOS has no public general-purpose API equivalent to Windows I/O priority classes, so there is no setting for it.</string>
+	<key>CPU 亲和性（强制绑定核心）</key>
+	<string>CPU affinity (pinning to cores)</string>
+	<key>macOS 没有 Windows 式把进程强制绑定到指定核心的公开接口，因此不提供这个开关。</key>
+	<string>macOS has no public API for Windows-style forced binding to specific cores, so there is no switch for it.</string>
+	<key>进程保护与助手复核</key>
+	<string>Process protection and helper re-check</string>
+	<key>保护名单、系统路径前缀与 pid 小于等于 1 是硬边界，任何规则都改不了；助手在执行前用自己的快照再算一遍。</key>
+	<string>The protected list, system path prefixes and pid &lt;= 1 are hard boundaries no rule can change; the helper recomputes them from its own snapshot before acting.</string>
+	<key>调度规则怎么生效</key>
+	<string>How scheduling takes effect</string>
+	<key>自动调度每次只动一点点，而且随时可以撤销。</key>
+	<string>Automatic scheduling changes a little at a time, and every change can be undone.</string>
+	<key>基准值</key>
+	<string>Baseline</string>
+	<key>每个进程第一次被调度改动前的 nice。降权幅度按基准值算，不会因为反复评估越降越深。</key>
+	<string>The nice value each process had before scheduling first touched it. Lowering is measured from this baseline, so repeated evaluations cannot keep sinking a process.</string>
+	<key>单轮上限</key>
+	<string>Per-round limit</string>
+	<key>一次评估最多改动设定数量的进程；安全规则、智能调度与自动恢复共用这一份名额。</key>
+	<string>One evaluation changes at most the configured number of processes; safety rules, smart scheduling and automatic restore share that budget.</string>
+	<key>恢复</key>
+	<string>Restore</string>
+	<key>手动恢复会把记着基准值的进程全部改回去；自动恢复只处理被安全规则或智能调度改过的进程，连续空闲后回到基准值。</key>
+	<string>Manual restore puts every process with a recorded baseline back. Automatic restore only handles processes changed by safety rules or smart scheduling, returning them to their baseline after several idle rounds.</string>
+	<key>助手复核</key>
+	<string>Helper re-check</string>
+	<key>界面算出的只是目标值。特权助手执行前会用自己的进程快照重算保护名单，被保护的进程一律跳过。</key>
+	<string>The UI only computes target values. Before applying anything, the privileged helper recomputes the protection list from its own process snapshot and skips anything protected.</string>
+	<key>中优先级。阈值是触发线，要连续 {0} 轮越线才动作；「哪些进程根本不能碰」由系统保护名单决定，不在这里放开。</key>
+	<string>Middle priority. A threshold is a trigger line that must be crossed for {0} consecutive rounds; which processes must never be touched is decided by the system protection list, not opened up here.</string>
+	<key>最低优先级。只在前两层都没说话时生效，没有可调参数；触发与恢复都要求连续多轮成立。</key>
+	<string>Lowest priority. Applies only when the two higher layers say nothing, with no tunables; both triggering and restoring require several consecutive rounds.</string>
+	<key>整机 CPU 连续 {0} 轮超过阈值后，把当前最占 CPU 的用户进程降一档优先级。</key>
+	<string>When total CPU stays above the threshold for {0} consecutive rounds, drop the top CPU user process one priority step.</string>
+	<key>整机内存连续 {0} 轮超过阈值后，把当前最占内存的用户进程降一档优先级。</key>
+	<string>When total memory stays above the threshold for {0} consecutive rounds, drop the top memory user process one priority step.</string>
+	<key>系统负载均值连续 {0} 轮超过 CPU 核数后，把最占 CPU 的用户进程降一档。</key>
+	<string>When load average stays above the CPU core count for {0} consecutive rounds, drop the top CPU user process one step.</string>
+	<key>整机 CPU 与负载均值连续 {0} 轮回落后，把此前被自动降权的进程恢复到基准值。</key>
+	<string>After total CPU and load average stay low for {0} consecutive rounds, restore auto-deprioritized processes to their baseline.</string>
 </dict>
 </plist>
