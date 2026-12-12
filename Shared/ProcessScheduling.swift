@@ -164,7 +164,7 @@ public struct SafetyRule: Codable, Equatable, Sendable, Identifiable {
             case .lowerTopMemoryConsumer:  return L10n.t("内存吃紧时降低最占内存的进程")
             case .lowerOnHighLoadAverage:  return L10n.t("系统负载过高时降低最占 CPU 的进程")
             case .protectForegroundApp:    return L10n.t("保护前台应用")
-            case .limitLoweringDepth:      return L10n.t("限制单次降权幅度")
+            case .limitLoweringDepth:      return L10n.t("自动降权单次最大降权幅度")
             case .limitProcessesPerRound:  return L10n.t("限制单次改动的进程数量")
             }
         }
@@ -183,7 +183,7 @@ public struct SafetyRule: Codable, Equatable, Sendable, Identifiable {
             case .protectForegroundApp:
                 return L10n.t("自动调度不改动用户正在使用的前台应用。手动调整不受此限制。")
             case .limitLoweringDepth:
-                return L10n.t("自动降权最多把进程从基准值往下推这么多档，避免反复降权后进程几乎拿不到 CPU。")
+                return L10n.t("每次自动降权最多把进程的 nice 值往下调这么多档，从基准值算起。调到上限后不再继续，防止进程被越降越低。")
             case .limitProcessesPerRound:
                 return L10n.t("一次调度最多改动这么多个进程，避免同时动一大片。")
             }

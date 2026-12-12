@@ -258,6 +258,88 @@ private func testNoLooseAdvice() {
     }
 }
 
+// MARK: - 温度趋势
+
+private func testThermalRising() {
+    // 温度从 60 升到 68：持续升温要报。
+    var samples: [SystemMetrics.HistorySample] = []
+    let base = Date(timeIntervalSince1970: 1_700_000_000)
+    for index in 0..<10 {
+        samples.append(SystemMetrics.HistorySample(
+            timestamp: base.addingTimeInterval(Double(index)),
+            cpuPercent: 30,
+            memoryPercent: 40,
+            cpuTempCelsius: index < 5 ? 60 : 68
+        ))
+    }
+    let rising = SystemInsightEngine.analyze(InsightInput(
+        history: samples, cpuPercent: 30, cpuTempCelsius: 68
+    ))
+    check(rising.contains { $0.id == "thermal.rising" }, "温度：持续升温报出来")
+
+    // 平稳温度不报。
+    let flatSamples = samples.map {
+        SystemMetrics.HistorySample(timestamp: $0.timestamp, cpuPercent: 30,
+                                    memoryPercent: 40, cpuTempCelsius: 62)
+    }
+    let flat = SystemInsightEngine.analyze(InsightInput(
+        history: flatSamples, cpuPercent: 30, cpuTempCelsius: 62
+    ))
+    check(!flat.contains { $0.id == "thermal.rising" }, "温度：平稳时不报")
+}
+
+// MARK: - 网络
+
+private func testNetworkThroughput() {
+    // 下载 20 MB/s：报高速传输。
+    let fast = SystemInsightEngine.analyze(InsightInput(
+        network: SystemMetrics.NetworkRate(downloadBytesPerSecond: 20 * 1024 * 1024,
+                                           uploadBytesPerSecond: 100 * 1024)
+    ))
+    check(fast.contains { $0.id == "network.high-throughput" }, "网络：下载快时报出来")
+
+    // 上传 6 MB/s：也报。
+    let up = SystemInsightEngine.analyze(InsightInput(
+        network: SystemMetrics.NetworkRate(downloadBytesPerSecond: 0,
+                                           uploadBytesPerSecond: 6 * 1024 * 1024)
+    ))
+    check(up.contains { $0.id == "network.high-throughput" }, "网络：上传快时报出来")
+
+    // 低速不报。
+    let slow = SystemInsightEngine.analyze(InsightInput(
+        network: SystemMetrics.NetworkRate(downloadBytesPerSecond: 512 * 1024,
+                                           uploadBytesPerSecond: 64 * 1024)
+    ))
+    check(!slow.contains { $0.id == "network.high-throughput" }, "网络：低速时不报")
+
+    // 没有网络数据不报。
+    let none = SystemInsightEngine.analyze(InsightInput())
+    check(!none.contains { $0.id == "network.high-throughput" }, "网络：没有数据时不报")
+}
+
+// MARK: - 刚开机
+
+private func testUptimeNote() {
+    let hot = history(cpu: Array(repeating: 92, count: 12), memory: Array(repeating: 40, count: 12))
+    let justBooted = SystemInsightEngine.analyze(InsightInput(
+        history: hot, cpuPercent: 92, coreCount: 8, uptimeSeconds: 120
+    ))
+    if let insight = justBooted.first(where: { $0.id == "cpu.sustained-high" }) {
+        check(insight.evidence.contains("刚启动"), "CPU：刚开机时依据里写明原因")
+    } else {
+        check(false, "CPU：刚开机时应当仍报持续满载")
+    }
+
+    let longRun = SystemInsightEngine.analyze(InsightInput(
+        history: hot, cpuPercent: 92, coreCount: 8, uptimeSeconds: 3600
+    ))
+    if let insight = longRun.first(where: { $0.id == "cpu.sustained-high" }) {
+        check(!insight.evidence.contains("刚启动"), "CPU：运行久了不写刚开机原因")
+    } else {
+        check(false, "CPU：持续满载应当报出来")
+    }
+}
+
 // MARK: - 入口
 
 @main
@@ -268,6 +350,9 @@ struct TestEntry {
         testMemoryCompression()
         testRisingMemory()
         testThermal()
+        testThermalRising()
+        testNetworkThroughput()
+        testUptimeNote()
         testDisk()
         testLoad()
         testOrdering()

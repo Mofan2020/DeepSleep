@@ -31,6 +31,9 @@ struct MiniUptimeView: View {
     @State private var pendingDelete: TlDeleteRequest?
     @State private var probing: Set<UUID> = []
     @State private var didCopyAddress = false
+    /// WebUI 的端口与 IPv6 开关草稿：编辑后提交给服务，正在跑就自动重启。
+    @State private var portDraft: Int = Int(MiniUptimeWebServer.defaultPort)
+    @State private var ipv6Draft: Bool = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
@@ -40,6 +43,10 @@ struct MiniUptimeView: View {
             Spacer(minLength: 0)
         }
         .pageLayout()
+        .onAppear {
+            portDraft = Int(web.preferredPort)
+            ipv6Draft = web.ipv6Enabled
+        }
         .task {
             // 状态转故障时发本机通知。挂在这里而不是离开页面就撤掉 ——
             // 服务是单例，回调跟着服务活。
@@ -298,7 +305,6 @@ struct MiniUptimeView: View {
     private var webCard: some View {
         SectionCard(
             title: L10n.t("本机 WebUI"),
-            subtitle: L10n.t("在这台电脑上开一个只读状态页，方便用浏览器看，也方便投到别的屏幕。"),
             symbol: "safari",
             accent: DS.Tone.info
         ) {
@@ -324,6 +330,23 @@ struct MiniUptimeView: View {
                     }
                 }
 
+                HStack(spacing: DS.Space.md) {
+                    Text(L10n.t("端口"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    TextField("8787", value: $portDraft, format: .number)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(width: 76)
+                        .onSubmit { applyWebSettings() }
+                    Toggle(L10n.t("IPv6"), isOn: $ipv6Draft)
+                        .toggleStyle(.checkbox)
+                        .onChange(of: ipv6Draft) { _, _ in applyWebSettings() }
+                    Spacer(minLength: DS.Space.sm)
+                    Text(L10n.t("端口被占用时换一个；改完自动重启服务"))
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                }
+
                 if let error = web.state.error {
                     Label(error, systemImage: "exclamationmark.triangle.fill")
                         .font(.caption)
@@ -347,11 +370,27 @@ struct MiniUptimeView: View {
                 }
 
                 if !web.state.isRunning, let error = web.state.error, !error.isEmpty {
-                    Text(L10n.t("两个栈都绑上才算启动成功；只剩一个栈时不会静默降级。"))
+                    Text(error)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
             }
+        }
+    }
+
+    /// 把端口与 IPv6 草稿提交给服务；正在跑就按新设置重启。
+    private func applyWebSettings() {
+        guard (1...65535).contains(portDraft) else {
+            portDraft = Int(web.preferredPort)
+            return
+        }
+        let portChanged = UInt16(portDraft) != web.preferredPort
+        let ipv6Changed = ipv6Draft != web.ipv6Enabled
+        guard portChanged || ipv6Changed else { return }
+        web.preferredPort = UInt16(portDraft)
+        web.ipv6Enabled = ipv6Draft
+        if web.state.isRunning {
+            web.restart()
         }
     }
 

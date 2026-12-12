@@ -466,7 +466,6 @@ struct MonitoringView: View {
         if !items.isEmpty {
             SectionCard(
                 title: L10n.t("洞察"),
-                subtitle: L10n.t("从最近的采样里看出来的变化，带判断依据。"),
                 symbol: "sparkle.magnifyingglass",
                 accent: DS.Tone.info,
                 accessory: AnyView(

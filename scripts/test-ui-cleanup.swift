@@ -213,7 +213,8 @@ struct UICleanupTest {
             "socket 权限",
             "每 3 秒对账",
             "辅助功能权限",
-            "读写 /etc/hosts 的权限"
+            "读写 /etc/hosts 的权限",
+            "与「系统监控」页的阈值互不影响，两边都生效"
         ]
         for (path, text) in sources {
             for phrase in bannedPhrases {
@@ -248,9 +249,6 @@ struct UICleanupTest {
             ("DeepSleep/Views/ThermalView.swift",
              "不算进最高温，也不触发 90°C 兜底",
              "校准参考组不参与最高温与兜底判定"),
-            ("DeepSleep/Views/AlertRulesView.swift",
-             "与「系统监控」页的阈值互不影响，两边都生效",
-             "告警规则与系统监控阈值相互独立"),
             ("DeepSleep/Views/ExternalActivityView.swift",
              "不会出现在下面那张表里",
              "争夺电源控制的程序不拦睡眠，因此不在下面那张表里"),

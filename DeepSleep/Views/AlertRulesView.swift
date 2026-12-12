@@ -83,7 +83,7 @@ struct AlertRulesView: View {
     private var rulesCard: some View {
         SectionCard(
             title: L10n.t("告警规则"),
-            subtitle: engine.rules.isEmpty ? nil : L10n.f("共 {0} 条 · 与「系统监控」页的阈值互不影响，两边都生效", engine.rules.count),
+            subtitle: engine.rules.isEmpty ? nil : L10n.f("共 {0} 条", engine.rules.count),
             symbol: "bell.badge",
             accent: DS.Tone.info,
             accessory: AnyView(

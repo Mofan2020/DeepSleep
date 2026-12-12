@@ -112,7 +112,6 @@ struct NetworkToolsView: View {
     private var headerCard: some View {
         SectionCard(
             title: L10n.t("网络工具"),
-            subtitle: L10n.t("用系统自带的 whois、dig 与 ping 查询域名、DNS 记录和连通性。只启动系统命令，不经过 shell。"),
             symbol: "network"
         ) {
             Picker("", selection: $tab) {

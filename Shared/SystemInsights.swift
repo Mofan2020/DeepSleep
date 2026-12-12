@@ -154,6 +154,7 @@ public enum SystemInsightEngine {
         result.append(contentsOf: thermalInsights(input))
         result.append(contentsOf: diskInsights(input))
         result.append(contentsOf: loadInsights(input))
+        result.append(contentsOf: networkInsights(input))
 
         return result.sorted {
             if $0.severity != $1.severity { return $0.severity > $1.severity }
@@ -219,12 +220,19 @@ public enum SystemInsightEngine {
         let average = window.map(\.cpuPercent).reduce(0, +) / Double(window.count)
         let seconds = window.count
 
+        var evidence = "最近 \(seconds) 次采样里有 \(high.count) 次超过 80%，平均 \(formatPercent(average))。"
+        // 刚开机那几分钟系统在建索引、跑启动项，这时候的满载是正常的，
+        // 把原因写进依据里，省得用户以为机器出了问题。
+        if let uptime = input.uptimeSeconds, uptime < 300 {
+            evidence += String(format: L10n.t("设备刚启动 %.0f 分钟，系统建索引与启动项也会占用 CPU。"), uptime / 60)
+        }
+
         return SystemInsight(
             id: "cpu.sustained-high",
             kind: .trend,
             severity: .attention,
             title: L10n.t("CPU 已经持续满载"),
-            evidence: "最近 \(seconds) 次采样里有 \(high.count) 次超过 80%，平均 \(formatPercent(average))。",
+            evidence: evidence,
             suggestion: "到下面的进程排行看看谁在占 CPU。如果是长期跑的任务，可以用「智能进程调度」把它降一档。"
         )
     }
@@ -346,6 +354,26 @@ public enum SystemInsightEngine {
             ))
         }
 
+        // 温度趋势：近 10 条里后 5 条平均比前 5 条高 5°C 以上。
+        // 单次读数高不代表在变热，持续升温才说明散热跟不上负载。
+        let temps = Array(input.history.suffix(10)).compactMap(\.cpuTempCelsius)
+        if temps.count >= 8 {
+            let half = temps.count / 2
+            let firstAverage = temps.prefix(half).reduce(0, +) / Double(half)
+            let secondAverage = temps.suffix(temps.count - half).reduce(0, +) / Double(temps.count - half)
+            if secondAverage - firstAverage >= 5 {
+                out.append(SystemInsight(
+                    id: "thermal.rising",
+                    kind: .trend,
+                    severity: .notice,
+                    title: L10n.t("温度在持续上升"),
+                    evidence: String(format: L10n.t("最近 %d 次采样里，平均温度从 %.1f°C 升到 %.1f°C。"),
+                                     temps.count, firstAverage, secondAverage),
+                    suggestion: "如果同时有高负载任务，升温是正常的；散热口被挡住或风扇异常时也会这样。"
+                ))
+            }
+        }
+
         return out
     }
 
@@ -391,6 +419,31 @@ public enum SystemInsightEngine {
         ))
 
         return out
+    }
+
+    // MARK: - 网络
+
+    /// 当前网络速率很高时给一条事实。
+    ///
+    /// 只有当前值、没有历史，所以不做「持续」判断，措辞也不用趋势。
+    /// 阈值取 10 MB/s 下载或 5 MB/s 上传：低于这个量的传输
+    /// （同步、消息）不值得单独占一行。
+    private static func networkInsights(_ input: InsightInput) -> [SystemInsight] {
+        guard let network = input.network else { return [] }
+        let download = network.downloadBytesPerSecond
+        let upload = network.uploadBytesPerSecond
+        let tenMB = 10.0 * 1024 * 1024
+        let fiveMB = 5.0 * 1024 * 1024
+        guard download >= tenMB || upload >= fiveMB else { return [] }
+
+        return [SystemInsight(
+            id: "network.high-throughput",
+            kind: .fact,
+            severity: .notice,
+            title: L10n.t("网络正在高速传输"),
+            evidence: "当前下载 \(SystemMetrics.formatRate(download))，上传 \(SystemMetrics.formatRate(upload))。",
+            suggestion: "不是你在下载或上传的话，检查一下后台同步与备份任务。"
+        )]
     }
 
     // MARK: - 格式化

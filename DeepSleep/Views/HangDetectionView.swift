@@ -296,13 +296,6 @@ struct HangDetectionView: View {
                     Spacer(minLength: 0)
                 }
 
-                Text("是否卡死由系统判定：跟活动监视器、强制退出窗口读的是同一份状态，"
-                    + L10n.t("不经过被测应用，所以不会因为某个应用辅助功能响应慢就误报。")
-                    + L10n.t("系统要等它自己的超时周期（约 15 秒）才会把应用标成未响应，刚卡住的那十几秒里不会提示。"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
                 if !detector.isProbeAvailable {
                     Text("读到系统判定状态的接口没有取到，本机暂时无法检测。"
                         + L10n.t("这种情况不做任何判定，也不会弹误报的提示。"))

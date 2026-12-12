@@ -326,9 +326,9 @@ public struct MiniUptimeWebServerState: Equatable, Sendable {
         self.requestCount = requestCount
     }
 
-    /// 界面上「本机地址」那一行。两个栈都通才算可用。
+    /// 界面上「本机地址」那一行。IPv4 通就算可用；IPv6 关掉时只有 v4。
     public var localAddress: String? {
-        guard isRunning, ipv4Bound, ipv6Bound else { return nil }
+        guard isRunning, ipv4Bound else { return nil }
         return "http://127.0.0.1:\(port)/"
     }
 
@@ -348,6 +348,20 @@ public final class MiniUptimeWebServer: ObservableObject {
 
     /// 默认端口。挑 8787 是因为它不像 8080/3000 那样容易和别人撞。
     nonisolated public static let defaultPort: UInt16 = 8787
+
+    /// 用户设置的端口与 IPv6 开关，存 UserDefaults。
+    ///
+    /// 端口被占用时用户要能换一个；IPv6 在某些网络环境里被禁用，
+    /// 关掉它只绑 IPv4 也能用。
+    nonisolated public static let preferredPortKey = "miniuptime.web.preferredPort"
+    nonisolated public static let ipv6EnabledKey = "miniuptime.web.ipv6Enabled"
+
+    @Published public var preferredPort: UInt16 {
+        didSet { UserDefaults.standard.set(Int(preferredPort), forKey: Self.preferredPortKey) }
+    }
+    @Published public var ipv6Enabled: Bool {
+        didSet { UserDefaults.standard.set(ipv6Enabled, forKey: Self.ipv6EnabledKey) }
+    }
 
     @Published public private(set) var state = MiniUptimeWebServerState()
 
@@ -382,38 +396,59 @@ public final class MiniUptimeWebServer: ObservableObject {
         self.monitorsProvider = monitorsProvider
         self.translator = translator
         self.languageCode = languageCode
+
+        let storedPort = UserDefaults.standard.integer(forKey: Self.preferredPortKey)
+        self.preferredPort = (storedPort > 0 && storedPort <= 65535)
+            ? UInt16(storedPort)
+            : Self.defaultPort
+        self.ipv6Enabled = (UserDefaults.standard.object(forKey: Self.ipv6EnabledKey) as? Bool) ?? true
     }
 
     // MARK: 起停
 
     /// 幂等启动。端口传 0 表示由系统挑一个（两栈用同一个）。
-    public func start(port: UInt16 = MiniUptimeWebServer.defaultPort) {
+    /// 幂等启动。端口传 nil 用用户设置；传 0 表示由系统挑一个。
+    /// `ipv6` 传 nil 用用户设置：关掉时只绑 IPv4。
+    public func start(port: UInt16? = nil, ipv6: Bool? = nil) {
+        let requestedPort = port ?? preferredPort
+        let wantsIPv6 = ipv6 ?? ipv6Enabled
         guard !state.isRunning, !isStarting else { return }
         isStarting = true
-        state = MiniUptimeWebServerState(port: port)
+        state = MiniUptimeWebServerState(port: requestedPort)
 
         Task { @MainActor in
             defer { self.isStarting = false }
             do {
-                let bound = try await self.bindDualStack(requestedPort: port)
+                let bound = try await self.bindStack(requestedPort: requestedPort,
+                                                     ipv6: wantsIPv6)
                 self.ipv4Listener = bound.ipv4
                 self.ipv6Listener = bound.ipv6
                 self.state = MiniUptimeWebServerState(
                     isRunning: true,
                     port: bound.port,
                     ipv4Bound: true,
-                    ipv6Bound: true,
+                    ipv6Bound: bound.ipv6 != nil,
                     error: nil,
                     startedAt: Date(),
                     requestCount: 0)
             } catch {
-                // 一个栈起不来就整体失败：不留半个服务，也不留「其实能用」的错觉。
+                // 要两个栈时一个起不来就整体失败：不留半个服务，也不留「其实能用」的错觉。
                 self.stopListeners()
                 self.state = MiniUptimeWebServerState(
-                    port: port,
+                    port: requestedPort,
                     error: (error as? MiniUptimeWebServerFailure)?.message
                         ?? L10n.f("本机服务启动失败：{0}", shortText(error.localizedDescription)))
             }
+        }
+    }
+
+    /// 停掉再按当前设置重开。改端口或 IPv6 开关后调用。
+    public func restart() {
+        stop()
+        // 启动任务可能还在收尾，等它把 isStarting 放下再开，否则会被 guard 挡掉。
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            self.start()
         }
     }
 
@@ -430,9 +465,9 @@ public final class MiniUptimeWebServer: ObservableObject {
         ipv6Listener = nil
     }
 
-    /// 绑两个监听器，两个都 ready 才算成功。
-    private func bindDualStack(requestedPort: UInt16) async throws
-        -> (ipv4: NWListener, ipv6: NWListener, port: UInt16) {
+    /// 绑监听器。IPv6 打开时两个都 ready 才算成功；关掉时只绑 IPv4。
+    private func bindStack(requestedPort: UInt16, ipv6: Bool) async throws
+        -> (ipv4: NWListener, ipv6: NWListener?, port: UInt16) {
 
         // `newConnectionHandler` 必须在 start 之前挂上：挂之前 start 的监听器
         // 会直接在 `.failed` 里报 `EINVAL (22)`，看起来像端口参数不对。
@@ -451,17 +486,21 @@ public final class MiniUptimeWebServer: ObservableObject {
             ? (ipv4.listener.port?.rawValue ?? 0)
             : requestedPort
 
-        let ipv6: ReadyListener
+        guard ipv6 else {
+            return (ipv4.listener, nil, resolvedPort)
+        }
+
+        let ipv6Listener: ReadyListener
         do {
-            ipv6 = try await Self.makeReadyListener(host: "::1",
-                                                    port: resolvedPort,
-                                                    onConnection: onConnection)
+            ipv6Listener = try await Self.makeReadyListener(host: "::1",
+                                                            port: resolvedPort,
+                                                            onConnection: onConnection)
         } catch {
             ipv4.listener.cancel()
             throw MiniUptimeWebServerFailure.ipv6(error as? MiniUptimeWebServerFailure)
         }
 
-        return (ipv4.listener, ipv6.listener, resolvedPort)
+        return (ipv4.listener, ipv6Listener.listener, resolvedPort)
     }
 
     // MARK: 请求处理

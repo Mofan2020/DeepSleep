@@ -255,7 +255,6 @@ struct ChmodView: View {
     private var applyCard: some View {
         SectionCard(
             title: L10n.t("应用"),
-            subtitle: L10n.t("改之前会先读一遍旧权限并记下来，之后可以逐条改回去。文件当前用户改不动时才会问你要管理员授权。"),
             symbol: "checkmark.shield",
             accent: .accentColor
         ) {

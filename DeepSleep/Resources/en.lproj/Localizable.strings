@@ -608,8 +608,6 @@ Top 3: %@</string>
 	<string>To avoid a new window, run `source ~/&lt;filename&gt;` in the current one to apply it immediately.</string>
 	<key>不是目录：{0}</key>
 	<string>Not a directory: {0}</string>
-	<key>不经过被测应用，所以不会因为某个应用辅助功能响应慢就误报。</key>
-	<string>without going through the app being checked, so a slow accessibility response won’t cause a false positive.</string>
 	<key>不运行</key>
 	<string>Don't run</string>
 	<key>不阻止系统睡眠，也不能阻止电池耗尽时关机。</key>
@@ -706,8 +704,6 @@ Top 3: %@</string>
 	<string>Pick one on the left, or click Open another file. You can also select an .app directly and its Info.plist will be read.</string>
 	<key>从左边选一个启动文件开始改。</key>
 	<string>Pick a startup file on the left to start editing.</string>
-	<key>从最近的采样里看出来的变化，带判断依据。</key>
-	<string>Changes spotted in recent samples, with the reasoning behind them.</string>
 	<key>从模板添加</key>
 	<string>Add from Template</string>
 	<key>从正在运行的应用选择</key>
@@ -730,8 +726,6 @@ Top 3: %@</string>
 	<string>Hibernate mode</string>
 	<key>优先级 nice 进程 调度</key>
 	<string>priority nice process scheduling</string>
-	<key>会一并结束名单里这些应用的全部子进程（受保护的系统进程除外）。先点「演练一次」看看会动哪些。</key>
-	<string>It also ends all child processes of the listed apps (protected system processes excepted). Click Dry run first to see what it would affect.</string>
 	<key>会执行以下操作：</key>
 	<string>The following will be done:</string>
 	<key>会扫描 {0} 下的所有文件并逐个去掉 quarantine 属性。</key>
@@ -918,8 +912,6 @@ Top 3: %@</string>
 	<string>{0} devices in total, {1} of them have a MAC and can be woken, {2} selected.</string>
 	<key>共 {0} 条</key>
 	<string>{0} results</string>
-	<key>共 {0} 条 · 与「系统监控」页的阈值互不影响，两边都生效</key>
-	<string>{0} total · Independent of the thresholds on the System Monitor page; both take effect</string>
 	<key>共 {0} 条，启用 {1} 条</key>
 	<string>{0} total, {1} enabled</string>
 	<key>共 {0} 条，启用 {1} 条。</key>
@@ -1018,8 +1010,6 @@ Top 3: %@</string>
 	<string>Both sides already matched on recheck</string>
 	<key>写入 hosts 失败：{0}</key>
 	<string>Failed to write hosts: {0}</string>
-	<key>写入 ~/Library/LaunchAgents/com.skyc8266.deepsleep.plist；</key>
-	<string>Writes ~/Library/LaunchAgents/com.skyc8266.deepsleep.plist;</string>
 	<key>写入后校验不一致，已还原原文件：{0}</key>
 	<string>Verification mismatch after write; original file restored: {0}</string>
 	<key>写入后校验不一致：{0}</key>
@@ -2424,8 +2414,6 @@ Top 3: %@</string>
 	<string>Timers (minutes)</string>
 	<key>星期</key>
 	<string>Day</string>
-	<key>是否卡死由系统判定：跟活动监视器、强制退出窗口读的是同一份状态，</key>
-	<string>Whether an app is hung is decided by the system: it reads the same state as Activity Monitor and the Force Quit window,</string>
 	<key>是否由 launchd 为这个作业创建一个新的引导会话。</key>
 	<string>Whether launchd creates a new bootstrap session for this job.</string>
 	<key>是否让作业一直活着。true = 永远；false = 不主动保活；字典 = 按条件保活（如 SuccessfulExit、PathState、NetworkState）。</key>
@@ -3150,8 +3138,6 @@ Top 3: %@</string>
 	<string>Keep display awake for demos</string>
 	<key>演练</key>
 	<string>Dry run</string>
-	<key>演练一次</key>
-	<string>Dry run</string>
 	<key>激活锁</key>
 	<string>Activation Lock</string>
 	<key>点上面的「一键授权 Key」，在每个系统弹框里选「始终允许」——</key>
@@ -3226,8 +3212,6 @@ Top 3: %@</string>
 	<string>User ID · removed from whitelist</string>
 	<key>用户 LaunchAgents</key>
 	<string>User LaunchAgents</string>
-	<key>用户主动退出应用后不会被强行唤起（KeepAlive=false）。</key>
-	<string>The app isn’t relaunched after you quit it yourself (KeepAlive=false).</string>
 	<key>用户关闭</key>
 	<string>Turned off by user</string>
 	<key>用户关闭风扇控制</key>
@@ -3274,8 +3258,6 @@ Top 3: %@</string>
 	<string>Power Settings Change Log</string>
 	<key>界面按钮</key>
 	<string>In-app button</string>
-	<key>界面演练</key>
-	<string>In-app dry run</string>
 	<key>界面语言</key>
 	<string>Interface Language</string>
 	<key>留空表示不修改原 Key。</key>
@@ -3558,8 +3540,6 @@ Top 3: %@</string>
 	<string>Automatic (system)</string>
 	<key>系统自带神经网络模型，放大后保留更多细节。只支持 4 倍，输入边长不超过 1920 像素。</key>
 	<string>The system’s built-in neural model keeps more detail when enlarging. Only 4×, with input edges up to 1920 px.</string>
-	<key>系统要等它自己的超时周期（约 15 秒）才会把应用标成未响应，刚卡住的那十几秒里不会提示。</key>
-	<string>The system waits for its own timeout (about 15 seconds) before marking an app unresponsive, so nothing is flagged during the first dozen seconds of a hang.</string>
 	<key>系统设置</key>
 	<string>System Settings</string>
 	<key>系统负载</key>
@@ -3692,8 +3672,6 @@ Top 3: %@</string>
 	<string>Automatic scheduling is off</string>
 	<key>自动调度运行中</key>
 	<string>Automatic scheduling is running</string>
-	<key>自动降权最多把进程从基准值往下推这么多档，避免反复降权后进程几乎拿不到 CPU。</key>
-	<string>Automatic deprioritization moves a process at most this many steps below its base value, so repeated drops don't leave it with almost no CPU.</string>
 	<key>自启已拉起</key>
 	<string>Launch agent started</string>
 	<key>自启已重新注册</key>
@@ -4298,8 +4276,6 @@ Top 3: %@</string>
 	<string>Restricts the job to one kind of login session (Aqua, Background, System). A wrong value means the job never starts.</string>
 	<key>限制单次改动的进程数量</key>
 	<string>Limit processes changed per pass</string>
-	<key>限制单次降权幅度</key>
-	<string>Limit per-step deprioritization</string>
 	<key>隐藏</key>
 	<string>Hide</string>
 	<key>隔离 解除 隔离属性 下载</key>
@@ -4646,8 +4622,6 @@ Top 3: %@</string>
 	<string>Will be changed to {0}</string>
 	<key>要写入的权限值</key>
 	<string>Value to write</string>
-	<key>改之前会先读一遍旧权限并记下来，之后可以逐条改回去。文件当前用户改不动时才会问你要管理员授权。</key>
-	<string>The old permissions are read and recorded first, so every change can be reverted. Administrator authorization is only requested when your user can't change the file.</string>
 	<key>应用权限</key>
 	<string>Apply Permissions</string>
 	<key>撤销上一次</key>
@@ -5016,8 +4990,6 @@ Top 3: %@</string>
 	<string>Recent results</string>
 	<key>本机 WebUI</key>
 	<string>Local WebUI</string>
-	<key>在这台电脑上开一个只读状态页，方便用浏览器看，也方便投到别的屏幕。</key>
-	<string>Runs a read-only status page on this Mac for browser viewing or a second screen.</string>
 	<key>已响应 {0} 次请求</key>
 	<string>{0} requests served</string>
 	<key>停止</key>
@@ -5026,8 +4998,6 @@ Top 3: %@</string>
 	<string>Start</string>
 	<key>复制</key>
 	<string>Copy</string>
-	<key>两个栈都绑上才算启动成功；只剩一个栈时不会静默降级。</key>
-	<string>Both stacks must bind for the server to start; it never silently falls back to one.</string>
 	<key>新建监控</key>
 	<string>New monitor</string>
 	<key>编辑监控</key>
@@ -5200,8 +5170,6 @@ Top 3: %@</string>
 	<string>DNS Lookup</string>
 	<key>网络工具</key>
 	<string>Network Tools</string>
-	<key>用系统自带的 whois、dig 与 ping 查询域名、DNS 记录和连通性。只启动系统命令，不经过 shell。</key>
-	<string>Look up domains, DNS records, and reachability with the built-in whois, dig, and ping. Only system commands are launched, never through a shell.</string>
 	<key>Whois 查询</key>
 	<string>Whois Lookup</string>
 	<key>查询域名或 IP 的注册信息。结果原文完整保留，摘要只是附加的一层。</key>
@@ -5248,62 +5216,6 @@ Top 3: %@</string>
 	<string>Total memory stayed at or above {1}% for {0} consecutive rounds; this process uses the most memory, dropped to {2}</string>
 	<key>连续 {0} 轮没有触发条件，恢复到基准 nice {1}</key>
 	<string>No trigger condition held for {0} consecutive rounds, restored to baseline nice {1}</string>
-	<key>调整的是每个进程的 POSIX nice 值（让出 CPU 的程度），不是 Windows 的优先级类。规则层级：用户规则 &gt; 内置安全规则 &gt; 智能调度规则，低层不覆盖高层。</key>
-	<string>This adjusts each process's POSIX nice value (how readily it yields CPU), not a Windows priority class. Rule hierarchy: user rules &gt; built-in safety rules &gt; smart scheduling; a lower layer never overrides a higher one.</string>
-	<key>能力对照（对齐 Process Lasso）</key>
-	<string>Capability comparison (vs. Process Lasso)</string>
-	<key>macOS 只开放了其中一部分能力。做不到的项只说明原因，不提供开关。</key>
-	<string>macOS exposes only some of these capabilities. Items that can't be done are explained here and get no switch.</string>
-	<key>有限支持</key>
-	<string>Limited support</string>
-	<key>macOS 不支持</key>
-	<string>Not available on macOS</string>
-	<key>ProBalance 式负载感知降权</key>
-	<string>ProBalance-style load-aware deprioritization</string>
-	<key>持续占用 CPU 的进程管理</key>
-	<string>Sustained CPU consumer handling</string>
-	<key>进程连续排在 CPU 占用首位、且整机确实忙时降一档；单次尖峰不动作。</key>
-	<string>A process is dropped one step only when it tops CPU use for several rounds while the machine is actually busy; a single spike does nothing.</string>
-	<key>每进程 CPU 优先级</key>
-	<string>Per-process CPU priority</string>
-	<key>调整 nice（{0} 到 {1}，数字越大越让出 CPU）。不提供 Windows 的 priority class 选择，也不承诺线程级或实时优先级。</key>
-	<string>Adjusts nice ({0} to {1}; higher numbers yield more CPU). It is not a Windows priority class picker and makes no promise about thread-level or real-time priority.</string>
-	<key>前台保护</key>
-	<string>Foreground app protection</string>
-	<key>可开关。自动层不改动前台应用；用户规则与手动恢复不受这条限制。</key>
-	<string>Can be toggled. The automatic layers never touch the foreground app; user rules and manual restore are not limited by it.</string>
-	<key>I/O 优先级</key>
-	<string>I/O priority</string>
-	<key>macOS 没有与 Windows I/O priority class 对应的公开通用接口，因此不做这个设置项。</key>
-	<string>macOS has no public general-purpose API equivalent to Windows I/O priority classes, so there is no setting for it.</string>
-	<key>CPU 亲和性（强制绑定核心）</key>
-	<string>CPU affinity (pinning to cores)</string>
-	<key>macOS 没有 Windows 式把进程强制绑定到指定核心的公开接口，因此不提供这个开关。</key>
-	<string>macOS has no public API for Windows-style forced binding to specific cores, so there is no switch for it.</string>
-	<key>进程保护与助手复核</key>
-	<string>Process protection and helper re-check</string>
-	<key>保护名单、系统路径前缀与 pid 小于等于 1 是硬边界，任何规则都改不了；助手在执行前用自己的快照再算一遍。</key>
-	<string>The protected list, system path prefixes and pid &lt;= 1 are hard boundaries no rule can change; the helper recomputes them from its own snapshot before acting.</string>
-	<key>调度规则怎么生效</key>
-	<string>How scheduling takes effect</string>
-	<key>自动调度每次只动一点点，而且随时可以撤销。</key>
-	<string>Automatic scheduling changes a little at a time, and every change can be undone.</string>
-	<key>基准值</key>
-	<string>Baseline</string>
-	<key>每个进程第一次被调度改动前的 nice。降权幅度按基准值算，不会因为反复评估越降越深。</key>
-	<string>The nice value each process had before scheduling first touched it. Lowering is measured from this baseline, so repeated evaluations cannot keep sinking a process.</string>
-	<key>单轮上限</key>
-	<string>Per-round limit</string>
-	<key>一次评估最多改动设定数量的进程；安全规则、智能调度与自动恢复共用这一份名额。</key>
-	<string>One evaluation changes at most the configured number of processes; safety rules, smart scheduling and automatic restore share that budget.</string>
-	<key>恢复</key>
-	<string>Restore</string>
-	<key>手动恢复会把记着基准值的进程全部改回去；自动恢复只处理被安全规则或智能调度改过的进程，连续空闲后回到基准值。</key>
-	<string>Manual restore puts every process with a recorded baseline back. Automatic restore only handles processes changed by safety rules or smart scheduling, returning them to their baseline after several idle rounds.</string>
-	<key>助手复核</key>
-	<string>Helper re-check</string>
-	<key>界面算出的只是目标值。特权助手执行前会用自己的进程快照重算保护名单，被保护的进程一律跳过。</key>
-	<string>The UI only computes target values. Before applying anything, the privileged helper recomputes the protection list from its own process snapshot and skips anything protected.</string>
 	<key>中优先级。阈值是触发线，要连续 {0} 轮越线才动作；「哪些进程根本不能碰」由系统保护名单决定，不在这里放开。</key>
 	<string>Middle priority. A threshold is a trigger line that must be crossed for {0} consecutive rounds; which processes must never be touched is decided by the system protection list, not opened up here.</string>
 	<key>最低优先级。只在前两层都没说话时生效，没有可调参数；触发与恢复都要求连续多轮成立。</key>
@@ -5316,8 +5228,6 @@ Top 3: %@</string>
 	<string>When load average stays above the CPU core count for {0} consecutive rounds, drop the top CPU user process one step.</string>
 	<key>整机 CPU 与负载均值连续 {0} 轮回落后，把此前被自动降权的进程恢复到基准值。</key>
 	<string>After total CPU and load average stay low for {0} consecutive rounds, restore auto-deprioritized processes to their baseline.</string>
-	<key>整机 CPU、内存或负载均值连续 {0} 轮越线才降一档；恢复也要求连续 {1} 轮没有触发条件。</key>
-	<string>Only after total CPU, memory or load average stays above its threshold for {0} consecutive rounds is a process dropped one step; restore also requires {1} consecutive rounds with no trigger condition.</string>
 	<key>监控网站与端口的可用性，本机 WebUI 看状态与历史。</key>
 	<string>Watch websites and ports for availability, with status and history in the local web UI.</string>
 	<key>图形化执行 Whois、DNS 查询与 Ping。</key>
@@ -5332,5 +5242,23 @@ Top 3: %@</string>
 	<string>uptime monitor availability website port server status</string>
 	<key>whois dns ping 网络 查询 解析 域名</key>
 	<string>whois dns ping network lookup resolve domain</string>
+	<key>端口被占用时换一个；改完自动重启服务</key>
+	<string>Change the port if it is taken; the server restarts automatically.</string>
+	<key>自动降权单次最大降权幅度</key>
+	<string>Max depth of one automatic lowering</string>
+	<key>每次自动降权最多把进程的 nice 值往下调这么多档，从基准值算起。调到上限后不再继续，防止进程被越降越低。</key>
+	<string>Each automatic lowering moves a process at most this many nice steps down from its baseline. It stops at the limit so the process never sinks lower and lower.</string>
+	<key>设备刚启动 %.0f 分钟，系统建索引与启动项也会占用 CPU。</key>
+	<string>The machine booted %.0f minutes ago; Spotlight indexing and login items also use CPU.</string>
+	<key>温度在持续上升</key>
+	<string>Temperature is climbing</string>
+	<key>最近 %d 次采样里，平均温度从 %.1f°C 升到 %.1f°C。</key>
+	<string>Over the last %d samples the average temperature rose from %.1f°C to %.1f°C.</string>
+	<key>如果同时有高负载任务，升温是正常的；散热口被挡住或风扇异常时也会这样。</key>
+	<string>Rising temperature is normal under a heavy load; blocked vents or a failing fan also cause it.</string>
+	<key>网络正在高速传输</key>
+	<string>Network is transferring at high speed</string>
+	<key>不是你在下载或上传的话，检查一下后台同步与备份任务。</key>
+	<string>If you are not downloading or uploading, check background sync and backup tasks.</string>
 </dict>
 </plist>

@@ -114,22 +114,6 @@ struct QuickQuitView: View {
                 .tint(.red)
                 .disabled(engine.targets.isEmpty || engine.isRunning)
 
-                Text("会一并结束名单里这些应用的全部子进程（受保护的系统进程除外）。先点「演练一次」看看会动哪些。")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                HStack(spacing: DS.Space.sm) {
-                    Button {
-                        Task { _ = await engine.run(dryRun: true, trigger: L10n.t("界面演练")) }
-                    } label: {
-                        Label("演练一次", systemImage: "eye")
-                    }
-                    .disabled(engine.targets.isEmpty || engine.isRunning)
-
-                    Spacer(minLength: DS.Space.sm)
-                }
-
                 Divider()
 
                 Toggle(isOn: $engine.isTriggerEnabled) {
