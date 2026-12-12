@@ -270,6 +270,17 @@ build_and_run_env "l10n-format" \
     "DEEPSLEEP_L10N_SUITE=com.skyc8266.deepsleep.tests.l10n" \
     /tmp/t_l10n scripts/test-l10n.swift
 
+# ---------------------------------------------------------------- Mini Uptime
+# 监控模型与纯规则：状态转换（连续失败几次算故障、连续成功几次算恢复）、
+# 重试边界、历史上限、IPv4/IPv6 配置校验。
+#
+# 这些规则写错的表现是「偶尔看起来正常」—— 连续失败两次就报故障，
+# 或者恢复时抖一下又报故障，用户收到的是一次假告警，而日志里每行都写着成功。
+# 等出来的结论不算数，只能断言。
+build_and_run "mini-uptime-models" /tmp/t_miniuptime_models \
+    DeepSleep/Core/MiniUptimeModels.swift \
+    scripts/test-mini-uptime-models.swift
+
 echo
 echo "=== 结果 ==="
 echo "  断言通过: $PASS"

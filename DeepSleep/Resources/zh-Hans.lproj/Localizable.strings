@@ -4518,5 +4518,49 @@ Top 3：%@</string>
 	<string>🌀 风扇已交回系统控制</string>
 	<key>🌡️ CPU 温度过高</key>
 	<string>🌡️ CPU 温度过高</string>
+	<key>TCP 端口</key>
+	<string>TCP 端口</string>
+	<key>DNS 记录</key>
+	<string>DNS 记录</string>
+	<key>自动（IPv4 + IPv6）</key>
+	<string>自动（IPv4 + IPv6）</string>
+	<key>仅 IPv4</key>
+	<string>仅 IPv4</string>
+	<key>仅 IPv6</key>
+	<string>仅 IPv6</string>
+	<key>名称不能为空</key>
+	<string>名称不能为空</string>
+	<key>名称最多 60 个字符</key>
+	<string>名称最多 60 个字符</string>
+	<key>目标不能为空</key>
+	<string>目标不能为空</string>
+	<key>目标只能包含字母、数字、点、连字符、下划线、冒号和方括号</key>
+	<string>目标只能包含字母、数字、点、连字符、下划线、冒号和方括号</string>
+	<key>目标不是合法的地址或域名</key>
+	<string>目标不是合法的地址或域名</string>
+	<key>端口必须在 1 到 65535 之间</key>
+	<string>端口必须在 1 到 65535 之间</string>
+	<key>TCP 监控必须填端口</key>
+	<string>TCP 监控必须填端口</string>
+	<key>路径必须以 / 开头，且不含空格</key>
+	<string>路径必须以 / 开头，且不含空格</string>
+	<key>间隔必须在 5 到 86400 秒之间</key>
+	<string>间隔必须在 5 到 86400 秒之间</string>
+	<key>超时必须在 1 到 120 秒之间</key>
+	<string>超时必须在 1 到 120 秒之间</string>
+	<key>超时必须短于间隔</key>
+	<string>超时必须短于间隔</string>
+	<key>重试次数必须在 0 到 5 之间</key>
+	<string>重试次数必须在 0 到 5 之间</string>
+	<key>重试间隔必须在 0 到 60 秒之间</key>
+	<string>重试间隔必须在 0 到 60 秒之间</string>
+	<key>失败阈值必须在 1 到 10 次之间</key>
+	<string>失败阈值必须在 1 到 10 次之间</string>
+	<key>恢复阈值必须在 1 到 10 次之间</key>
+	<string>恢复阈值必须在 1 到 10 次之间</string>
+	<key>等待首次探测</key>
+	<string>等待首次探测</string>
+	<key>故障</key>
+	<string>故障</string>
 </dict>
 </plist>

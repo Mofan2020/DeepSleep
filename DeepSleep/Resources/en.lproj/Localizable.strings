@@ -4872,5 +4872,49 @@ Top 3: %@</string>
 	<string>The helper files are in place, but the process is not responding. Try Check Again first — most of the time it just restarted and needs a moment.</string>
 	<key>没能安排自动重新打开：这次装完后请手动打开 Deep Sleep</key>
 	<string>Could not schedule the automatic relaunch: open Deep Sleep manually after this install.</string>
+	<key>TCP 端口</key>
+	<string>TCP port</string>
+	<key>DNS 记录</key>
+	<string>DNS record</string>
+	<key>自动（IPv4 + IPv6）</key>
+	<string>Automatic (IPv4 + IPv6)</string>
+	<key>仅 IPv4</key>
+	<string>IPv4 only</string>
+	<key>仅 IPv6</key>
+	<string>IPv6 only</string>
+	<key>名称不能为空</key>
+	<string>Name cannot be empty</string>
+	<key>名称最多 60 个字符</key>
+	<string>Name can be at most 60 characters</string>
+	<key>目标不能为空</key>
+	<string>Target cannot be empty</string>
+	<key>目标只能包含字母、数字、点、连字符、下划线、冒号和方括号</key>
+	<string>Target may only contain letters, digits, dots, hyphens, underscores, colons and brackets</string>
+	<key>目标不是合法的地址或域名</key>
+	<string>Target is not a valid address or host name</string>
+	<key>端口必须在 1 到 65535 之间</key>
+	<string>Port must be between 1 and 65535</string>
+	<key>TCP 监控必须填端口</key>
+	<string>TCP monitors require a port</string>
+	<key>路径必须以 / 开头，且不含空格</key>
+	<string>Path must start with / and contain no spaces</string>
+	<key>间隔必须在 5 到 86400 秒之间</key>
+	<string>Interval must be between 5 and 86400 seconds</string>
+	<key>超时必须在 1 到 120 秒之间</key>
+	<string>Timeout must be between 1 and 120 seconds</string>
+	<key>超时必须短于间隔</key>
+	<string>Timeout must be shorter than the interval</string>
+	<key>重试次数必须在 0 到 5 之间</key>
+	<string>Retries must be between 0 and 5</string>
+	<key>重试间隔必须在 0 到 60 秒之间</key>
+	<string>Retry delay must be between 0 and 60 seconds</string>
+	<key>失败阈值必须在 1 到 10 次之间</key>
+	<string>Failure threshold must be between 1 and 10 checks</string>
+	<key>恢复阈值必须在 1 到 10 次之间</key>
+	<string>Recovery threshold must be between 1 and 10 checks</string>
+	<key>等待首次探测</key>
+	<string>Waiting for the first check</string>
+	<key>故障</key>
+	<string>Down</string>
 </dict>
 </plist>
