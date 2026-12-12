@@ -4962,5 +4962,29 @@ Top 3: %@</string>
 	<string>Could not write the saved monitors: {0}</string>
 	<key>监控存档删除失败：{0}</key>
 	<string>Could not delete the saved monitors: {0}</string>
+	<key>请求为空</key>
+	<string>The request was empty</string>
+	<key>请求格式不对</key>
+	<string>The request is malformed</string>
+	<key>请求头过大</key>
+	<string>The request header is too large</string>
+	<key>本机服务启动失败：{0}</key>
+	<string>The local web server could not start: {0}</string>
+	<key>没有这个页面</key>
+	<string>No such page</string>
+	<key>只支持 GET 和 HEAD</key>
+	<string>Only GET and HEAD are supported</string>
+	<key>IPv4 回环监听失败：{0}</key>
+	<string>IPv4 loopback listener failed: {0}</string>
+	<key>未知原因</key>
+	<string>Unknown reason</string>
+	<key>IPv6 回环监听失败：{0}</key>
+	<string>IPv6 loopback listener failed: {0}</string>
+	<key>端口 {0} 已被占用</key>
+	<string>Port {0} is already in use</string>
+	<key>没有权限监听端口 {0}</key>
+	<string>No permission to listen on port {0}</string>
+	<key>监听失败：{0}</key>
+	<string>Could not listen: {0}</string>
 </dict>
 </plist>

@@ -1,0 +1,391 @@
+//
+//  test-mini-uptime-web.swift
+//  DeepSleep
+//
+//  Mini Uptime 本机 WebUI 的自测：请求解析、路由、JSON 渲染、双栈监听。
+//
+//  为什么双栈要单独测：`127.0.0.1` 通不代表 `::1` 通。只绑 v4 的机器上，
+//  浏览器优先 IPv6 时会先试 `::1`、失败、回退 —— 用户看到的是「有时打不开」。
+//  所以两个栈各自连一遍，谁起不来都要报错。
+//
+//  端口冲突也用真监听器占位来测：这类错误只能在真绑定时出现。
+//
+//  运行： bash scripts/run-all-tests.sh
+//
+
+import Foundation
+import Network
+
+@main
+struct MiniUptimeWebTests {
+
+    // MARK: - 小工具
+
+    static func parseHead(_ text: String)
+        -> Result<MiniUptimeWebRequestParser.Request, MiniUptimeWebRequestParser.Failure>? {
+        MiniUptimeWebRequestParser.parseHead(Data(text.utf8))
+    }
+
+    static func httpRequest(method: String, urlString: String) async
+        -> (status: Int, headers: [String: String], body: String, error: String?) {
+        guard let url = URL(string: urlString) else { return (0, [:], "", "bad url") }
+        var request = URLRequest(url: url)
+        request.httpMethod = method
+        request.timeoutInterval = 5
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.timeoutIntervalForRequest = 5
+        let session = URLSession(configuration: configuration)
+        defer { session.finishTasksAndInvalidate() }
+        do {
+            let (data, response) = try await session.data(for: request)
+            let http = response as? HTTPURLResponse
+            var headers: [String: String] = [:]
+            for (key, value) in http?.allHeaderFields ?? [:] {
+                if let key = key as? String, let value = value as? String { headers[key] = value }
+            }
+            return (http?.statusCode ?? 0, headers, String(decoding: data, as: UTF8.self), nil)
+        } catch {
+            return (0, [:], "", error.localizedDescription)
+        }
+    }
+
+    static func waitUntil(_ timeout: TimeInterval = 5,
+                          _ condition: () -> Bool) async -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if condition() { return true }
+            try? await Task.sleep(nanoseconds: 20_000_000)
+        }
+        return condition()
+    }
+
+    static func jsonObject(_ text: String) -> [String: Any]? {
+        guard let data = text.data(using: .utf8) else { return nil }
+        return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+    }
+
+    // MARK: - 测试
+
+    @MainActor
+    static func main() async {
+        var failures = 0
+
+        func check(_ name: String, _ condition: Bool, _ actual: String = "") {
+            if condition {
+                print("  [通过] \(name)")
+            } else {
+                print("  [失败] \(name)" + (actual.isEmpty ? "" : " —— 实际: \(actual)"))
+                failures += 1
+            }
+        }
+
+        func checkEqual<T: Equatable>(_ name: String, _ lhs: T, _ rhs: T) {
+            if lhs == rhs {
+                print("  [通过] \(name)")
+            } else {
+                print("  [失败] \(name)：期望 \(rhs)，实际 \(lhs)")
+                failures += 1
+            }
+        }
+
+        // MARK: 请求解析
+
+        print("\n== 请求解析 ==")
+
+        if case .success(let request)? = parseHead("GET /healthz HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n") {
+            checkEqual("方法解析出来", request.method, "GET")
+            checkEqual("路径解析出来", request.path, "/healthz")
+            checkEqual("版本解析出来", request.version, "HTTP/1.1")
+        } else {
+            check("标准 GET 能解析", false)
+        }
+
+        if case .success(let queryRequest)? = parseHead("GET /api/status?x=1&y=2 HTTP/1.1\r\n\r\n") {
+            checkEqual("查询串被丢掉", queryRequest.path, "/api/status")
+        } else {
+            check("带查询串的请求能解析", false)
+        }
+
+        if case .success(let lowerCaseMethod)? = parseHead("get / HTTP/1.1\r\n\r\n") {
+            checkEqual("小写方法统一成大写", lowerCaseMethod.method, "GET")
+        } else {
+            check("小写方法能解析", false)
+        }
+
+        if case .failure(let failure)? = parseHead("GARBAGE\r\n\r\n") {
+            checkEqual("乱写的请求行判为格式错误", failure, MiniUptimeWebRequestParser.Failure.malformed)
+        } else {
+            check("乱写的请求行要报错", false)
+        }
+
+        checkEqual("半截请求继续等更多字节", parseHead("GET /heal"), nil)
+
+        let oversized = String(repeating: "A", count: MiniUptimeWebRequestParser.maximumHeaderBytes + 10)
+        if case .failure(let failure)? = parseHead(oversized) {
+            checkEqual("超长请求头判为过大", failure, MiniUptimeWebRequestParser.Failure.tooLarge)
+        } else {
+            check("超长请求头要报错", false)
+        }
+
+        // MARK: 路由
+
+        print("\n== 路由 ==")
+
+        checkEqual("健康检查", MiniUptimeWebRouter.route(method: "GET", path: "/healthz"),
+                   MiniUptimeWebRouter.Route.health)
+        checkEqual("/health 也认", MiniUptimeWebRouter.route(method: "GET", path: "/health"),
+                   MiniUptimeWebRouter.Route.health)
+        checkEqual("HEAD 走同一条路由", MiniUptimeWebRouter.route(method: "HEAD", path: "/healthz"),
+                   MiniUptimeWebRouter.Route.health)
+        checkEqual("状态 JSON", MiniUptimeWebRouter.route(method: "GET", path: "/api/status"),
+                   MiniUptimeWebRouter.Route.statusJSON)
+        checkEqual("首页", MiniUptimeWebRouter.route(method: "GET", path: "/"),
+                   MiniUptimeWebRouter.Route.page)
+        checkEqual("未知路径 404", MiniUptimeWebRouter.route(method: "GET", path: "/nope"),
+                   MiniUptimeWebRouter.Route.notFound)
+        checkEqual("POST 一律拒绝", MiniUptimeWebRouter.route(method: "POST", path: "/healthz"),
+                   MiniUptimeWebRouter.Route.methodNotAllowed)
+        checkEqual("DELETE 一律拒绝", MiniUptimeWebRouter.route(method: "DELETE", path: "/api/status"),
+                   MiniUptimeWebRouter.Route.methodNotAllowed)
+        checkEqual("PUT 写路径也拒绝", MiniUptimeWebRouter.route(method: "PUT", path: "/api/monitors"),
+                   MiniUptimeWebRouter.Route.methodNotAllowed)
+
+        // MARK: 载荷投影
+
+        print("\n== 载荷投影 ==")
+
+        var upMonitor = MiniUptimeMonitor(config: MiniUptimeMonitorConfig(
+            name: "官网", kind: .http, target: "https://example.com/health",
+            intervalSeconds: 30, timeoutSeconds: 5))
+        upMonitor.ingest(MiniUptimeProbeResult(monitorID: upMonitor.id, timestamp: Date(),
+                                              kind: .http, succeeded: true,
+                                              latencyMilliseconds: 42, detail: "HTTP 200"))
+        upMonitor.ingest(MiniUptimeProbeResult(monitorID: upMonitor.id, timestamp: Date(),
+                                              kind: .http, succeeded: false,
+                                              latencyMilliseconds: 900, detail: "连接超时"))
+
+        var downMonitor = MiniUptimeMonitor(config: MiniUptimeMonitorConfig(
+            name: "关着的端口", kind: .tcp, target: "127.0.0.1", port: 9,
+            intervalSeconds: 15, timeoutSeconds: 2, failureThreshold: 1))
+        downMonitor.ingest(MiniUptimeProbeResult(monitorID: downMonitor.id, timestamp: Date(),
+                                                kind: .tcp, succeeded: false,
+                                                latencyMilliseconds: 30, detail: "连接被拒绝"))
+
+        let pausedMonitor = MiniUptimeMonitor(config: MiniUptimeMonitorConfig(
+            name: "暂停的", kind: .ping, target: "::1", intervalSeconds: 60,
+            isEnabled: false))
+
+        let payload = MiniUptimeWebPayload.make(
+            from: [upMonitor, downMonitor, pausedMonitor], sampleLimit: 2)
+
+        checkEqual("载荷条数", payload.monitors.count, 3)
+        checkEqual("正常的有 1 条", payload.upCount, 1)
+        checkEqual("故障的有 1 条", payload.downCount, 1)
+        checkEqual("暂停的有 1 条", payload.pausedCount, 1)
+        checkEqual("待测的有 0 条", payload.pendingCount, 0)
+
+        let projectedUp = payload.monitors[0]
+        checkEqual("HTTP 目标拼成 URL", projectedUp.target, "https://example.com/health")
+        // 延迟取的是**最近一次**探测（成功 42 之后又失败了一次 900）。
+        checkEqual("延迟带出来的是最近一次", projectedUp.latencyMilliseconds ?? -1, 900)
+        checkEqual("最近结果序列只留 2 条", projectedUp.samples, [true, false])
+        checkEqual("成功率是 1/2", projectedUp.successRate ?? -1, 0.5)
+
+        let projectedDown = payload.monitors[1]
+        checkEqual("TCP 目标带端口", projectedDown.target, "127.0.0.1:9")
+        checkEqual("故障状态标记", projectedDown.status, "down")
+
+        checkEqual("暂停标记", payload.monitors[2].status, "paused")
+
+        // MARK: JSON
+
+        print("\n== JSON ==")
+
+        let state = MiniUptimeWebServerState(isRunning: true, port: 8787,
+                                             ipv4Bound: true, ipv6Bound: true,
+                                             startedAt: Date())
+        let jsonData = MiniUptimeWebRenderer.statusJSON(payload: payload, state: state)
+        let jsonText = String(decoding: jsonData, as: UTF8.self)
+        check("状态 JSON 能解析", jsonObject(jsonText) != nil)
+
+        if let object = jsonObject(jsonText) {
+            let summary = object["summary"] as? [String: Any]
+            checkEqual("汇总里的总数", summary?["total"] as? Int ?? -1, 3)
+            checkEqual("汇总里的正常数", summary?["up"] as? Int ?? -1, 1)
+            let monitors = object["monitors"] as? [[String: Any]]
+            checkEqual("监控数组条数", monitors?.count ?? -1, 3)
+            checkEqual("第一条的名字", monitors?.first?["name"] as? String ?? "", "官网")
+            check("第一条有延迟字段", monitors?.first?["latencyMs"] != nil)
+        }
+
+        let healthData = MiniUptimeWebRenderer.healthJSON(state: state)
+        if let health = jsonObject(String(decoding: healthData, as: UTF8.self)) {
+            checkEqual("健康检查报 ok", health["status"] as? String ?? "", "ok")
+            checkEqual("健康检查说 v4 绑上了", health["ipv4"] as? Bool ?? false, true)
+            checkEqual("健康检查说 v6 绑上了", health["ipv6"] as? Bool ?? false, true)
+            checkEqual("健康检查报端口", health["port"] as? Int ?? -1, 8787)
+        } else {
+            check("健康检查 JSON 能解析", false)
+        }
+
+        // 用户输入里的引号与换行不能把 JSON 打断，更不能顺手塞进响应头。
+        var hostileMonitor = MiniUptimeMonitor(config: MiniUptimeMonitorConfig(
+            name: "<script>\"\r\nX-Injected: 1", kind: .http,
+            target: "https://example.com/", intervalSeconds: 30))
+        hostileMonitor.ingest(MiniUptimeProbeResult(monitorID: hostileMonitor.id,
+                                                   timestamp: Date(), kind: .http,
+                                                   succeeded: true,
+                                                   latencyMilliseconds: 3, detail: "HTTP 200"))
+        let hostilePayload = MiniUptimeWebPayload.make(from: [hostileMonitor])
+        let hostileBody = MiniUptimeWebRenderer.statusJSON(payload: hostilePayload, state: state)
+        let hostileResponse = MiniUptimeWebServer.rawResponse(
+            status: 200, reason: "OK",
+            contentType: "application/json; charset=utf-8",
+            body: hostileBody, headOnly: false)
+        let hostileText = String(decoding: hostileResponse, as: UTF8.self)
+
+        checkEqual("响应里只有一个头部/正文分隔",
+                   hostileText.components(separatedBy: "\r\n\r\n").count, 2)
+        check("响应头里没有注入的 X-Injected",
+              !hostileText.prefix(400).contains("X-Injected: 1"),
+              String(hostileText.prefix(200)))
+        let hostileParsed = jsonObject(String(decoding: hostileBody, as: UTF8.self))
+        let hostileMonitors = hostileParsed?["monitors"] as? [[String: Any]]
+        checkEqual("恶意名字原样存进 JSON（转义正确才拿得回来）",
+                   hostileMonitors?.first?["name"] as? String ?? "",
+                   "<script>\"\r\nX-Injected: 1")
+
+        // HEAD 不返回正文，但 Content-Length 仍按真实正文长度写。
+        let headOnly = MiniUptimeWebServer.rawResponse(
+            status: 200, reason: "OK", contentType: "application/json; charset=utf-8",
+            body: healthData, headOnly: true)
+        let headText = String(decoding: headOnly, as: UTF8.self)
+        check("HEAD 响应没有正文",
+              headText.components(separatedBy: "\r\n\r\n").count == 2
+                && headText.hasSuffix("\r\n\r\n"))
+        check("HEAD 仍带 Content-Length",
+              headText.contains("Content-Length: \(healthData.count)"))
+
+        // MARK: 双栈监听
+
+        print("\n== 双栈监听 ==")
+
+        let server = MiniUptimeWebServer(
+            monitorsProvider: { [upMonitor, downMonitor, pausedMonitor] },
+            translator: { $0 },
+            languageCode: { "zh-Hans" })
+        server.start(port: 0)
+
+        let started = await waitUntil { server.state.isRunning || server.state.error != nil }
+        check("服务在超时内给出结果", started)
+        checkEqual("启动没有报错", server.state.error ?? "", "")
+        check("IPv4 绑上了", server.state.ipv4Bound)
+        check("IPv6 绑上了", server.state.ipv6Bound)
+        let port = server.state.port
+        check("端口号有效", port > 0, "\(port)")
+
+        if port > 0 {
+            let v4Health = await httpRequest(method: "GET",
+                                             urlString: "http://127.0.0.1:\(port)/healthz")
+            checkEqual("IPv4 健康检查 200", v4Health.status, 200)
+            check("IPv4 健康检查体是 JSON", jsonObject(v4Health.body) != nil, v4Health.body)
+
+            let v6Health = await httpRequest(method: "GET",
+                                             urlString: "http://[::1]:\(port)/healthz")
+            checkEqual("IPv6 健康检查 200", v6Health.status, 200)
+            if let object = jsonObject(v6Health.body) {
+                checkEqual("IPv6 那一路也报双栈在位",
+                           object["ipv6"] as? Bool ?? false, true)
+            } else {
+                check("IPv6 健康检查体是 JSON", false, v6Health.body)
+            }
+
+            let v4Status = await httpRequest(method: "GET",
+                                            urlString: "http://127.0.0.1:\(port)/api/status")
+            checkEqual("IPv4 状态端点 200", v4Status.status, 200)
+            if let object = jsonObject(v4Status.body),
+               let monitors = object["monitors"] as? [[String: Any]] {
+                checkEqual("状态端点带出 3 条监控", monitors.count, 3)
+                check("状态端点带出名字",
+                      monitors.contains { ($0["name"] as? String) == "官网" })
+            } else {
+                check("状态端点体是 JSON", false, v4Status.body)
+            }
+
+            let v6Status = await httpRequest(method: "GET",
+                                            urlString: "http://[::1]:\(port)/api/status")
+            checkEqual("IPv6 状态端点 200", v6Status.status, 200)
+
+            let page = await httpRequest(method: "GET", urlString: "http://127.0.0.1:\(port)/")
+            checkEqual("首页 200", page.status, 200)
+
+            let missing = await httpRequest(method: "GET",
+                                           urlString: "http://127.0.0.1:\(port)/nope")
+            checkEqual("未知路径 404", missing.status, 404)
+
+            let write = await httpRequest(method: "POST",
+                                         urlString: "http://127.0.0.1:\(port)/api/status")
+            checkEqual("POST 被拒 405", write.status, 405)
+            check("405 带 Allow 头",
+                  (write.headers["Allow"] ?? write.headers["allow"] ?? "").contains("GET"),
+                  "\(write.headers)")
+
+            let headRequest = await httpRequest(method: "HEAD",
+                                               urlString: "http://127.0.0.1:\(port)/healthz")
+            checkEqual("HEAD 200", headRequest.status, 200)
+            checkEqual("HEAD 没有正文", headRequest.body, "")
+
+            let health = jsonObject(v4Health.body)
+            checkEqual("请求计数在涨", (health?["requests"] as? Int ?? 0) > 0, true)
+        }
+
+        checkEqual("本机地址那一行只在双栈都在时给",
+                   server.state.localAddress ?? "", "http://127.0.0.1:\(port)/")
+
+        server.stop()
+        checkEqual("停止后不再运行", server.state.isRunning, false)
+        checkEqual("停止后没有本机地址", server.state.localAddress, nil)
+
+        // MARK: 端口冲突
+
+        print("\n== 端口冲突 ==")
+
+        // 先占住一个 IPv4 回环端口，再让服务去绑它。
+        let parameters = NWParameters.tcp
+        parameters.allowLocalEndpointReuse = true
+        parameters.requiredLocalEndpoint = NWEndpoint.hostPort(
+            host: "127.0.0.1", port: NWEndpoint.Port(rawValue: 0)!)
+        let blocker = try? NWListener(using: parameters)
+        blocker?.start(queue: .global())
+        let blockerReady = await waitUntil { blocker?.port != nil }
+        check("占位监听器起来了", blockerReady)
+        let blockedPort = blocker?.port?.rawValue ?? 0
+
+        if blockedPort > 0 {
+            let conflicted = MiniUptimeWebServer(
+                monitorsProvider: { [] }, translator: { $0 }, languageCode: { "zh-Hans" })
+            conflicted.start(port: blockedPort)
+            _ = await waitUntil { conflicted.state.isRunning || conflicted.state.error != nil }
+
+            check("端口被占时整体失败，不假装在跑", !conflicted.state.isRunning)
+            check("端口被占时不谎报单栈可用",
+                  !conflicted.state.ipv4Bound && !conflicted.state.ipv6Bound)
+            check("端口被占时给出原因", conflicted.state.error != nil,
+                  conflicted.state.error ?? "")
+            check("原因里点明端口被占用",
+                  (conflicted.state.error ?? "").contains("占用"),
+                  conflicted.state.error ?? "")
+            checkEqual("失败时没有本机地址", conflicted.state.localAddress, nil)
+        }
+
+        blocker?.cancel()
+
+        print("\n=== 结果 ===")
+        if failures == 0 {
+            print("  全部通过")
+        } else {
+            print("  失败 \(failures) 项")
+        }
+        exit(failures == 0 ? 0 : 1)
+    }
+}

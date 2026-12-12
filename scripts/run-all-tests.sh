@@ -291,6 +291,16 @@ build_and_run "mini-uptime-service" /tmp/t_miniuptime_service \
     DeepSleep/Core/MiniUptimePersistence.swift \
     scripts/test-mini-uptime-service.swift
 
+# 本机 WebUI：两个 NWListener 分别绑 127.0.0.1 与 ::1，端口相同。
+# 两个栈各自真连一遍；端口被占时必须整体失败并说出原因，不许偷偷只留一个栈。
+build_and_run "mini-uptime-web" /tmp/t_miniuptime_web \
+    DeepSleep/Core/MiniUptimeModels.swift \
+    DeepSleep/Core/ExternalCommand.swift \
+    DeepSleep/Core/MiniUptimeService.swift \
+    DeepSleep/Core/MiniUptimePersistence.swift \
+    DeepSleep/Core/MiniUptimeWebServer.swift \
+    scripts/test-mini-uptime-web.swift
+
 echo
 echo "=== 结果 ==="
 echo "  断言通过: $PASS"

@@ -4608,5 +4608,29 @@ Top 3：%@</string>
 	<string>监控存档写入失败：{0}</string>
 	<key>监控存档删除失败：{0}</key>
 	<string>监控存档删除失败：{0}</string>
+	<key>请求为空</key>
+	<string>请求为空</string>
+	<key>请求格式不对</key>
+	<string>请求格式不对</string>
+	<key>请求头过大</key>
+	<string>请求头过大</string>
+	<key>本机服务启动失败：{0}</key>
+	<string>本机服务启动失败：{0}</string>
+	<key>没有这个页面</key>
+	<string>没有这个页面</string>
+	<key>只支持 GET 和 HEAD</key>
+	<string>只支持 GET 和 HEAD</string>
+	<key>IPv4 回环监听失败：{0}</key>
+	<string>IPv4 回环监听失败：{0}</string>
+	<key>未知原因</key>
+	<string>未知原因</string>
+	<key>IPv6 回环监听失败：{0}</key>
+	<string>IPv6 回环监听失败：{0}</string>
+	<key>端口 {0} 已被占用</key>
+	<string>端口 {0} 已被占用</string>
+	<key>没有权限监听端口 {0}</key>
+	<string>没有权限监听端口 {0}</string>
+	<key>监听失败：{0}</key>
+	<string>监听失败：{0}</string>
 </dict>
 </plist>
