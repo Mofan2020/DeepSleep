@@ -307,6 +307,14 @@ build_and_run "mini-uptime-web" /tmp/t_miniuptime_web \
     DeepSleep/Core/MiniUptimeWebServer.swift \
     scripts/test-mini-uptime-web.swift
 
+# ---------------------------------------------------------------- 网络工具
+# 命令构造与输出解析：Whois / DNS / Ping 的 executable + arguments 是纯逻辑。
+# 这一层不启动进程 —— PATH 解析、目标校验、摘要解析全部用固定样本断言，
+# 摘要在哪一行漏了都只有这里看得见（界面上原始输出照常显示）。
+build_and_run "network-tool-command" /tmp/t_nettool_cmd \
+    DeepSleep/Core/NetworkToolCommand.swift \
+    scripts/test-network-tool-command.swift
+
 echo
 echo "=== 结果 ==="
 echo "  断言通过: $PASS"

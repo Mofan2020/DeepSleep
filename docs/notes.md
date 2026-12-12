@@ -1376,3 +1376,39 @@ JSON 渲染 14 条、双栈真连（IPv4 与 IPv6 各走健康检查与状态端
 
 **接线不在本阶段**：`ToolboxLayout` / `ContentView` / `ToolboxView` 一个字没动，
 诊断页仍挂在原有的 `deviceDiagnostics` 入口，聚焦模式是页面内部的一个状态。
+
+## 2026-12-12 · 图形化网络工具（工具箱新工具）
+
+工具页分三步：N1 纯命令构造与解析 → N2 可取消的执行服务 → N3 页面。本段记录 N1。
+
+### N1 命令构造与输出解析
+
+文件：`DeepSleep/Core/NetworkToolCommand.swift`、`scripts/test-network-tool-command.swift`。
+
+**这一层不启动进程。** 输入校验、executable + arguments 构造、摘要解析全是纯函数，
+所以测试用固定样本，不依赖公网，也不依赖本机装的是哪个版本的工具。
+
+- **命令**：`whois <目标>`；`dig +timeout=3 +tries=1 [@服务器] <A|AAAA|MX|TXT|NS> <域名>`；
+  `ping -n -c 4 <目标>`，IPv6 字面量自动改用 `ping6`。`-n` 是不做反向解析。
+- **PATH 解析**：先按环境变量 PATH 的顺序，再用 `/usr/bin:/bin:/usr/sbin:/sbin` 补齐；
+  相对目录（`.`、`bin`）一律忽略 —— 那会把「当前目录下的同名文件」变成可执行对象。
+  找不到命令返回 `commandNotFound`，文案说明这台机器上没有该命令。
+- **校验**：域名按标签校验（单标签 ≤63、总长 ≤253，字母数字连字符下划线），
+  额外拒绝以 `-` 开头的目标：不经过 shell 不代表参数安全，
+  `ping -c 4 -n.example.com` 会被工具自己当成选项。DNS 服务器只接受 IP 字面量；
+  DNS 查询只接受域名（对 IP 查 A 记录没有意义）。
+- **摘要**：Whois 按「第一个冒号 + 键名字符集」认字段，不写死任何注册局模板；
+  dig 按 ANSWER SECTION 结构解析（TTL 必须是数字、类必须是 IN/CH/HS），
+  NXDOMAIN 与「没有答案」分别给一句话结论；ping 按「逗号分隔的数字 + `a/b/c/d` 四元组」
+  解析统计与往返时间，统计行缺失时退回数回应行与超时行。原始输出完整保留，摘要只是附加的一层。
+
+**为什么摘要要单独测**：解析错是静默错误。原始输出还在，界面上看不出摘要少了一行
+或者状态读错了。`std-dev`（ping6 的写法）与 `stddev`（ping 的写法）、
+`nan` 这种非数字的第四段，正是只有固定样本才会撞到的形状 —— 本轮测试确实抓到三处
+（IPv6 往返行、超时行的 `icmp_seq` 没有等号、DNS 主机名校验放过了 IP 字面量）。
+
+**验证**：`bash scripts/run-all-tests.sh` 退出码 0，`network-tool-command` 137 项通过；
+`python3 scripts/check-docs.py` 退出码 0。中英两张表同步新增 16 条文案。
+
+**没做**：N1 不执行任何命令，真实运行在 N2；本机工具路径（`/usr/bin/whois`、
+`/usr/bin/dig`、`/sbin/ping`、`/sbin/ping6`）只由测试断言存在，页面上没有任何探针。

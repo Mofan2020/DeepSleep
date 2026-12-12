@@ -5178,5 +5178,37 @@ Top 3: %@</string>
 	<string>No related checks</string>
 	<key>已取消这次排查。</key>
 	<string>This check was cancelled.</string>
+	<key>请先填写要查询的目标。</key>
+	<string>Enter a domain or IP address to look up.</string>
+	<key>「{0}」不是合法的域名或 IP 地址。</key>
+	<string>{0} is not a valid domain name or IP address.</string>
+	<key>「{0}」不是合法的域名。</key>
+	<string>{0} is not a valid domain name.</string>
+	<key>「{0}」不是合法的 DNS 服务器地址，请填写 IP 地址。</key>
+	<string>{0} is not a valid DNS server address. Enter an IP address.</string>
+	<key>这台机器上没有找到 {0} 命令，无法执行这项查询。</key>
+	<string>The {0} command was not found on this Mac, so this lookup cannot run.</string>
+	<key>没有找到该域名或 IP 的记录。</key>
+	<string>No record was found for this domain or IP address.</string>
+	<key>状态</key>
+	<string>Status</string>
+	<key>DNS 服务器</key>
+	<string>DNS Server</string>
+	<key>域名不存在（NXDOMAIN）。</key>
+	<string>The domain does not exist (NXDOMAIN).</string>
+	<key>DNS 查询返回 {0}。</key>
+	<string>The DNS query returned {0}.</string>
+	<key>没有查询到记录。</key>
+	<string>No records were returned.</string>
+	<key>已发送</key>
+	<string>Sent</string>
+	<key>已接收</key>
+	<string>Received</string>
+	<key>丢包率</key>
+	<string>Packet Loss</string>
+	<key>往返时间（最小 / 平均 / 最大）</key>
+	<string>Round Trip (min / avg / max)</string>
+	<key>没有收到任何回应。</key>
+	<string>No replies were received.</string>
 </dict>
 </plist>

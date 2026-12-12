@@ -4822,5 +4822,37 @@ Top 3：%@</string>
 	<string>没有相关的检查项</string>
 	<key>已取消这次排查。</key>
 	<string>已取消这次排查。</string>
+	<key>请先填写要查询的目标。</key>
+	<string>请先填写要查询的目标。</string>
+	<key>「{0}」不是合法的域名或 IP 地址。</key>
+	<string>「{0}」不是合法的域名或 IP 地址。</string>
+	<key>「{0}」不是合法的域名。</key>
+	<string>「{0}」不是合法的域名。</string>
+	<key>「{0}」不是合法的 DNS 服务器地址，请填写 IP 地址。</key>
+	<string>「{0}」不是合法的 DNS 服务器地址，请填写 IP 地址。</string>
+	<key>这台机器上没有找到 {0} 命令，无法执行这项查询。</key>
+	<string>这台机器上没有找到 {0} 命令，无法执行这项查询。</string>
+	<key>没有找到该域名或 IP 的记录。</key>
+	<string>没有找到该域名或 IP 的记录。</string>
+	<key>状态</key>
+	<string>状态</string>
+	<key>DNS 服务器</key>
+	<string>DNS 服务器</string>
+	<key>域名不存在（NXDOMAIN）。</key>
+	<string>域名不存在（NXDOMAIN）。</string>
+	<key>DNS 查询返回 {0}。</key>
+	<string>DNS 查询返回 {0}。</string>
+	<key>没有查询到记录。</key>
+	<string>没有查询到记录。</string>
+	<key>已发送</key>
+	<string>已发送</string>
+	<key>已接收</key>
+	<string>已接收</string>
+	<key>丢包率</key>
+	<string>丢包率</string>
+	<key>往返时间（最小 / 平均 / 最大）</key>
+	<string>往返时间（最小 / 平均 / 最大）</string>
+	<key>没有收到任何回应。</key>
+	<string>没有收到任何回应。</string>
 </dict>
 </plist>
