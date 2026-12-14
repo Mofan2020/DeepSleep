@@ -200,7 +200,9 @@ enum AudioControlSupport {
                 displayName: displayName(appName: appName, processName: g.processName),
                 bundleID: bid,
                 processIDs: g.pids.sorted(),
-                audioObjectIDs: g.objects,
+                // 顺序必须稳定：pid tap 的重建判据靠比较对象列表，
+                // HAL 每轮返回的顺序不保证一致，不排序会每轮都判「变了」。
+                audioObjectIDs: g.objects.sorted(),
                 isProducingAudio: g.producing,
                 volume: maxVolume,  // 默认 unity
                 processName: g.processName
@@ -286,7 +288,10 @@ enum AudioControlSupport {
                                    currentObjects: [AudioObjectID],
                                    currentDeviceUID: String) -> Bool {
         if deviceUID != currentDeviceUID { return true }
-        if currentBundleID == nil && objects != currentObjects { return true }
+        // 比较集合而不是数组：HAL 返回的顺序不稳定，数组比较会让
+        // 每一次刷新都判成「目标变了」，从而每 2 秒重建一次引擎 ——
+        // 用户听到的就是音频隔几秒断一下。
+        if currentBundleID == nil && Set(objects) != Set(currentObjects) { return true }
         return false
     }
 
@@ -296,6 +301,16 @@ enum AudioControlSupport {
     /// 不定成 1 轮：通知音、短提示音这类间歇出声的 app 会被反复停/启，
     /// 每次启停都有一次可听的断点。
     static let ioIdleRefreshLimit = 8
+
+    /// 默认输出设备连续查不到这么多轮才拆引擎。
+    ///
+    /// 一次查询失败（正在切换设备、coreaudiod 忙）就全拆，下一轮又重建，
+    /// 用户听到的是「播放几秒断一下」；查不到的这几轮先保留链路。
+    static let deviceUnavailableTeardownRefreshes = 3
+
+    static func shouldTeardownForDeviceUnavailable(refreshes: Int) -> Bool {
+        refreshes >= deviceUnavailableTeardownRefreshes
+    }
 
     /// 是否应该停掉 IOProc（保留 tap 与聚合设备，随时可再启动）。
     static func ioShouldStop(volume: Double, isProducing: Bool, idleRefreshes: Int) -> Bool {

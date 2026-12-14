@@ -72,6 +72,8 @@ final class AudioControlManager: ObservableObject {
     private var healthTimer: Timer?
     private var permissionProbeTask: Task<Void, Never>?
     private var isRefreshing = false
+    /// 默认输出设备连续查不到的轮数。到阈值才拆引擎（见 AudioControlSupport）。
+    private var deviceUnavailableRefreshes = 0
     private var quickRefreshPending = false
     private var rebuildScheduled = false
     private var watcher: CoreAudioWatcher?
@@ -256,6 +258,7 @@ final class AudioControlManager: ObservableObject {
         teardownEngines()
         controlledApps.removeAll()
         rebuildAttempts.removeAll()
+        deviceUnavailableRefreshes = 0
         idleRefreshes.removeAll()
         blockedKeys.removeAll()
         permission = .unknown
@@ -285,11 +288,18 @@ final class AudioControlManager: ObservableObject {
         }
         controlledApps = withVolumes
 
-        // 输出设备不可用（拔掉了 / coreaudiod 正在重启）：先全拆，等设备回来再建。
+        // 输出设备不可用（拔掉了 / coreaudiod 正在重启）：
+        // 连续几轮都查不到才全拆。一次失败就拆、下一轮又建，
+        // 用户听到的是「播放几秒断一下」。
         guard let deviceUID = currentOutputDeviceUID() else {
-            teardownEngines()
+            deviceUnavailableRefreshes += 1
+            if AudioControlSupport.shouldTeardownForDeviceUnavailable(
+                refreshes: deviceUnavailableRefreshes) {
+                teardownEngines()
+            }
             return
         }
+        deviceUnavailableRefreshes = 0
 
         // 已经不在列表里的 app：拆掉引擎
         let liveKeys = Set(withVolumes.map(\.uniqueKey))

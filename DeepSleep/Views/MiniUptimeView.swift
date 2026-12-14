@@ -50,6 +50,18 @@ struct MiniUptimeView: View {
         .task {
             // 状态转故障时发本机通知。挂在这里而不是离开页面就撤掉 ——
             // 服务是单例，回调跟着服务活。
+            MiniUptimeWebServer.liveStatusSource = {
+                let sample = SystemMetricsCollector.shared.sample
+                var status = MiniUptimeSystemStatus()
+                status.cpuPercent = sample.overallCPUPercent
+                status.memoryPercent = sample.memory?.usedPercent
+                status.cpuTemperatureCelsius = ThermalMonitor.shared.hottestCelsius
+                status.downloadBytesPerSecond = sample.network?.downloadBytesPerSecond
+                status.uploadBytesPerSecond = sample.network?.uploadBytesPerSecond
+                status.loadAverage = sample.loadAverage.first
+                status.sampledAt = sample.sampledAt
+                return status.isEmpty ? nil : status
+            }
             service.onTransitionToDown = { monitor in
                 MiniUptimeNotifier.postDown(monitor)
             }
@@ -78,7 +90,6 @@ struct MiniUptimeView: View {
     private var overviewCard: some View {
         SectionCard(
             title: "Mini Uptime",
-            subtitle: L10n.t("按间隔探测站点与端口，状态、延迟与历史都记下来。离开这一页也继续监控。"),
             symbol: "waveform.path.ecg",
             accent: DS.Tone.info,
             accessory: AnyView(overviewAccessory)
@@ -471,6 +482,7 @@ struct MiniUptimeEditorView: View {
     @State private var config: MiniUptimeMonitorConfig
     @State private var portText: String
     @State private var issues: [MiniUptimeValidationError] = []
+    @State private var showsAdvanced = false
 
     init(draft: MiniUptimeDraft,
          onCancel: @escaping () -> Void,
@@ -491,7 +503,7 @@ struct MiniUptimeEditorView: View {
                  verticalSpacing: DS.Space.sm) {
                 GridRow {
                     label(L10n.t("名称"))
-                    TextField("", text: $config.name)
+                    TextField(L10n.t("例如：官网"), text: $config.name)
                         .textFieldStyle(.roundedBorder)
                 }
                 GridRow {
@@ -506,74 +518,86 @@ struct MiniUptimeEditorView: View {
                 GridRow {
                     label(L10n.t("目标"))
                     VStack(alignment: .leading, spacing: 2) {
-                        TextField("", text: $config.target)
+                        TextField(targetPlaceholder, text: $config.target)
                             .textFieldStyle(.roundedBorder)
-                        Text(L10n.t("填域名、IP 或完整 URL（IPv6 可直接写 ::1）。"))
+                        Text(targetHint)
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
                 }
-                GridRow {
-                    label(L10n.t("端口"))
-                    TextField("", text: $portText)
-                        .textFieldStyle(.roundedBorder)
-                        .frame(width: 100)
-                        .disabled(false)
+                if config.kind == .tcp || config.kind == .http {
+                    GridRow {
+                        label(config.kind == .tcp ? L10n.t("端口") : L10n.t("端口（可选）"))
+                        TextField("", text: $portText)
+                            .textFieldStyle(.roundedBorder)
+                            .frame(width: 100)
+                    }
                 }
                 if config.kind == .http {
                     GridRow {
                         label(L10n.t("路径"))
-                        TextField("", text: $config.path)
+                        TextField("/", text: $config.path)
                             .textFieldStyle(.roundedBorder)
                     }
                 }
-                GridRow {
-                    label(L10n.t("地址族"))
-                    Picker("", selection: $config.addressFamily) {
-                        ForEach(MiniUptimeAddressFamily.allCases, id: \.self) { family in
-                            Text(family.displayName).tag(family)
-                        }
-                    }
-                    .labelsHidden()
-                }
-                GridRow {
-                    label(L10n.t("间隔（秒）"))
-                    Stepper(value: $config.intervalSeconds, in: 5...86400, step: 5) {
-                        Text("\(config.intervalSeconds)").monospacedDigit()
-                    }
-                    .frame(width: 140)
-                }
-                GridRow {
-                    label(L10n.t("超时（秒）"))
-                    Stepper(value: $config.timeoutSeconds, in: 1...120) {
-                        Text("\(config.timeoutSeconds)").monospacedDigit()
-                    }
-                    .frame(width: 140)
-                }
-                GridRow {
-                    label(L10n.t("失败重试"))
-                    Stepper(value: $config.retries, in: 0...5) {
-                        Text("\(config.retries)").monospacedDigit()
-                    }
-                    .frame(width: 140)
-                }
-                GridRow {
-                    label(L10n.t("连续失败几次算故障"))
-                    Stepper(value: $config.failureThreshold, in: 1...10) {
-                        Text("\(config.failureThreshold)").monospacedDigit()
-                    }
-                    .frame(width: 140)
-                }
-                GridRow {
-                    label(L10n.t("连续成功几次算恢复"))
-                    Stepper(value: $config.recoveryThreshold, in: 1...10) {
-                        Text("\(config.recoveryThreshold)").monospacedDigit()
-                    }
-                    .frame(width: 140)
-                }
             }
 
-            Toggle(L10n.t("故障时发本机通知"), isOn: $config.notifyOnDown)
+            DisclosureGroup(isExpanded: $showsAdvanced) {
+                VStack(alignment: .leading, spacing: DS.Space.sm) {
+                    Grid(alignment: .leading, horizontalSpacing: DS.Space.md,
+                         verticalSpacing: DS.Space.sm) {
+                        GridRow {
+                            label(L10n.t("地址族"))
+                            Picker("", selection: $config.addressFamily) {
+                                ForEach(MiniUptimeAddressFamily.allCases, id: \.self) { family in
+                                    Text(family.displayName).tag(family)
+                                }
+                            }
+                            .labelsHidden()
+                        }
+                        GridRow {
+                            label(L10n.t("间隔（秒）"))
+                            Stepper(value: $config.intervalSeconds, in: 5...86400, step: 5) {
+                                Text("\(config.intervalSeconds)").monospacedDigit()
+                            }
+                            .frame(width: 140)
+                        }
+                        GridRow {
+                            label(L10n.t("超时（秒）"))
+                            Stepper(value: $config.timeoutSeconds, in: 1...120) {
+                                Text("\(config.timeoutSeconds)").monospacedDigit()
+                            }
+                            .frame(width: 140)
+                        }
+                        GridRow {
+                            label(L10n.t("失败重试"))
+                            Stepper(value: $config.retries, in: 0...5) {
+                                Text("\(config.retries)").monospacedDigit()
+                            }
+                            .frame(width: 140)
+                        }
+                        GridRow {
+                            label(L10n.t("连续失败几次算故障"))
+                            Stepper(value: $config.failureThreshold, in: 1...10) {
+                                Text("\(config.failureThreshold)").monospacedDigit()
+                            }
+                            .frame(width: 140)
+                        }
+                        GridRow {
+                            label(L10n.t("连续成功几次算恢复"))
+                            Stepper(value: $config.recoveryThreshold, in: 1...10) {
+                                Text("\(config.recoveryThreshold)").monospacedDigit()
+                            }
+                            .frame(width: 140)
+                        }
+                    }
+                    Toggle(L10n.t("故障时发本机通知"), isOn: $config.notifyOnDown)
+                }
+                .padding(.top, DS.Space.sm)
+            } label: {
+                Text(L10n.t("高级设置"))
+                    .font(.callout)
+            }
 
             if !issues.isEmpty {
                 VStack(alignment: .leading, spacing: 2) {
@@ -594,8 +618,32 @@ struct MiniUptimeEditorView: View {
             }
         }
         .padding(DS.Space.xl)
-        .frame(minWidth: 460, minHeight: 520, alignment: .topLeading)
+        .frame(minWidth: 480, alignment: .topLeading)
     }
+
+    /// 目标输入框的占位符，按类型给一个能照着填的例子。
+    private var targetPlaceholder: String {
+        switch config.kind {
+        case .http: return "https://example.com"
+        case .tcp, .ping: return L10n.t("域名或 IP")
+        case .dns: return "example.com"
+        }
+    }
+
+    /// 目标字段下面那行提示，只留填这一格要用的信息。
+    private var targetHint: String {
+        switch config.kind {
+        case .http:
+            return L10n.t("完整 URL，或域名与端口。https 默认 443，http 默认 80。")
+        case .tcp:
+            return L10n.t("域名或 IP，端口填在下一行。")
+        case .ping:
+            return L10n.t("域名或 IP。IPv6 可以直接写 ::1。")
+        case .dns:
+            return L10n.t("域名。按地址族查 A 或 AAAA 记录。")
+        }
+    }
+
 
     private func label(_ text: String) -> some View {
         Text(text)

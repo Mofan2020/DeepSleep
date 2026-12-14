@@ -4602,12 +4602,6 @@ Top 3：%@</string>
 	<string>还没测过</string>
 	<key>还没有监控。在 Deep Sleep 的「Mini Uptime」里添加。</key>
 	<string>还没有监控。在 Deep Sleep 的「Mini Uptime」里添加。</string>
-	<key>只读页面，数据来自这台电脑上的 Deep Sleep。</key>
-	<string>只读页面，数据来自这台电脑上的 Deep Sleep。</string>
-	<key>未监听</key>
-	<string>未监听</string>
-	<key>按间隔探测站点与端口，状态、延迟与历史都记下来。离开这一页也继续监控。</key>
-	<string>按间隔探测站点与端口，状态、延迟与历史都记下来。离开这一页也继续监控。</string>
 	<key>上一次检查：{0}</key>
 	<string>上一次检查：{0}</string>
 	<key>共 {0} 条监控</key>
@@ -4648,8 +4642,6 @@ Top 3：%@</string>
 	<string>新建监控</string>
 	<key>编辑监控</key>
 	<string>编辑监控</string>
-	<key>填域名、IP 或完整 URL（IPv6 可直接写 ::1）。</key>
-	<string>填域名、IP 或完整 URL（IPv6 可直接写 ::1）。</string>
 	<key>路径</key>
 	<string>路径</string>
 	<key>地址族</key>
@@ -4906,5 +4898,29 @@ Top 3：%@</string>
 	<string>网络正在高速传输</string>
 	<key>不是你在下载或上传的话，检查一下后台同步与备份任务。</key>
 	<string>不是你在下载或上传的话，检查一下后台同步与备份任务。</string>
+	<key>例如：官网</key>
+	<string>例如：官网</string>
+	<key>端口（可选）</key>
+	<string>端口（可选）</string>
+	<key>高级设置</key>
+	<string>高级设置</string>
+	<key>域名或 IP</key>
+	<string>域名或 IP</string>
+	<key>完整 URL，或域名与端口。https 默认 443，http 默认 80。</key>
+	<string>完整 URL，或域名与端口。https 默认 443，http 默认 80。</string>
+	<key>域名或 IP，端口填在下一行。</key>
+	<string>域名或 IP，端口填在下一行。</string>
+	<key>域名或 IP。IPv6 可以直接写 ::1。</key>
+	<string>域名或 IP。IPv6 可以直接写 ::1。</string>
+	<key>域名。按地址族查 A 或 AAAA 记录。</key>
+	<string>域名。按地址族查 A 或 AAAA 记录。</string>
+	<key>温度</key>
+	<string>温度</string>
+	<key>下载</key>
+	<string>下载</string>
+	<key>上传</key>
+	<string>上传</string>
+	<key>负载</key>
+	<string>负载</string>
 </dict>
 </plist>

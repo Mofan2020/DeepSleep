@@ -206,6 +206,60 @@ struct AudioControlTests {
         check("别人的 bundle id 不算自己", !AudioControlSupport.isSelfBundleID("com.apple.Music"))
         check("没有 bundle id 不算自己", !AudioControlSupport.isSelfBundleID(nil))
 
+        // MARK: - 重建判据
+        //
+        // HAL 每轮返回的进程对象顺序不保证一致。顺序不同不算目标变了，
+        // 否则每一轮刷新都判重建 —— 用户听到的是音频隔几秒断一下。
+
+        print("\n== 重建判据 ==")
+
+        check("设备没变、对象集合没变就不重建",
+              !AudioControlSupport.engineNeedsRebuild(
+                  objects: [10, 11], deviceUID: "dev-1",
+                  currentBundleID: nil, currentObjects: [10, 11], currentDeviceUID: "dev-1"))
+
+        check("对象顺序变了不算目标变了",
+              !AudioControlSupport.engineNeedsRebuild(
+                  objects: [11, 10], deviceUID: "dev-1",
+                  currentBundleID: nil, currentObjects: [10, 11], currentDeviceUID: "dev-1"))
+
+        check("对象集合真的变了要重建",
+              AudioControlSupport.engineNeedsRebuild(
+                  objects: [10, 12], deviceUID: "dev-1",
+                  currentBundleID: nil, currentObjects: [10, 11], currentDeviceUID: "dev-1"))
+
+        check("设备换了要重建",
+              AudioControlSupport.engineNeedsRebuild(
+                  objects: [10, 11], deviceUID: "dev-2",
+                  currentBundleID: nil, currentObjects: [10, 11], currentDeviceUID: "dev-1"))
+
+        check("有 bundleID 的 tap 不按对象列表比",
+              !AudioControlSupport.engineNeedsRebuild(
+                  objects: [10, 12], deviceUID: "dev-1",
+                  currentBundleID: "com.apple.Music", currentObjects: [10, 11], currentDeviceUID: "dev-1"))
+
+        let orderA = AudioControlSupport.mergeByBundleID([
+            (objectID: 21, pid: 900, bundleID: "com.example.Player", processName: "Player", isProducing: true),
+            (objectID: 20, pid: 901, bundleID: "com.example.Player", processName: "Player", isProducing: true),
+        ])
+        let orderB = AudioControlSupport.mergeByBundleID([
+            (objectID: 20, pid: 901, bundleID: "com.example.Player", processName: "Player", isProducing: true),
+            (objectID: 21, pid: 900, bundleID: "com.example.Player", processName: "Player", isProducing: true),
+        ])
+        check("同一批进程换个输入顺序，对象列表一致",
+              orderA.first?.audioObjectIDs == orderB.first?.audioObjectIDs)
+        check("合并后的对象列表是排好序的",
+              orderA.first?.audioObjectIDs == [20, 21])
+
+        print("\n== 设备不可用容错 ==")
+
+        check("第 1 轮查不到不拆",
+              !AudioControlSupport.shouldTeardownForDeviceUnavailable(refreshes: 1))
+        check("第 2 轮查不到不拆",
+              !AudioControlSupport.shouldTeardownForDeviceUnavailable(refreshes: 2))
+        check("第 3 轮查不到才拆",
+              AudioControlSupport.shouldTeardownForDeviceUnavailable(refreshes: 3))
+
         // MARK: - 显示名
 
         print("\n== 显示名 ==")

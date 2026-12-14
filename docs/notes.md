@@ -1642,3 +1642,23 @@ Verisign，132 行、能取到 `Registrar: MarkMonitor Inc.`。`dig A example.co
 
 **没验证**：真实窗口里的排版（新加的端口输入框与 IPv6 开关在窄窗口下
 会不会换行）需要人眼过一遍。
+
+## 2026-12-12 · 1.18.2 · 音频顿挫与 WebUI 系统状态
+
+### 症状与根因：播放音频隔几秒断一下
+
+播放中的音频每隔几秒顿一下、视频本身正常。根因是刷新循环里两处「每当条件不稳就拆掉引擎重建」的路径，每次重建都有一到几百毫秒的可听断点：
+
+1. **pid tap 的重建判据拿数组比对象列表。** `engineNeedsRebuild` 对没有 bundleID 的 tap 比较 `objects != currentObjects`。对象列表来自 HAL 的 `kAudioHardwarePropertyProcessObjectList`，每次刷新返回的顺序不保证一致，于是每 2 秒的刷新都判「目标变了」→ 重建引擎（拆 tap 与聚合设备再建）→ 每 2 秒一次断点。修法：`mergeByBundleID` 输出 `g.objects.sorted()`，判据改成 `Set(objects) != Set(currentObjects)`。
+2. **默认输出设备查一次失败就把所有引擎全拆。** `currentOutputDeviceUID()` 在 coreaudiod 忙、设备切换瞬间会返回 nil，原逻辑立刻 `teardownEngines()`，下一轮刷新又重建，同样周期断音。修法：连续 3 轮查不到才拆（`AudioControlSupport.shouldTeardownForDeviceUnavailable`），查不到的这几轮保留链路。
+
+测试：`test-audio-control` 77 项通过，新增 9 项（对象顺序无关、集合变化、设备变化、bundleID tap 不按对象比、合并排序、顺序不同输入一致、3 轮容错）。
+
+真机听感（长音频连续播放数分钟无断点）未验证 —— 需要用户实测。
+
+### WebUI：实时系统状态与文案删减
+
+- 删掉页面页脚「只读页面，数据来自这台电脑上的 Deep Sleep。」与地址行。
+- 新增「系统状态」区块：CPU、内存、温度、下载、上传、负载，各取到才显示，一项都没有整段不出。数据源由应用层通过 `MiniUptimeWebServer.liveStatusSource` 注入（`SystemMetricsCollector.shared.sample` + `ThermalMonitor.shared.hottestCelsius`）；渲染器不引用系统监控类型，测试单独编译不依赖 `Shared/SystemMetrics.swift`。
+- 设置页删掉「按间隔探测站点与端口…」的副标题。
+- 添加监控编辑器重做：名称/类型/目标三项常驻，端口只在 TCP/HTTP 出现、路径只在 HTTP 出现；地址族、间隔、超时、重试、阈值、通知收进「高级设置」折叠区；目标字段下面按类型给一行「怎么填」的提示。

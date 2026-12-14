@@ -302,7 +302,7 @@ struct MiniUptimeWebTests {
         check("中文页面有延迟标签", zhPage.contains("延迟"), "")
         check("中文页面列出监控名", zhPage.contains("官网"))
         check("中文页面有状态徽标", zhPage.contains("正常"))
-        check("中文页面写明只读", zhPage.contains("只读页面"))
+        check("页面不再有页脚说明", !zhPage.contains("只读页面") && !zhPage.contains("<footer"))
         check("页面带自动刷新", zhPage.contains("http-equiv=\"refresh\""))
         checkEqual("页面语言标记", zhPage.contains("lang=\"zh-Hans\""), true)
         check("页面没有表单控件（只读）",
@@ -343,6 +343,31 @@ struct MiniUptimeWebTests {
                 ? "仍有汉字：" + String(enPage.filter { $0.unicodeScalars.contains { s in
                     (0x4E00...0x9FFF).contains(s.value) } }.prefix(40))
                 : "")
+
+        // 实时系统状态：有数据时出区块，一项都没有时整段不出。
+        let statusPage = String(decoding: MiniUptimeWebRenderer.page(
+            payload: payload, state: state,
+            system: MiniUptimeSystemStatus(
+                cpuPercent: 12.5, memoryPercent: 64.0, cpuTemperatureCelsius: 48.2,
+                downloadBytesPerSecond: 1_500_000, uploadBytesPerSecond: 80_000,
+                loadAverage: 1.85),
+            translator: { $0 }, languageCode: "zh-Hans"), as: UTF8.self)
+        check("系统状态区块出现", statusPage.contains("系统状态"))
+        check("系统状态显示 CPU 与内存", statusPage.contains("12.5%") && statusPage.contains("64.0%"))
+        check("系统状态显示温度", statusPage.contains("48.2°C"))
+        check("系统状态显示负载", statusPage.contains("1.85"))
+
+        let noStatusPage = String(decoding: MiniUptimeWebRenderer.page(
+            payload: payload, state: state,
+            system: MiniUptimeSystemStatus(),
+            translator: { $0 }, languageCode: "zh-Hans"), as: UTF8.self)
+        check("没有系统数据时不出区块", !noStatusPage.contains("系统状态"))
+
+        let enStatusPage = String(decoding: MiniUptimeWebRenderer.page(
+            payload: asciiPayload, state: state,
+            system: MiniUptimeSystemStatus(cpuPercent: 12.5, memoryPercent: 64.0),
+            translator: englishTranslator, languageCode: "en"), as: UTF8.self)
+        check("英文系统状态没有汉字", !Self.containsCJK(enStatusPage))
 
         let emptyPageZH = String(decoding: MiniUptimeWebRenderer.page(
             payload: MiniUptimeWebPayload.make(from: []), state: state,

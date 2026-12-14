@@ -80,7 +80,6 @@ public struct MiniUptimeWebPayload: Sendable, Equatable {
         self.generatedAt = generatedAt
         self.monitors = monitors
     }
-
     /// 从服务里的监控列表投影出来。纯函数，测试直接喂数据。
     public static func make(from monitors: [MiniUptimeMonitor],
                             now: Date = Date(),
@@ -123,6 +122,39 @@ public struct MiniUptimeWebPayload: Sendable, Equatable {
     public var downCount: Int { monitors.filter { $0.status == "down" }.count }
     public var pausedCount: Int { monitors.filter { $0.status == "paused" }.count }
     public var pendingCount: Int { monitors.filter { $0.status == "pending" }.count }
+}
+
+/// WebUI 上显示的实时系统状态。取不到的那一项是 nil。
+public struct MiniUptimeSystemStatus: Sendable, Equatable {
+    public var cpuPercent: Double?
+    public var memoryPercent: Double?
+    public var cpuTemperatureCelsius: Double?
+    public var downloadBytesPerSecond: Double?
+    public var uploadBytesPerSecond: Double?
+    public var loadAverage: Double?
+    public var sampledAt: Date?
+
+    public init(cpuPercent: Double? = nil,
+                memoryPercent: Double? = nil,
+                cpuTemperatureCelsius: Double? = nil,
+                downloadBytesPerSecond: Double? = nil,
+                uploadBytesPerSecond: Double? = nil,
+                loadAverage: Double? = nil,
+                sampledAt: Date? = nil) {
+        self.cpuPercent = cpuPercent
+        self.memoryPercent = memoryPercent
+        self.cpuTemperatureCelsius = cpuTemperatureCelsius
+        self.downloadBytesPerSecond = downloadBytesPerSecond
+        self.uploadBytesPerSecond = uploadBytesPerSecond
+        self.loadAverage = loadAverage
+        self.sampledAt = sampledAt
+    }
+
+    /// 一项都没取到时没有东西可显示。
+    public var isEmpty: Bool {
+        cpuPercent == nil && memoryPercent == nil && cpuTemperatureCelsius == nil
+            && downloadBytesPerSecond == nil && loadAverage == nil
+    }
 }
 
 // MARK: - 请求解析
@@ -370,6 +402,12 @@ public final class MiniUptimeWebServer: ObservableObject {
     /// 页面语言。默认跟界面语言一致。
     public var translator: @MainActor (String) -> String
     public var languageCode: @MainActor () -> String
+    /// 实时系统状态来源。默认读 `liveStatusSource`（由应用层注入真实采样）。
+    /// 测试单独编译这个文件时没有系统监控类型，所以这里不直接引用它们。
+    public var systemStatusProvider: @MainActor () -> MiniUptimeSystemStatus?
+
+    /// 应用层注入的实时状态源。界面页在 `.task` 里设一次。
+    nonisolated(unsafe) public static var liveStatusSource: (@MainActor () -> MiniUptimeSystemStatus?)?
 
     private var ipv4Listener: NWListener?
     private var ipv6Listener: NWListener?
@@ -391,11 +429,15 @@ public final class MiniUptimeWebServer: ObservableObject {
         translator: @escaping @MainActor (String) -> String = { L10n.t($0) },
         languageCode: @escaping @MainActor () -> String = {
             L10n.shared.language.rawValue
+        },
+        systemStatus: @escaping @MainActor () -> MiniUptimeSystemStatus? = {
+            MiniUptimeWebServer.liveStatusSource?()
         }
     ) {
         self.monitorsProvider = monitorsProvider
         self.translator = translator
         self.languageCode = languageCode
+        self.systemStatusProvider = systemStatus
 
         let storedPort = UserDefaults.standard.integer(forKey: Self.preferredPortKey)
         self.preferredPort = (storedPort > 0 && storedPort <= 65535)
@@ -406,7 +448,6 @@ public final class MiniUptimeWebServer: ObservableObject {
 
     // MARK: 起停
 
-    /// 幂等启动。端口传 0 表示由系统挑一个（两栈用同一个）。
     /// 幂等启动。端口传 nil 用用户设置；传 0 表示由系统挑一个。
     /// `ipv6` 传 nil 用用户设置：关掉时只绑 IPv4。
     public func start(port: UInt16? = nil, ipv6: Bool? = nil) {
@@ -585,6 +626,7 @@ public final class MiniUptimeWebServer: ObservableObject {
                                     contentType: "text/html; charset=utf-8",
                                     body: MiniUptimeWebRenderer.page(payload: payload,
                                                                      state: state,
+                                                                     system: systemStatusProvider(),
                                                                      translator: translator,
                                                                      languageCode: languageCode()),
                                     headOnly: headOnly)
@@ -742,6 +784,7 @@ extension MiniUptimeWebRenderer {
     @MainActor
     public static func page(payload: MiniUptimeWebPayload,
                             state: MiniUptimeWebServerState,
+                            system: MiniUptimeSystemStatus? = nil,
                             translator: @MainActor (String) -> String,
                             languageCode: String) -> Data {
         func t(_ key: String) -> String { translator(key) }
@@ -775,6 +818,16 @@ extension MiniUptimeWebRenderer {
         func rateText(_ rate: Double?) -> String {
             guard let rate else { return t("—") }
             return String(format: "%.0f%%", rate * 100)
+        }
+
+        /// 网络速率的显示格式。渲染器不引用系统监控类型：
+        /// 测试单独编译这个文件时不带 Shared/SystemMetrics.swift。
+        func speedText(_ bytesPerSecond: Double) -> String {
+            let kb = bytesPerSecond / 1024
+            if kb < 1024 { return String(format: "%.0f KB/s", kb) }
+            let mb = kb / 1024
+            if mb < 1024 { return String(format: "%.1f MB/s", mb) }
+            return String(format: "%.2f GB/s", mb / 1024)
         }
 
         /// 状态文字按**页面语言**翻，不读 `monitor.statusText`：
@@ -818,8 +871,6 @@ extension MiniUptimeWebRenderer {
         let lastCheckLabel = t("最近一次")
         let noResultText = t("还没有结果")
         let emptyStateText = t("还没有监控。在 Deep Sleep 的「Mini Uptime」里添加。")
-        let footerText = t("只读页面，数据来自这台电脑上的 Deep Sleep。")
-        let notListeningText = t("未监听")
 
         func intervalText(_ seconds: Int) -> String {
             f("每 {0} 秒", String(seconds))
@@ -865,7 +916,49 @@ extension MiniUptimeWebRenderer {
             summaryPill(payload.pausedCount, t("已暂停"), "paused"),
         ].joined()
 
-        let address = state.localAddress.map { escapeHTML($0) } ?? escapeHTML(notListeningText)
+        // 实时系统状态。文案先算好再拼，别让词法扫描跳过（check-l10n 的规矩）。
+        func systemSection(_ status: MiniUptimeSystemStatus?) -> String {
+            guard let status, !status.isEmpty else { return "" }
+            let heading = t("系统状态")
+            let cpuLabel = t("CPU")
+            let memoryLabel = t("内存")
+            let temperatureLabel = t("温度")
+            let downloadLabel = t("下载")
+            let uploadLabel = t("上传")
+            let loadLabel = t("负载")
+
+            func cell(_ label: String, _ value: String) -> String {
+                "<div><dt>\(escapeHTML(label))</dt><dd>\(escapeHTML(value))</dd></div>"
+            }
+
+            var cells: [String] = []
+            if let cpu = status.cpuPercent {
+                cells.append(cell(cpuLabel, String(format: "%.1f%%", cpu)))
+            }
+            if let memory = status.memoryPercent {
+                cells.append(cell(memoryLabel, String(format: "%.1f%%", memory)))
+            }
+            if let temperature = status.cpuTemperatureCelsius {
+                cells.append(cell(temperatureLabel, String(format: "%.1f°C", temperature)))
+            }
+            if let download = status.downloadBytesPerSecond {
+                cells.append(cell(downloadLabel, speedText(download)))
+            }
+            if let upload = status.uploadBytesPerSecond {
+                cells.append(cell(uploadLabel, speedText(upload)))
+            }
+            if let load = status.loadAverage {
+                cells.append(cell(loadLabel, String(format: "%.2f", load)))
+            }
+            guard !cells.isEmpty else { return "" }
+
+            return """
+            <section class="system">
+              <h2>\(escapeHTML(heading))</h2>
+              <dl>\(cells.joined())</dl>
+            </section>
+            """
+        }
 
         let html = """
         <!DOCTYPE html>
@@ -930,7 +1023,12 @@ extension MiniUptimeWebRenderer {
           background: var(--card); border: 1px dashed var(--line); border-radius: 14px;
           padding: 24px; text-align: center; color: var(--muted);
         }
-        footer { color: var(--muted); font-size: 12px; margin-top: 20px; }
+        .system {
+          background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+          padding: 14px 16px; margin-bottom: 16px;
+        }
+        .system h2 { font-size: 14px; margin: 0 0 10px; }
+        .system dl { margin: 0; }
         </style>
         </head>
         <body>
@@ -940,9 +1038,9 @@ extension MiniUptimeWebRenderer {
           <div class="summary">\(summary)</div>
         </header>
         <main>
+        \(systemSection(system))
         \(rows)
         </main>
-        <footer>\(escapeHTML(footerText)) · \(address)</footer>
         </body>
         </html>
         """
