@@ -23,6 +23,7 @@
 
 import Foundation
 import IOKit.pwr_mgt
+import Security
 import SystemConfiguration
 import Darwin
 
@@ -504,6 +505,12 @@ private final class CommandHandler {
 
         case .uninstallWeeklyRestart:
             return uninstallWeeklyRestart(request)
+
+        case .addTrustedCertificate:
+            return updateTrustedCertificate(request, add: true)
+
+        case .removeTrustedCertificate:
+            return updateTrustedCertificate(request, add: false)
 
         case .uninstall:
             logLine("uninstall requested")
@@ -1770,6 +1777,32 @@ private final class CommandHandler {
 
         logLine("uninstallWeeklyRestart ok")
         return .ok("周重启已取消")
+    }
+
+    // MARK: - 证书工具：管理员信任设置
+
+    /// 以 root 身份写 / 删系统管理员信任设置（Admin trust domain）。
+    /// 证书只以 DER 形式经 socket 传入，不落盘、不写日志内容。
+    private func updateTrustedCertificate(_ request: HelperRequest, add: Bool) -> HelperResponse {
+        guard let encoded = request.arguments["certificate"],
+              let der = Data(base64Encoded: encoded),
+              let certificate = SecCertificateCreateWithData(nil, der as CFData) else {
+            return .failure("证书数据无效")
+        }
+        let status: OSStatus
+        if add {
+            status = SecTrustSettingsSetTrustSettings(certificate, .admin, nil)
+        } else {
+            status = SecTrustSettingsRemoveTrustSettings(certificate, .admin)
+        }
+        let name = (SecCertificateCopySubjectSummary(certificate) as String?) ?? "certificate"
+        if status == errSecSuccess {
+            logLine("trust settings \(add ? "add" : "remove") ok: \(name)")
+            return .ok(add ? "已加入系统级信任" : "已移除系统级信任")
+        }
+        let detail = (SecCopyErrorMessageString(status, nil) as String?) ?? "OSStatus \(status)"
+        logLine("trust settings \(add ? "add" : "remove") failed: \(status) \(detail)")
+        return .failure("\(detail) (status \(status))")
     }
 }
 

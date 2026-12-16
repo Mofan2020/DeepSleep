@@ -49,6 +49,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             HangDetector.shared.start()
             // DDNS 自动同步：应用启动就开始按规则周期检查，不依赖用户打开工具页。
             DDNSService.shared.start()
+            // 证书自动续期：同样在应用启动就开始周期检查。
+            CertificateService.shared.start()
             // 恢复上次的运行状态（风扇 / 保持 / 服务器模式 / 音量）。
             // 放在这里而不是更早：需要等助手 socket、风扇引擎与音频设备都就位，
             // 恢复流程自己也会再等一小会儿助手。
@@ -92,6 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // 音频控制：必须拆掉 tap 与聚合设备，否则被 tap 的应用会一直哑掉。
             AudioControlManager.shared.shutdownForAppExit()
             DDNSService.shared.stop()
+            CertificateService.shared.stop()
             NSApp.reply(toApplicationShouldTerminate: true)
         }
         return .terminateLater

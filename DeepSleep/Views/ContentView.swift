@@ -84,6 +84,8 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case networkTools
     /// DDNS：把域名记录自动指向本机公网 IPv4 / IPv6。从工具箱进入。
     case ddns
+    /// 证书中心：自签 CA、系统信任、签发与续期各类证书。从工具箱进入。
+    case certificates
 
     var id: String { rawValue }
 
@@ -124,6 +126,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .miniUptime:     return "Mini Uptime"
         case .networkTools:   return L10n.t("网络工具")
         case .ddns:           return "DDNS"
+        case .certificates:   return L10n.t("证书中心")
         }
     }
 
@@ -164,6 +167,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .miniUptime:     return "server.rack"
         case .networkTools:   return "globe"
         case .ddns:           return "arrow.triangle.2.circlepath"
+        case .certificates:   return "checkmark.seal.fill"
         }
     }
 
@@ -205,6 +209,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .miniUptime:     return L10n.t("监控 可用性 网站 端口 服务器 uptime 状态")
         case .networkTools:   return L10n.t("whois dns ping 网络 查询 解析 域名")
         case .ddns:           return L10n.t("ddns 动态域名 dns ipv4 ipv6 自动更新 域名")
+        case .certificates:   return L10n.t("证书 证书中心 ca 自签 根证书 ssl tls 电邮 文档 代码 签名 信任 续期 导出 备份 导入")
         }
     }
 }
@@ -354,9 +359,13 @@ struct ContentView: View {
         }
     }
 
-    /// 工具箱页排 3 列卡片，需要更宽；其余页面 760 刚好。
+    /// 工具箱页排 3 列卡片，需要更宽；证书页行内操作与详情多，也给足宽度；其余页面 760 刚好。
     private var contentWidth: CGFloat {
-        selection == .toolbox ? 980 : 760
+        switch selection {
+        case .toolbox: return 980
+        case .certificates: return 980
+        default: return 760
+        }
     }
 
     /// 当前页是不是「从工具箱进来的工具页」。
@@ -365,7 +374,7 @@ struct ContentView: View {
         case .nice, .hosts, .quarantine, .aiKeepAlive, .audioControl,
              .imageUpscale, .chmod, .codeSign, .lsof, .shellConfig,
              .deviceDiagnostics, .wakeOnLAN, .processScheduling, .plistEditor,
-             .miniUptime, .networkTools, .ddns:
+             .miniUptime, .networkTools, .ddns, .certificates:
             return true
         default:
             return false
@@ -413,6 +422,7 @@ struct ContentView: View {
         case .miniUptime:     MiniUptimeView()
         case .networkTools:   NetworkToolsView()
         case .ddns:           DDNSView()
+        case .certificates:   CertificateView()
         }
     }
 }

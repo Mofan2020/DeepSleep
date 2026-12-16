@@ -52,6 +52,8 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
     case networkTools
     /// DDNS：把域名记录自动指向本机当前公网 IPv4 / IPv6。
     case ddns
+    /// 证书中心：自签 CA、系统信任、签发与续期各类证书。
+    case certificates
 
     var id: String { rawValue }
 
@@ -59,7 +61,7 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
     var category: ToolboxCategory {
         switch self {
         case .nice, .hosts, .quarantine, .audioControl, .chmod, .codeSign,
-             .lsof, .shellConfig, .plistEditor:
+             .lsof, .shellConfig, .plistEditor, .certificates:
             return .system
         case .wakeOnLAN, .miniUptime, .networkTools, .ddns:
             return .network
@@ -90,6 +92,7 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .miniUptime:     return "Mini Uptime"
         case .networkTools:   return L10n.t("网络工具")
         case .ddns:           return "DDNS"
+        case .certificates:   return L10n.t("证书中心")
         }
     }
 
@@ -114,6 +117,7 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .miniUptime:     return L10n.t("监控网站与端口的可用性，本机 WebUI 看状态与历史。")
         case .networkTools:   return L10n.t("图形化执行 Whois、DNS 查询与 Ping。")
         case .ddns:           return L10n.t("保存 DNS 服务商 API Key，列出条目并自动把公网 IPv4/IPv6 绑定到域名。")
+        case .certificates:   return L10n.t("一键生成自签 CA 并写入系统信任，签发电邮、文档、代码与 SSL 证书，支持自动续期与导出备份。")
         }
     }
 
@@ -138,6 +142,7 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .miniUptime:     return "server.rack"
         case .networkTools:   return "globe"
         case .ddns:           return "arrow.triangle.2.circlepath"
+        case .certificates:   return "checkmark.seal.fill"
         }
     }
 }

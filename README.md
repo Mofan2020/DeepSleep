@@ -131,6 +131,7 @@ Pinned tools sit in their own group at the top; the rest are grouped by type: Sy
 | Device diagnostics | Check hardware, system, and configuration end to end, with a verdict and a fix for each item. |
 | Wake-on-LAN | Scan the local network and send a magic packet to the devices you pick. |
 | DDNS | Store a DNS provider API key (Cloudflare / Alibaba Cloud DNS / DNSPod / DigitalOcean; Keychain only), list existing DNS records, and configure rules that fetch this Mac's public IPv4 / IPv6 and create or update the chosen domain's A / AAAA records. |
+| Certificate Center | Create a self-signed CA in one click and add it to system trust, then issue email, document, code and SSL/TLS certificates with it. Set the subject, validity and renewal timing yourself, let renewal run automatically, export certificates with their private keys or a full backup, and import an existing self-signed CA to keep managing it. |
 
 ## AI Keep-Alive
 

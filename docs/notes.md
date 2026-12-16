@@ -1719,3 +1719,33 @@ TLS 证书到期日（输出非空、无 error）。
 另用 `curl` 实测三个 IPv4 公网 IP 来源（api.ipify.org / ipv4.icanhazip.com / ident.me）均返回当前公网 IP；本机当前没有可用 IPv6 出口，IPv6 来源未实测。
 
 **没验证**：四家 DNS 服务商的真实 API 调用没有用真实凭据测过（适配器按文档形状 + mock HTTP 测请求构造与解析；真实账户行为需用户用真实 API Key 验证）；IPv6 分支持续可用性、DDNS 页面在真机窗口里的排版与 Table 滚动观感需要人眼确认。
+
+## 2026-12-16 · 官网与证书工具（未改版本号、未发布）
+
+发布冻结继续有效：v2 升级确认结束前，不打发布 tag，也不发任何 release（含 prerelease）。
+
+### 官网
+
+- 新增 `website/`：`index.html` + `styles.css` + `app.js` + `assets/icon.png`、`assets/favicon.png`。纯静态、零依赖、零构建，直接用 `file://` 打开就能看（不依赖 servbay）。
+- 配色取自应用图标的深色午夜蓝（`--bg:#060a15`、`--ice:#8dcbff`、`--violet:#b9a6ff`、`--green:#6ee7a8`）。应用窗口是 HTML/CSS 画的 mockup，不是截图：换文案与配色不用重新出图，窄屏也能重排。
+- JS 只做三件事：填年份、导航滚动状态、IntersectionObserver 交错入场；`prefers-reduced-motion` 时关掉动画。
+- 浏览器里按 1440×1000 与 375×780 两个宽度检查过：`scrollWidth == innerWidth`（无横向溢出）、无 JS 报错、各区块位置正常，375px 下首屏排版无重叠与截断。
+
+### 证书工具
+
+新增文件：`DeepSleep/Core/CertificateModels.swift`、`CertificateASN1.swift`、`X509Certificate.swift`、`CertificateKeychain.swift`、`CertificatePersistence.swift`、`CertificateTrust.swift`、`CertificateService.swift`、`DeepSleep/Views/CertificateView.swift`、`scripts/test-certificates.swift`、`scripts/test-certificate-service.swift`。工具页从工具箱进入（`SidebarItem.certificates` / `ToolboxTool.certificates`，归入「系统工具」组）。
+
+- **不依赖 openssl 命令**：自写最小 DER 编码器与解析器（`ASN1.tlv` / `DERParser` / `PEM`），X.509 v3 证书自己构造，签名与验签走 Security 框架的 `SecKey`（RSA 2048/3072/4096 + SHA-256）。
+- **用途与扩展**：电邮（EKU `1.3.6.1.5.5.7.3.4`，KeyUsage digitalSignature/nonRepudiation/keyEncipherment）、文档签名（EKU `…3.36`，KU digitalSignature/nonRepudiation）、代码签名（EKU `…3.3`，KU digitalSignature）、SSL/TLS（EKU `…3.1`，KU digitalSignature/keyEncipherment）。CA 为 basicConstraints `CA:TRUE` critical + pathlen 0，KeyUsage `keyCertSign, cRLSign` critical，带 SKI / AKI；叶子带 SAN（DNS 含通配符、IPv4/IPv6、邮箱）与 KeyUsage / EKU。
+- **私钥只进钥匙串**：service `com.skyc8266.deepsleep.certificate`，account = 证书 / CA 的 UUID，`kSecAttrAccessibleAfterFirstUnlock`，不同步 iCloud。JSON 存档 `certificates.json` 只存元数据（主题、序列号、SKI、有效期、续期设置、信任记录），原子写，损坏时复制 `certificates.json.broken-decode-<ts>`，超过 8MB 跳过读取。
+- **信任两档**：当前用户域直接调 `SecTrustSettingsSetTrustSettings(cert, .user, nil)`；系统级（所有用户）要 root，走助手新增的 `addTrustedCertificate` / `removeTrustedCertificate`（payload 是 DER 的 base64，只传公开证书）。自动模式先试系统级，助手不可用时退回当前用户域并在界面顶部说明原因。`protocolVersion` 不升：旧助手回 unknown command，应用侧自然降级。
+- **信任状态显示取并集**：非 root 进程读不到 admin 域（实测 `SecTrustSettingsCopyTrustSettings` 对未信任证书返回 `-25300`，读不到系统级设置），所以存档里另记 `trustUserDomain` / `trustAdminDomain`，显示时与系统读数取并集。代价：用户在「系统设置」里手工移除后，界面仍可能显示信任。
+- **有效期与续期**：有效期 1–7300 天，续期提前 0–3650 天且必须小于有效期；叶子证书有效期不能超过签发 CA 的剩余有效期。自动续期循环在应用启动就开始跑（`AppDelegate` 调 `CertificateService.shared.start()`，5 分钟一轮），到期判定是 `notAfter - now <= 续期提前天数`；CA 续期用**原私钥**重签并把已写入的信任重新写一遍；叶子续期时长取「设置的天数」与「CA 剩余天数」的较小值。
+- **导出 / 备份 / 导入**：公开证书 PEM、证书 + PKCS#8 私钥、整份备份 JSON（含全部私钥，未加密，导出时明确提示，文件权限写成 0600）。导入支持 PEM / DER 证书 + 对应私钥（PKCS#1 或 PKCS#8），或直接导入备份 JSON；导入会校验 `CA:TRUE`、issuer 与 subject 一致、私钥与证书公钥匹配，备份导入会先验证全部私钥再落盘，失败不留半截记录。
+- **校验规则**：CN 必填且 ≤64 字符，组织 / 部门 ≤64 字符，国家两位字母，邮箱格式，DNS 名称（拒绝单标签，允许通配符），IP 走 `inet_pton` 归一化。
+- **界面**：概览卡（一键生成 CA 并信任 / 导入 / 刷新信任状态 / 导出全部备份）、自签 CA 列表（主题、SAN、序列号、SKI、到期、续期设置、信任标签；动作有签发、续期、编辑、信任增删、导出、删除）、已签发证书列表。编辑已签发证书只能改名称、有效期与续期设置，用途与主体不变（要改主体就删了重签）。界面文案全部走 `L10n`，中英各新增 193 条。
+
+**验证**：`scripts/test-certificates.swift` 74 项（真实 Security 密钥，不联网、不写钥匙串）与 `scripts/test-certificate-service.swift` 129 项（假引擎 + 内存钥匙串 / 存档 / 信任）通过；全量 `scripts/run-all-tests.sh` 4011 条断言通过，脚本失败 1：`keepalive-backoff` 的「冷却期过后引擎恢复发送」计时断言在满负载下波动了一次，单独重跑 18 项全过（该脚本本身要跑 4 分钟，不在本次改动范围内）；`check-l10n.py` 0 缺译 / 0 占位符不匹配 / 0 未翻译 / 0 多余；`check-docs.py` 一致；`xcodegen generate` + `xcodebuild Debug` 成功。
+互操作：用 `openssl req -x509` 生成的 CA（PKCS#8 私钥）能被 `inspectAuthority` 导入，用它签的叶子证书交给 `openssl verify -CAfile ca.crt leaf.pem` 输出 `leaf.pem: OK`。
+
+**没验证**：系统级信任写入没有在 root 下真跑过 —— 助手那两条命令只验证到编译通过，本机没有 root 授权流程；证书在 Mail / Safari / curl 里的实际信任表现没有实测；证书页在真机窗口里的排版与交互需要人眼确认。

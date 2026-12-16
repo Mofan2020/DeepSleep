@@ -42,6 +42,7 @@ extension ToolboxTool {
         case .miniUptime:     return .miniUptime
         case .networkTools:   return .networkTools
         case .ddns:           return .ddns
+        case .certificates:   return .certificates
         }
     }
 }
@@ -56,6 +57,7 @@ struct ToolboxView: View {
     @ObservedObject private var store = SchedulingStore.shared
     @ObservedObject private var uptime = MiniUptimeService.shared
     @ObservedObject private var ddns = DDNSService.shared
+    @ObservedObject private var certificates = CertificateService.shared
 
     /// 选中某个工具。调用方（ContentView）负责切 selection。
     let onSelect: (ToolboxTool) -> Void
@@ -203,6 +205,13 @@ struct ToolboxView: View {
             return ddns.isRunning
                 ? ToolCard.Status(text: L10n.t("自动同步中"), isActive: true, color: DS.Tone.good)
                 : ToolCard.Status(text: L10n.t("已停止"), isActive: false, color: DS.Tone.idle)
+        case .certificates:
+            if certificates.authorities.isEmpty {
+                return ToolCard.Status(text: L10n.t("未创建"), isActive: false, color: DS.Tone.idle)
+            }
+            return certificates.isRunning
+                ? ToolCard.Status(text: L10n.t("自动续期中"), isActive: true, color: DS.Tone.good)
+                : ToolCard.Status(text: L10n.t("已停止"), isActive: false, color: DS.Tone.idle)
         case .chmod:
             // chmod 本地能改用户自己的文件；只有改不动时才问一次管理员授权，
             // 不依赖助手常驻。
@@ -259,6 +268,9 @@ struct ToolboxView: View {
             // 规则条数是纯内存读，不触发任何 IO。
             let count = ddns.rules.count
             return count == 0 ? nil : L10n.f("{0} 条规则", count)
+        case .certificates:
+            guard !certificates.authorities.isEmpty else { return nil }
+            return L10n.f("{0} 个 CA · {1} 张证书", certificates.authorities.count, certificates.certificates.count)
         case .chmod, .codeSign:
             // 同上：卡片上不显示任何数字，避免为了一个数字去跑重 IO。
             return nil

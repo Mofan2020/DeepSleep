@@ -90,6 +90,8 @@
 | `cancelScheduledEvent` | 按条取消排定。参数 `date` + `kind`。刻意不做 `cancelall` —— 那会连别的程序排的唤醒一起取消 |
 | `scheduleRepeatWake` | 循环排定唤醒。参数 `weekdays`（`MTWRFSU` 子集）、`time`（`HH:mm:ss`） |
 | `cancelRepeatWake` | 取消全部循环排定（`pmset repeat cancel`） |
+| `addTrustedCertificate` | 把一张公开证书（payload `certificate` = DER 的 base64）写入**系统级**信任设置（`SecTrustSettingsSetTrustSettings` 的 admin 域）。只接受证书本身，**不涉及私钥**。用途：证书工具生成自签 CA 后，一键让系统所有用户信任它 |
+| `removeTrustedCertificate` | 移除上面写入的系统级信任设置（admin 域） |
 
 ## 二、权限模型：管理员密码只输一次
 

@@ -5598,5 +5598,393 @@ Top 3: %@</string>
 	<string>{0} update failed: {1}</string>
 	<key>DDNS 配置保存失败</key>
 	<string>Failed to save DDNS configuration</string>
+	<key>1 到 7300 天</key>
+	<string>1 to 7300 days</string>
+	<key>ASN.1 OID 无效</key>
+	<string>Invalid ASN.1 OID</string>
+	<key>ASN.1 数据被截断</key>
+	<string>ASN.1 data is truncated</string>
+	<key>ASN.1 整数无效</key>
+	<string>Invalid ASN.1 integer</string>
+	<key>ASN.1 时间无效</key>
+	<string>Invalid ASN.1 time</string>
+	<key>ASN.1 标签无效</key>
+	<string>Invalid ASN.1 tag</string>
+	<key>ASN.1 结构不符合预期</key>
+	<string>Unexpected ASN.1 structure</string>
+	<key>ASN.1 长度字段无效</key>
+	<string>Invalid ASN.1 length field</string>
+	<key>CA 只剩 {0} 天有效期，不能签发超过 CA 到期时间的证书</key>
+	<string>The CA only has {0} days left, so certificates cannot outlive it</string>
+	<key>CA 已删除</key>
+	<string>The CA has been deleted</string>
+	<key>CA 证书</key>
+	<string>CA certificate</string>
+	<key>CA「{0}」已续期，新的到期时间为 {1}。</key>
+	<string>CA "{0}" was renewed and now expires on {1}.</string>
+	<key>DNS 名称格式不正确：{0}</key>
+	<string>Invalid DNS name: {0}</string>
+	<key>DNS 备用名称</key>
+	<string>DNS subject alternative names</string>
+	<key>Deep Sleep 自签 CA</key>
+	<string>Deep Sleep Self-signed CA</string>
+	<key>IP 地址格式不正确：{0}</key>
+	<string>Invalid IP address: {0}</string>
+	<key>IP 备用名称</key>
+	<string>IP subject alternative names</string>
+	<key>SSL / TLS 服务器</key>
+	<string>SSL / TLS server</string>
+	<key>SSL 证书至少需要一个 DNS 或 IP 备用名称</key>
+	<string>An SSL certificate needs at least one DNS or IP subject alternative name</string>
+	<key>example.com 或姓名</key>
+	<string>example.com or a name</string>
+	<key>{0} 个 CA · {1} 张证书</key>
+	<string>{0} CAs · {1} certificates</string>
+	<key>一键生成 CA 并信任</key>
+	<string>Create CA and trust it</string>
+	<key>一键生成自签 CA 并写入系统信任，签发电邮、文档、代码与 SSL 证书，支持自动续期与导出备份。</key>
+	<string>Create a self-signed CA and add it to system trust in one click, then issue email, document, code and SSL certificates with auto renewal and backup export.</string>
+	<key>不支持的签名算法：{0}</key>
+	<string>Unsupported signature algorithm: {0}</string>
+	<key>不是 Deep Sleep 证书备份文件</key>
+	<string>This is not a Deep Sleep certificate backup</string>
+	<key>不能超过签发 CA 的剩余有效期</key>
+	<string>Cannot exceed the remaining validity of the issuing CA</string>
+	<key>仅当前用户</key>
+	<string>Current user only</string>
+	<key>信任范围</key>
+	<string>Trust scope</string>
+	<key>先生成一个自签 CA，再从它的「签发证书」开始。</key>
+	<string>Create a self-signed CA first, then issue certificates from it.</string>
+	<key>写入钥匙串失败：{0}</key>
+	<string>Failed to write to the keychain: {0}</string>
+	<key>创建后会用这张 CA 的私钥立即自签。自动模式先尝试写入系统级信任（需要特权助手），失败时退回当前用户信任并提示原因。</key>
+	<string>The CA is self-signed immediately with its own private key. Automatic mode tries system-wide trust first (it needs the privileged helper) and falls back to current-user trust with a reason.</string>
+	<key>创建并添加信任</key>
+	<string>Create and trust</string>
+	<key>创建自签 CA</key>
+	<string>Create self-signed CA</string>
+	<key>删除 CA</key>
+	<string>Delete CA</string>
+	<key>删除证书</key>
+	<string>Delete certificate</string>
+	<key>删除这个自签 CA？</key>
+	<string>Delete this self-signed CA?</string>
+	<key>删除这张证书？</key>
+	<string>Delete this certificate?</string>
+	<key>到期前多少天开始自动续期</key>
+	<string>How many days before expiry auto renewal starts</string>
+	<key>刷新信任状态</key>
+	<string>Refresh trust status</string>
+	<key>加入当前用户信任</key>
+	<string>Add to current-user trust</string>
+	<key>加入系统级信任</key>
+	<string>Add to system-wide trust</string>
+	<key>只支持 RSA 2048 / 3072 / 4096 位私钥</key>
+	<string>Only RSA 2048 / 3072 / 4096 private keys are supported</string>
+	<key>只支持 RSA 私钥</key>
+	<string>Only RSA private keys are supported</string>
+	<key>名称最多 80 个字符</key>
+	<string>Name can be at most 80 characters</string>
+	<key>启用自动续期</key>
+	<string>Enable auto renewal</string>
+	<key>国家 C</key>
+	<string>Country (C)</string>
+	<key>国家代码必须是两个字母，例如 CN</key>
+	<string>Country code must be two letters, for example CN</string>
+	<key>备份包含所有 CA、证书与未加密私钥，请妥善保管</key>
+	<string>The backup contains every CA, certificate and unencrypted private key. Keep it safe.</string>
+	<key>备份文件格式不正确：{0}</key>
+	<string>Invalid backup file: {0}</string>
+	<key>备用名称</key>
+	<string>Subject alternative names</string>
+	<key>密码学操作失败：{0}</key>
+	<string>Cryptographic operation failed: {0}</string>
+	<key>密钥算法</key>
+	<string>Key algorithm</string>
+	<key>导入</key>
+	<string>Import</string>
+	<key>导入失败：{0}</key>
+	<string>Import failed: {0}</string>
+	<key>导入自签 CA 的证书与私钥，或之前的备份文件</key>
+	<string>Import a self-signed CA certificate with its private key, or a previous backup file</string>
+	<key>导出全部备份（含私钥）</key>
+	<string>Export full backup (with private keys)</string>
+	<key>导出失败：{0}</key>
+	<string>Export failed: {0}</string>
+	<key>导出的文件包含未加密私钥，请妥善保管</key>
+	<string>The exported file contains an unencrypted private key. Keep it safe.</string>
+	<key>导出的证书可公开分发</key>
+	<string>The exported certificate can be shared publicly</string>
+	<key>导出证书与私钥</key>
+	<string>Export certificate and private key</string>
+	<key>导出证书（公开）</key>
+	<string>Export certificate (public)</string>
+	<key>将删除「{0}」、它签发的 {1} 张证书和钥匙串里的私钥，并移除已写入的信任设置。此操作不可撤销。</key>
+	<string>This deletes "{0}", the {1} certificates it issued and their private keys in the keychain, and removes the trust settings. This cannot be undone.</string>
+	<key>将删除「{0}」以及保存在钥匙串里的私钥。CA 证书不受影响，之后可以用它重新签发。</key>
+	<string>This deletes "{0}" and its private key in the keychain. The CA certificate is kept, so you can issue again later.</string>
+	<key>将删除「{0}」和钥匙串里的私钥，并移除已写入的信任设置。此操作不可撤销。</key>
+	<string>This deletes "{0}" and its private key in the keychain, and removes the trust settings. This cannot be undone.</string>
+	<key>已为「{0}」写入{1}。</key>
+	<string>Added {1} for "{0}".</string>
+	<key>已于 {0} 过期</key>
+	<string>Expired on {0}</string>
+	<key>已从备份恢复 {0} 个 CA 与证书</key>
+	<string>Restored {0} CAs and certificates from the backup</string>
+	<key>已保存 CA「{0}」。</key>
+	<string>Saved CA "{0}".</string>
+	<key>已保存证书「{0}」的设置。</key>
+	<string>Saved the settings of certificate "{0}".</string>
+	<key>已创建 CA「{0}」并写入系统级信任。</key>
+	<string>Created CA "{0}" and added it to system-wide trust.</string>
+	<key>已创建 CA「{0}」，但信任设置尚未生效。</key>
+	<string>Created CA "{0}", but the trust settings did not take effect.</string>
+	<key>已创建 CA「{0}」，但信任设置尚未生效，请在「更多」中重新加入。</key>
+	<string>Created CA "{0}", but the trust settings did not take effect. Add it again from the More menu.</string>
+	<key>已创建 CA「{0}」，已写入当前用户信任。</key>
+	<string>Created CA "{0}" and added it to current-user trust.</string>
+	<key>已创建 CA「{0}」，已写入当前用户信任。{1}</key>
+	<string>Created CA "{0}" and added it to current-user trust. {1}</string>
+	<key>已删除 CA「{0}」。</key>
+	<string>Deleted CA "{0}".</string>
+	<key>已删除记录，但有清理项失败：{0}</key>
+	<string>The record was deleted, but some cleanup failed: {0}</string>
+	<key>已删除证书「{0}」。</key>
+	<string>Deleted certificate "{0}".</string>
+	<key>已导入 CA「{0}」</key>
+	<string>Imported CA "{0}"</string>
+	<key>已导出到 {0}。</key>
+	<string>Exported to {0}.</string>
+	<key>已导出备份到 {0}（含未加密私钥，请妥善保管）。</key>
+	<string>Exported the backup to {0}. It contains unencrypted private keys, keep it safe.</string>
+	<key>已移除「{0}」的{1}。</key>
+	<string>Removed {1} for "{0}".</string>
+	<key>已签发证书</key>
+	<string>Issued certificate</string>
+	<key>已签发证书「{0}」。</key>
+	<string>Issued certificate "{0}".</string>
+	<key>已续期 {0} 次</key>
+	<string>Renewed {0} times</string>
+	<key>已重新读取信任状态。</key>
+	<string>Trust status reloaded.</string>
+	<key>当前用户信任</key>
+	<string>Current-user trust</string>
+	<key>所有用户（系统级）</key>
+	<string>All users (system-wide)</string>
+	<key>手动续期</key>
+	<string>Manual renewal</string>
+	<key>找不到 PEM 私钥内容</key>
+	<string>No PEM private key found</string>
+	<key>找不到 PEM 证书内容</key>
+	<string>No PEM certificate found</string>
+	<key>找不到{0}</key>
+	<string>{0} not found</string>
+	<key>找不到{0}的私钥，请检查钥匙串或重新导入</key>
+	<string>The private key of {0} is missing. Check the keychain or import it again.</string>
+	<key>找不到「{0}」的私钥</key>
+	<string>No private key found for "{0}"</string>
+	<key>提前续期天数必须在 0 到 3650 天之间</key>
+	<string>Renewal lead time must be between 0 and 3650 days</string>
+	<key>提前续期天数必须小于有效期</key>
+	<string>Renewal lead time must be shorter than the validity period</string>
+	<key>文档签名</key>
+	<string>Document signing</string>
+	<key>无法导出公钥</key>
+	<string>Cannot export the public key</string>
+	<key>显示在证书列表里的名称</key>
+	<string>Name shown in the certificate list</string>
+	<key>暂不支持带密码的私钥，请先解密再导入</key>
+	<string>Password protected private keys are not supported yet. Decrypt them before importing.</string>
+	<key>更多</key>
+	<string>More</string>
+	<key>更新信任设置失败：{0}</key>
+	<string>Failed to update the trust settings: {0}</string>
+	<key>有效期不能超过 CA 剩余有效期（{0} 天）</key>
+	<string>The validity cannot exceed the remaining CA validity ({0} days)</string>
+	<key>有效期必须在 1 到 {0} 天之间</key>
+	<string>Validity must be between 1 and {0} days</string>
+	<key>有效期至 {0}（剩余 {1} 天）</key>
+	<string>Valid until {0} ({1} days left)</string>
+	<key>有效期（天）</key>
+	<string>Validity (days)</string>
+	<key>未信任</key>
+	<string>Not trusted</string>
+	<key>未创建</key>
+	<string>Not created</string>
+	<key>未命名</key>
+	<string>Unnamed</string>
+	<key>模拟信任失败</key>
+	<string>Simulated trust failure</string>
+	<key>正在处理…</key>
+	<string>Working…</string>
+	<key>正在续期，请稍候</key>
+	<string>Renewal in progress, please wait</string>
+	<key>此用途不需要主题备用名称。</key>
+	<string>This purpose needs no subject alternative names.</string>
+	<key>每行一个 IPv4 或 IPv6 地址；可留空，由上方 DNS 名称承担。</key>
+	<string>One IPv4 or IPv6 address per line. Leave it empty to use only the DNS names above.</string>
+	<key>每行一个域名，支持通配符 *.example.com；HTTPS 证书必填。</key>
+	<string>One domain per line, wildcards like *.example.com are supported. Required for HTTPS certificates.</string>
+	<key>每行一个邮箱地址；上方主题邮箱会自动包含。至少需要一个邮箱地址。</key>
+	<string>One email address per line. The subject address above is included automatically. At least one address is required.</string>
+	<key>没有找到证书文件，请选择 PEM 或 DER 证书</key>
+	<string>No certificate file found. Choose a PEM or DER certificate.</string>
+	<key>用上面选定的 CA 签发电邮、文档、代码与 SSL/TLS 证书</key>
+	<string>Issue email, document, code and SSL/TLS certificates with the CA selected above</string>
+	<key>用于 HTTPS 等 TLS 服务，需要 DNS 或 IP 主题备用名称。</key>
+	<string>For TLS services such as HTTPS. Needs DNS or IP subject alternative names.</string>
+	<key>用于 PDF 等文档签名与不可否认签名。</key>
+	<string>For signing PDF documents and other non-repudiation signatures.</string>
+	<key>用于本地代码或脚本签名。</key>
+	<string>For signing local code or scripts.</string>
+	<key>用于签发本机证书的根证书；可自定义主题、密钥算法、有效期与续期时间</key>
+	<string>The root certificate that issues certificates on this machine. Subject, key algorithm, validity and renewal timing are configurable</string>
+	<key>用于邮件签名与加密，需要至少一个邮箱地址。</key>
+	<string>For email signing and encryption. Needs at least one email address.</string>
+	<key>用户信任</key>
+	<string>User trust</string>
+	<key>用途</key>
+	<string>Purpose</string>
+	<key>用默认详情生成自签 CA 并自动写入信任</key>
+	<string>Create a self-signed CA with default details and add it to trust automatically</string>
+	<key>电邮证书至少需要一个邮箱地址</key>
+	<string>An email certificate needs at least one email address</string>
+	<key>电邮（S/MIME）</key>
+	<string>Email (S/MIME)</string>
+	<key>目前只支持 RSA 证书</key>
+	<string>Only RSA certificates are supported right now</string>
+	<key>私钥与证书公钥不匹配</key>
+	<string>The private key does not match the certificate public key</string>
+	<key>私钥只保存在 macOS 钥匙串，不写入配置文件也不进日志。系统级信任经特权助手写入；助手不可用时自动使用当前用户信任并在上方提示。</key>
+	<string>Private keys live only in the macOS keychain, never in config files or logs. System-wide trust is written through the privileged helper; when the helper is unavailable the tool falls back to current-user trust and says so above.</string>
+	<key>私钥无效：{0}</key>
+	<string>Invalid private key: {0}</string>
+	<key>移除当前用户信任</key>
+	<string>Remove from current-user trust</string>
+	<key>移除系统级信任</key>
+	<string>Remove from system-wide trust</string>
+	<key>签发</key>
+	<string>Issue</string>
+	<key>签发 CA</key>
+	<string>Issuing CA</string>
+	<key>签发新证书</key>
+	<string>Issue new certificate</string>
+	<key>签发者：{0}</key>
+	<string>Issuer: {0}</string>
+	<key>签发证书</key>
+	<string>Issue certificate</string>
+	<key>签发证书的 CA 已过期，请先续期 CA</key>
+	<string>The issuing CA has expired. Renew the CA first.</string>
+	<key>系统信任</key>
+	<string>System trust</string>
+	<key>系统无法解析该证书</key>
+	<string>The system cannot parse this certificate</string>
+	<key>系统级信任</key>
+	<string>System-wide trust</string>
+	<key>系统级信任未生效，已加入当前用户信任：{0}</key>
+	<string>System-wide trust did not take effect, added to current-user trust instead: {0}</string>
+	<key>系统级（需特权助手）</key>
+	<string>System-wide (needs the privileged helper)</string>
+	<key>组织 O</key>
+	<string>Organization (O)</string>
+	<key>组织名称最多 64 个字符</key>
+	<string>Organization can be at most 64 characters</string>
+	<key>续期</key>
+	<string>Renew</string>
+	<key>续期后更新信任失败：{0}</key>
+	<string>Failed to update the trust settings after renewal: {0}</string>
+	<key>续期提前 {0} 天</key>
+	<string>Renew {0} days before expiry</string>
+	<key>续期提前（天）</key>
+	<string>Renew before expiry (days)</string>
+	<key>续期方式</key>
+	<string>Renewal</string>
+	<key>续期时会用原来的私钥重新签发 CA 证书，已写入的信任设置会尽量一并更新。</key>
+	<string>Renewal re-issues the CA certificate with the same private key and updates the existing trust settings when possible.</string>
+	<key>编辑自签 CA</key>
+	<string>Edit self-signed CA</string>
+	<key>编辑证书设置</key>
+	<string>Edit certificate settings</string>
+	<key>自动续期</key>
+	<string>Auto renewal</string>
+	<key>自动续期中</key>
+	<string>Auto renewing</string>
+	<key>自动续期未运行</key>
+	<string>Auto renewal is not running</string>
+	<key>自动续期运行中</key>
+	<string>Auto renewal is running</string>
+	<key>自动（优先系统级）</key>
+	<string>Automatic (system-wide first)</string>
+	<key>自定义创建</key>
+	<string>Create with details</string>
+	<key>自签 CA 证书</key>
+	<string>Self-signed CA certificates</string>
+	<key>自签 CA、系统信任，签发并管理电邮、文档、代码与 SSL 证书</key>
+	<string>Self-signed CA, system trust, issuing and managing email, document, code and SSL certificates</string>
+	<key>自签名校验失败</key>
+	<string>Self-signature verification failed</string>
+	<key>证书</key>
+	<string>Certificate</string>
+	<key>证书 证书中心 ca 自签 根证书 ssl tls 电邮 文档 代码 签名 信任 续期 导出 备份 导入</key>
+	<string>certificate center ca self-signed root ssl tls email document code signing trust renewal export backup import</string>
+	<key>证书「{0}」已续期，新的到期时间为 {1}。</key>
+	<string>Certificate "{0}" was renewed and now expires on {1}.</string>
+	<key>证书不是 CA 证书（缺少 CA:TRUE）</key>
+	<string>The certificate is not a CA certificate (CA:TRUE is missing)</string>
+	<key>证书不是自签名证书（颁发者与主题不一致）</key>
+	<string>The certificate is not self-signed (issuer and subject differ)</string>
+	<key>证书与私钥不匹配，或不是自签 CA 证书</key>
+	<string>The certificate and private key do not match, or it is not a self-signed CA certificate</string>
+	<key>证书中心</key>
+	<string>Certificate Center</string>
+	<key>证书存档写入失败：{0}</key>
+	<string>Failed to write the certificate archive: {0}</string>
+	<key>证书存档异常大，已跳过读取</key>
+	<string>The certificate archive is unexpectedly large and was skipped</string>
+	<key>证书存档读取失败：{0}</key>
+	<string>Failed to read the certificate archive: {0}</string>
+	<key>证书无效：{0}</key>
+	<string>Invalid certificate: {0}</string>
+	<key>证书的 KeyUsage 未包含证书签名用途（keyCertSign）</key>
+	<string>The certificate KeyUsage does not allow certificate signing (keyCertSign)</string>
+	<key>证书配置保存失败</key>
+	<string>Failed to save the certificate configuration</string>
+	<key>请填写通用名称（CN）</key>
+	<string>Enter a common name (CN)</string>
+	<key>请填写邮箱地址</key>
+	<string>Enter an email address</string>
+	<key>还没有签发证书。点「签发证书」并选择用途：电邮、文档签名、代码签名或 SSL/TLS 服务器。</key>
+	<string>No certificates yet. Use "Issue certificate" and pick a purpose: email, document signing, code signing or SSL/TLS server.</string>
+	<key>还没有自签 CA。点右上角「一键生成 CA 并信任」立即开始，或者「自定义创建」填写主题、算法与有效期。生成后可用它签发下方各类证书。</key>
+	<string>No self-signed CA yet. Use "Create CA and trust it" in the top right, or "Create with details" to fill in subject, algorithm and validity. Then you can issue the certificates below.</string>
+	<key>还需要选择对应的私钥文件（PEM）</key>
+	<string>Also choose the matching private key file (PEM)</string>
+	<key>这张 CA 证书已经导入过</key>
+	<string>This CA certificate has already been imported</string>
+	<key>这里只修改名称、有效期与续期设置。证书的用途、主体与主题备用名称保持不变；主题需要变更时请删除后重新签发。</key>
+	<string>Only the name, validity and renewal settings change here. The purpose, subject and subject alternative names stay the same; delete and re-issue to change them.</string>
+	<key>这里只修改名称、有效期与续期设置；主题、密钥算法与现存证书不会改变。需要更换主题时请新建 CA。</key>
+	<string>Only the name, validity and renewal settings change here. Subject, key algorithm and issued certificates stay the same. Create a new CA to change the subject.</string>
+	<key>选择自签 CA 的证书和私钥（PEM / DER），或之前导出的备份 JSON</key>
+	<string>Choose the self-signed CA certificate and its private key (PEM / DER), or a previously exported backup JSON</string>
+	<key>通用名称 CN</key>
+	<string>Common name (CN)</string>
+	<key>通用名称最多 64 个字符</key>
+	<string>Common name can be at most 64 characters</string>
+	<key>邮箱</key>
+	<string>Email</string>
+	<key>邮箱地址格式不正确</key>
+	<string>Invalid email address</string>
+	<key>邮箱地址格式不正确：{0}</key>
+	<string>Invalid email address: {0}</string>
+	<key>邮箱备用名称</key>
+	<string>Email subject alternative names</string>
+	<key>部门 OU</key>
+	<string>Organizational unit (OU)</string>
+	<key>部门名称最多 64 个字符</key>
+	<string>Organizational unit can be at most 64 characters</string>
+	<key>序列号 {0}…</key>
+	<string>Serial {0}…</string>
 </dict>
 </plist>

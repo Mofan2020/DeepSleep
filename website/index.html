@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060a15">
+  <title>Deep Sleep · 为 macOS 而生的睡眠管理器</title>
+  <meta name="description" content="Deep Sleep 是一个原生 macOS 睡眠管理器：阻止休眠、保持屏幕常亮、定时睡眠与唤醒、系统监控、自动化规则，以及一页收齐的工具箱。">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 图标库 -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.2 14.2A8.5 8.5 0 0 1 9.8 3.8 8.5 8.5 0 1 0 20.2 14.2Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 3 8 7 10 4-2 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 15 4-5 3 3 4-6"/></symbol>
+    <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0Z"/><path d="M12 9v7"/></symbol>
+    <symbol id="i-fan" viewBox="0 0 24 24"><path d="M4 8h9a3 3 0 1 0-3-3"/><path d="M4 12h13a3 3 0 1 1-3 3"/><path d="M4 16h6a2.5 2.5 0 1 1-2.5 2.5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4.5 4.5 0 0 0-5.6 5.6L3 18l3 3 6.1-6.1a4.5 4.5 0 0 0 5.6-5.6l-2.8 2.8-2.2-2.2 2.8-2.8Z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 2 2-2 2 2 2-3 3-2-2-3 3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.7 9.7 0 0 1 5 0c2-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 7 4 5-4 5"/><path d="M12 17h8"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l2-7 4 14 2-7h6"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+  </svg>
+
+  <div class="backdrop" aria-hidden="true">
+    <div class="aurora aurora-1"></div>
+    <div class="aurora aurora-2"></div>
+    <div class="aurora aurora-3"></div>
+    <div class="stars"></div>
+    <div class="cursor-glow"></div>
+  </div>
+
+  <header class="site-header" id="site-header">
+    <nav class="nav" aria-label="主导航">
+      <a class="brand" href="#top" aria-label="Deep Sleep 首页">
+        <img src="assets/icon.png" width="30" height="30" alt="">
+        <span>Deep Sleep</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">功能</a>
+        <a href="#toolbox">工具箱</a>
+        <a href="#automation">自动化</a>
+        <a href="#privacy">隐私</a>
+      </div>
+      <div class="nav-actions">
+        <a class="nav-github" href="https://github.com/Mofan2020/DeepSleep" target="_blank" rel="noopener" aria-label="GitHub 仓库">
+          <svg class="icon icon-fill"><use href="#i-github"/></svg>
+        </a>
+        <a class="button button-small" href="#download">下载</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow" data-reveal><span class="pulse-dot"></span> 为 macOS 26 打造的原生睡眠管理器</div>
+        <h1 data-reveal>让 Mac 按你的节奏，<br><span class="gradient-text">清醒或安睡。</span></h1>
+        <p class="lede" data-reveal>阻止休眠、保持屏幕常亮、定时睡眠与唤醒，都收在一个安静的菜单栏应用里。需要时一键接管，不需要时它就在后台待着。</p>
+        <div class="hero-actions" data-reveal>
+          <a class="button button-primary" href="https://github.com/Mofan2020/DeepSleep/releases/latest" target="_blank" rel="noopener">
+            下载 Deep Sleep
+            <svg class="icon"><use href="#i-chevron"/></svg>
+          </a>
+          <a class="button button-ghost" href="https://github.com/Mofan2020/DeepSleep" target="_blank" rel="noopener">查看源码</a>
+        </div>
+        <ul class="hero-meta" data-reveal>
+          <li>macOS 26+</li>
+          <li>SwiftUI 原生</li>
+          <li>MIT 开源</li>
+          <li>v1.18.2</li>
+        </ul>
+      </div>
+
+      <div class="hero-stage" data-reveal>
+        <div class="stage-glow" aria-hidden="true"></div>
+
+        <div class="app-window" role="img" aria-label="Deep Sleep 总览界面预览：保持清醒中，四项保持能力与系统监控">
+          <div class="window-bar">
+            <div class="traffic" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="window-title">Deep Sleep</div>
+            <div class="window-tools">
+              <svg class="icon"><use href="#i-moon"/></svg>
+            </div>
+          </div>
+
+          <div class="window-body">
+            <aside class="app-sidebar">
+              <div class="side-brand">
+                <img src="assets/icon.png" width="22" height="22" alt="">
+                <span>Deep Sleep</span>
+              </div>
+              <div class="side-label">控制</div>
+              <div class="side-item active"><svg class="icon"><use href="#i-moon"/></svg> 总览</div>
+              <div class="side-item"><svg class="icon"><use href="#i-shield"/></svg> 完全控制</div>
+              <div class="side-item"><svg class="icon"><use href="#i-bolt"/></svg> 电源设置</div>
+              <div class="side-item"><svg class="icon"><use href="#i-sparkles"/></svg> 自动化</div>
+              <div class="side-item"><svg class="icon"><use href="#i-clock"/></svg> 定时与唤醒</div>
+              <div class="side-label">监控</div>
+              <div class="side-item"><svg class="icon"><use href="#i-chart"/></svg> 系统监控</div>
+              <div class="side-item"><svg class="icon"><use href="#i-thermo"/></svg> 温度监控</div>
+              <div class="side-item"><svg class="icon"><use href="#i-fan"/></svg> 风扇控制</div>
+              <div class="side-item"><svg class="icon"><use href="#i-bell"/></svg> 告警规则</div>
+              <div class="side-label">工具</div>
+              <div class="side-item"><svg class="icon"><use href="#i-wrench"/></svg> 工具箱</div>
+              <div class="side-footer">
+                <span class="mini-live"><span class="live-dot"></span> 保持清醒中</span>
+                <span class="side-helper"><svg class="icon icon-sm"><use href="#i-lock"/></svg></span>
+              </div>
+            </aside>
+
+            <div class="app-main">
+              <div class="app-head">
+                <div>
+                  <div class="app-date">12 月 16 日 · 周三</div>
+                  <h3>总览</h3>
+                </div>
+                <div class="app-pill" id="demo-status-pill"><span class="live-dot"></span> 保持清醒中</div>
+              </div>
+
+              <div class="status-card">
+                <div class="status-moon"><svg class="icon"><use href="#i-moon"/></svg></div>
+                <div class="status-text">
+                  <span class="status-kicker">当前状态</span>
+                  <h4 id="demo-status-title">已保持清醒 2 小时 18 分</h4>
+                  <p id="demo-status-sub">阻止空闲睡眠 · 保持屏幕常亮 · 阻止系统睡眠</p>
+                </div>
+                <div class="status-actions">
+                  <span class="chip">释放全部</span>
+                  <span class="chip chip-primary">倒计时睡眠</span>
+                </div>
+              </div>
+
+              <div class="assert-grid">
+                <button class="assert-card on" type="button" data-demo-toggle data-name="阻止空闲睡眠" aria-pressed="true">
+                  <span class="assert-icon"><svg class="icon"><use href="#i-moon"/></svg></span>
+                  <span class="assert-copy"><strong>阻止空闲睡眠</strong><small>等同 caffeinate -i</small></span>
+                  <span class="toggle" aria-hidden="true"><span></span></span>
+                </button>
+                <button class="assert-card on" type="button" data-demo-toggle data-name="保持屏幕常亮" aria-pressed="true">
+                  <span class="assert-icon"><svg class="icon"><use href="#i-bolt"/></svg></span>
+                  <span class="assert-copy"><strong>保持屏幕常亮</strong><small>显示器不因空闲关闭</small></span>
+                  <span class="toggle" aria-hidden="true"><span></span></span>
+                </button>
+                <button class="assert-card on" type="button" data-demo-toggle data-name="阻止系统睡眠" aria-pressed="true">
+                  <span class="assert-icon"><svg class="icon"><use href="#i-shield"/></svg></span>
+                  <span class="assert-copy"><strong>阻止系统睡眠</strong><small>合盖也不休眠</small></span>
+                  <span class="toggle" aria-hidden="true"><span></span></span>
+                </button>
+                <button class="assert-card" type="button" data-demo-toggle data-name="完全禁止系统睡眠" aria-pressed="false">
+                  <span class="assert-icon"><svg class="icon"><use href="#i-lock"/></svg></span>
+                  <span class="assert-copy"><strong>完全禁止睡眠</strong><small>写入 disablesleep 1</small></span>
+                  <span class="toggle" aria-hidden="true"><span></span></span>
+                </button>
+              </div>
+
+              <div class="app-bottom">
+                <div class="mini-panel">
+                  <div class="mini-title">环境</div>
+                  <div class="mini-row"><span class="mini-label"><svg class="icon icon-sm"><use href="#i-power"/></svg> 电源</span><span class="mini-value good">已接入</span></div>
+                  <div class="mini-row"><span class="mini-label"><svg class="icon icon-sm"><use href="#i-sparkles"/></svg> 自动化</span><span class="mini-value">2 条生效</span></div>
+                </div>
+                <div class="mini-panel">
+                  <div class="mini-title">系统</div>
+                  <div class="stats-inline">
+                    <span><b>23%</b><small>CPU</small></span>
+                    <span><b>63%</b><small>内存</small></span>
+                    <span><b>47°</b><small>温度</small></span>
+                  </div>
+                  <svg class="spark" viewBox="0 0 180 34" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#8dcbff" stop-opacity=".32"/>
+                        <stop offset="1" stop-color="#8dcbff" stop-opacity="0"/>
+                      </linearGradient>
+                    </defs>
+                    <path class="spark-fill" d="M0 26 C18 20 26 28 44 21 C62 14 74 24 92 16 C110 8 128 20 146 12 C160 6 172 12 180 7 L180 34 L0 34 Z"/>
+                    <path class="spark-line" d="M0 26 C18 20 26 28 44 21 C62 14 74 24 92 16 C110 8 128 20 146 12 C160 6 172 12 180 7"/>
+                  </svg>
+                </div>
+                <div class="mini-panel">
+                  <div class="mini-title">最近工具</div>
+                  <div class="tool-row"><span class="tool-badge up"><svg class="icon icon-sm"><use href="#i-activity"/></svg></span><span>Mini Uptime</span><small>运行中</small></div>
+                  <div class="tool-row"><span class="tool-badge dd"><svg class="icon icon-sm"><use href="#i-globe"/></svg></span><span>DDNS</span><small>3 条规则</small></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="float-card float-uptime" aria-hidden="true">
+          <div class="float-head"><span class="float-icon"><svg class="icon"><use href="#i-activity"/></svg></span> Mini Uptime</div>
+          <div class="float-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i class="warn"></i><i></i><i></i><i></i><i></i><i class="bad"></i><i></i><i></i><i></i></div>
+          <div class="float-note"><span class="live-dot"></span> 证书剩余 42 天 · 维护窗口已安排</div>
+        </div>
+
+        <div class="float-card float-ddns" aria-hidden="true">
+          <div class="float-head"><span class="float-icon"><svg class="icon"><use href="#i-globe"/></svg></span> DDNS</div>
+          <div class="float-row"><span>home.example.com</span><small class="tag-v4">A</small><small>203.0.113.8</small></div>
+          <div class="float-row"><span>home.example.com</span><small class="tag-v6">AAAA</small><small>2001:db8::8</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust strip -->
+    <section class="trust-strip" aria-label="关键数字">
+      <div class="trust-inner glass">
+        <div class="trust-item"><strong>18</strong><span>个工具箱工具</span></div>
+        <div class="trust-item"><strong>4</strong><span>项保持能力</span></div>
+        <div class="trust-item"><strong>10</strong><span>组 Siri 短语</span></div>
+        <div class="trust-item"><strong>1</strong><span>次授权长期生效</span></div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" id="features">
+      <div class="section-head" data-reveal>
+        <div class="eyebrow"><span class="pulse-dot"></span> 核心功能</div>
+        <h2>该醒的时候醒，<br>该睡的时候睡。</h2>
+        <p>从四项保持能力到完全控制，从自动化规则到系统告警，所有开关都用颜色和文字一起说清楚，不靠猜。</p>
+      </div>
+
+      <div class="bento">
+        <article class="bento-card span-7" data-reveal>
+          <div class="bento-head">
+            <span class="bento-icon"><svg class="icon"><use href="#i-moon"/></svg></span>
+            <div><h3>四项保持能力，一眼看清</h3><p>阻止空闲睡眠、保持屏幕常亮、阻止系统睡眠、完全禁止系统睡眠。每项独立开关，状态用颜色和文字一起说清楚。</p></div>
+          </div>
+          <div class="bento-visual assert-preview">
+            <div class="assert-card on"><span class="assert-icon"><svg class="icon"><use href="#i-moon"/></svg></span><span class="assert-copy"><strong>阻止空闲睡眠</strong><small>阻止空闲休眠</small></span><span class="toggle"><span></span></span></div>
+            <div class="assert-card on"><span class="assert-icon"><svg class="icon"><use href="#i-bolt"/></svg></span><span class="assert-copy"><strong>保持屏幕常亮</strong><small>显示器不关闭</small></span><span class="toggle"><span></span></span></div>
+            <div class="assert-card on"><span class="assert-icon"><svg class="icon"><use href="#i-shield"/></svg></span><span class="assert-copy"><strong>阻止系统睡眠</strong><small>合盖也不休眠</small></span><span class="toggle"><span></span></span></div>
+            <div class="assert-card"><span class="assert-icon"><svg class="icon"><use href="#i-lock"/></svg></span><span class="assert-copy"><strong>完全禁止睡眠</strong><small>写入 disablesleep 1</small></span><span class="toggle"><span></span></span></div>
+          </div>
+        </article>
+
+        <article class="bento-card span-5" data-reveal>
+          <div class="bento-head">
+            <span class="bento-icon"><svg class="icon"><use href="#i-shield"/></svg></span>
+            <div><h3>完全控制，一次授权</h3><p>安好特权助手后，改电源设置、阻止合盖休眠、写 disablesleep 不再反复要密码；卸载助手会把系统恢复原状。</p></div>
+          </div>
+          <div class="bento-visual power-panel">
+            <div class="power-row"><span>sleep</span><b>5 分钟</b></div>
+            <div class="power-row"><span>displaysleep</span><b>10 分钟</b></div>
+            <div class="power-row"><span>disablesleep</span><b class="good">1</b></div>
+            <div class="power-row"><span>hibernatemode</span><b>3</b></div>
+            <div class="power-foot"><svg class="icon icon-sm"><use href="#i-lock"/></svg> 助手已就绪 · 免密调用</div>
+          </div>
+        </article>
+
+        <article class="bento-card span-4" data-reveal>
+          <div class="bento-head">
+            <span class="bento-icon"><svg class="icon"><use href="#i-sparkles"/></svg></span>
+            <div><h3>自动化规则</h3><p>按时间段、电源状态、前台应用判断是否保持清醒。规则每 5 秒评估一次，手动开关和规则不会互相覆盖。</p></div>
+          </div>
+          <div class="bento-visual rule-box">
+            <div class="rule-when"><span class="rule-tag">时间</span> 工作日 09:00–18:00</div>
+            <div class="rule-then"><span class="rule-arrow">→</span> 保持清醒</div>
+            <div class="rule-extra"><span class="rule-tag">电源</span> 接入电源时<span class="rule-tag">应用</span> 前台运行时</div>
+          </div>
+        </article>
+
+        <article class="bento-card span-4" data-reveal>
+          <div class="bento-head">
+            <span class="bento-icon"><svg class="icon"><use href="#i-chart"/></svg></span>
+            <div><h3>系统监控与告警</h3><p>CPU、内存、温度、磁盘与网络曲线一屏看完。连续超过阈值才告警，还能给未响应应用一键处理。</p></div>
+          </div>
+          <div class="bento-visual rings">
+            <div class="ring-item"><div class="ring" style="--p:23"><span>23%</span></div><small>CPU</small></div>
+            <div class="ring-item"><div class="ring ring-violet" style="--p:63"><span>63%</span></div><small>内存</small></div>
+            <div class="ring-item"><div class="ring ring-amber" style="--p:47"><span>47°</span></div><small>温度</small></div>
+          </div>
+        </article>
+
+        <article class="bento-card span-4" data-reveal>
+          <div class="bento-head">
+            <span class="bento-icon"><svg class="icon"><use href="#i-thermo"/></svg></span>
+            <div><h3>90°C 风扇兜底</h3><p>任一传感器到达 90°C，所有风扇立即拉到最大转速；温度回落后再保持 60 秒，才恢复原来的模式与规则。</p></div>
+          </div>
+          <div class="bento-visual fan-box">
+            <div class="fan-dial"><svg class="icon"><use href="#i-fan"/></svg></div>
+            <div class="fan-copy">
+              <strong>最高转速</strong>
+              <small>触发温度 90°C · 冷却保持 60 秒</small>
+              <div class="fan-track"><span></span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="bento-card span-6" data-reveal>
+          <div class="bento-head">
+            <span class="bento-icon"><svg class="icon"><use href="#i-bolt"/></svg></span>
+            <div><h3>快速退出</h3><p>指定一个全局快捷键（默认 ⌥⇧⌘H），按下后连同子进程一起结束选定应用。系统进程有硬编码保护名单，演练模式只列名单不动手。</p></div>
+          </div>
+          <div class="bento-visual quick-box">
+            <div class="key-group"><kbd>⌥</kbd><kbd>⇧</kbd><kbd>⌘</kbd><kbd>H</kbd></div>
+            <div class="quick-apps">
+              <span class="app-chip"><i class="app-dot coral"></i> 浏览器</span>
+              <span class="app-chip"><i class="app-dot blue"></i> 播放器</span>
+              <span class="app-chip"><i class="app-dot green"></i> 下载器</span>
+            </div>
+            <span class="quick-state">将结束 3 个应用及其子进程</span>
+          </div>
+        </article>
+
+        <article class="bento-card span-6" data-reveal>
+          <div class="bento-head">
+            <span class="bento-icon"><svg class="icon"><use href="#i-globe"/></svg></span>
+            <div><h3>菜单栏与系统集成</h3><p>常驻菜单栏，关闭全部窗口后隐藏 Dock 图标；支持 Siri、快捷指令、聚焦，以及 deepsleep:// URL 自动化。</p></div>
+          </div>
+          <div class="bento-visual integration-box">
+            <div class="integration-row"><span class="int-name">Siri</span><span class="int-query">“用 Deep Sleep 保持清醒”</span></div>
+            <div class="integration-row"><span class="int-name">快捷指令</span><span class="int-query">原生 App Intents 动作</span></div>
+            <div class="integration-row"><span class="int-name">URL</span><code>deepsleep://hold?kind=idle-system,display</code></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Toolbox -->
+    <section class="section" id="toolbox">
+      <div class="section-head" data-reveal>
+        <div class="eyebrow"><span class="pulse-dot"></span> 工具箱</div>
+        <h2>一页收下整个工具箱。</h2>
+        <p>常用工具置顶，其余按类型分组：系统工具、网络与监控、优化与诊断、AI 与自动化。每个工具是一张安静的玻璃卡片。</p>
+      </div>
+
+      <div class="tool-grid">
+        <article class="tool-card" data-reveal>
+          <div class="tool-head">
+            <span class="bento-icon"><svg class="icon"><use href="#i-activity"/></svg></span>
+            <div><h3>Mini Uptime</h3><span class="tool-tag">站点 · 端口 · DNS</span></div>
+          </div>
+          <p>监控站点、端口与 DNS，三级色块区分正常、警告与故障；维护窗口不误报，悬停看时间、延迟和原因，还能查域名与 HTTPS 证书有效期。</p>
+          <div class="tool-visual uptime-visual">
+            <div class="uptime-head"><span class="live-dot"></span> example.com <small>在线 · 128 ms</small></div>
+            <div class="uptime-bars" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="warn" title="未达阈值的失败，黄色提示"></i><i></i><i></i><i></i><i></i><i class="bad" title="确认故障，红色显示"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <div class="uptime-detail"><span class="detail-time">12-16 14:32</span><span class="detail-ok">成功</span><span>128 ms</span></div>
+            <div class="uptime-expiry">
+              <span><svg class="icon icon-sm"><use href="#i-globe"/></svg> 域名剩余 67 天</span>
+              <span><svg class="icon icon-sm"><use href="#i-lock"/></svg> 证书剩余 42 天</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="tool-card" data-reveal>
+          <div class="tool-head">
+            <span class="bento-icon"><svg class="icon"><use href="#i-globe"/></svg></span>
+            <div><h3>DDNS</h3><span class="tool-tag">动态域名</span></div>
+          </div>
+          <p>Cloudflare、阿里云 DNS、DNSPod、DigitalOcean。API Key 只存 macOS 钥匙串；按规则获取公网 IPv4 / IPv6，自动创建或更新域名记录。</p>
+          <div class="tool-visual ddns-visual">
+            <div class="ddns-account"><svg class="icon icon-sm"><use href="#i-lock"/></svg> Cloudflare · 家里 <small>••••••••••••</small></div>
+            <div class="ddns-rule"><span class="ddns-host">home.example.com</span><span class="tag-v4">A</span><span class="ddns-ip">203.0.113.8</span><small class="synced">已同步</small></div>
+            <div class="ddns-rule"><span class="ddns-host">home.example.com</span><span class="tag-v6">AAAA</span><span class="ddns-ip">2001:db8::8</span><small class="synced">已同步</small></div>
+            <div class="ddns-note">每 300 秒检查公网地址与记录，不一致就更新，缺失就创建。</div>
+          </div>
+        </article>
+
+        <article class="tool-card" data-reveal>
+          <div class="tool-head">
+            <span class="bento-icon"><svg class="icon"><use href="#i-terminal"/></svg></span>
+            <div><h3>网络工具</h3><span class="tool-tag">Whois · DNS · Ping</span></div>
+          </div>
+          <p>图形化执行 Whois、DNS 查询与 Ping。命令参数清楚可见，原始输出可读、可复制，排查网络问题不用切终端。</p>
+          <div class="tool-visual net-visual">
+            <div><span class="prompt">$</span> whois example.com <small>→ Registrar · 注册日期</small></div>
+            <div><span class="prompt">$</span> dig example.com A <small>→ 93.184.216.34</small></div>
+            <div><span class="prompt">$</span> ping 1.1.1.1 <small>→ 12 ms · 0% 丢包</small></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="tool-groups" data-reveal>
+        <div class="tool-group">
+          <div class="group-title"><i class="group-dot system"></i> 系统工具</div>
+          <div class="chip-wrap">
+            <span class="tool-chip">进程优先级</span><span class="tool-chip">Hosts 编辑</span><span class="tool-chip">Quarantine</span><span class="tool-chip">音频控制</span><span class="tool-chip">权限工具</span><span class="tool-chip">代码签名</span><span class="tool-chip">lsof 查询</span><span class="tool-chip">Shell 配置</span><span class="tool-chip">Plist 编辑器</span>
+          </div>
+        </div>
+        <div class="tool-group">
+          <div class="group-title"><i class="group-dot network"></i> 网络与监控</div>
+          <div class="chip-wrap">
+            <span class="tool-chip">Mini Uptime</span><span class="tool-chip">网络工具</span><span class="tool-chip">DDNS</span><span class="tool-chip">网络唤醒</span>
+          </div>
+        </div>
+        <div class="tool-group">
+          <div class="group-title"><i class="group-dot optimize"></i> 优化与诊断</div>
+          <div class="chip-wrap">
+            <span class="tool-chip">图片超分</span><span class="tool-chip">设备诊断</span><span class="tool-chip">智能进程调度</span>
+          </div>
+        </div>
+        <div class="tool-group">
+          <div class="group-title"><i class="group-dot ai"></i> AI 与自动化</div>
+          <div class="chip-wrap">
+            <span class="tool-chip">AI 保活</span><span class="tool-chip">Hermes Web 面板</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Automation -->
+    <section class="section" id="automation">
+      <div class="automation-layout">
+        <div class="automation-copy" data-reveal>
+          <div class="eyebrow"><span class="pulse-dot"></span> 自动化</div>
+          <h2>从菜单栏到命令行，<br>都能叫醒它。</h2>
+          <p>除了菜单栏和主窗口，Deep Sleep 也接进系统自带的自动化。你可以用说的、用点的，或者在脚本里直接发一条 URL。</p>
+          <ul class="entry-list">
+            <li>
+              <span class="entry-icon"><svg class="icon"><use href="#i-sparkles"/></svg></span>
+              <div><strong>Siri 与快捷指令</strong><span>说「用 Deep Sleep 保持清醒」，或把原生 App Intents 动作拼进任何快捷指令。</span></div>
+            </li>
+            <li>
+              <span class="entry-icon"><svg class="icon"><use href="#i-globe"/></svg></span>
+              <div><strong>URL 命令</strong><span>始终路由到正在运行的实例，适合反复调用与 AppleScript。</span></div>
+            </li>
+            <li>
+              <span class="entry-icon"><svg class="icon"><use href="#i-terminal"/></svg></span>
+              <div><strong>命令行接口</strong><span>脚本、定时任务与远程登录都能查询状态或请求保持。</span></div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-window glass" data-reveal>
+          <div class="code-head">
+            <div class="traffic" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span class="code-title">自动化示例</span>
+            <button class="copy-btn" type="button" data-copy="deepsleep://hold?kind=idle-system,display&amp;minutes=60" aria-label="复制 URL 命令">
+              <svg class="icon icon-sm"><use href="#i-copy"/></svg><span>复制</span>
+            </button>
+          </div>
+          <pre class="code-body"><code><span class="c-muted"># URL：保持 60 分钟，阻止空闲睡眠并保持屏幕常亮</span>
+<span class="c-fn">open</span> <span class="c-str">"deepsleep://hold?kind=idle-system,display&amp;minutes=60"</span>
+
+<span class="c-muted"># 命令行：读取当前状态</span>
+<span class="c-fn">open</span> -a <span class="c-str">"Deep Sleep"</span> --args --status
+
+<span class="c-muted"># 立即释放全部保持</span>
+<span class="c-fn">open</span> <span class="c-str">"deepsleep://release"</span></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy -->
+    <section class="section" id="privacy">
+      <div class="section-head" data-reveal>
+        <div class="eyebrow"><span class="pulse-dot"></span> 隐私与权限</div>
+        <h2>它安静地待在你的 Mac 上。</h2>
+        <p>没有账号系统，也不需要把配置交给云端。只有需要改系统电源设置时，它才会请你授权一次。</p>
+      </div>
+      <div class="privacy-grid">
+        <article class="privacy-item" data-reveal>
+          <span class="privacy-icon"><svg class="icon"><use href="#i-sparkles"/></svg></span>
+          <h3>无账号</h3>
+          <p>下载即用，没有注册、登录和云端面板。</p>
+        </article>
+        <article class="privacy-item" data-reveal>
+          <span class="privacy-icon"><svg class="icon"><use href="#i-lock"/></svg></span>
+          <h3>本机配置</h3>
+          <p>规则、历史与偏好保存在这台 Mac；API Key 等敏感凭据进 macOS 钥匙串。</p>
+        </article>
+        <article class="privacy-item" data-reveal>
+          <span class="privacy-icon"><svg class="icon"><use href="#i-shield"/></svg></span>
+          <h3>最小权限</h3>
+          <p>四项保持能力开箱可用；只有「完全控制」需要安装一次特权助手。</p>
+        </article>
+        <article class="privacy-item" data-reveal>
+          <span class="privacy-icon"><svg class="icon icon-fill"><use href="#i-github"/></svg></span>
+          <h3>开源可查</h3>
+          <p>完整源码以 MIT 许可发布在 GitHub，每一处行为都能自己核对。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Download -->
+    <section class="section" id="download">
+      <div class="download-card glass" data-reveal>
+        <div class="download-glow" aria-hidden="true"></div>
+        <img class="download-icon" src="assets/icon.png" width="92" height="92" alt="Deep Sleep 应用图标">
+        <h2>让今晚的 Mac，按你的作息来。</h2>
+        <p>下载后把 Deep Sleep.app 放进 Applications，或者用 Homebrew 安装。</p>
+        <div class="download-actions">
+          <a class="button button-primary" href="https://github.com/Mofan2020/DeepSleep/releases/latest" target="_blank" rel="noopener">
+            下载最新版本
+            <svg class="icon"><use href="#i-chevron"/></svg>
+          </a>
+          <a class="button button-ghost" href="https://github.com/Mofan2020/DeepSleep/releases" target="_blank" rel="noopener">更新日志</a>
+        </div>
+        <div class="brew-row">
+          <span class="brew-label">Homebrew</span>
+          <code>brew install mofan2020/tap/deepsleep</code>
+          <button class="copy-btn" type="button" data-copy="brew install mofan2020/tap/deepsleep" aria-label="复制 Homebrew 安装命令">
+            <svg class="icon icon-sm"><use href="#i-copy"/></svg><span>复制</span>
+          </button>
+        </div>
+        <p class="download-note">需要 macOS 26.0 或更新版本。应用为 ad-hoc 签名，首次打开若被系统拦截，请到「系统设置 → <span class="nowrap">隐私与安全性」里点「仍要打开」。</span></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="assets/icon.png" width="24" height="24" alt="">
+        <span>Deep Sleep</span>
+        <small>用 SwiftUI 写成，为 macOS 而生。</small>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/Mofan2020/DeepSleep" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/Mofan2020/DeepSleep/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/Mofan2020/DeepSleep/issues" target="_blank" rel="noopener">Issues</a>
+        <a href="https://github.com/Mofan2020/DeepSleep/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      </div>
+      <div class="footer-copy">© <span id="year">2026</span> Skyc8266</div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

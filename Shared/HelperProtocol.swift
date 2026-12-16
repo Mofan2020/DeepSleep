@@ -255,6 +255,14 @@ public enum HelperCommand: String, Codable, CaseIterable, Sendable {
 
     /// 删除上述 plist + sudoers 配置。
     case uninstallWeeklyRestart
+
+    /// 把一张 DER 证书加入管理员信任设置（system admin trust domain，所有用户生效）。
+    /// 参数 `certificate` = 证书 DER 的 base64。
+    /// 只接受自签 CA 证书（证书本身是公开信息，不涉及私钥）。
+    case addTrustedCertificate
+
+    /// 从管理员信任设置移除一张证书。参数同上。
+    case removeTrustedCertificate
 }
 
 // MARK: - 请求

@@ -355,6 +355,31 @@ build_and_run "network-tools" /tmp/t_nettool_svc \
     DeepSleep/Core/NetworkToolService.swift \
     scripts/test-network-tools.swift
 
+# ---------------------------------------------------------------- 证书工具
+# X.509 引擎：ASN.1 / PEM 编码解析、自签 CA、四种用途的叶子证书、
+# 扩展字段（KeyUsage / EKU / SAN / SKI / AKI）、签名校验、导入自签 CA、续期。
+# 用真实 Security 密钥，不联网、不写钥匙串、不写用户文件。
+build_and_run "certificates" /tmp/t_certificates \
+    DeepSleep/Core/CertificateModels.swift \
+    DeepSleep/Core/CertificateASN1.swift \
+    DeepSleep/Core/X509Certificate.swift \
+    scripts/test-certificates.swift
+
+# 服务层：签发与校验、信任自动回退、自动与手动续期、导出备份、导入与删除。
+# 引擎、钥匙串、存档、信任全部是内存假实现，不碰系统设置。
+build_and_run "certificate-service" /tmp/t_certificate_service \
+    Shared/HelperProtocol.swift \
+    Shared/UnixSocket.swift \
+    DeepSleep/Privileged/HelperClient.swift \
+    DeepSleep/Core/CertificateModels.swift \
+    DeepSleep/Core/CertificateASN1.swift \
+    DeepSleep/Core/X509Certificate.swift \
+    DeepSleep/Core/CertificateKeychain.swift \
+    DeepSleep/Core/CertificatePersistence.swift \
+    DeepSleep/Core/CertificateTrust.swift \
+    DeepSleep/Core/CertificateService.swift \
+    scripts/test-certificate-service.swift
+
 echo
 echo "=== 结果 ==="
 echo "  断言通过: $PASS"

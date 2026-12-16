@@ -5244,5 +5244,391 @@ Top 3：%@</string>
 	<string>{0} 更新失败：{1}</string>
 	<key>DDNS 配置保存失败</key>
 	<string>DDNS 配置保存失败</string>
+	<key>1 到 7300 天</key>
+	<string>1 到 7300 天</string>
+	<key>ASN.1 OID 无效</key>
+	<string>ASN.1 OID 无效</string>
+	<key>ASN.1 数据被截断</key>
+	<string>ASN.1 数据被截断</string>
+	<key>ASN.1 整数无效</key>
+	<string>ASN.1 整数无效</string>
+	<key>ASN.1 时间无效</key>
+	<string>ASN.1 时间无效</string>
+	<key>ASN.1 标签无效</key>
+	<string>ASN.1 标签无效</string>
+	<key>ASN.1 结构不符合预期</key>
+	<string>ASN.1 结构不符合预期</string>
+	<key>ASN.1 长度字段无效</key>
+	<string>ASN.1 长度字段无效</string>
+	<key>CA 只剩 {0} 天有效期，不能签发超过 CA 到期时间的证书</key>
+	<string>CA 只剩 {0} 天有效期，不能签发超过 CA 到期时间的证书</string>
+	<key>CA 已删除</key>
+	<string>CA 已删除</string>
+	<key>CA 证书</key>
+	<string>CA 证书</string>
+	<key>CA「{0}」已续期，新的到期时间为 {1}。</key>
+	<string>CA「{0}」已续期，新的到期时间为 {1}。</string>
+	<key>DNS 名称格式不正确：{0}</key>
+	<string>DNS 名称格式不正确：{0}</string>
+	<key>DNS 备用名称</key>
+	<string>DNS 备用名称</string>
+	<key>Deep Sleep 自签 CA</key>
+	<string>Deep Sleep 自签 CA</string>
+	<key>IP 地址格式不正确：{0}</key>
+	<string>IP 地址格式不正确：{0}</string>
+	<key>IP 备用名称</key>
+	<string>IP 备用名称</string>
+	<key>SSL / TLS 服务器</key>
+	<string>SSL / TLS 服务器</string>
+	<key>SSL 证书至少需要一个 DNS 或 IP 备用名称</key>
+	<string>SSL 证书至少需要一个 DNS 或 IP 备用名称</string>
+	<key>example.com 或姓名</key>
+	<string>example.com 或姓名</string>
+	<key>{0} 个 CA · {1} 张证书</key>
+	<string>{0} 个 CA · {1} 张证书</string>
+	<key>一键生成 CA 并信任</key>
+	<string>一键生成 CA 并信任</string>
+	<key>一键生成自签 CA 并写入系统信任，签发电邮、文档、代码与 SSL 证书，支持自动续期与导出备份。</key>
+	<string>一键生成自签 CA 并写入系统信任，签发电邮、文档、代码与 SSL 证书，支持自动续期与导出备份。</string>
+	<key>不支持的签名算法：{0}</key>
+	<string>不支持的签名算法：{0}</string>
+	<key>不是 Deep Sleep 证书备份文件</key>
+	<string>不是 Deep Sleep 证书备份文件</string>
+	<key>不能超过签发 CA 的剩余有效期</key>
+	<string>不能超过签发 CA 的剩余有效期</string>
+	<key>仅当前用户</key>
+	<string>仅当前用户</string>
+	<key>信任范围</key>
+	<string>信任范围</string>
+	<key>先生成一个自签 CA，再从它的「签发证书」开始。</key>
+	<string>先生成一个自签 CA，再从它的「签发证书」开始。</string>
+	<key>写入钥匙串失败：{0}</key>
+	<string>写入钥匙串失败：{0}</string>
+	<key>创建后会用这张 CA 的私钥立即自签。自动模式先尝试写入系统级信任（需要特权助手），失败时退回当前用户信任并提示原因。</key>
+	<string>创建后会用这张 CA 的私钥立即自签。自动模式先尝试写入系统级信任（需要特权助手），失败时退回当前用户信任并提示原因。</string>
+	<key>创建并添加信任</key>
+	<string>创建并添加信任</string>
+	<key>创建自签 CA</key>
+	<string>创建自签 CA</string>
+	<key>删除 CA</key>
+	<string>删除 CA</string>
+	<key>删除证书</key>
+	<string>删除证书</string>
+	<key>删除这个自签 CA？</key>
+	<string>删除这个自签 CA？</string>
+	<key>删除这张证书？</key>
+	<string>删除这张证书？</string>
+	<key>到期前多少天开始自动续期</key>
+	<string>到期前多少天开始自动续期</string>
+	<key>刷新信任状态</key>
+	<string>刷新信任状态</string>
+	<key>加入当前用户信任</key>
+	<string>加入当前用户信任</string>
+	<key>加入系统级信任</key>
+	<string>加入系统级信任</string>
+	<key>只支持 RSA 2048 / 3072 / 4096 位私钥</key>
+	<string>只支持 RSA 2048 / 3072 / 4096 位私钥</string>
+	<key>只支持 RSA 私钥</key>
+	<string>只支持 RSA 私钥</string>
+	<key>名称最多 80 个字符</key>
+	<string>名称最多 80 个字符</string>
+	<key>启用自动续期</key>
+	<string>启用自动续期</string>
+	<key>国家 C</key>
+	<string>国家 C</string>
+	<key>国家代码必须是两个字母，例如 CN</key>
+	<string>国家代码必须是两个字母，例如 CN</string>
+	<key>备份包含所有 CA、证书与未加密私钥，请妥善保管</key>
+	<string>备份包含所有 CA、证书与未加密私钥，请妥善保管</string>
+	<key>备份文件格式不正确：{0}</key>
+	<string>备份文件格式不正确：{0}</string>
+	<key>备用名称</key>
+	<string>备用名称</string>
+	<key>密码学操作失败：{0}</key>
+	<string>密码学操作失败：{0}</string>
+	<key>密钥算法</key>
+	<string>密钥算法</string>
+	<key>导入</key>
+	<string>导入</string>
+	<key>导入失败：{0}</key>
+	<string>导入失败：{0}</string>
+	<key>导入自签 CA 的证书与私钥，或之前的备份文件</key>
+	<string>导入自签 CA 的证书与私钥，或之前的备份文件</string>
+	<key>导出全部备份（含私钥）</key>
+	<string>导出全部备份（含私钥）</string>
+	<key>导出失败：{0}</key>
+	<string>导出失败：{0}</string>
+	<key>导出的文件包含未加密私钥，请妥善保管</key>
+	<string>导出的文件包含未加密私钥，请妥善保管</string>
+	<key>导出的证书可公开分发</key>
+	<string>导出的证书可公开分发</string>
+	<key>导出证书与私钥</key>
+	<string>导出证书与私钥</string>
+	<key>导出证书（公开）</key>
+	<string>导出证书（公开）</string>
+	<key>将删除「{0}」、它签发的 {1} 张证书和钥匙串里的私钥，并移除已写入的信任设置。此操作不可撤销。</key>
+	<string>将删除「{0}」、它签发的 {1} 张证书和钥匙串里的私钥，并移除已写入的信任设置。此操作不可撤销。</string>
+	<key>将删除「{0}」以及保存在钥匙串里的私钥。CA 证书不受影响，之后可以用它重新签发。</key>
+	<string>将删除「{0}」以及保存在钥匙串里的私钥。CA 证书不受影响，之后可以用它重新签发。</string>
+	<key>将删除「{0}」和钥匙串里的私钥，并移除已写入的信任设置。此操作不可撤销。</key>
+	<string>将删除「{0}」和钥匙串里的私钥，并移除已写入的信任设置。此操作不可撤销。</string>
+	<key>已为「{0}」写入{1}。</key>
+	<string>已为「{0}」写入{1}。</string>
+	<key>已于 {0} 过期</key>
+	<string>已于 {0} 过期</string>
+	<key>已从备份恢复 {0} 个 CA 与证书</key>
+	<string>已从备份恢复 {0} 个 CA 与证书</string>
+	<key>已保存 CA「{0}」。</key>
+	<string>已保存 CA「{0}」。</string>
+	<key>已保存证书「{0}」的设置。</key>
+	<string>已保存证书「{0}」的设置。</string>
+	<key>已创建 CA「{0}」并写入系统级信任。</key>
+	<string>已创建 CA「{0}」并写入系统级信任。</string>
+	<key>已创建 CA「{0}」，但信任设置尚未生效。</key>
+	<string>已创建 CA「{0}」，但信任设置尚未生效。</string>
+	<key>已创建 CA「{0}」，但信任设置尚未生效，请在「更多」中重新加入。</key>
+	<string>已创建 CA「{0}」，但信任设置尚未生效，请在「更多」中重新加入。</string>
+	<key>已创建 CA「{0}」，已写入当前用户信任。</key>
+	<string>已创建 CA「{0}」，已写入当前用户信任。</string>
+	<key>已创建 CA「{0}」，已写入当前用户信任。{1}</key>
+	<string>已创建 CA「{0}」，已写入当前用户信任。{1}</string>
+	<key>已删除 CA「{0}」。</key>
+	<string>已删除 CA「{0}」。</string>
+	<key>已删除记录，但有清理项失败：{0}</key>
+	<string>已删除记录，但有清理项失败：{0}</string>
+	<key>已删除证书「{0}」。</key>
+	<string>已删除证书「{0}」。</string>
+	<key>已导入 CA「{0}」</key>
+	<string>已导入 CA「{0}」</string>
+	<key>已导出到 {0}。</key>
+	<string>已导出到 {0}。</string>
+	<key>已导出备份到 {0}（含未加密私钥，请妥善保管）。</key>
+	<string>已导出备份到 {0}（含未加密私钥，请妥善保管）。</string>
+	<key>已移除「{0}」的{1}。</key>
+	<string>已移除「{0}」的{1}。</string>
+	<key>已签发证书</key>
+	<string>已签发证书</string>
+	<key>已签发证书「{0}」。</key>
+	<string>已签发证书「{0}」。</string>
+	<key>已续期 {0} 次</key>
+	<string>已续期 {0} 次</string>
+	<key>已重新读取信任状态。</key>
+	<string>已重新读取信任状态。</string>
+	<key>当前用户信任</key>
+	<string>当前用户信任</string>
+	<key>所有用户（系统级）</key>
+	<string>所有用户（系统级）</string>
+	<key>手动续期</key>
+	<string>手动续期</string>
+	<key>找不到 PEM 私钥内容</key>
+	<string>找不到 PEM 私钥内容</string>
+	<key>找不到 PEM 证书内容</key>
+	<string>找不到 PEM 证书内容</string>
+	<key>找不到{0}</key>
+	<string>找不到{0}</string>
+	<key>找不到{0}的私钥，请检查钥匙串或重新导入</key>
+	<string>找不到{0}的私钥，请检查钥匙串或重新导入</string>
+	<key>找不到「{0}」的私钥</key>
+	<string>找不到「{0}」的私钥</string>
+	<key>提前续期天数必须在 0 到 3650 天之间</key>
+	<string>提前续期天数必须在 0 到 3650 天之间</string>
+	<key>提前续期天数必须小于有效期</key>
+	<string>提前续期天数必须小于有效期</string>
+	<key>文档签名</key>
+	<string>文档签名</string>
+	<key>无法导出公钥</key>
+	<string>无法导出公钥</string>
+	<key>显示在证书列表里的名称</key>
+	<string>显示在证书列表里的名称</string>
+	<key>暂不支持带密码的私钥，请先解密再导入</key>
+	<string>暂不支持带密码的私钥，请先解密再导入</string>
+	<key>更多</key>
+	<string>更多</string>
+	<key>更新信任设置失败：{0}</key>
+	<string>更新信任设置失败：{0}</string>
+	<key>有效期不能超过 CA 剩余有效期（{0} 天）</key>
+	<string>有效期不能超过 CA 剩余有效期（{0} 天）</string>
+	<key>有效期必须在 1 到 {0} 天之间</key>
+	<string>有效期必须在 1 到 {0} 天之间</string>
+	<key>有效期至 {0}（剩余 {1} 天）</key>
+	<string>有效期至 {0}（剩余 {1} 天）</string>
+	<key>有效期（天）</key>
+	<string>有效期（天）</string>
+	<key>未信任</key>
+	<string>未信任</string>
+	<key>未创建</key>
+	<string>未创建</string>
+	<key>模拟信任失败</key>
+	<string>模拟信任失败</string>
+	<key>正在处理…</key>
+	<string>正在处理…</string>
+	<key>正在续期，请稍候</key>
+	<string>正在续期，请稍候</string>
+	<key>此用途不需要主题备用名称。</key>
+	<string>此用途不需要主题备用名称。</string>
+	<key>每行一个 IPv4 或 IPv6 地址；可留空，由上方 DNS 名称承担。</key>
+	<string>每行一个 IPv4 或 IPv6 地址；可留空，由上方 DNS 名称承担。</string>
+	<key>每行一个域名，支持通配符 *.example.com；HTTPS 证书必填。</key>
+	<string>每行一个域名，支持通配符 *.example.com；HTTPS 证书必填。</string>
+	<key>每行一个邮箱地址；上方主题邮箱会自动包含。至少需要一个邮箱地址。</key>
+	<string>每行一个邮箱地址；上方主题邮箱会自动包含。至少需要一个邮箱地址。</string>
+	<key>没有找到证书文件，请选择 PEM 或 DER 证书</key>
+	<string>没有找到证书文件，请选择 PEM 或 DER 证书</string>
+	<key>用上面选定的 CA 签发电邮、文档、代码与 SSL/TLS 证书</key>
+	<string>用上面选定的 CA 签发电邮、文档、代码与 SSL/TLS 证书</string>
+	<key>用于 HTTPS 等 TLS 服务，需要 DNS 或 IP 主题备用名称。</key>
+	<string>用于 HTTPS 等 TLS 服务，需要 DNS 或 IP 主题备用名称。</string>
+	<key>用于 PDF 等文档签名与不可否认签名。</key>
+	<string>用于 PDF 等文档签名与不可否认签名。</string>
+	<key>用于本地代码或脚本签名。</key>
+	<string>用于本地代码或脚本签名。</string>
+	<key>用于签发本机证书的根证书；可自定义主题、密钥算法、有效期与续期时间</key>
+	<string>用于签发本机证书的根证书；可自定义主题、密钥算法、有效期与续期时间</string>
+	<key>用于邮件签名与加密，需要至少一个邮箱地址。</key>
+	<string>用于邮件签名与加密，需要至少一个邮箱地址。</string>
+	<key>用户信任</key>
+	<string>用户信任</string>
+	<key>用途</key>
+	<string>用途</string>
+	<key>用默认详情生成自签 CA 并自动写入信任</key>
+	<string>用默认详情生成自签 CA 并自动写入信任</string>
+	<key>电邮证书至少需要一个邮箱地址</key>
+	<string>电邮证书至少需要一个邮箱地址</string>
+	<key>电邮（S/MIME）</key>
+	<string>电邮（S/MIME）</string>
+	<key>目前只支持 RSA 证书</key>
+	<string>目前只支持 RSA 证书</string>
+	<key>私钥与证书公钥不匹配</key>
+	<string>私钥与证书公钥不匹配</string>
+	<key>私钥只保存在 macOS 钥匙串，不写入配置文件也不进日志。系统级信任经特权助手写入；助手不可用时自动使用当前用户信任并在上方提示。</key>
+	<string>私钥只保存在 macOS 钥匙串，不写入配置文件也不进日志。系统级信任经特权助手写入；助手不可用时自动使用当前用户信任并在上方提示。</string>
+	<key>私钥无效：{0}</key>
+	<string>私钥无效：{0}</string>
+	<key>移除当前用户信任</key>
+	<string>移除当前用户信任</string>
+	<key>移除系统级信任</key>
+	<string>移除系统级信任</string>
+	<key>签发</key>
+	<string>签发</string>
+	<key>签发 CA</key>
+	<string>签发 CA</string>
+	<key>签发新证书</key>
+	<string>签发新证书</string>
+	<key>签发者：{0}</key>
+	<string>签发者：{0}</string>
+	<key>签发证书</key>
+	<string>签发证书</string>
+	<key>签发证书的 CA 已过期，请先续期 CA</key>
+	<string>签发证书的 CA 已过期，请先续期 CA</string>
+	<key>系统信任</key>
+	<string>系统信任</string>
+	<key>系统无法解析该证书</key>
+	<string>系统无法解析该证书</string>
+	<key>系统级信任</key>
+	<string>系统级信任</string>
+	<key>系统级信任未生效，已加入当前用户信任：{0}</key>
+	<string>系统级信任未生效，已加入当前用户信任：{0}</string>
+	<key>系统级（需特权助手）</key>
+	<string>系统级（需特权助手）</string>
+	<key>组织 O</key>
+	<string>组织 O</string>
+	<key>组织名称最多 64 个字符</key>
+	<string>组织名称最多 64 个字符</string>
+	<key>续期</key>
+	<string>续期</string>
+	<key>续期后更新信任失败：{0}</key>
+	<string>续期后更新信任失败：{0}</string>
+	<key>续期提前 {0} 天</key>
+	<string>续期提前 {0} 天</string>
+	<key>续期提前（天）</key>
+	<string>续期提前（天）</string>
+	<key>续期方式</key>
+	<string>续期方式</string>
+	<key>续期时会用原来的私钥重新签发 CA 证书，已写入的信任设置会尽量一并更新。</key>
+	<string>续期时会用原来的私钥重新签发 CA 证书，已写入的信任设置会尽量一并更新。</string>
+	<key>编辑自签 CA</key>
+	<string>编辑自签 CA</string>
+	<key>编辑证书设置</key>
+	<string>编辑证书设置</string>
+	<key>自动续期</key>
+	<string>自动续期</string>
+	<key>自动续期中</key>
+	<string>自动续期中</string>
+	<key>自动续期未运行</key>
+	<string>自动续期未运行</string>
+	<key>自动续期运行中</key>
+	<string>自动续期运行中</string>
+	<key>自动（优先系统级）</key>
+	<string>自动（优先系统级）</string>
+	<key>自定义创建</key>
+	<string>自定义创建</string>
+	<key>自签 CA 证书</key>
+	<string>自签 CA 证书</string>
+	<key>自签 CA、系统信任，签发并管理电邮、文档、代码与 SSL 证书</key>
+	<string>自签 CA、系统信任，签发并管理电邮、文档、代码与 SSL 证书</string>
+	<key>自签名校验失败</key>
+	<string>自签名校验失败</string>
+	<key>证书</key>
+	<string>证书</string>
+	<key>证书 证书中心 ca 自签 根证书 ssl tls 电邮 文档 代码 签名 信任 续期 导出 备份 导入</key>
+	<string>证书 证书中心 ca 自签 根证书 ssl tls 电邮 文档 代码 签名 信任 续期 导出 备份 导入</string>
+	<key>证书「{0}」已续期，新的到期时间为 {1}。</key>
+	<string>证书「{0}」已续期，新的到期时间为 {1}。</string>
+	<key>证书不是 CA 证书（缺少 CA:TRUE）</key>
+	<string>证书不是 CA 证书（缺少 CA:TRUE）</string>
+	<key>证书不是自签名证书（颁发者与主题不一致）</key>
+	<string>证书不是自签名证书（颁发者与主题不一致）</string>
+	<key>证书与私钥不匹配，或不是自签 CA 证书</key>
+	<string>证书与私钥不匹配，或不是自签 CA 证书</string>
+	<key>证书中心</key>
+	<string>证书中心</string>
+	<key>证书存档写入失败：{0}</key>
+	<string>证书存档写入失败：{0}</string>
+	<key>证书存档异常大，已跳过读取</key>
+	<string>证书存档异常大，已跳过读取</string>
+	<key>证书存档读取失败：{0}</key>
+	<string>证书存档读取失败：{0}</string>
+	<key>证书无效：{0}</key>
+	<string>证书无效：{0}</string>
+	<key>证书的 KeyUsage 未包含证书签名用途（keyCertSign）</key>
+	<string>证书的 KeyUsage 未包含证书签名用途（keyCertSign）</string>
+	<key>证书配置保存失败</key>
+	<string>证书配置保存失败</string>
+	<key>请填写通用名称（CN）</key>
+	<string>请填写通用名称（CN）</string>
+	<key>请填写邮箱地址</key>
+	<string>请填写邮箱地址</string>
+	<key>还没有签发证书。点「签发证书」并选择用途：电邮、文档签名、代码签名或 SSL/TLS 服务器。</key>
+	<string>还没有签发证书。点「签发证书」并选择用途：电邮、文档签名、代码签名或 SSL/TLS 服务器。</string>
+	<key>还没有自签 CA。点右上角「一键生成 CA 并信任」立即开始，或者「自定义创建」填写主题、算法与有效期。生成后可用它签发下方各类证书。</key>
+	<string>还没有自签 CA。点右上角「一键生成 CA 并信任」立即开始，或者「自定义创建」填写主题、算法与有效期。生成后可用它签发下方各类证书。</string>
+	<key>还需要选择对应的私钥文件（PEM）</key>
+	<string>还需要选择对应的私钥文件（PEM）</string>
+	<key>这张 CA 证书已经导入过</key>
+	<string>这张 CA 证书已经导入过</string>
+	<key>这里只修改名称、有效期与续期设置。证书的用途、主体与主题备用名称保持不变；主题需要变更时请删除后重新签发。</key>
+	<string>这里只修改名称、有效期与续期设置。证书的用途、主体与主题备用名称保持不变；主题需要变更时请删除后重新签发。</string>
+	<key>这里只修改名称、有效期与续期设置；主题、密钥算法与现存证书不会改变。需要更换主题时请新建 CA。</key>
+	<string>这里只修改名称、有效期与续期设置；主题、密钥算法与现存证书不会改变。需要更换主题时请新建 CA。</string>
+	<key>选择自签 CA 的证书和私钥（PEM / DER），或之前导出的备份 JSON</key>
+	<string>选择自签 CA 的证书和私钥（PEM / DER），或之前导出的备份 JSON</string>
+	<key>通用名称 CN</key>
+	<string>通用名称 CN</string>
+	<key>通用名称最多 64 个字符</key>
+	<string>通用名称最多 64 个字符</string>
+	<key>邮箱</key>
+	<string>邮箱</string>
+	<key>邮箱地址格式不正确</key>
+	<string>邮箱地址格式不正确</string>
+	<key>邮箱地址格式不正确：{0}</key>
+	<string>邮箱地址格式不正确：{0}</string>
+	<key>邮箱备用名称</key>
+	<string>邮箱备用名称</string>
+	<key>部门 OU</key>
+	<string>部门 OU</string>
+	<key>部门名称最多 64 个字符</key>
+	<string>部门名称最多 64 个字符</string>
+	<key>序列号 {0}…</key>
+	<string>序列号 {0}…</string>
 </dict>
 </plist>
