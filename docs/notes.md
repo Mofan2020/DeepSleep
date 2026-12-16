@@ -1665,7 +1665,7 @@ Verisign，132 行、能取到 `Registrar: MarkMonitor Inc.`。`dig A example.co
 
 ## 2026-12-16 · Mini Uptime 增强（未改版本号、未发布）
 
-Mini Uptime 新增四项能力（版本号与 release 未动）：
+Mini Uptime 新增四项能力（版本号与 release 未动）。发布冻结：v2 升级确认结束前，不打发布 tag，也不发任何 release（含 prerelease）。
 
 - **维护事件**：`MiniUptimeMaintenanceEvent`（标题、说明、起止时间、可选的监控范围；空范围 = 全部），
   随监控存档一起写盘（`MiniUptimeArchive.currentVersion = 2`，旧存档缺字段补空数组）。
