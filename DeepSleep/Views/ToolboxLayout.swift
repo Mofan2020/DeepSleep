@@ -50,8 +50,25 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
     case miniUptime
     /// 网络工具：图形化执行 Whois、DNS 查询与 Ping。
     case networkTools
+    /// DDNS：把域名记录自动指向本机当前公网 IPv4 / IPv6。
+    case ddns
 
     var id: String { rawValue }
+
+    /// 工具箱分组（按工具类型）。置顶工具不进分组。
+    var category: ToolboxCategory {
+        switch self {
+        case .nice, .hosts, .quarantine, .audioControl, .chmod, .codeSign,
+             .lsof, .shellConfig, .plistEditor:
+            return .system
+        case .wakeOnLAN, .miniUptime, .networkTools, .ddns:
+            return .network
+        case .imageUpscale, .deviceDiagnostics, .processScheduling:
+            return .optimize
+        case .aiKeepAlive, .hermesWeb:
+            return .automation
+        }
+    }
 
     var title: String {
         switch self {
@@ -72,6 +89,7 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .hermesWeb:      return L10n.t("Hermes Web 面板")
         case .miniUptime:     return "Mini Uptime"
         case .networkTools:   return L10n.t("网络工具")
+        case .ddns:           return "DDNS"
         }
     }
 
@@ -95,6 +113,7 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .hermesWeb:      return L10n.t("自动定位 hermes 并执行 webapp，打开工作台面板。")
         case .miniUptime:     return L10n.t("监控网站与端口的可用性，本机 WebUI 看状态与历史。")
         case .networkTools:   return L10n.t("图形化执行 Whois、DNS 查询与 Ping。")
+        case .ddns:           return L10n.t("保存 DNS 服务商 API Key，列出条目并自动把公网 IPv4/IPv6 绑定到域名。")
         }
     }
 
@@ -118,8 +137,45 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .hermesWeb:      return "safari"
         case .miniUptime:     return "server.rack"
         case .networkTools:   return "globe"
+        case .ddns:           return "arrow.triangle.2.circlepath"
         }
     }
+}
+
+// MARK: - 工具箱分组
+
+/// 非置顶工具按类型分组。顺序即显示顺序。
+enum ToolboxCategory: String, CaseIterable, Identifiable, Hashable {
+    case system
+    case network
+    case optimize
+    case automation
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .system:     return L10n.t("系统工具")
+        case .network:    return L10n.t("网络与监控")
+        case .optimize:   return L10n.t("优化与诊断")
+        case .automation: return L10n.t("AI 与自动化")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .system:     return "gearshape"
+        case .network:    return "network"
+        case .optimize:   return "wrench.and.screwdriver"
+        case .automation: return "sparkles"
+        }
+    }
+}
+
+struct ToolboxGroup: Identifiable, Equatable {
+    let category: ToolboxCategory
+    let tools: [ToolboxTool]
+    var id: ToolboxCategory { category }
 }
 
 // MARK: - 布局与置顶
@@ -172,6 +228,21 @@ struct ToolboxLayout: Codable, Equatable {
     /// 显示顺序。
     var orderedTools: [ToolboxTool] {
         (pinned + rest).compactMap { ToolboxTool(rawValue: $0) }
+    }
+
+    /// 置顶工具，按置顶顺序。
+    var pinnedTools: [ToolboxTool] {
+        pinned.compactMap { ToolboxTool(rawValue: $0) }
+    }
+
+    /// 非置顶工具按类型分组。组按 `ToolboxCategory.allCases` 排序，
+    /// 组内保持 rest 里的顺序（用户调整过的顺序不被分组打乱）；空组不返回。
+    var groupedRest: [ToolboxGroup] {
+        let restTools = rest.compactMap { ToolboxTool(rawValue: $0) }
+        return ToolboxCategory.allCases.compactMap { category in
+            let tools = restTools.filter { $0.category == category }
+            return tools.isEmpty ? nil : ToolboxGroup(category: category, tools: tools)
+        }
     }
 
     func isPinned(_ tool: ToolboxTool) -> Bool {

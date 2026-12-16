@@ -41,6 +41,7 @@ extension ToolboxTool {
         case .hermesWeb:      return .hermesWeb
         case .miniUptime:     return .miniUptime
         case .networkTools:   return .networkTools
+        case .ddns:           return .ddns
         }
     }
 }
@@ -54,6 +55,7 @@ struct ToolboxView: View {
     @ObservedObject private var keepAlive = KeepAliveEngine.shared
     @ObservedObject private var store = SchedulingStore.shared
     @ObservedObject private var uptime = MiniUptimeService.shared
+    @ObservedObject private var ddns = DDNSService.shared
 
     /// 选中某个工具。调用方（ContentView）负责切 selection。
     let onSelect: (ToolboxTool) -> Void
@@ -73,7 +75,7 @@ struct ToolboxView: View {
                 )
                 .frame(minHeight: 260)
             } else {
-                grid
+                groups
             }
         }
     }
@@ -101,19 +103,47 @@ struct ToolboxView: View {
 
     // MARK: - 网格
 
-    private var grid: some View {
-        LazyVGrid(
-            columns: [GridItem(.adaptive(minimum: 260), spacing: DS.Space.md)],
-            spacing: DS.Space.md
-        ) {
-            ForEach(tools) { tool in
-                card(for: tool)
+    private var groups: some View {
+        VStack(alignment: .leading, spacing: DS.Space.xl) {
+            if !layout.pinnedTools.isEmpty {
+                groupSection(title: L10n.t("置顶"),
+                             symbol: "pin.fill",
+                             tools: layout.pinnedTools)
+            }
+            ForEach(layout.groupedRest) { group in
+                groupSection(title: group.category.title,
+                             symbol: group.category.symbol,
+                             tools: group.tools)
             }
         }
         .animation(
             reduceMotion ? .easeOut(duration: 0.15) : DS.Animation.bouncy,
             value: layout
         )
+    }
+
+    private func groupSection(title: String, symbol: String, tools: [ToolboxTool]) -> some View {
+        VStack(alignment: .leading, spacing: DS.Space.md) {
+            HStack(spacing: DS.Space.sm) {
+                Image(systemName: symbol)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                Text(title)
+                    .font(.headline)
+                Text("\(tools.count)")
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+                Spacer(minLength: DS.Space.sm)
+            }
+            LazyVGrid(
+                columns: [GridItem(.adaptive(minimum: 260), spacing: DS.Space.md)],
+                spacing: DS.Space.md
+            ) {
+                ForEach(tools) { tool in
+                    card(for: tool)
+                }
+            }
+        }
     }
 
     private func card(for tool: ToolboxTool) -> some View {
@@ -162,6 +192,16 @@ struct ToolboxView: View {
             }
             return uptime.isRunning
                 ? ToolCard.Status(text: L10n.t("运行中"), isActive: true, color: DS.Tone.good)
+                : ToolCard.Status(text: L10n.t("已停止"), isActive: false, color: DS.Tone.idle)
+        case .ddns:
+            if ddns.accounts.isEmpty {
+                return ToolCard.Status(text: L10n.t("未配置"), isActive: false, color: DS.Tone.idle)
+            }
+            if ddns.rules.isEmpty {
+                return ToolCard.Status(text: L10n.t("未配置规则"), isActive: false, color: DS.Tone.idle)
+            }
+            return ddns.isRunning
+                ? ToolCard.Status(text: L10n.t("自动同步中"), isActive: true, color: DS.Tone.good)
                 : ToolCard.Status(text: L10n.t("已停止"), isActive: false, color: DS.Tone.idle)
         case .chmod:
             // chmod 本地能改用户自己的文件；只有改不动时才问一次管理员授权，
@@ -215,6 +255,10 @@ struct ToolboxView: View {
             // 监控条数是纯内存读，不触发任何 IO。
             let count = uptime.monitors.count
             return count == 0 ? nil : L10n.f("{0} 个监控", count)
+        case .ddns:
+            // 规则条数是纯内存读，不触发任何 IO。
+            let count = ddns.rules.count
+            return count == 0 ? nil : L10n.f("{0} 条规则", count)
         case .chmod, .codeSign:
             // 同上：卡片上不显示任何数字，避免为了一个数字去跑重 IO。
             return nil

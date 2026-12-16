@@ -115,6 +115,7 @@ See [`docs/architecture.md`](docs/architecture.md) for the full URL command list
 ## Toolbox
 
 Every tool sits on one page. The sidebar has a single **Toolbox** entry; each tool is a card. Click a card to open it, click the pin to keep that card at the top, and **Reset order** puts everything back.
+Pinned tools sit in their own group at the top; the rest are grouped by type: System Tools, Network & Monitoring, Optimization & Diagnostics, and AI & Automation.
 
 | Card | What it does |
 | --- | --- |
@@ -129,6 +130,7 @@ Every tool sits on one page. The sidebar has a single **Toolbox** entry; each to
 | Shell config | Edit `.zshrc` and friends, with a backup and a syntax check before saving. |
 | Device diagnostics | Check hardware, system, and configuration end to end, with a verdict and a fix for each item. |
 | Wake-on-LAN | Scan the local network and send a magic packet to the devices you pick. |
+| DDNS | Store a DNS provider API key (Cloudflare / Alibaba Cloud DNS / DNSPod / DigitalOcean; Keychain only), list existing DNS records, and configure rules that fetch this Mac's public IPv4 / IPv6 and create or update the chosen domain's A / AAAA records. |
 
 ## AI Keep-Alive
 

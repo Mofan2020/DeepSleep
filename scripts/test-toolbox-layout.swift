@@ -157,6 +157,64 @@ struct ToolboxLayoutTests {
         checkEqual("空存储补齐全部工具", toolCount, empty.orderedTools.count)
         check("空存储等价于默认布局", empty.isDefault)
 
+        // ------------------------------------------------------- 分组
+        print("\n== 按类型分组 ==")
+        let allCategorized = ToolboxTool.allCases.allSatisfy { tool in
+            ToolboxCategory.allCases.contains(tool.category)
+        }
+        check("每个工具都有分组", allCategorized)
+        checkEqual(
+            "分组顺序固定",
+            [ToolboxCategory.system, .network, .optimize, .automation],
+            ToolboxCategory.allCases
+        )
+        let defaultGroups = ToolboxLayout.default.groupedRest
+        checkEqual("默认 4 个分组", 4, defaultGroups.count)
+        checkEqual(
+            "分组覆盖所有非置顶工具",
+            Set(ToolboxLayout.default.rest.compactMap { ToolboxTool(rawValue: $0) }),
+            Set(defaultGroups.flatMap(\.tools))
+        )
+        check(
+            "组内工具都属于该组",
+            defaultGroups.allSatisfy { group in
+                group.tools.allSatisfy { $0.category == group.category }
+            }
+        )
+        check(
+            "ddns 归在网络与监控",
+            ToolboxTool.ddns.category == .network
+        )
+        check(
+            "分组没有重复工具",
+            defaultGroups.flatMap(\.tools).count == Set(defaultGroups.flatMap(\.tools)).count
+        )
+
+        let pinnedLayout = ToolboxLayout(pinned: ["nice", "wakeOnLAN"],
+                                         rest: ["networkTools", "ddns", "hosts"])
+        let pinnedGroups = pinnedLayout.groupedRest
+        checkEqual(
+            "置顶工具不进分组",
+            0,
+            pinnedGroups.flatMap(\.tools).filter { $0 == .nice || $0 == .wakeOnLAN }.count
+        )
+        checkEqual(
+            "分组后仍覆盖所有非置顶工具",
+            Set(pinnedLayout.rest.compactMap { ToolboxTool(rawValue: $0) }),
+            Set(pinnedGroups.flatMap(\.tools))
+        )
+        let networkGroup = pinnedGroups.first { $0.category == .network }
+        checkEqual(
+            "组内保持 rest 顺序（用户顺序不被打乱）",
+            [ToolboxTool.networkTools, .ddns, .miniUptime],
+            networkGroup?.tools ?? []
+        )
+        checkEqual(
+            "pinnedTools 按置顶顺序",
+            [ToolboxTool.nice, .wakeOnLAN],
+            pinnedLayout.pinnedTools
+        )
+
         // -------------------------------------------------------- Codable
         print("\n== Codable 往返 ==")
         let encoded = try! JSONEncoder().encode(layout4)

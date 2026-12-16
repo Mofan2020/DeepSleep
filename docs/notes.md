@@ -1694,3 +1694,28 @@ mini-uptime-web 137）；`check-l10n.py` 0 缺译 / 0 未翻译 / 0 多余；`ch
 TLS 证书到期日（输出非空、无 error）。
 
 **没验证**：浏览器里实际悬停 tooltip 的排版/遮挡与 SwiftUI 新卡片的视觉效果需要人眼确认。
+
+## 2026-12-16 · DDNS 工具与工具箱分组（未改版本号、未发布）
+
+发布冻结继续有效：v2 升级确认结束前，不打发布 tag，也不发任何 release（含 prerelease）。
+
+### DDNS
+
+- 新增 `DeepSleep/Core/DDNS*.swift` 与 `DeepSleep/Views/DDNSView.swift`，工具页从工具箱进入（`SidebarItem.ddns` / `ToolboxTool.ddns`），应用启动时 `AppDelegate` 调 `DDNSService.shared.start()` 跑周期循环，不依赖用户打开页面。
+- 四家服务商适配器：Cloudflare（Bearer API Token）、阿里云 DNS（AccessKey ID + Secret，RPC HMAC-SHA1 签名）、DNSPod（Token ID + Token，`dnsapi.cn` 表单接口，必须看 `status.code == "1"`）、DigitalOcean（Bearer API Token）。请求与解析都在 `DDNSProviders.swift`，统一走注入的 `DDNSHTTPClient`。
+- 凭据安全：API Key 只存 macOS Keychain（service `com.skyc8266.deepsleep.ddns`，account = 账户 UUID，`kSecAttrAccessibleAfterFirstUnlock`，不同步 iCloud）；`DDNSAccount` / `DDNSArchive`（`ddns.json`）不含凭据；`DDNSCredential` 的 `description` / `debugDescription` 打码；服务商错误只带 HTTP 状态与服务商返回文本，不带请求头 / 请求体。测试断言存档 JSON 不含凭据明文。
+- 条目列表：`refreshRecords` 对每个账户先列区域再列每个区域的记录，聚合进 `service.records` 用 `Table` 展示；某个账户失败时保留该账户上次的条目并把错误显示在账户行下。
+- 规则：`zone`（根域名）+ `name`（相对主机记录，`@` 或子域名）+ IPv4 / IPv6 开关（至少开一个）+ TTL（60–86400 秒）+ 同步间隔（30–86400 秒）；同一账户同一主机只能有一条规则。公网 IP 走 `DDNSPublicIP.swift` 多来源回退并用 `inet_pton` 校验地址族；每批规则同族 IP 只查一次。同步时列区域记录：值或 TTL 不一致就更新，不存在就创建，一致不动；失败写进规则状态（`lastError`）且 `lastCheckedAt` 照常推进（避免每 15 秒重复打失败请求），手动「立即同步」不受间隔限制。默认循环 15 秒检查一次到期规则。
+- 存档 `DDNSArchive` 单独文件 `ddns.json`（环境变量 `DEEPSLEEP_DDNS_DIR` 可挪目录），原子写 + 损坏复制 `*.broken-decode-*`；只存账户元数据、规则与最近状态。
+- 凭据输入框按 provider 的字段表生成（`credentialFields`），编辑时留空表示保留已保存凭据；界面文案全部走 `L10n`，中英各新增 121 条。
+
+### 工具箱分组
+
+- `ToolboxCategory`（系统工具 / 网络与监控 / 优化与诊断 / AI 与自动化）与 `ToolboxTool.category` 定义在 `ToolboxLayout.swift`（不 import SwiftUI，测试直接编译真实源码）。
+- `ToolboxLayout.groupedRest` 只把非置顶工具按类型分组，组序固定、组内保持 `rest` 顺序（不改变用户调整过的相对顺序）；`pinnedTools` 单独一组排在页面最前。`ToolboxView` 按 `pinnedTools` + `groupedRest` 画分区标题与卡片网格；置顶 / 取消置顶 / 重置排序逻辑未改。
+- `DDNS` 归入「网络与监控」；`SidebarItem.ddns` 加入从工具箱进入后的返回按钮。
+
+**验证**：`scripts/run-all-tests.sh` 中新增 `ddns`（175 条）与 `ddns-service`（109 条）通过；`toolbox-layout` 54 条（含新增分组断言）通过；最终全量 3826 条断言、脚本失败 0（首次全量时 `cpu-accounting` 出现过一次采样窗口无占用的时序波动，单独重跑与全量重跑均通过，与本次改动无关）。`check-l10n.py` 0 缺译 / 0 占位符不匹配 / 0 未翻译 / 0 多余；`check-docs.py` 一致；`xcodegen generate` + `xcodebuild Debug` 成功。
+另用 `curl` 实测三个 IPv4 公网 IP 来源（api.ipify.org / ipv4.icanhazip.com / ident.me）均返回当前公网 IP；本机当前没有可用 IPv6 出口，IPv6 来源未实测。
+
+**没验证**：四家 DNS 服务商的真实 API 调用没有用真实凭据测过（适配器按文档形状 + mock HTTP 测请求构造与解析；真实账户行为需用户用真实 API Key 验证）；IPv6 分支持续可用性、DDNS 页面在真机窗口里的排版与 Table 滚动观感需要人眼确认。

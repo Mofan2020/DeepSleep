@@ -82,6 +82,8 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case miniUptime
     /// 网络工具：Whois / DNS / Ping。从工具箱进入。
     case networkTools
+    /// DDNS：把域名记录自动指向本机公网 IPv4 / IPv6。从工具箱进入。
+    case ddns
 
     var id: String { rawValue }
 
@@ -121,6 +123,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .hermesWeb:      return L10n.t("Hermes Web 面板")
         case .miniUptime:     return "Mini Uptime"
         case .networkTools:   return L10n.t("网络工具")
+        case .ddns:           return "DDNS"
         }
     }
 
@@ -160,6 +163,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .hermesWeb:      return "safari"
         case .miniUptime:     return "server.rack"
         case .networkTools:   return "globe"
+        case .ddns:           return "arrow.triangle.2.circlepath"
         }
     }
 
@@ -200,6 +204,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .hermesWeb:      return "hermes webapp dashboard 面板 打开"
         case .miniUptime:     return L10n.t("监控 可用性 网站 端口 服务器 uptime 状态")
         case .networkTools:   return L10n.t("whois dns ping 网络 查询 解析 域名")
+        case .ddns:           return L10n.t("ddns 动态域名 dns ipv4 ipv6 自动更新 域名")
         }
     }
 }
@@ -360,7 +365,7 @@ struct ContentView: View {
         case .nice, .hosts, .quarantine, .aiKeepAlive, .audioControl,
              .imageUpscale, .chmod, .codeSign, .lsof, .shellConfig,
              .deviceDiagnostics, .wakeOnLAN, .processScheduling, .plistEditor,
-             .miniUptime, .networkTools:
+             .miniUptime, .networkTools, .ddns:
             return true
         default:
             return false
@@ -407,6 +412,7 @@ struct ContentView: View {
         case .hermesWeb:      HermesWebView()
         case .miniUptime:     MiniUptimeView()
         case .networkTools:   NetworkToolsView()
+        case .ddns:           DDNSView()
         }
     }
 }

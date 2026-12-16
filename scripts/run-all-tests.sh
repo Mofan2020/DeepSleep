@@ -316,6 +316,28 @@ build_and_run "mini-uptime-web" /tmp/t_miniuptime_web \
     DeepSleep/Core/MiniUptimeWebServer.swift \
     scripts/test-mini-uptime-web.swift
 
+# ---------------------------------------------------------------- DDNS
+# 模型校验、凭据打码、公网 IP 回退、四家服务商适配器（mock HTTP），
+# 以及服务层账户/条目/规则/同步/存档。不联网、不碰真实钥匙串。
+build_and_run "ddns" /tmp/t_ddns \
+    DeepSleep/Core/DDNSModels.swift \
+    DeepSleep/Core/DDNSHTTP.swift \
+    DeepSleep/Core/DDNSProviders.swift \
+    DeepSleep/Core/DDNSPublicIP.swift \
+    DeepSleep/Core/DDNSCredentials.swift \
+    DeepSleep/Core/DDNSPersistence.swift \
+    scripts/test-ddns.swift
+
+build_and_run "ddns-service" /tmp/t_ddns_service \
+    DeepSleep/Core/DDNSModels.swift \
+    DeepSleep/Core/DDNSHTTP.swift \
+    DeepSleep/Core/DDNSProviders.swift \
+    DeepSleep/Core/DDNSPublicIP.swift \
+    DeepSleep/Core/DDNSCredentials.swift \
+    DeepSleep/Core/DDNSPersistence.swift \
+    DeepSleep/Core/DDNSService.swift \
+    scripts/test-ddns-service.swift
+
 # ---------------------------------------------------------------- 网络工具
 # 命令构造与输出解析：Whois / DNS / Ping 的 executable + arguments 是纯逻辑。
 # 这一层不启动进程 —— PATH 解析、目标校验、摘要解析全部用固定样本断言，
