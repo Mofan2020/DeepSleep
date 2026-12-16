@@ -610,31 +610,225 @@ public struct MiniUptimeTransition: Codable, Equatable, Sendable {
     public var isHealthy: Bool { status == .up }
 }
 
+// MARK: - 维护事件
+
+/// 维护窗口。发布后窗口内该监控的失败不算故障、不发通知，历史样本标成黄色。
+public struct MiniUptimeMaintenanceEvent: Codable, Identifiable, Equatable, Sendable {
+
+    public var id: UUID
+    public var title: String
+    public var note: String
+    public var startsAt: Date
+    public var endsAt: Date
+    /// 空数组表示应用到全部监控。
+    public var monitorIDs: [UUID]
+    public var createdAt: Date
+
+    public init(id: UUID = UUID(),
+                title: String,
+                note: String = "",
+                startsAt: Date,
+                endsAt: Date,
+                monitorIDs: [UUID] = [],
+                createdAt: Date = Date()) {
+        self.id = id
+        self.title = title
+        self.note = note
+        self.startsAt = startsAt
+        self.endsAt = endsAt
+        self.monitorIDs = monitorIDs
+        self.createdAt = createdAt
+    }
+
+    public func applies(to monitorID: UUID) -> Bool {
+        monitorIDs.isEmpty || monitorIDs.contains(monitorID)
+    }
+
+    /// 起点包含在窗口里，终点不包含：相邻两个窗口不会重叠一秒。
+    public func isActive(at date: Date) -> Bool {
+        startsAt <= date && date < endsAt
+    }
+
+    public func phase(at date: Date) -> MiniUptimeMaintenancePhase {
+        if date < startsAt { return .scheduled }
+        if date >= endsAt { return .ended }
+        return .active
+    }
+}
+
+public enum MiniUptimeMaintenancePhase: String, Sendable {
+    case scheduled
+    case active
+    case ended
+
+    public var displayName: String {
+        switch self {
+        case .scheduled: return L10n.t("计划中")
+        case .active: return L10n.t("进行中")
+        case .ended: return L10n.t("已结束")
+        }
+    }
+}
+
+public enum MiniUptimeMaintenanceValidationError: String, Error, Equatable, Sendable {
+    case emptyTitle
+    case titleTooLong
+    case noteTooLong
+    case endsNotAfterStarts
+
+    public var message: String {
+        switch self {
+        case .emptyTitle: return L10n.t("维护标题不能为空")
+        case .titleTooLong: return L10n.t("维护标题最多 60 个字符")
+        case .noteTooLong: return L10n.t("维护说明最多 200 个字符")
+        case .endsNotAfterStarts: return L10n.t("结束时间必须晚于开始时间")
+        }
+    }
+}
+
+public enum MiniUptimeMaintenanceValidator {
+    public static let titleMaxLength = 60
+    public static let noteMaxLength = 200
+
+    public static func sanitized(_ event: MiniUptimeMaintenanceEvent) -> MiniUptimeMaintenanceEvent {
+        var result = event
+        result.title = String(
+            event.title.trimmingCharacters(in: .whitespacesAndNewlines).prefix(titleMaxLength))
+        result.note = String(
+            event.note.trimmingCharacters(in: .whitespacesAndNewlines).prefix(noteMaxLength))
+        return result
+    }
+
+    public static func validate(_ event: MiniUptimeMaintenanceEvent)
+        -> [MiniUptimeMaintenanceValidationError] {
+        var errors: [MiniUptimeMaintenanceValidationError] = []
+        let title = event.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        if title.isEmpty { errors.append(.emptyTitle) }
+        if title.count > titleMaxLength { errors.append(.titleTooLong) }
+        if event.note.trimmingCharacters(in: .whitespacesAndNewlines).count > noteMaxLength {
+            errors.append(.noteTooLong)
+        }
+        if event.endsAt <= event.startsAt { errors.append(.endsNotAfterStarts) }
+        return errors
+    }
+}
+
+public enum MiniUptimeMaintenanceRules {
+    /// 当前生效的那条维护事件。多条重叠时取最晚开始的那条。
+    public static func activeEvent(for monitorID: UUID,
+                                   in events: [MiniUptimeMaintenanceEvent],
+                                   at date: Date) -> MiniUptimeMaintenanceEvent? {
+        events.filter { $0.applies(to: monitorID) && $0.isActive(at: date) }
+            .max { $0.startsAt < $1.startsAt }
+    }
+}
+
+// MARK: - 域名与证书有效期
+
+public struct MiniUptimeExpiryInfo: Codable, Equatable, Sendable {
+    public var domainExpiresAt: Date?
+    public var certificateExpiresAt: Date?
+    public var domainCheckedAt: Date?
+    public var certificateCheckedAt: Date?
+    public var domainError: String?
+    public var certificateError: String?
+
+    public init(domainExpiresAt: Date? = nil,
+                certificateExpiresAt: Date? = nil,
+                domainCheckedAt: Date? = nil,
+                certificateCheckedAt: Date? = nil,
+                domainError: String? = nil,
+                certificateError: String? = nil) {
+        self.domainExpiresAt = domainExpiresAt
+        self.certificateExpiresAt = certificateExpiresAt
+        self.domainCheckedAt = domainCheckedAt
+        self.certificateCheckedAt = certificateCheckedAt
+        self.domainError = domainError
+        self.certificateError = certificateError
+    }
+}
+
+public enum MiniUptimeExpiryState: String, Sendable {
+    case unknown
+    case valid
+    case expiringSoon
+    case expired
+}
+
+public enum MiniUptimeExpiryRules {
+    /// 30 天内到期标黄。
+    public static let expiringSoonDays = 30
+    public static let expiringSoonSeconds: TimeInterval = Double(expiringSoonDays) * 86400
+    /// 同一项一天最多查一次。
+    public static let refreshInterval: TimeInterval = 24 * 3600
+
+    public static func state(expiresAt: Date?, now: Date) -> MiniUptimeExpiryState {
+        guard let expiresAt else { return .unknown }
+        let remaining = expiresAt.timeIntervalSince(now)
+        if remaining <= 0 { return .expired }
+        if remaining <= expiringSoonSeconds { return .expiringSoon }
+        return .valid
+    }
+
+    public static func daysRemaining(expiresAt: Date, now: Date) -> Int {
+        Int(floor(expiresAt.timeIntervalSince(now) / 86400))
+    }
+
+    public static func needsRefresh(checkedAt: Date?, now: Date) -> Bool {
+        guard let checkedAt else { return true }
+        return now.timeIntervalSince(checkedAt) >= refreshInterval
+    }
+}
+
 // MARK: - 历史
 
-/// 一条历史样本。存的就是界面要显示的三样：时间、成没成、花了多久。
+/// 一条历史样本的三档结果：正常（绿）、波动或维护（黄）、故障（红）。
+public enum MiniUptimeSampleOutcome: String, Codable, Sendable {
+    case ok
+    case warning
+    case failure
+
+    public var displayName: String {
+        switch self {
+        case .ok: return L10n.t("正常")
+        case .warning: return L10n.t("波动")
+        case .failure: return L10n.t("故障")
+        }
+    }
+}
+
+/// 一条历史样本。存的是界面要显示的时间、成没成、花了多久，外加结果档位与维护标记。
 public struct MiniUptimeSample: Codable, Equatable, Sendable {
     public var timestamp: Date
     public var isSuccess: Bool
     public var latencyMilliseconds: Double
     /// 失败原因。成功时为空串。
     public var detail: String
+    /// 三档结果。旧存档没有这个字段时按成败补。
+    public var outcome: MiniUptimeSampleOutcome
+    /// 这次探测落在维护窗口里。
+    public var isMaintenance: Bool
 
     public init(timestamp: Date,
                 isSuccess: Bool,
                 latencyMilliseconds: Double,
-                detail: String = "") {
+                detail: String = "",
+                outcome: MiniUptimeSampleOutcome? = nil,
+                isMaintenance: Bool = false) {
         self.timestamp = timestamp
         self.isSuccess = isSuccess
         self.latencyMilliseconds = latencyMilliseconds
         self.detail = detail
+        self.outcome = outcome ?? (isSuccess ? .ok : .failure)
+        self.isMaintenance = isMaintenance
     }
 
     private enum CodingKeys: String, CodingKey {
         case timestamp, isSuccess, latencyMilliseconds, detail
+        case outcome, isMaintenance
     }
 
-    /// 手写解码：早期存档里只有时间与成败，缺延迟和原因。
+    /// 手写解码：早期存档里只有时间与成败，缺延迟、原因、档位与维护标记。
     /// 让整条样本解码失败会把整段历史丢掉,不如按缺省值补。
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -643,13 +837,20 @@ public struct MiniUptimeSample: Codable, Equatable, Sendable {
         latencyMilliseconds = try container.decodeIfPresent(
             Double.self, forKey: .latencyMilliseconds) ?? 0
         detail = try container.decodeIfPresent(String.self, forKey: .detail) ?? ""
+        outcome = try container.decodeIfPresent(MiniUptimeSampleOutcome.self, forKey: .outcome)
+            ?? (isSuccess ? .ok : .failure)
+        isMaintenance = try container.decodeIfPresent(Bool.self, forKey: .isMaintenance) ?? false
     }
 
-    public init(result: MiniUptimeProbeResult) {
+    public init(result: MiniUptimeProbeResult,
+                outcome: MiniUptimeSampleOutcome? = nil,
+                isMaintenance: Bool = false) {
         self.init(timestamp: result.timestamp,
                   isSuccess: result.succeeded,
                   latencyMilliseconds: result.latencyMilliseconds,
-                  detail: result.detail)
+                  detail: result.detail,
+                  outcome: outcome,
+                  isMaintenance: isMaintenance)
     }
 }
 
@@ -754,22 +955,43 @@ public enum MiniUptimeRetryPolicy {
 
 // MARK: - 运行时状态
 
-/// 一条监控的运行时全貌：配置 + 状态 + 最近一次结果 + 历史。
+/// 一条监控的运行时全貌：配置 + 状态 + 最近一次结果 + 历史 + 域名/证书有效期。
 public struct MiniUptimeMonitor: Codable, Identifiable, Equatable, Sendable {
 
     public var config: MiniUptimeMonitorConfig
     public var transition: MiniUptimeTransition
     public var lastResult: MiniUptimeProbeResult?
     public var history: MiniUptimeHistory
+    public var expiry: MiniUptimeExpiryInfo
 
     public init(config: MiniUptimeMonitorConfig,
                 transition: MiniUptimeTransition = MiniUptimeTransition(),
                 lastResult: MiniUptimeProbeResult? = nil,
-                history: MiniUptimeHistory = MiniUptimeHistory()) {
+                history: MiniUptimeHistory = MiniUptimeHistory(),
+                expiry: MiniUptimeExpiryInfo = MiniUptimeExpiryInfo()) {
         self.config = config
         self.transition = transition
         self.lastResult = lastResult
         self.history = history
+        self.expiry = expiry
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case config, transition, lastResult, history, expiry
+    }
+
+    /// 旧存档没有 `expiry`，按空值补，不让整条监控丢失。
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        config = try container.decode(MiniUptimeMonitorConfig.self, forKey: .config)
+        transition = try container.decodeIfPresent(
+            MiniUptimeTransition.self, forKey: .transition) ?? MiniUptimeTransition()
+        lastResult = try container.decodeIfPresent(
+            MiniUptimeProbeResult.self, forKey: .lastResult)
+        history = try container.decodeIfPresent(
+            MiniUptimeHistory.self, forKey: .history) ?? MiniUptimeHistory()
+        expiry = try container.decodeIfPresent(
+            MiniUptimeExpiryInfo.self, forKey: .expiry) ?? MiniUptimeExpiryInfo()
     }
 
     public var id: UUID { config.id }
@@ -782,11 +1004,35 @@ public struct MiniUptimeMonitor: Codable, Identifiable, Equatable, Sendable {
     }
 
     /// 把一次结果吃进去（状态转换 + 历史）。
-    public mutating func ingest(_ result: MiniUptimeProbeResult) {
+    ///
+    /// `maintenanceActive` 为真时保持原状态：窗口内的失败不算故障、成功也不算恢复，
+    /// 历史样本标维护（失败记黄色），窗口结束后按真实探测结果继续判定。
+    public mutating func ingest(_ result: MiniUptimeProbeResult, maintenanceActive: Bool = false) {
         lastResult = result
-        transition.record(success: result.succeeded,
-                          failureThreshold: config.failureThreshold,
-                          recoveryThreshold: config.recoveryThreshold)
-        history.append(MiniUptimeSample(result: result))
+        if !maintenanceActive {
+            transition.record(success: result.succeeded,
+                              failureThreshold: config.failureThreshold,
+                              recoveryThreshold: config.recoveryThreshold)
+        }
+        let after = status
+        let outcome: MiniUptimeSampleOutcome
+        if maintenanceActive {
+            outcome = result.succeeded ? .ok : .warning
+        } else if result.succeeded {
+            // 故障后成功但还没达到恢复阈值：黄条，不算恢复。
+            outcome = after == .down ? .warning : .ok
+        } else {
+            // 失败但还没达到故障阈值：黄条，不算故障。
+            outcome = after == .down ? .failure : .warning
+        }
+        history.append(MiniUptimeSample(result: result,
+                                        outcome: outcome,
+                                        isMaintenance: maintenanceActive))
+    }
+
+    /// 当前是否落在某条维护事件的窗口里。
+    public func activeMaintenance(in events: [MiniUptimeMaintenanceEvent],
+                                  at date: Date) -> MiniUptimeMaintenanceEvent? {
+        MiniUptimeMaintenanceRules.activeEvent(for: id, in: events, at: date)
     }
 }

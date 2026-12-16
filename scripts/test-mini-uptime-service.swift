@@ -106,6 +106,24 @@ final class MutableClock: @unchecked Sendable {
     }
 }
 
+/// 记录有效期查询被调了几次。
+final class ExpiryCallLog: @unchecked Sendable {
+    private let lock = NSLock()
+    private var recorded: [MiniUptimeMonitorConfig] = []
+
+    func record(_ config: MiniUptimeMonitorConfig) {
+        lock.lock()
+        recorded.append(config)
+        lock.unlock()
+    }
+
+    var count: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return recorded.count
+    }
+}
+
 /// 回环上的极简 HTTP 服务。一个监听器绑一个地址，收到请求就回 200。
 final class LoopbackHTTPServer: @unchecked Sendable {
 
@@ -536,6 +554,125 @@ struct MiniUptimeServiceTests {
             name: "写盘失败", kind: .http, target: "127.0.0.1", intervalSeconds: 5))
         check("写盘失败会记下错误", failingService.lastError != nil)
         _ = storeService
+
+        // MARK: - 服务：维护事件与有效期
+
+        print("\n== 服务：维护事件与有效期 ==")
+
+        let maintenanceClock = MutableClock(base)
+        let maintenanceScript = ScriptedProbe([true, false, false])
+        let maintenanceStore = MiniUptimeMemoryStore()
+        let maintenanceService = MiniUptimeService(
+            probe: { maintenanceScript.next($0) },
+            sleeper: { _ in },
+            store: maintenanceStore,
+            now: { maintenanceClock.now })
+        let maintenanceConfig = MiniUptimeMonitorConfig(
+            name: "维护站点", kind: .http, target: "https://example.com/",
+            intervalSeconds: 60, timeoutSeconds: 5, failureThreshold: 1)
+        let maintenanceID = maintenanceConfig.id
+        _ = maintenanceService.addMonitor(maintenanceConfig)
+        await maintenanceService.tickDue()
+        checkEqual("维护前首轮成功转正常",
+                   maintenanceService.monitors.first?.status, .up)
+
+        var downNotifications = 0
+        maintenanceService.onTransitionToDown = { _ in downNotifications += 1 }
+
+        let maintenanceEvent = MiniUptimeMaintenanceEvent(
+            title: "网络升级",
+            startsAt: maintenanceClock.now.addingTimeInterval(-1),
+            endsAt: maintenanceClock.now.addingTimeInterval(90))
+        checkEqual("发布维护事件成功",
+                   maintenanceService.publishMaintenanceEvent(maintenanceEvent), [])
+        checkEqual("维护事件记在内存", maintenanceService.maintenanceEvents.count, 1)
+        checkEqual("维护事件写进存档",
+                   maintenanceStore.archive?.maintenanceEvents.count, 1)
+        check("发布后能查到生效中的维护事件",
+              maintenanceService.activeMaintenanceEvent(for: maintenanceID) != nil)
+
+        maintenanceClock.advance(60)
+        await maintenanceService.tickDue()
+        checkEqual("维护窗口内失败不改状态",
+                   maintenanceService.monitors.first?.status, .up)
+        checkEqual("维护窗口内失败记黄档",
+                   maintenanceService.monitors.first?.history.samples.last?.outcome,
+                   .warning)
+        checkEqual("维护窗口内失败标维护",
+                   maintenanceService.monitors.first?.history.samples.last?.isMaintenance,
+                   true)
+        checkEqual("维护窗口内不发故障通知", downNotifications, 0)
+
+        maintenanceClock.advance(60)
+        await maintenanceService.tickDue()
+        checkEqual("维护结束后失败转故障",
+                   maintenanceService.monitors.first?.status, .down)
+        checkEqual("维护结束后失败记红档",
+                   maintenanceService.monitors.first?.history.samples.last?.outcome,
+                   .failure)
+        checkEqual("维护结束后发一次故障通知", downNotifications, 1)
+
+        // 无效维护事件被服务拒绝，不写进内存。
+        var invalidEvent = maintenanceEvent
+        invalidEvent.id = UUID()
+        invalidEvent.title = "   "
+        check("服务拒绝空标题维护事件",
+              !maintenanceService.publishMaintenanceEvent(invalidEvent).isEmpty)
+        checkEqual("被拒的维护事件不进入列表",
+                   maintenanceService.maintenanceEvents.count, 1)
+
+        maintenanceService.removeMaintenanceEvent(id: maintenanceEvent.id)
+        checkEqual("删除后内存里没有维护事件",
+                   maintenanceService.maintenanceEvents.count, 0)
+        checkEqual("删除后存档里没有维护事件",
+                   maintenanceStore.archive?.maintenanceEvents.count, 0)
+
+        let encodedArchive = try? JSONEncoder().encode(
+            MiniUptimeArchive(monitors: [], maintenanceEvents: [maintenanceEvent]))
+        let decodedArchive = encodedArchive.flatMap {
+            try? JSONDecoder().decode(MiniUptimeArchive.self, from: $0)
+        }
+        checkEqual("存档编解码保留维护事件",
+                   decodedArchive?.maintenanceEvents.count, 1)
+        let oldArchiveData = Data("{\"monitors\":[]}".utf8)
+        let oldArchive = try? JSONDecoder().decode(MiniUptimeArchive.self, from: oldArchiveData)
+        checkEqual("旧存档缺维护事件时补空数组",
+                   oldArchive?.maintenanceEvents.count, 0)
+
+        // 有效期：一天查一次，写回监控并落盘。
+        let expiryClock = MutableClock(base)
+        let expiryLog = ExpiryCallLog()
+        let expiryScript = ScriptedProbe([])
+        let expiryService = MiniUptimeService(
+            probe: { expiryScript.next($0) },
+            sleeper: { _ in },
+            store: MiniUptimeMemoryStore(),
+            now: { expiryClock.now },
+            expiryProvider: { config in
+                expiryLog.record(config)
+                return MiniUptimeExpiryInfo(
+                    domainExpiresAt: expiryClock.now.addingTimeInterval(20 * 86400),
+                    certificateExpiresAt: expiryClock.now.addingTimeInterval(60 * 86400),
+                    domainCheckedAt: expiryClock.now,
+                    certificateCheckedAt: expiryClock.now)
+            })
+        _ = expiryService.addMonitor(MiniUptimeMonitorConfig(
+            name: "有效期", kind: .http, target: "https://example.com/",
+            intervalSeconds: 600, timeoutSeconds: 5))
+        await expiryService.tickDue()
+        checkEqual("首次 tick 查询有效期一次", expiryLog.count, 1)
+        check("域名有效期写进监控",
+              expiryService.monitors.first?.expiry.domainExpiresAt != nil)
+        checkEqual("域名 20 天后到期是即将到期",
+                   MiniUptimeExpiryRules.state(
+                    expiresAt: expiryService.monitors.first?.expiry.domainExpiresAt,
+                    now: expiryClock.now),
+                   .expiringSoon)
+        await expiryService.tickDue()
+        checkEqual("24 小时内不重复查询", expiryLog.count, 1)
+        expiryClock.advance(25 * 3600)
+        await expiryService.tickDue()
+        checkEqual("超过 24 小时重新查询", expiryLog.count, 2)
 
         // MARK: - 文件持久化
 

@@ -4922,5 +4922,85 @@ Top 3：%@</string>
 	<string>上传</string>
 	<key>负载</key>
 	<string>负载</string>
+	<key>维护事件</key>
+	<string>维护事件</string>
+	<key>维护窗口内探测失败不计故障、不发通知，历史色块标黄。</key>
+	<string>维护窗口内探测失败不计故障、不发通知，历史色块标黄。</string>
+	<key>发布维护事件</key>
+	<string>发布维护事件</string>
+	<key>还没有维护事件。</key>
+	<string>还没有维护事件。</string>
+	<key>全部监控</key>
+	<string>全部监控</string>
+	<key>{0} 条监控</key>
+	<string>{0} 条监控</string>
+	<key>删除维护事件</key>
+	<string>删除维护事件</string>
+	<key>删除「{0}」？</key>
+	<string>删除「{0}」？</string>
+	<key>维护中</key>
+	<string>维护中</string>
+	<key>域名有效期</key>
+	<string>域名有效期</string>
+	<key>证书有效期</key>
+	<string>证书有效期</string>
+	<key>{0}（已过期 {1} 天）</key>
+	<string>{0}（已过期 {1} 天）</string>
+	<key>{0}（剩余 {1} 天）</key>
+	<string>{0}（剩余 {1} 天）</string>
+	<key>等待查询</key>
+	<string>等待查询</string>
+	<key>暂未查到</key>
+	<string>暂未查到</string>
+	<key>{0} 至 {1}</key>
+	<string>{0} 至 {1}</string>
+	<key>编辑维护事件</key>
+	<string>编辑维护事件</string>
+	<key>标题</key>
+	<string>标题</string>
+	<key>例如：机房网络升级</key>
+	<string>例如：机房网络升级</string>
+	<key>开始时间</key>
+	<string>开始时间</string>
+	<key>结束时间</key>
+	<string>结束时间</string>
+	<key>可选，例如升级内容与影响范围</key>
+	<string>可选，例如升级内容与影响范围</string>
+	<key>范围</key>
+	<string>范围</string>
+	<key>应用到全部监控</key>
+	<string>应用到全部监控</string>
+	<key>还没有监控，无法选择范围。</key>
+	<string>还没有监控，无法选择范围。</string>
+	<key>选择受影响的监控</key>
+	<string>选择受影响的监控</string>
+	<key>发布</key>
+	<string>发布</string>
+	<key>域名不合法</key>
+	<string>域名不合法</string>
+	<key>RDAP 返回 HTTP {0}</key>
+	<string>RDAP 返回 HTTP {0}</string>
+	<key>RDAP 响应里没有到期时间</key>
+	<string>RDAP 响应里没有到期时间</string>
+	<key>证书目标不合法</key>
+	<string>证书目标不合法</string>
+	<key>没有拿到服务器证书</key>
+	<string>没有拿到服务器证书</string>
+	<key>证书里没有到期时间</key>
+	<string>证书里没有到期时间</string>
+	<key>计划中</key>
+	<string>计划中</string>
+	<key>已结束</key>
+	<string>已结束</string>
+	<key>维护标题不能为空</key>
+	<string>维护标题不能为空</string>
+	<key>维护标题最多 60 个字符</key>
+	<string>维护标题最多 60 个字符</string>
+	<key>维护说明最多 200 个字符</key>
+	<string>维护说明最多 200 个字符</string>
+	<key>结束时间必须晚于开始时间</key>
+	<string>结束时间必须晚于开始时间</string>
+	<key>波动</key>
+	<string>波动</string>
 </dict>
 </plist>

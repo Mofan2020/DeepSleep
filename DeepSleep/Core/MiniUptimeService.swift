@@ -601,10 +601,13 @@ public enum MiniUptimeSchedule {
 @MainActor
 public final class MiniUptimeService: ObservableObject {
 
-    public static let shared = MiniUptimeService()
+    public static let shared = MiniUptimeService(
+        expiryProvider: { await MiniUptimeExpiryProbe.probe($0) })
 
     /// 监控列表。UI 与 WebUI 都读它。
     @Published public private(set) var monitors: [MiniUptimeMonitor] = []
+    /// 维护事件。窗口内的失败不算故障、不发通知。
+    @Published public private(set) var maintenanceEvents: [MiniUptimeMaintenanceEvent] = []
     /// 循环是否在跑（与「用户暂停」是两回事）。
     @Published public private(set) var isRunning = false
     /// 用户暂停。暂停时不探测，但循环还在（恢复立刻继续）。
@@ -622,6 +625,7 @@ public final class MiniUptimeService: ObservableObject {
     private let store: MiniUptimeStoring?
     private let now: @Sendable () -> Date
     private let historyCapacity: Int
+    private let expiryProvider: MiniUptimeExpiryProvider?
 
     private var loopTask: Task<Void, Never>?
     private var lastProbeAt: [UUID: Date] = [:]
@@ -635,12 +639,14 @@ public final class MiniUptimeService: ObservableObject {
                 },
                 store: MiniUptimeStoring? = MiniUptimePersistence(),
                 now: @escaping @Sendable () -> Date = { Date() },
-                historyCapacity: Int = MiniUptimeHistoryLimit.defaultCapacity) {
+                historyCapacity: Int = MiniUptimeHistoryLimit.defaultCapacity,
+                expiryProvider: MiniUptimeExpiryProvider? = nil) {
         self.probeHandler = probe ?? { await MiniUptimeProbes.probe($0) }
         self.sleeper = sleeper
         self.store = store
         self.now = now
         self.historyCapacity = MiniUptimeHistoryLimit.clamp(historyCapacity)
+        self.expiryProvider = expiryProvider
     }
 
     // MARK: 生命周期
@@ -738,9 +744,42 @@ public final class MiniUptimeService: ObservableObject {
         persist(force: false)
     }
 
+    // MARK: 维护事件
+
+    /// 发布或更新一条维护事件。返回空数组表示发布成功。
+    @discardableResult
+    public func publishMaintenanceEvent(_ event: MiniUptimeMaintenanceEvent)
+        -> [MiniUptimeMaintenanceValidationError] {
+        let cleaned = MiniUptimeMaintenanceValidator.sanitized(event)
+        let issues = MiniUptimeMaintenanceValidator.validate(cleaned)
+        guard issues.isEmpty else { return issues }
+        if let index = maintenanceEvents.firstIndex(where: { $0.id == cleaned.id }) {
+            var updated = cleaned
+            updated.createdAt = maintenanceEvents[index].createdAt
+            maintenanceEvents[index] = updated
+        } else {
+            maintenanceEvents.append(cleaned)
+        }
+        maintenanceEvents.sort { $0.startsAt < $1.startsAt }
+        persist(force: true)
+        return []
+    }
+
+    public func removeMaintenanceEvent(id: UUID) {
+        maintenanceEvents.removeAll { $0.id == id }
+        persist(force: true)
+    }
+
+    /// 某条监控此刻是否在维护窗口里。
+    public func activeMaintenanceEvent(for id: UUID,
+                                       at date: Date? = nil) -> MiniUptimeMaintenanceEvent? {
+        MiniUptimeMaintenanceRules.activeEvent(for: id, in: maintenanceEvents,
+                                               at: date ?? now())
+    }
+
     // MARK: 一轮
 
-    /// 跑一轮：所有到期的监控各测一次（含重试）。
+    /// 跑一轮：所有到期的监控各测一次（含重试），再按需刷新域名/证书有效期。
     public func tickDue() async {
         guard !isPaused else { return }
         loadIfNeeded()
@@ -756,8 +795,25 @@ public final class MiniUptimeService: ObservableObject {
             apply(result, for: config.id)
         }
 
+        await refreshExpiryIfNeeded()
         lastTickAt = now()
         persist(force: false)
+    }
+
+    /// 域名与证书有效期一天查一次。注入的 provider 为空时整段跳过（测试默认不联网）。
+    private func refreshExpiryIfNeeded() async {
+        guard let expiryProvider else { return }
+        let moment = now()
+        for monitor in monitors where monitor.config.isEnabled {
+            if Task.isCancelled { return }
+            guard MiniUptimeExpiryProbe.needsRefresh(monitor.config,
+                                                     info: monitor.expiry,
+                                                     now: moment) else { continue }
+            let info = await expiryProvider(monitor.config)
+            if let index = monitors.firstIndex(where: { $0.id == monitor.id }) {
+                monitors[index].expiry = info
+            }
+        }
     }
 
     /// 单轮内部的重试：失败按 `MiniUptimeRetryPolicy` 再来几次。
@@ -786,12 +842,16 @@ public final class MiniUptimeService: ObservableObject {
 
     private func apply(_ result: MiniUptimeProbeResult, for id: UUID) {
         guard let index = monitors.firstIndex(where: { $0.id == id }) else { return }
+        let moment = now()
+        let maintenance = MiniUptimeMaintenanceRules.activeEvent(
+            for: id, in: maintenanceEvents, at: moment)
         let before = monitors[index].status
-        monitors[index].ingest(result)
+        monitors[index].ingest(result, maintenanceActive: maintenance != nil)
         let after = monitors[index].status
-        lastProbeAt[id] = now()
+        lastProbeAt[id] = moment
 
-        if before != .down, after == .down, monitors[index].config.notifyOnDown {
+        if maintenance == nil, before != .down, after == .down,
+           monitors[index].config.notifyOnDown {
             onTransitionToDown?(monitors[index])
         }
     }
@@ -813,6 +873,7 @@ public final class MiniUptimeService: ObservableObject {
         guard !didLoad else { return }
         didLoad = true
         guard let store, let archive = store.load() else { return }
+        maintenanceEvents = archive.maintenanceEvents
         monitors = archive.monitors.map { monitor in
             var copy = monitor
             // 存档里的容量可能来自旧版本，按当前上限重建。
@@ -832,7 +893,9 @@ public final class MiniUptimeService: ObservableObject {
         if !force, let last = lastSavedAt, moment.timeIntervalSince(last) < 10 {
             return
         }
-        let archive = MiniUptimeArchive(savedAt: moment, monitors: monitors)
+        let archive = MiniUptimeArchive(savedAt: moment,
+                                        monitors: monitors,
+                                        maintenanceEvents: maintenanceEvents)
         if store.save(archive) {
             lastSavedAt = moment
             lastError = nil

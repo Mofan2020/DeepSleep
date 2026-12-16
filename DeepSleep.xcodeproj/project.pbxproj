@@ -51,6 +51,7 @@
 		45C95F7C8C6687B0080EB1FC /* FanController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6012695D8816727E333287FF /* FanController.swift */; };
 		46F0FD7486AF2AD5E745E69A /* Version.swift in Sources */ = {isa = PBXBuildFile; fileRef = F67CFF72B57B6842BFE84727 /* Version.swift */; };
 		47D6C09C8D0B22A84337F477 /* UpscaleQueueRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1847DB3E6319E2977622DDB0 /* UpscaleQueueRunner.swift */; };
+		4858473B3CFA190D7672553E /* MiniUptimeExpiry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B693C377A7372ED0A8D7489 /* MiniUptimeExpiry.swift */; };
 		48A8411A91BC1725A62EAE46 /* HelperInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64A44533D85F54CB2BC70D48 /* HelperInstaller.swift */; };
 		49BA4D1FF2BB3180D79AA7D5 /* uninstall-helper.sh in Resources */ = {isa = PBXBuildFile; fileRef = 5C4F13990352AAC1FC42479A /* uninstall-helper.sh */; };
 		49F64B16494F84C5C1F0D664 /* AudioControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AEB234535D8CBD457F3A1D0 /* AudioControlView.swift */; };
@@ -334,6 +335,7 @@
 		9AEB234535D8CBD457F3A1D0 /* AudioControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioControlView.swift; sourceTree = "<group>"; };
 		9B115A0DDB6BDEF6504E291C /* LsofService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LsofService.swift; sourceTree = "<group>"; };
 		9B2F82075D9BCAEBCCF8EA45 /* ThermalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThermalView.swift; sourceTree = "<group>"; };
+		9B693C377A7372ED0A8D7489 /* MiniUptimeExpiry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniUptimeExpiry.swift; sourceTree = "<group>"; };
 		A18E8CA33600C322966BE468 /* PlistExplorer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlistExplorer.swift; sourceTree = "<group>"; };
 		A22972D813BBD3121FCF57C9 /* ChmodView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChmodView.swift; sourceTree = "<group>"; };
 		A2DD20BF1CBB3194597701CA /* PowerWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PowerWatcher.swift; sourceTree = "<group>"; };
@@ -478,6 +480,7 @@
 				F06EA4DBBBFC1FF8CA6C6DF4 /* HostsService.swift */,
 				4431D12CF19A38F75CBFE8F4 /* ImageUpscaler.swift */,
 				9B115A0DDB6BDEF6504E291C /* LsofService.swift */,
+				9B693C377A7372ED0A8D7489 /* MiniUptimeExpiry.swift */,
 				FBA928EC236A8B20106C3B25 /* MiniUptimeModels.swift */,
 				2C1B5D634A0E1F476A053AD0 /* MiniUptimePersistence.swift */,
 				AEA590EB60AA5934D8FDC160 /* MiniUptimeService.swift */,
@@ -897,6 +900,7 @@
 				AA3760396BCFD7ADE4DDED15 /* LsofService.swift in Sources */,
 				F036EF35F5925100656521FB /* LsofView.swift in Sources */,
 				5E8C2C5C7356AE760C7CBF15 /* MenuBarController.swift in Sources */,
+				4858473B3CFA190D7672553E /* MiniUptimeExpiry.swift in Sources */,
 				E74FED0A823FAF3D052AE1C3 /* MiniUptimeModels.swift in Sources */,
 				9E239C3CA1276136F73CBC4A /* MiniUptimePersistence.swift in Sources */,
 				513C89DE5DAA2A51C1A77A10 /* MiniUptimeService.swift in Sources */,

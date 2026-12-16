@@ -33,6 +33,57 @@ import Network
 
 // MARK: - 快照载荷
 
+/// 一条历史样本在 WebUI 里的投影：悬停时显示的时间、状态、延迟、说明。
+public struct MiniUptimeWebSample: Sendable, Equatable {
+    public var timestamp: Date
+    public var isSuccess: Bool
+    public var latencyMilliseconds: Double
+    public var detail: String
+    /// `ok` / `warning` / `failure`，对应绿、黄、红三档。
+    public var outcome: String
+    public var isMaintenance: Bool
+
+    public init(timestamp: Date, isSuccess: Bool, latencyMilliseconds: Double,
+                detail: String, outcome: String, isMaintenance: Bool) {
+        self.timestamp = timestamp
+        self.isSuccess = isSuccess
+        self.latencyMilliseconds = latencyMilliseconds
+        self.detail = detail
+        self.outcome = outcome
+        self.isMaintenance = isMaintenance
+    }
+
+    public init(sample: MiniUptimeSample) {
+        self.init(timestamp: sample.timestamp,
+                  isSuccess: sample.isSuccess,
+                  latencyMilliseconds: sample.latencyMilliseconds,
+                  detail: sample.detail,
+                  outcome: sample.outcome.rawValue,
+                  isMaintenance: sample.isMaintenance)
+    }
+}
+
+/// 维护事件在 WebUI 里的投影。
+public struct MiniUptimeWebMaintenance: Sendable, Equatable {
+    public var id: String
+    public var title: String
+    public var note: String
+    public var startsAt: Date
+    public var endsAt: Date
+    /// `scheduled` / `active` / `ended`。
+    public var phase: String
+
+    public init(id: String, title: String, note: String,
+                startsAt: Date, endsAt: Date, phase: String) {
+        self.id = id
+        self.title = title
+        self.note = note
+        self.startsAt = startsAt
+        self.endsAt = endsAt
+        self.phase = phase
+    }
+}
+
 /// 一条监控在 WebUI 里的投影。只带页面要显示的东西。
 public struct MiniUptimeWebMonitor: Sendable, Equatable {
     public var id: String
@@ -50,12 +101,34 @@ public struct MiniUptimeWebMonitor: Sendable, Equatable {
     /// 最近若干条的结果，新的在最后。
     public var samples: [Bool]
     public var intervalSeconds: Int
+    /// 最近若干条样本的完整信息（悬停提示用），与 `samples` 一一对应。
+    public var sampleDetails: [MiniUptimeWebSample]
+    public var inMaintenance: Bool
+    public var maintenanceTitle: String?
+    public var hasDomainTarget: Bool
+    public var hasCertificateTarget: Bool
+    public var domainExpiresAt: Date?
+    public var certificateExpiresAt: Date?
+    public var domainExpiryState: String
+    public var certificateExpiryState: String
+    public var domainCheckedAt: Date?
+    public var certificateCheckedAt: Date?
+    public var domainError: String?
+    public var certificateError: String?
 
     public init(id: String, name: String, kind: String, target: String,
                 status: String, statusText: String,
                 latencyMilliseconds: Double?, detail: String,
                 lastCheckAt: Date?, successRate: Double?,
-                samples: [Bool], intervalSeconds: Int) {
+                samples: [Bool], intervalSeconds: Int,
+                sampleDetails: [MiniUptimeWebSample] = [],
+                inMaintenance: Bool = false, maintenanceTitle: String? = nil,
+                hasDomainTarget: Bool = false, hasCertificateTarget: Bool = false,
+                domainExpiresAt: Date? = nil, certificateExpiresAt: Date? = nil,
+                domainExpiryState: String = "unknown",
+                certificateExpiryState: String = "unknown",
+                domainCheckedAt: Date? = nil, certificateCheckedAt: Date? = nil,
+                domainError: String? = nil, certificateError: String? = nil) {
         self.id = id
         self.name = name
         self.kind = kind
@@ -68,6 +141,19 @@ public struct MiniUptimeWebMonitor: Sendable, Equatable {
         self.successRate = successRate
         self.samples = samples
         self.intervalSeconds = intervalSeconds
+        self.sampleDetails = sampleDetails
+        self.inMaintenance = inMaintenance
+        self.maintenanceTitle = maintenanceTitle
+        self.hasDomainTarget = hasDomainTarget
+        self.hasCertificateTarget = hasCertificateTarget
+        self.domainExpiresAt = domainExpiresAt
+        self.certificateExpiresAt = certificateExpiresAt
+        self.domainExpiryState = domainExpiryState
+        self.certificateExpiryState = certificateExpiryState
+        self.domainCheckedAt = domainCheckedAt
+        self.certificateCheckedAt = certificateCheckedAt
+        self.domainError = domainError
+        self.certificateError = certificateError
     }
 }
 
@@ -75,13 +161,19 @@ public struct MiniUptimeWebMonitor: Sendable, Equatable {
 public struct MiniUptimeWebPayload: Sendable, Equatable {
     public var generatedAt: Date
     public var monitors: [MiniUptimeWebMonitor]
+    public var maintenanceEvents: [MiniUptimeWebMaintenance]
 
-    public init(generatedAt: Date = Date(), monitors: [MiniUptimeWebMonitor] = []) {
+    public init(generatedAt: Date = Date(),
+                monitors: [MiniUptimeWebMonitor] = [],
+                maintenanceEvents: [MiniUptimeWebMaintenance] = []) {
         self.generatedAt = generatedAt
         self.monitors = monitors
+        self.maintenanceEvents = maintenanceEvents
     }
+
     /// 从服务里的监控列表投影出来。纯函数，测试直接喂数据。
     public static func make(from monitors: [MiniUptimeMonitor],
+                            events: [MiniUptimeMaintenanceEvent] = [],
                             now: Date = Date(),
                             sampleLimit: Int = 30) -> MiniUptimeWebPayload {
         let projected = monitors.map { monitor -> MiniUptimeWebMonitor in
@@ -101,6 +193,11 @@ public struct MiniUptimeWebPayload: Sendable, Equatable {
             case .ping, .dns:
                 target = monitor.config.target
             }
+            let activeEvent = MiniUptimeMaintenanceRules.activeEvent(
+                for: monitor.id, in: events, at: now)
+            let recentSamples = Array(monitor.history.samples.suffix(max(1, sampleLimit)))
+            let details = recentSamples.map(MiniUptimeWebSample.init(sample:))
+            let expiry = monitor.expiry
             return MiniUptimeWebMonitor(
                 id: monitor.id.uuidString,
                 name: monitor.config.name,
@@ -112,16 +209,43 @@ public struct MiniUptimeWebPayload: Sendable, Equatable {
                 detail: monitor.lastResult?.detail ?? "",
                 lastCheckAt: monitor.lastResult?.timestamp,
                 successRate: monitor.history.successRate,
-                samples: monitor.history.recentOutcomes(last: sampleLimit),
-                intervalSeconds: monitor.config.intervalSeconds)
+                samples: recentSamples.map(\.isSuccess),
+                intervalSeconds: monitor.config.intervalSeconds,
+                sampleDetails: details,
+                inMaintenance: activeEvent != nil,
+                maintenanceTitle: activeEvent?.title,
+                hasDomainTarget: MiniUptimeExpiryProbe.domainName(for: monitor.config) != nil,
+                hasCertificateTarget: MiniUptimeExpiryProbe.tlsTarget(for: monitor.config) != nil,
+                domainExpiresAt: expiry.domainExpiresAt,
+                certificateExpiresAt: expiry.certificateExpiresAt,
+                domainExpiryState: MiniUptimeExpiryRules.state(
+                    expiresAt: expiry.domainExpiresAt, now: now).rawValue,
+                certificateExpiryState: MiniUptimeExpiryRules.state(
+                    expiresAt: expiry.certificateExpiresAt, now: now).rawValue,
+                domainCheckedAt: expiry.domainCheckedAt,
+                certificateCheckedAt: expiry.certificateCheckedAt,
+                domainError: expiry.domainError,
+                certificateError: expiry.certificateError)
         }
-        return MiniUptimeWebPayload(generatedAt: now, monitors: projected)
+        let projectedEvents = events.map { event in
+            MiniUptimeWebMaintenance(
+                id: event.id.uuidString,
+                title: event.title,
+                note: event.note,
+                startsAt: event.startsAt,
+                endsAt: event.endsAt,
+                phase: event.phase(at: now).rawValue)
+        }
+        return MiniUptimeWebPayload(generatedAt: now,
+                                    monitors: projected,
+                                    maintenanceEvents: projectedEvents)
     }
 
     public var upCount: Int { monitors.filter { $0.status == "up" }.count }
     public var downCount: Int { monitors.filter { $0.status == "down" }.count }
     public var pausedCount: Int { monitors.filter { $0.status == "paused" }.count }
     public var pendingCount: Int { monitors.filter { $0.status == "pending" }.count }
+    public var maintenanceCount: Int { monitors.filter { $0.inMaintenance }.count }
 }
 
 /// WebUI 上显示的实时系统状态。取不到的那一项是 nil。
@@ -286,6 +410,7 @@ public enum MiniUptimeWebRenderer {
                 "detail": monitor.detail,
                 "intervalSeconds": monitor.intervalSeconds,
                 "samples": monitor.samples,
+                "maintenance": monitor.inMaintenance,
             ]
             if let latency = monitor.latencyMilliseconds {
                 entry["latencyMs"] = (latency * 1000).rounded() / 1000
@@ -296,7 +421,45 @@ public enum MiniUptimeWebRenderer {
             if let last = monitor.lastCheckAt {
                 entry["lastCheckAt"] = isoFormatter.string(from: last)
             }
+            if let title = monitor.maintenanceTitle {
+                entry["maintenanceTitle"] = title
+            }
+            entry["sampleDetails"] = monitor.sampleDetails.map { sample -> [String: Any] in
+                let row: [String: Any] = [
+                    "timestamp": isoFormatter.string(from: sample.timestamp),
+                    "success": sample.isSuccess,
+                    "outcome": sample.outcome,
+                    "maintenance": sample.isMaintenance,
+                    "detail": sample.detail,
+                    "latencyMs": (sample.latencyMilliseconds * 1000).rounded() / 1000,
+                ]
+                return row
+            }
+            var expiry: [String: Any] = [
+                "domainApplicable": monitor.hasDomainTarget,
+                "certificateApplicable": monitor.hasCertificateTarget,
+                "domainState": monitor.domainExpiryState,
+                "certificateState": monitor.certificateExpiryState,
+            ]
+            if let date = monitor.domainExpiresAt {
+                expiry["domainExpiresAt"] = isoFormatter.string(from: date)
+            }
+            if let date = monitor.certificateExpiresAt {
+                expiry["certificateExpiresAt"] = isoFormatter.string(from: date)
+            }
+            entry["expiry"] = expiry
             return entry
+        }
+
+        let events: [[String: Any]] = payload.maintenanceEvents.map { event in
+            [
+                "id": event.id,
+                "title": event.title,
+                "note": event.note,
+                "startsAt": isoFormatter.string(from: event.startsAt),
+                "endsAt": isoFormatter.string(from: event.endsAt),
+                "phase": event.phase,
+            ]
         }
 
         let body: [String: Any] = [
@@ -308,7 +471,9 @@ public enum MiniUptimeWebRenderer {
                 "down": payload.downCount,
                 "paused": payload.pausedCount,
                 "pending": payload.pendingCount,
+                "maintenance": payload.maintenanceCount,
             ],
+            "maintenanceEvents": events,
             "monitors": monitors,
         ]
         return encode(body)
@@ -399,6 +564,8 @@ public final class MiniUptimeWebServer: ObservableObject {
 
     /// 页面数据来源。默认读 `MiniUptimeService.shared`；测试注入假数据。
     public var monitorsProvider: @MainActor () -> [MiniUptimeMonitor]
+    /// 维护事件来源。默认读服务里的已发布事件。
+    public var maintenanceProvider: @MainActor () -> [MiniUptimeMaintenanceEvent]
     /// 页面语言。默认跟界面语言一致。
     public var translator: @MainActor (String) -> String
     public var languageCode: @MainActor () -> String
@@ -432,12 +599,16 @@ public final class MiniUptimeWebServer: ObservableObject {
         },
         systemStatus: @escaping @MainActor () -> MiniUptimeSystemStatus? = {
             MiniUptimeWebServer.liveStatusSource?()
+        },
+        maintenanceProvider: @escaping @MainActor () -> [MiniUptimeMaintenanceEvent] = {
+            MiniUptimeService.shared.maintenanceEvents
         }
     ) {
         self.monitorsProvider = monitorsProvider
         self.translator = translator
         self.languageCode = languageCode
         self.systemStatusProvider = systemStatus
+        self.maintenanceProvider = maintenanceProvider
 
         let storedPort = UserDefaults.standard.integer(forKey: Self.preferredPortKey)
         self.preferredPort = (storedPort > 0 && storedPort <= 65535)
@@ -606,7 +777,8 @@ public final class MiniUptimeWebServer: ObservableObject {
     private func makeResponse(_ request: MiniUptimeWebRequestParser.Request,
                               headOnly: Bool) -> Data {
         state.requestCount += 1
-        let payload = MiniUptimeWebPayload.make(from: monitorsProvider())
+        let payload = MiniUptimeWebPayload.make(from: monitorsProvider(),
+                                                events: maintenanceProvider())
         let route = MiniUptimeWebRouter.route(method: request.method, path: request.path)
 
         switch route {
@@ -847,16 +1019,58 @@ extension MiniUptimeWebRenderer {
             case "up": return "up"
             case "down": return "down"
             case "paused": return "paused"
+            case "maintenance": return "maintenance"
             default: return "pending"
             }
         }
 
-        func bars(_ samples: [Bool]) -> String {
-            guard !samples.isEmpty else {
-                return "<span class=\"empty\">\(escapeHTML(t("还没有结果")))</span>"
+        let expiryDateFormatter = DateFormatter()
+        expiryDateFormatter.locale = Locale(identifier: "en_US_POSIX")
+        expiryDateFormatter.dateFormat = "yyyy-MM-dd"
+
+        let eventTimeFormatter = DateFormatter()
+        eventTimeFormatter.locale = Locale(identifier: "en_US_POSIX")
+        eventTimeFormatter.dateFormat = "MM-dd HH:mm"
+
+        func outcomeWord(_ sample: MiniUptimeWebSample) -> String {
+            switch sample.outcome {
+            case "ok": return t("正常")
+            case "warning": return sample.isMaintenance ? t("维护中") : t("波动")
+            default: return t("故障")
             }
-            return samples.map { sample in
-                "<span class=\"bar \(sample ? "ok" : "bad")\"></span>"
+        }
+
+        func outcomeClass(_ sample: MiniUptimeWebSample) -> String {
+            switch sample.outcome {
+            case "ok": return "ok"
+            case "warning": return "warning"
+            default: return "failure"
+            }
+        }
+
+        /// 悬停提示：时间、状态、延迟各一行，失败说明附在后面。
+        func sampleTip(_ sample: MiniUptimeWebSample) -> String {
+            let header = "\(timeFormatter.string(from: sample.timestamp)) · "
+                + outcomeWord(sample) + " · "
+                + latencyText(sample.latencyMilliseconds)
+            guard !sample.detail.isEmpty else { return header }
+            return header + "\n" + sample.detail
+        }
+
+        func bars(_ monitor: MiniUptimeWebMonitor) -> String {
+            guard !monitor.sampleDetails.isEmpty else {
+                guard !monitor.samples.isEmpty else {
+                    return "<span class=\"empty\">\(escapeHTML(t("还没有结果")))</span>"
+                }
+                return monitor.samples.map { sample in
+                    "<span class=\"bar-wrap\"><span class=\"bar \(sample ? "ok" : "failure")\"></span></span>"
+                }.joined()
+            }
+            return monitor.sampleDetails.map { sample in
+                let tip = escapeHTML(sampleTip(sample))
+                    .replacingOccurrences(of: "\n", with: "&#10;")
+                return "<span class=\"bar-wrap\" data-tip=\"\(tip)\">"
+                    + "<span class=\"bar \(outcomeClass(sample))\"></span></span>"
             }.joined()
         }
 
@@ -871,10 +1085,93 @@ extension MiniUptimeWebRenderer {
         let lastCheckLabel = t("最近一次")
         let noResultText = t("还没有结果")
         let emptyStateText = t("还没有监控。在 Deep Sleep 的「Mini Uptime」里添加。")
+        let domainExpiryLabel = t("域名有效期")
+        let certificateExpiryLabel = t("证书有效期")
+        let maintenanceHeading = t("维护事件")
+        let waitingLookupText = t("等待查询")
+        let notFoundLookupText = t("暂未查到")
+        let maintenanceBadgeText = t("维护中")
 
         func intervalText(_ seconds: Int) -> String {
             f("每 {0} 秒", String(seconds))
         }
+
+        func expiryStateClass(_ state: String) -> String {
+            switch state {
+            case "valid": return "expiry-good"
+            case "expiringSoon": return "expiry-warn"
+            case "expired": return "expiry-bad"
+            default: return "expiry-unknown"
+            }
+        }
+
+        func expiryValueText(expiresAt: Date?, state: String, checkedAt: Date?) -> String {
+            guard let expiresAt else {
+                return checkedAt == nil ? waitingLookupText : notFoundLookupText
+            }
+            let dateText = expiryDateFormatter.string(from: expiresAt)
+            let days = MiniUptimeExpiryRules.daysRemaining(
+                expiresAt: expiresAt, now: payload.generatedAt)
+            if state == "expired" {
+                return f("{0}（已过期 {1} 天）", dateText, String(max(1, -days)))
+            }
+            return f("{0}（剩余 {1} 天）", dateText, String(max(0, days)))
+        }
+
+        func expiryRow(_ label: String, expiresAt: Date?, state: String,
+                       checkedAt: Date?, error: String?) -> String {
+            let value = expiryValueText(expiresAt: expiresAt, state: state,
+                                        checkedAt: checkedAt)
+            var titleAttribute = ""
+            if let error, !error.isEmpty {
+                titleAttribute = " title=\"\(escapeHTML(error))\""
+            }
+            return "<div class=\"expiry-row\"><dt>\(escapeHTML(label))</dt>"
+                + "<dd class=\"\(expiryStateClass(state))\"\(titleAttribute)>"
+                + "\(escapeHTML(value))</dd></div>"
+        }
+
+        func eventTimeText(_ event: MiniUptimeWebMaintenance) -> String {
+            f("{0} 至 {1}",
+              eventTimeFormatter.string(from: event.startsAt),
+              eventTimeFormatter.string(from: event.endsAt))
+        }
+
+        func eventPhaseText(_ phase: String) -> String {
+            switch phase {
+            case "active": return t("进行中")
+            case "scheduled": return t("计划中")
+            default: return t("已结束")
+            }
+        }
+
+        func maintenanceSection() -> String {
+            guard !payload.maintenanceEvents.isEmpty else { return "" }
+            let items = payload.maintenanceEvents.map { event in
+                let note = event.note.isEmpty
+                    ? ""
+                    : "<span class=\"mi-note\">\(escapeHTML(event.note))</span>"
+                return "<li class=\"mi\">"
+                    + "<span class=\"badge \(escapeHTML(event.phase))\">\(escapeHTML(eventPhaseText(event.phase)))</span>"
+                    + "<span class=\"mi-title\">\(escapeHTML(event.title))</span>"
+                    + "<span class=\"mi-time\">\(escapeHTML(eventTimeText(event)))</span>"
+                    + note
+                    + "</li>"
+            }.joined()
+            return "<section class=\"maintenance\">"
+                + "<h2>\(escapeHTML(maintenanceHeading))</h2>"
+                + "<ul>\(items)</ul></section>"
+        }
+
+        let activeBanner = payload.maintenanceEvents
+            .filter { $0.phase == "active" }
+            .map { event in
+                "<div class=\"maintenance-banner\">"
+                    + "<strong>\(escapeHTML(maintenanceBadgeText))</strong> "
+                    + "\(escapeHTML(event.title)) "
+                    + "<span class=\"mi-time\">\(escapeHTML(eventTimeText(event)))</span>"
+                    + "</div>"
+            }.joined(separator: "\n")
 
         let rows: String
         if payload.monitors.isEmpty {
@@ -883,21 +1180,47 @@ extension MiniUptimeWebRenderer {
             """
         } else {
             rows = payload.monitors.map { monitor in
-                """
-                <article class="card \(badgeClass(monitor.status))">
+                let cardClass = monitor.inMaintenance
+                    ? "maintenance" : badgeClass(monitor.status)
+                let badgeText = monitor.inMaintenance
+                    ? maintenanceBadgeText : t(statusLabel(monitor.status))
+                var expiryRows = ""
+                if monitor.hasDomainTarget {
+                    expiryRows += expiryRow(domainExpiryLabel,
+                                            expiresAt: monitor.domainExpiresAt,
+                                            state: monitor.domainExpiryState,
+                                            checkedAt: monitor.domainCheckedAt,
+                                            error: monitor.domainError)
+                }
+                if monitor.hasCertificateTarget {
+                    expiryRows += expiryRow(certificateExpiryLabel,
+                                            expiresAt: monitor.certificateExpiresAt,
+                                            state: monitor.certificateExpiryState,
+                                            checkedAt: monitor.certificateCheckedAt,
+                                            error: monitor.certificateError)
+                }
+                let expiryList = expiryRows.isEmpty
+                    ? "" : "<dl class=\"expiry-list\">\(expiryRows)</dl>"
+                let maintenanceNote = monitor.inMaintenance
+                    ? "<p class=\"maintenance-note\">\(escapeHTML(monitor.maintenanceTitle ?? maintenanceBadgeText))</p>"
+                    : ""
+                return """
+                <article class="card \(cardClass)">
                   <header>
                     <span class="name">\(escapeHTML(monitor.name))</span>
-                    <span class="badge \(badgeClass(monitor.status))">\(escapeHTML(t(statusLabel(monitor.status))))</span>
+                    <span class="badge \(cardClass)">\(escapeHTML(badgeText))</span>
                   </header>
                   <p class="target">\(escapeHTML(monitor.target))</p>
+                  \(maintenanceNote)
                   <dl>
                     <div><dt>\(escapeHTML(latencyLabel))</dt><dd>\(escapeHTML(latencyText(monitor.latencyMilliseconds)))</dd></div>
                     <div><dt>\(escapeHTML(intervalLabel))</dt><dd>\(escapeHTML(intervalText(monitor.intervalSeconds)))</dd></div>
                     <div><dt>\(escapeHTML(rateLabel))</dt><dd>\(escapeHTML(rateText(monitor.successRate)))</dd></div>
                     <div><dt>\(escapeHTML(lastCheckLabel))</dt><dd>\(escapeHTML(timeText(monitor.lastCheckAt)))</dd></div>
                   </dl>
+                  \(expiryList)
                   <p class="detail">\(escapeHTML(monitor.detail.isEmpty ? noResultText : monitor.detail))</p>
-                  <div class="bars">\(bars(monitor.samples))</div>
+                  <div class="bars">\(bars(monitor))</div>
                 </article>
                 """
             }.joined(separator: "\n")
@@ -909,12 +1232,18 @@ extension MiniUptimeWebRenderer {
             """
         }
 
-        let summary = [
+        var summaryParts = [
             summaryPill(payload.upCount, t("正常"), "up"),
             summaryPill(payload.downCount, t("故障"), "down"),
             summaryPill(payload.pendingCount, t("等待首次探测"), "pending"),
             summaryPill(payload.pausedCount, t("已暂停"), "paused"),
-        ].joined()
+        ]
+        if payload.maintenanceCount > 0 {
+            summaryParts.insert(
+                summaryPill(payload.maintenanceCount, maintenanceBadgeText, "maintenance"),
+                at: 0)
+        }
+        let summary = summaryParts.joined()
 
         // 实时系统状态。文案先算好再拼，别让词法扫描跳过（check-l10n 的规矩）。
         func systemSection(_ status: MiniUptimeSystemStatus?) -> String {
@@ -972,11 +1301,13 @@ extension MiniUptimeWebRenderer {
         :root {
           --bg: #f6f7f9; --card: #ffffff; --text: #1c1c1e; --muted: #6b7280;
           --line: #e5e7eb; --up: #16a34a; --down: #dc2626; --pending: #d97706; --paused: #6b7280;
+          --warn: #ca8a04;
         }
         @media (prefers-color-scheme: dark) {
           :root {
             --bg: #111214; --card: #1c1d20; --text: #f2f2f7; --muted: #9ca3af;
             --line: #2c2d31; --up: #4ade80; --down: #f87171; --pending: #fbbf24; --paused: #9ca3af;
+            --warn: #facc15;
           }
         }
         * { box-sizing: border-box; }
@@ -996,11 +1327,13 @@ extension MiniUptimeWebRenderer {
         .pill.down strong { color: var(--down); }
         .pill.pending strong { color: var(--pending); }
         .pill.paused strong { color: var(--paused); }
+        .pill.maintenance strong { color: var(--warn); }
         .card {
           background: var(--card); border: 1px solid var(--line); border-radius: 14px;
           padding: 14px 16px; margin-bottom: 12px;
         }
         .card.down { border-color: var(--down); }
+        .card.maintenance { border-color: var(--warn); }
         .card header { display: flex; align-items: center; gap: 10px; }
         .name { font-weight: 600; font-size: 15px; }
         .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
@@ -1008,16 +1341,51 @@ extension MiniUptimeWebRenderer {
         .badge.down { color: var(--down); }
         .badge.pending { color: var(--pending); }
         .badge.paused { color: var(--paused); }
+        .badge.maintenance { color: var(--warn); }
+        .badge.active { color: var(--warn); }
+        .badge.scheduled { color: var(--pending); }
+        .badge.ended { color: var(--muted); }
         .target { color: var(--muted); font-size: 13px; margin: 6px 0 10px; word-break: break-all; }
         dl { display: flex; flex-wrap: wrap; gap: 18px; margin: 0 0 8px; }
         dl div { display: flex; flex-direction: column; }
         dt { color: var(--muted); font-size: 11px; }
         dd { margin: 0; font-variant-numeric: tabular-nums; }
         .detail { color: var(--muted); font-size: 13px; margin: 4px 0 10px; }
-        .bars { display: flex; gap: 2px; flex-wrap: wrap; }
+        .bars { display: flex; gap: 2px; flex-wrap: wrap; padding-top: 4px; }
+        .bar-wrap { position: relative; display: inline-block; }
         .bar { width: 8px; height: 16px; border-radius: 2px; display: inline-block; }
         .bar.ok { background: var(--up); }
-        .bar.bad { background: var(--down); }
+        .bar.warning { background: var(--warn); }
+        .bar.failure { background: var(--down); }
+        .bar-wrap:hover::after {
+          content: attr(data-tip);
+          position: absolute; left: 50%; bottom: calc(100% + 8px);
+          transform: translateX(-50%);
+          background: #111214; color: #f2f2f7;
+          padding: 6px 8px; border-radius: 6px;
+          font-size: 11px; line-height: 1.45; white-space: pre;
+          z-index: 20; pointer-events: none;
+          box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+        }
+        .bar-wrap:hover::before {
+          content: "";
+          position: absolute; left: 50%; bottom: calc(100% + 2px);
+          transform: translateX(-50%);
+          border: 5px solid transparent; border-top-color: #111214;
+          z-index: 20; pointer-events: none;
+        }
+        .bar-wrap:first-child:hover::after { left: 0; transform: none; }
+        .bar-wrap:first-child:hover::before { left: 6px; transform: none; }
+        .bar-wrap:last-child:hover::after { left: auto; right: 0; transform: none; }
+        .bar-wrap:last-child:hover::before { left: auto; right: 2px; transform: none; }
+        .maintenance-note { color: var(--warn); font-size: 12px; margin: 4px 0 8px; }
+        .expiry-list { margin: 0 0 8px; gap: 16px; }
+        .expiry-row dt { font-size: 11px; }
+        .expiry-row dd { font-size: 12px; font-variant-numeric: tabular-nums; }
+        .expiry-good { color: var(--up); }
+        .expiry-warn { color: var(--warn); }
+        .expiry-bad { color: var(--down); }
+        .expiry-unknown { color: var(--muted); }
         .empty { color: var(--muted); font-size: 12px; }
         .empty-state {
           background: var(--card); border: 1px dashed var(--line); border-radius: 14px;
@@ -1029,6 +1397,23 @@ extension MiniUptimeWebRenderer {
         }
         .system h2 { font-size: 14px; margin: 0 0 10px; }
         .system dl { margin: 0; }
+        .maintenance-banner {
+          border: 1px solid var(--warn); border-radius: 12px;
+          background: var(--card); padding: 10px 14px; margin-bottom: 14px;
+          font-size: 13px;
+        }
+        .maintenance-banner strong { color: var(--warn); }
+        .maintenance {
+          background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+          padding: 14px 16px; margin-bottom: 16px;
+        }
+        .maintenance h2 { font-size: 14px; margin: 0 0 8px; }
+        .maintenance ul { list-style: none; margin: 0; padding: 0;
+          display: flex; flex-direction: column; gap: 8px; }
+        .maintenance li { display: flex; flex-wrap: wrap; align-items: baseline;
+          gap: 8px; font-size: 13px; }
+        .mi-title { font-weight: 600; }
+        .mi-time, .mi-note { color: var(--muted); font-size: 12px; }
         </style>
         </head>
         <body>
@@ -1038,7 +1423,9 @@ extension MiniUptimeWebRenderer {
           <div class="summary">\(summary)</div>
         </header>
         <main>
+        \(activeBanner)
         \(systemSection(system))
+        \(maintenanceSection())
         \(rows)
         </main>
         </body>

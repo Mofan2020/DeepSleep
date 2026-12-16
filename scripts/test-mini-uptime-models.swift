@@ -371,6 +371,166 @@ struct MiniUptimeModelsTests {
         checkEqual("裁掉的是最旧的那条",
                    historyDecoded?.samples.first?.latencyMilliseconds ?? -1, 2)
 
+        // MARK: - 维护事件与三档样本
+
+        print("\n== 维护事件 ==")
+
+        let windowStart = Date(timeIntervalSince1970: 1_800_000_000)
+        let maintenance = MiniUptimeMaintenanceEvent(
+            title: "  机房升级  ",
+            note: "  切换核心交换机  ",
+            startsAt: windowStart,
+            endsAt: windowStart.addingTimeInterval(3600))
+
+        check("维护标题首尾空白被裁掉",
+              MiniUptimeMaintenanceValidator.sanitized(maintenance).title == "机房升级")
+        check("维护说明首尾空白被裁掉",
+              MiniUptimeMaintenanceValidator.sanitized(maintenance).note == "切换核心交换机")
+        checkEqual("合法维护事件没有错误",
+                   MiniUptimeMaintenanceValidator.validate(maintenance), [])
+
+        var badMaintenance = maintenance
+        badMaintenance.title = "   "
+        check("空标题被拒",
+              MiniUptimeMaintenanceValidator.validate(badMaintenance).contains(.emptyTitle))
+
+        badMaintenance = maintenance
+        badMaintenance.title = String(repeating: "长", count: 61)
+        check("过长标题被拒",
+              MiniUptimeMaintenanceValidator.validate(badMaintenance).contains(.titleTooLong))
+
+        badMaintenance = maintenance
+        badMaintenance.note = String(repeating: "注", count: 201)
+        check("过长说明被拒",
+              MiniUptimeMaintenanceValidator.validate(badMaintenance).contains(.noteTooLong))
+
+        badMaintenance = maintenance
+        badMaintenance.endsAt = maintenance.startsAt
+        check("结束不晚于开始被拒",
+              MiniUptimeMaintenanceValidator.validate(badMaintenance)
+                .contains(.endsNotAfterStarts))
+
+        check("开始时刻在窗口内", maintenance.isActive(at: windowStart))
+        check("结束时刻不在窗口内",
+              !maintenance.isActive(at: windowStart.addingTimeInterval(3600)))
+        checkEqual("开始前是计划中",
+                   maintenance.phase(at: windowStart.addingTimeInterval(-1)), .scheduled)
+        checkEqual("窗口内是进行中",
+                   maintenance.phase(at: windowStart.addingTimeInterval(10)), .active)
+        checkEqual("结束后是已结束",
+                   maintenance.phase(at: windowStart.addingTimeInterval(3600)), .ended)
+
+        let otherMonitorID = UUID()
+        let scoped = MiniUptimeMaintenanceEvent(
+            title: "单条", startsAt: windowStart,
+            endsAt: windowStart.addingTimeInterval(60),
+            monitorIDs: [validHTTP.id])
+        check("空范围应用到全部", maintenance.applies(to: otherMonitorID))
+        check("指定范围只影响列出的监控", scoped.applies(to: validHTTP.id))
+        check("指定范围不影响别的监控", !scoped.applies(to: otherMonitorID))
+
+        let earlier = MiniUptimeMaintenanceEvent(
+            title: "较早", startsAt: windowStart.addingTimeInterval(-60),
+            endsAt: windowStart.addingTimeInterval(600))
+        let later = MiniUptimeMaintenanceEvent(
+            title: "较晚", startsAt: windowStart.addingTimeInterval(-10),
+            endsAt: windowStart.addingTimeInterval(600))
+        let active = MiniUptimeMaintenanceRules.activeEvent(
+            for: validHTTP.id, in: [earlier, later],
+            at: windowStart.addingTimeInterval(1))
+        checkEqual("重叠时取最晚开始的那条", active?.title, "较晚")
+        check("窗口外没有生效事件",
+              MiniUptimeMaintenanceRules.activeEvent(
+                for: validHTTP.id, in: [earlier],
+                at: windowStart.addingTimeInterval(1000)) == nil)
+
+        print("\n== 三档样本与维护判定 ==")
+
+        var outcomeMonitor = MiniUptimeMonitor(config: MiniUptimeMonitorConfig(
+            name: "状态", kind: .http, target: "https://example.com/",
+            failureThreshold: 2, recoveryThreshold: 2))
+        func feed(_ ok: Bool, at offset: TimeInterval = 0, maintenance: Bool = false) {
+            let result = MiniUptimeProbeResult(
+                monitorID: outcomeMonitor.id,
+                timestamp: windowStart.addingTimeInterval(offset),
+                kind: .http, succeeded: ok, latencyMilliseconds: 10,
+                detail: ok ? "HTTP 200" : "超时")
+            outcomeMonitor.ingest(result, maintenanceActive: maintenance)
+        }
+
+        feed(true)
+        checkEqual("首次成功转正常", outcomeMonitor.status, .up)
+        checkEqual("成功样本是绿色档", outcomeMonitor.history.samples.last?.outcome, .ok)
+
+        // 默认阈值 2，但这里阈值是 2：第一次失败仍是 up，记黄。
+        feed(false, at: 1)
+        checkEqual("未到阈值状态仍是正常", outcomeMonitor.status, .up)
+        checkEqual("未到阈值的失败记黄档",
+                   outcomeMonitor.history.samples.last?.outcome, .warning)
+        checkEqual("失败样本 isSuccess 仍为 false",
+                   outcomeMonitor.history.samples.last?.isSuccess, false)
+
+        feed(false, at: 2)
+        checkEqual("连续失败到阈值转故障", outcomeMonitor.status, .down)
+        checkEqual("故障样本是红色档",
+                   outcomeMonitor.history.samples.last?.outcome, .failure)
+
+        feed(true, at: 3)
+        checkEqual("恢复阈值未到仍是故障", outcomeMonitor.status, .down)
+        checkEqual("恢复途中的成功记黄档",
+                   outcomeMonitor.history.samples.last?.outcome, .warning)
+
+        feed(true, at: 4)
+        checkEqual("连续成功到恢复阈值转正常", outcomeMonitor.status, .up)
+        checkEqual("恢复后的成功记绿档",
+                   outcomeMonitor.history.samples.last?.outcome, .ok)
+
+        // 维护窗口内：失败不转故障、样本标维护且是黄档，状态保持。
+        var guardedMonitor = MiniUptimeMonitor(config: MiniUptimeMonitorConfig(
+            name: "维护中", kind: .http, target: "https://example.com/",
+            failureThreshold: 1))
+        guardedMonitor.ingest(MiniUptimeProbeResult(
+            monitorID: guardedMonitor.id, timestamp: windowStart,
+            kind: .http, succeeded: true, latencyMilliseconds: 5, detail: "HTTP 200"))
+        checkEqual("维护前处于正常", guardedMonitor.status, .up)
+        guardedMonitor.ingest(MiniUptimeProbeResult(
+            monitorID: guardedMonitor.id, timestamp: windowStart,
+            kind: .http, succeeded: false, latencyMilliseconds: 800, detail: "超时"),
+            maintenanceActive: true)
+        checkEqual("维护窗口内失败不转故障", guardedMonitor.status, .up)
+        checkEqual("维护窗口内失败标维护",
+                   guardedMonitor.history.samples.last?.isMaintenance, true)
+        checkEqual("维护窗口内失败记黄档",
+                   guardedMonitor.history.samples.last?.outcome, .warning)
+        guardedMonitor.ingest(MiniUptimeProbeResult(
+            monitorID: guardedMonitor.id, timestamp: windowStart,
+            kind: .http, succeeded: true, latencyMilliseconds: 5, detail: "HTTP 200"),
+            maintenanceActive: true)
+        checkEqual("维护窗口内成功记绿档",
+                   guardedMonitor.history.samples.last?.outcome, .ok)
+        checkEqual("维护窗口内成功也标维护",
+                   guardedMonitor.history.samples.last?.isMaintenance, true)
+
+        // 旧样本没有档位与维护字段：按成败补，不丢历史。
+        let oldSampleData = Data("""
+        {"timestamp":0,"isSuccess":false,"latencyMilliseconds":120,"detail":"旧失败"}
+        """.utf8)
+        let oldSample = try? JSONDecoder().decode(MiniUptimeSample.self, from: oldSampleData)
+        checkEqual("旧样本缺档位时失败补红档",
+                   oldSample?.outcome ?? MiniUptimeSampleOutcome.ok, .failure)
+        checkEqual("旧样本缺维护标记时补 false",
+                   oldSample?.isMaintenance ?? true, false)
+
+        let oldMonitorData = Data("""
+        {"config":{"id":"\(validHTTP.id.uuidString)","name":"旧监控","kind":"http","target":"example.com"},
+         "transition":{"status":"up"},
+         "history":{"capacity":10,"samples":[]}}
+        """.utf8)
+        let oldMonitor = try? JSONDecoder().decode(MiniUptimeMonitor.self, from: oldMonitorData)
+        check("旧监控缺 expiry 字段仍能解码", oldMonitor != nil)
+        checkEqual("旧监控缺 expiry 时补空值",
+                   oldMonitor?.expiry.domainExpiresAt, nil)
+
         print("\n=== 结果 ===")
         if failures == 0 {
             print("  全部通过")

@@ -29,6 +29,8 @@ struct MiniUptimeView: View {
 
     @State private var draft: MiniUptimeDraft?
     @State private var pendingDelete: TlDeleteRequest?
+    @State private var maintenanceDraft: MiniUptimeMaintenanceDraft?
+    @State private var pendingMaintenanceDelete: TlDeleteRequest?
     @State private var probing: Set<UUID> = []
     @State private var didCopyAddress = false
     /// WebUI 的端口与 IPv6 开关草稿：编辑后提交给服务，正在跑就自动重启。
@@ -38,6 +40,7 @@ struct MiniUptimeView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
             overviewCard
+            maintenanceCard
             monitorsCard
             webCard
             Spacer(minLength: 0)
@@ -153,6 +156,100 @@ struct MiniUptimeView: View {
         return service.isRunning ? DS.Tone.good : DS.Tone.idle
     }
 
+    // MARK: 维护事件
+
+    private var maintenanceCard: some View {
+        SectionCard(
+            title: L10n.t("维护事件"),
+            subtitle: L10n.t("维护窗口内探测失败不计故障、不发通知，历史色块标黄。"),
+            symbol: "wrench.and.screwdriver",
+            accent: DS.Tone.caution,
+            accessory: AnyView(
+                Button {
+                    maintenanceDraft = MiniUptimeMaintenanceDraft(
+                        event: nil, monitors: service.monitors)
+                } label: {
+                    Label(L10n.t("发布维护事件"), systemImage: "plus")
+                        .font(.caption)
+                }
+            )
+        ) {
+            if service.maintenanceEvents.isEmpty {
+                Text(L10n.t("还没有维护事件。"))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(DS.Space.md)
+                    .insetPanel()
+            } else {
+                VStack(spacing: DS.Space.sm) {
+                    ForEach(service.maintenanceEvents) { event in
+                        maintenanceRow(event)
+                    }
+                }
+            }
+        }
+        .sheet(item: $maintenanceDraft) { draft in
+            MiniUptimeMaintenanceEditorView(
+                draft: draft,
+                onCancel: { self.maintenanceDraft = nil },
+                onSave: { event in
+                    let issues = service.publishMaintenanceEvent(event)
+                    if issues.isEmpty { self.maintenanceDraft = nil }
+                    return issues
+                })
+        }
+        .deleteConfirmation($pendingMaintenanceDelete)
+    }
+
+    private func maintenanceRow(_ event: MiniUptimeMaintenanceEvent) -> some View {
+        let phase = event.phase(at: Date())
+        let phaseColor: Color
+        switch phase {
+        case .active: phaseColor = DS.Tone.notice
+        case .scheduled: phaseColor = DS.Tone.caution
+        case .ended: phaseColor = DS.Tone.idle
+        }
+        let scopeText = event.monitorIDs.isEmpty
+            ? L10n.t("全部监控")
+            : L10n.f("{0} 条监控", event.monitorIDs.count)
+        return VStack(alignment: .leading, spacing: DS.Space.xs) {
+            HStack(alignment: .firstTextBaseline, spacing: DS.Space.sm) {
+                Text(event.title)
+                    .font(.headline)
+                Tag(text: phase.displayName, color: phaseColor)
+                Text(scopeText)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Spacer(minLength: DS.Space.sm)
+                Button(L10n.t("编辑")) {
+                    maintenanceDraft = MiniUptimeMaintenanceDraft(
+                        event: event, monitors: service.monitors)
+                }
+                .controlSize(.small)
+                Button(role: .destructive) {
+                    pendingMaintenanceDelete = TlDeleteRequest(
+                        title: L10n.t("删除维护事件"),
+                        message: L10n.f("删除「{0}」？", event.title),
+                        perform: { service.removeMaintenanceEvent(id: event.id) })
+                } label: {
+                    Text(L10n.t("删除"))
+                }
+                .controlSize(.small)
+            }
+            Text(Self.maintenanceTimeText(event))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            if !event.note.isEmpty {
+                Text(event.note)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(DS.Space.md)
+        .insetPanel()
+    }
+
     // MARK: 监控列表
 
     private var monitorsCard: some View {
@@ -179,11 +276,13 @@ struct MiniUptimeView: View {
     }
 
     private func monitorRow(_ monitor: MiniUptimeMonitor) -> some View {
-        VStack(alignment: .leading, spacing: DS.Space.sm) {
+        let maintenance = service.activeMaintenanceEvent(for: monitor.id)
+        return VStack(alignment: .leading, spacing: DS.Space.sm) {
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.sm) {
                 Text(monitor.config.name)
                     .font(.headline)
-                Tag(text: monitor.statusText, color: statusColor(monitor))
+                Tag(text: maintenance != nil ? L10n.t("维护中") : monitor.statusText,
+                    color: maintenance != nil ? DS.Tone.notice : statusColor(monitor))
                 Text(monitor.config.kind.displayName)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
@@ -200,6 +299,8 @@ struct MiniUptimeView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .textSelection(.enabled)
+
+            expiryLines(monitor)
 
             HStack(spacing: DS.Space.xl) {
                 metric(L10n.t("延迟"), latencyText(monitor))
@@ -264,21 +365,102 @@ struct MiniUptimeView: View {
     }
 
     private func historyBars(_ monitor: MiniUptimeMonitor) -> some View {
-        let samples = monitor.history.recentOutcomes(last: 24)
+        let samples = Array(monitor.history.samples.suffix(24))
         return HStack(spacing: 2) {
             if samples.isEmpty {
                 Text(L10n.t("还没有结果"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             } else {
-                ForEach(Array(samples.enumerated()), id: \.offset) { _, ok in
+                ForEach(Array(samples.enumerated()), id: \.offset) { _, sample in
                     RoundedRectangle(cornerRadius: 1.5, style: .continuous)
-                        .fill(ok ? DS.Tone.good : DS.Tone.critical)
+                        .fill(sampleColor(sample))
                         .frame(width: 4, height: 14)
+                        .help(sampleTooltip(sample))
                 }
             }
         }
         .accessibilityLabel(L10n.t("最近结果"))
+    }
+
+    private func sampleColor(_ sample: MiniUptimeSample) -> Color {
+        switch sample.outcome {
+        case .ok: return DS.Tone.good
+        case .warning: return DS.Tone.notice
+        case .failure: return DS.Tone.critical
+        }
+    }
+
+    private func sampleTooltip(_ sample: MiniUptimeSample) -> String {
+        let outcomeText: String
+        if sample.outcome == .warning, sample.isMaintenance {
+            outcomeText = L10n.t("维护中")
+        } else {
+            outcomeText = sample.outcome.displayName
+        }
+        var lines = [
+            "\(Self.timeFormatter.string(from: sample.timestamp)) · \(outcomeText) · \(Self.latencyFormatter(sample.latencyMilliseconds))",
+        ]
+        if !sample.detail.isEmpty { lines.append(sample.detail) }
+        return lines.joined(separator: "\n")
+    }
+
+    @ViewBuilder
+    private func expiryLines(_ monitor: MiniUptimeMonitor) -> some View {
+        let hasDomain = MiniUptimeExpiryProbe.domainName(for: monitor.config) != nil
+        let hasCertificate = MiniUptimeExpiryProbe.tlsTarget(for: monitor.config) != nil
+        if hasDomain || hasCertificate {
+            HStack(spacing: DS.Space.lg) {
+                if hasDomain {
+                    expiryItem(L10n.t("域名有效期"),
+                               expiresAt: monitor.expiry.domainExpiresAt,
+                               checkedAt: monitor.expiry.domainCheckedAt,
+                               error: monitor.expiry.domainError)
+                }
+                if hasCertificate {
+                    expiryItem(L10n.t("证书有效期"),
+                               expiresAt: monitor.expiry.certificateExpiresAt,
+                               checkedAt: monitor.expiry.certificateCheckedAt,
+                               error: monitor.expiry.certificateError)
+                }
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
+    private func expiryItem(_ label: String, expiresAt: Date?,
+                            checkedAt: Date?, error: String?) -> some View {
+        let now = Date()
+        let state = MiniUptimeExpiryRules.state(expiresAt: expiresAt, now: now)
+        let color: Color
+        switch state {
+        case .valid: color = DS.Tone.good
+        case .expiringSoon: color = DS.Tone.notice
+        case .expired: color = DS.Tone.critical
+        case .unknown: color = .secondary
+        }
+        let value: String
+        if let expiresAt {
+            let dateText = Self.dateFormatter.string(from: expiresAt)
+            let days = MiniUptimeExpiryRules.daysRemaining(expiresAt: expiresAt, now: now)
+            if state == .expired {
+                value = L10n.f("{0}（已过期 {1} 天）", dateText, String(max(1, -days)))
+            } else {
+                value = L10n.f("{0}（剩余 {1} 天）", dateText, String(max(0, days)))
+            }
+        } else {
+            value = checkedAt == nil ? L10n.t("等待查询") : L10n.t("暂未查到")
+        }
+        return HStack(spacing: 4) {
+            Text(label)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            Text(value)
+                .font(.caption2)
+                .foregroundStyle(color)
+                .textSelection(.enabled)
+        }
+        .help(error ?? "")
     }
 
     private func statusColor(_ monitor: MiniUptimeMonitor) -> Color {
@@ -441,6 +623,26 @@ struct MiniUptimeView: View {
         formatter.dateFormat = "MM-dd HH:mm:ss"
         return formatter
     }()
+
+    static let dateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "zh_Hans_CN")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
+
+    static let maintenanceTimeFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "zh_Hans_CN")
+        formatter.dateFormat = "MM-dd HH:mm"
+        return formatter
+    }()
+
+    static func maintenanceTimeText(_ event: MiniUptimeMaintenanceEvent) -> String {
+        L10n.f("{0} 至 {1}",
+               maintenanceTimeFormatter.string(from: event.startsAt),
+               maintenanceTimeFormatter.string(from: event.endsAt))
+    }
 
     static func latencyFormatter(_ milliseconds: Double) -> String {
         if milliseconds >= 1000 {
@@ -658,6 +860,146 @@ struct MiniUptimeEditorView: View {
         candidate.port = trimmed.isEmpty ? nil : Int(trimmed)
         let problems = onSave(candidate)
         issues = problems
+    }
+}
+
+// MARK: - 维护事件编辑
+
+struct MiniUptimeMaintenanceDraft: Identifiable {
+    let id = UUID()
+    var event: MiniUptimeMaintenanceEvent?
+    var monitors: [MiniUptimeMonitor]
+}
+
+struct MiniUptimeMaintenanceEditorView: View {
+
+    let isNew: Bool
+    let monitors: [MiniUptimeMonitor]
+    let onCancel: () -> Void
+    let onSave: (MiniUptimeMaintenanceEvent) -> [MiniUptimeMaintenanceValidationError]
+
+    @State private var event: MiniUptimeMaintenanceEvent
+    @State private var applyToAll: Bool
+    @State private var selectedMonitorIDs: Set<UUID>
+    @State private var issues: [MiniUptimeMaintenanceValidationError] = []
+
+    init(draft: MiniUptimeMaintenanceDraft,
+         onCancel: @escaping () -> Void,
+         onSave: @escaping (MiniUptimeMaintenanceEvent) -> [MiniUptimeMaintenanceValidationError]) {
+        self.isNew = draft.event == nil
+        self.monitors = draft.monitors
+        self.onCancel = onCancel
+        self.onSave = onSave
+        let now = Date()
+        let initial = draft.event ?? MiniUptimeMaintenanceEvent(
+            title: "",
+            startsAt: now,
+            endsAt: now.addingTimeInterval(3600))
+        _event = State(initialValue: initial)
+        _applyToAll = State(initialValue: initial.monitorIDs.isEmpty)
+        _selectedMonitorIDs = State(initialValue: Set(initial.monitorIDs))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DS.Space.lg) {
+            Text(isNew ? L10n.t("发布维护事件") : L10n.t("编辑维护事件"))
+                .font(.headline)
+
+            Grid(alignment: .leading, horizontalSpacing: DS.Space.md,
+                 verticalSpacing: DS.Space.sm) {
+                GridRow {
+                    label(L10n.t("标题"))
+                    TextField(L10n.t("例如：机房网络升级"), text: $event.title)
+                        .textFieldStyle(.roundedBorder)
+                }
+                GridRow {
+                    label(L10n.t("开始时间"))
+                    DatePicker("", selection: $event.startsAt,
+                               displayedComponents: [.date, .hourAndMinute])
+                        .labelsHidden()
+                }
+                GridRow {
+                    label(L10n.t("结束时间"))
+                    DatePicker("", selection: $event.endsAt,
+                               displayedComponents: [.date, .hourAndMinute])
+                        .labelsHidden()
+                }
+                GridRow {
+                    label(L10n.t("说明"))
+                    TextField(L10n.t("可选，例如升级内容与影响范围"), text: $event.note)
+                        .textFieldStyle(.roundedBorder)
+                }
+                GridRow {
+                    label(L10n.t("范围"))
+                    Toggle(L10n.t("应用到全部监控"), isOn: $applyToAll)
+                        .toggleStyle(.checkbox)
+                }
+            }
+
+            if !applyToAll {
+                VStack(alignment: .leading, spacing: DS.Space.xs) {
+                    if monitors.isEmpty {
+                        Text(L10n.t("还没有监控，无法选择范围。"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text(L10n.t("选择受影响的监控"))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                        ForEach(monitors) { monitor in
+                            Toggle(isOn: Binding(
+                                get: { selectedMonitorIDs.contains(monitor.id) },
+                                set: { enabled in
+                                    if enabled {
+                                        selectedMonitorIDs.insert(monitor.id)
+                                    } else {
+                                        selectedMonitorIDs.remove(monitor.id)
+                                    }
+                                })) {
+                                Text(monitor.config.name)
+                                    .font(.callout)
+                            }
+                            .toggleStyle(.checkbox)
+                        }
+                    }
+                }
+                .padding(DS.Space.md)
+                .insetPanel()
+            }
+
+            if !issues.isEmpty {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(Array(issues.enumerated()), id: \.offset) { _, issue in
+                        Label(issue.message, systemImage: "exclamationmark.circle")
+                            .font(.caption)
+                            .foregroundStyle(DS.Tone.critical)
+                    }
+                }
+            }
+
+            HStack {
+                Spacer()
+                Button(L10n.t("取消")) { onCancel() }
+                    .keyboardShortcut(.cancelAction)
+                Button(isNew ? L10n.t("发布") : L10n.t("保存")) { save() }
+                    .keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(DS.Space.xl)
+        .frame(minWidth: 480, alignment: .topLeading)
+    }
+
+    private func label(_ text: String) -> some View {
+        Text(text)
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .frame(width: 110, alignment: .trailing)
+    }
+
+    private func save() {
+        var candidate = event
+        candidate.monitorIDs = applyToAll ? [] : Array(selectedMonitorIDs)
+        issues = onSave(candidate)
     }
 }
 

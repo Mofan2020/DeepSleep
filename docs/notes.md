@@ -1662,3 +1662,35 @@ Verisign，132 行、能取到 `Registrar: MarkMonitor Inc.`。`dig A example.co
 - 新增「系统状态」区块：CPU、内存、温度、下载、上传、负载，各取到才显示，一项都没有整段不出。数据源由应用层通过 `MiniUptimeWebServer.liveStatusSource` 注入（`SystemMetricsCollector.shared.sample` + `ThermalMonitor.shared.hottestCelsius`）；渲染器不引用系统监控类型，测试单独编译不依赖 `Shared/SystemMetrics.swift`。
 - 设置页删掉「按间隔探测站点与端口…」的副标题。
 - 添加监控编辑器重做：名称/类型/目标三项常驻，端口只在 TCP/HTTP 出现、路径只在 HTTP 出现；地址族、间隔、超时、重试、阈值、通知收进「高级设置」折叠区；目标字段下面按类型给一行「怎么填」的提示。
+
+## 2026-12-16 · Mini Uptime 增强（未改版本号、未发布）
+
+Mini Uptime 新增四项能力（版本号与 release 未动）：
+
+- **维护事件**：`MiniUptimeMaintenanceEvent`（标题、说明、起止时间、可选的监控范围；空范围 = 全部），
+  随监控存档一起写盘（`MiniUptimeArchive.currentVersion = 2`，旧存档缺字段补空数组）。
+  窗口内探测失败**不参与状态转换、不发故障通知**；历史样本标 `isMaintenance` 且失败记黄档；
+  窗口结束后按真实结果继续判定。重叠时取开始时间最晚的一条；管理页可发布 / 编辑 / 删除。
+- **三档色块**：`MiniUptimeSample.outcome` 在落样本时算好：成功绿；未达故障阈值的失败、
+  恢复阈值未到的成功、维护窗口内的失败记黄（warning）；达到阈值判故障记红（failure）。
+  旧存档没有档位时按成败补。
+- **悬停详情**：WebUI 色块外层 `.bar-wrap` 带 `data-tip`，纯 CSS `:hover::after` 展示
+  时间 · 状态 · 延迟 + 说明，不引入 JS；SwiftUI 色块用 `.help()` 给同样内容。
+  WebUI 继续只读、无表单无脚本。
+- **域名与证书有效期**：新增 `DeepSleep/Core/MiniUptimeExpiry.swift`。
+  域名走 RDAP（`https://rdap.org/domain/<host>` 解析 `events` 里的 `expiration`），
+  只对非 IP 主机名查；证书走一次 HTTPS 握手的 server trust challenge 取叶子证书，
+  用 `SecCertificateCopyNotValidAfterDate` 取到期日，只对 HTTPS 监控查（IP 的 HTTPS 也查）。
+  30 天内到期标黄、已过期标红、有效标绿、未查到灰。服务在 `tickDue` 里按需刷新，
+  同一项 24 小时最多查一次；测试注入 provider，默认服务的 provider 才连网络。
+- **持久化**：`MiniUptimeMonitor.expiry`、`MaintenanceEvents` 进存档，旧数据缺字段兜底；
+  `expiry` 刷新失败也记 `checkedAt`，避免每轮循环反复打网络。
+
+**验证**：`scripts/run-all-tests.sh` 全量 3531 条断言通过
+（其中 mini-uptime-models 128、new mini-uptime-expiry 38、mini-uptime-service 102、
+mini-uptime-web 137）；`check-l10n.py` 0 缺译 / 0 未翻译 / 0 多余；`check-docs.py` 一致；
+`xcodegen generate` + `xcodebuild Debug` 得到 `** BUILD SUCCEEDED **`。
+另起临时脚本真连网络验过 `https://example.com/` 与 `https://github.com/` 的 RDAP 到期日与
+TLS 证书到期日（输出非空、无 error）。
+
+**没验证**：浏览器里实际悬停 tooltip 的排版/遮挡与 SwiftUI 新卡片的视觉效果需要人眼确认。

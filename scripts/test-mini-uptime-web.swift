@@ -289,6 +289,114 @@ struct MiniUptimeWebTests {
         check("HEAD 仍带 Content-Length",
               headText.contains("Content-Length: \(healthData.count)"))
 
+        // MARK: 维护事件、悬停详情、黄色/红色与有效期
+
+        print("\n== 维护与有效期 ==")
+
+        let richNow = Date(timeIntervalSince1970: 1_800_000_000)
+        var richMonitor = MiniUptimeMonitor(config: MiniUptimeMonitorConfig(
+            name: "站点", kind: .http, target: "https://example.com/health",
+            intervalSeconds: 30, timeoutSeconds: 5, failureThreshold: 1))
+        richMonitor.ingest(MiniUptimeProbeResult(
+            monitorID: richMonitor.id, timestamp: richNow.addingTimeInterval(-120),
+            kind: .http, succeeded: true, latencyMilliseconds: 42, detail: "HTTP 200"))
+        richMonitor.ingest(MiniUptimeProbeResult(
+            monitorID: richMonitor.id, timestamp: richNow.addingTimeInterval(-60),
+            kind: .http, succeeded: false, latencyMilliseconds: 500,
+            detail: "连接超时"), maintenanceActive: true)
+        richMonitor.ingest(MiniUptimeProbeResult(
+            monitorID: richMonitor.id, timestamp: richNow,
+            kind: .http, succeeded: false, latencyMilliseconds: 900,
+            detail: "连接被拒绝"))
+        richMonitor.expiry = MiniUptimeExpiryInfo(
+            domainExpiresAt: richNow.addingTimeInterval(10 * 86400),
+            certificateExpiresAt: richNow.addingTimeInterval(-86400),
+            domainCheckedAt: richNow,
+            certificateCheckedAt: richNow)
+
+        let richEvent = MiniUptimeMaintenanceEvent(
+            title: "维护<升级>", note: "切换 \"线路\"",
+            startsAt: richNow.addingTimeInterval(-30),
+            endsAt: richNow.addingTimeInterval(3600))
+        let richPayload = MiniUptimeWebPayload.make(
+            from: [richMonitor], events: [richEvent], now: richNow)
+        checkEqual("详细样本条数", richPayload.monitors[0].sampleDetails.count, 3)
+        checkEqual("三档样本依次是绿黄红",
+                   richPayload.monitors[0].sampleDetails.map(\.outcome),
+                   ["ok", "warning", "failure"])
+        checkEqual("维护样本带维护标记",
+                   richPayload.monitors[0].sampleDetails[1].isMaintenance, true)
+        checkEqual("监控处于维护中", richPayload.monitors[0].inMaintenance, true)
+        checkEqual("维护标题带进载荷",
+                   richPayload.monitors[0].maintenanceTitle, "维护<升级>")
+        checkEqual("域名有效期为即将到期",
+                   richPayload.monitors[0].domainExpiryState, "expiringSoon")
+        checkEqual("证书有效期为已过期",
+                   richPayload.monitors[0].certificateExpiryState, "expired")
+        checkEqual("识别出域名目标", richPayload.monitors[0].hasDomainTarget, true)
+        checkEqual("识别出证书目标", richPayload.monitors[0].hasCertificateTarget, true)
+        checkEqual("载荷带维护事件", richPayload.maintenanceEvents.count, 1)
+        checkEqual("维护事件阶段为进行中",
+                   richPayload.maintenanceEvents.first?.phase, "active")
+        checkEqual("维护中的监控计数", richPayload.maintenanceCount, 1)
+
+        let richJSONData = MiniUptimeWebRenderer.statusJSON(payload: richPayload, state: state)
+        if let richJSON = jsonObject(String(decoding: richJSONData, as: UTF8.self)) {
+            let richMonitors = richJSON["monitors"] as? [[String: Any]]
+            let first = richMonitors?.first
+            checkEqual("JSON 带维护标记", first?["maintenance"] as? Bool, true)
+            let details = first?["sampleDetails"] as? [[String: Any]]
+            checkEqual("JSON 详细样本条数", details?.count, 3)
+            checkEqual("JSON 末尾样本是红色档",
+                       details?.last?["outcome"] as? String, "failure")
+            check("JSON 样本带延迟字段", details?.last?["latencyMs"] != nil)
+            check("JSON 样本带时间字段", details?.last?["timestamp"] != nil)
+            let expiry = first?["expiry"] as? [String: Any]
+            checkEqual("JSON 域名状态",
+                       expiry?["domainState"] as? String, "expiringSoon")
+            checkEqual("JSON 证书状态",
+                       expiry?["certificateState"] as? String, "expired")
+            check("JSON 有域名到期时间", expiry?["domainExpiresAt"] != nil)
+            check("JSON 有证书到期时间", expiry?["certificateExpiresAt"] != nil)
+            let events = richJSON["maintenanceEvents"] as? [[String: Any]]
+            checkEqual("JSON 维护事件条数", events?.count, 1)
+            checkEqual("JSON 维护事件标题",
+                       events?.first?["title"] as? String, "维护<升级>")
+            let summary = richJSON["summary"] as? [String: Any]
+            checkEqual("JSON 汇总维护数", summary?["maintenance"] as? Int, 1)
+        } else {
+            check("维护 JSON 能解析", false)
+        }
+
+        let richPage = String(decoding: MiniUptimeWebRenderer.page(
+            payload: richPayload, state: state,
+            translator: { $0 }, languageCode: "zh-Hans"), as: UTF8.self)
+        check("色块悬停带 data-tip", richPage.contains("data-tip=\""))
+        check("三档色块类都出现",
+              richPage.contains("class=\"bar ok\"")
+                && richPage.contains("class=\"bar warning\"")
+                && richPage.contains("class=\"bar failure\""))
+        check("悬停提示含时间、延迟与失败说明",
+              richPage.contains("500 ms") && richPage.contains("连接超时")
+                && richPage.contains("&#10;"))
+        check("色块有悬停 tooltip 样式",
+              richPage.contains(".bar-wrap:hover::after")
+                && richPage.contains("content: attr(data-tip)"))
+        check("维护事件区块出现",
+              richPage.contains("维护事件") && richPage.contains("进行中"))
+        check("维护横幅出现", richPage.contains("maintenance-banner"))
+        check("维护监控显示维护徽标",
+              richPage.contains("badge maintenance") && richPage.contains("维护中"))
+        check("即将到期标黄",
+              richPage.contains("expiry-warn") && richPage.contains("剩余 10 天"))
+        check("已过期标红",
+              richPage.contains("expiry-bad") && richPage.contains("已过期 1 天"))
+        check("维护标题里的尖括号被转义",
+              richPage.contains("维护&lt;升级&gt;")
+                && !richPage.contains("维护<升级>"))
+        check("维护说明里的引号被转义",
+              richPage.contains("切换 &quot;线路&quot;"))
+
         // MARK: 状态页面
 
         print("\n== 状态页面 ==")
@@ -316,6 +424,38 @@ struct MiniUptimeWebTests {
         let englishTranslator: @MainActor (String) -> String = { key in
             englishTable[key] ?? key
         }
+
+        // 英文页面里新增文案全部有译文。监控名、说明用 ASCII，免得用户数据里的汉字误判。
+        var enRichMonitor = MiniUptimeMonitor(config: MiniUptimeMonitorConfig(
+            name: "Example Site", kind: .http, target: "https://example.com/health",
+            intervalSeconds: 30, timeoutSeconds: 5, failureThreshold: 1))
+        enRichMonitor.ingest(MiniUptimeProbeResult(
+            monitorID: enRichMonitor.id, timestamp: richNow,
+            kind: .http, succeeded: false, latencyMilliseconds: 500,
+            detail: "timeout"))
+        enRichMonitor.expiry = MiniUptimeExpiryInfo(
+            domainExpiresAt: richNow.addingTimeInterval(10 * 86400),
+            certificateExpiresAt: richNow.addingTimeInterval(-86400),
+            domainCheckedAt: richNow, certificateCheckedAt: richNow)
+        let enRichEvent = MiniUptimeMaintenanceEvent(
+            title: "Network upgrade", note: "Core switch",
+            startsAt: richNow.addingTimeInterval(-30),
+            endsAt: richNow.addingTimeInterval(3600))
+        let enRichPayload = MiniUptimeWebPayload.make(
+            from: [enRichMonitor], events: [enRichEvent], now: richNow)
+        let enRichPage = String(decoding: MiniUptimeWebRenderer.page(
+            payload: enRichPayload, state: state,
+            translator: englishTranslator, languageCode: "en"), as: UTF8.self)
+        check("英文页面有域名/证书有效期标签",
+              enRichPage.contains("Domain expiry")
+                && enRichPage.contains("Certificate expiry"))
+        check("英文页面有维护事件区块",
+              enRichPage.contains("Maintenance events"))
+        check("英文页面里没有汉字（新增文案缺译会暴露）",
+              !Self.containsCJK(enRichPage),
+              Self.containsCJK(enRichPage) ? String(enRichPage.filter {
+                  $0.unicodeScalars.contains { s in (0x4E00...0x9FFF).contains(s.value) }
+              }.prefix(40)) : "")
 
         // 这个用例要判「英文页面里没有汉字」，所以监控名和目标都用 ASCII ——
         // 监控名是用户数据，混进来会误判。

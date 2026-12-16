@@ -5276,5 +5276,85 @@ Top 3: %@</string>
 	<string>Upload</string>
 	<key>负载</key>
 	<string>Load</string>
+	<key>维护事件</key>
+	<string>Maintenance events</string>
+	<key>维护窗口内探测失败不计故障、不发通知，历史色块标黄。</key>
+	<string>Failed probes during a maintenance window are not outages, send no notification, and appear yellow in history.</string>
+	<key>发布维护事件</key>
+	<string>Publish maintenance event</string>
+	<key>还没有维护事件。</key>
+	<string>No maintenance events yet.</string>
+	<key>全部监控</key>
+	<string>All monitors</string>
+	<key>{0} 条监控</key>
+	<string>{0} monitor(s)</string>
+	<key>删除维护事件</key>
+	<string>Delete maintenance event</string>
+	<key>删除「{0}」？</key>
+	<string>Delete “{0}”?</string>
+	<key>维护中</key>
+	<string>Maintenance</string>
+	<key>域名有效期</key>
+	<string>Domain expiry</string>
+	<key>证书有效期</key>
+	<string>Certificate expiry</string>
+	<key>{0}（已过期 {1} 天）</key>
+	<string>{0} (expired {1} days ago)</string>
+	<key>{0}（剩余 {1} 天）</key>
+	<string>{0} ({1} days left)</string>
+	<key>等待查询</key>
+	<string>Waiting to check</string>
+	<key>暂未查到</key>
+	<string>Not found yet</string>
+	<key>{0} 至 {1}</key>
+	<string>{0} to {1}</string>
+	<key>编辑维护事件</key>
+	<string>Edit maintenance event</string>
+	<key>标题</key>
+	<string>Title</string>
+	<key>例如：机房网络升级</key>
+	<string>e.g. Data center network upgrade</string>
+	<key>开始时间</key>
+	<string>Start time</string>
+	<key>结束时间</key>
+	<string>End time</string>
+	<key>可选，例如升级内容与影响范围</key>
+	<string>Optional, e.g. upgrade details and impact</string>
+	<key>范围</key>
+	<string>Scope</string>
+	<key>应用到全部监控</key>
+	<string>Apply to all monitors</string>
+	<key>还没有监控，无法选择范围。</key>
+	<string>No monitors yet, so there is no scope to choose.</string>
+	<key>选择受影响的监控</key>
+	<string>Select affected monitors</string>
+	<key>发布</key>
+	<string>Publish</string>
+	<key>域名不合法</key>
+	<string>Invalid domain name</string>
+	<key>RDAP 返回 HTTP {0}</key>
+	<string>RDAP returned HTTP {0}</string>
+	<key>RDAP 响应里没有到期时间</key>
+	<string>RDAP response has no expiry date</string>
+	<key>证书目标不合法</key>
+	<string>Invalid certificate target</string>
+	<key>没有拿到服务器证书</key>
+	<string>No server certificate received</string>
+	<key>证书里没有到期时间</key>
+	<string>Certificate has no expiry date</string>
+	<key>计划中</key>
+	<string>Scheduled</string>
+	<key>已结束</key>
+	<string>Ended</string>
+	<key>维护标题不能为空</key>
+	<string>Maintenance title cannot be empty</string>
+	<key>维护标题最多 60 个字符</key>
+	<string>Maintenance title can be at most 60 characters</string>
+	<key>维护说明最多 200 个字符</key>
+	<string>Maintenance note can be at most 200 characters</string>
+	<key>结束时间必须晚于开始时间</key>
+	<string>End time must be later than start time</string>
+	<key>波动</key>
+	<string>Degraded</string>
 </dict>
 </plist>

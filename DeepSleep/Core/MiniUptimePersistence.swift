@@ -25,26 +25,29 @@ import Foundation
 
 // MARK: - 存档
 
-/// 一个存档：所有监控（含各自的有限历史）。
+/// 一个存档：所有监控（含各自的有限历史）+ 维护事件。
 public struct MiniUptimeArchive: Codable, Equatable, Sendable {
 
     /// 存档格式版本。将来改结构时用它判断要不要迁移。
     public var version: Int
     public var savedAt: Date
     public var monitors: [MiniUptimeMonitor]
+    public var maintenanceEvents: [MiniUptimeMaintenanceEvent]
 
     public init(version: Int = MiniUptimeArchive.currentVersion,
                 savedAt: Date = Date(),
-                monitors: [MiniUptimeMonitor] = []) {
+                monitors: [MiniUptimeMonitor] = [],
+                maintenanceEvents: [MiniUptimeMaintenanceEvent] = []) {
         self.version = version
         self.savedAt = savedAt
         self.monitors = monitors
+        self.maintenanceEvents = maintenanceEvents
     }
 
-    public static let currentVersion = 1
+    public static let currentVersion = 2
 
     private enum CodingKeys: String, CodingKey {
-        case version, savedAt, monitors
+        case version, savedAt, monitors, maintenanceEvents
     }
 
     public init(from decoder: Decoder) throws {
@@ -52,6 +55,8 @@ public struct MiniUptimeArchive: Codable, Equatable, Sendable {
         version = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
         savedAt = try container.decodeIfPresent(Date.self, forKey: .savedAt) ?? Date()
         monitors = try container.decodeIfPresent([MiniUptimeMonitor].self, forKey: .monitors) ?? []
+        maintenanceEvents = try container.decodeIfPresent(
+            [MiniUptimeMaintenanceEvent].self, forKey: .maintenanceEvents) ?? []
     }
 }
 

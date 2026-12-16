@@ -287,11 +287,19 @@ build_and_run "mini-uptime-models" /tmp/t_miniuptime_models \
     DeepSleep/Core/MiniUptimeModels.swift \
     scripts/test-mini-uptime-models.swift
 
+# 域名与证书有效期的纯规则：RDAP 解析、域名/HTTPS 目标判定、刷新周期、30 天标黄。
+# 不联网；真实 RDAP 与 TLS 查询在应用里跑，这里只测能稳定断言的解析逻辑。
+build_and_run "mini-uptime-expiry" /tmp/t_miniuptime_expiry \
+    DeepSleep/Core/MiniUptimeModels.swift \
+    DeepSleep/Core/MiniUptimeExpiry.swift \
+    scripts/test-mini-uptime-expiry.swift
+
 # 探测层与常驻循环：HTTP（URLSession）/ TCP（Network）/ Ping（ping6 参数有坑）/
 # DNS（dig 对 NXDOMAIN 也返回 0）。真实用例在本进程里起回环监听器，
 # IPv4 与 IPv6 各通一遍 —— v4 通了不代表 v6 通。不连公网。
 build_and_run "mini-uptime-service" /tmp/t_miniuptime_service \
     DeepSleep/Core/MiniUptimeModels.swift \
+    DeepSleep/Core/MiniUptimeExpiry.swift \
     DeepSleep/Core/ExternalCommand.swift \
     DeepSleep/Core/MiniUptimeService.swift \
     DeepSleep/Core/MiniUptimePersistence.swift \
@@ -301,6 +309,7 @@ build_and_run "mini-uptime-service" /tmp/t_miniuptime_service \
 # 两个栈各自真连一遍；端口被占时必须整体失败并说出原因，不许偷偷只留一个栈。
 build_and_run "mini-uptime-web" /tmp/t_miniuptime_web \
     DeepSleep/Core/MiniUptimeModels.swift \
+    DeepSleep/Core/MiniUptimeExpiry.swift \
     DeepSleep/Core/ExternalCommand.swift \
     DeepSleep/Core/MiniUptimeService.swift \
     DeepSleep/Core/MiniUptimePersistence.swift \
