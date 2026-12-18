@@ -76,6 +76,8 @@ targets:
       # 查不到的中文 key 就回落成 key 本身，也就是原文。
       - path: DeepSleep/Resources/zh-Hans.lproj
         buildPhase: resources
+      - path: DeepSleep/Resources/devtools-catalog.json
+        buildPhase: resources
       - path: DeepSleep/Resources/install-helper.sh
         buildPhase: resources
       - path: DeepSleep/Resources/uninstall-helper.sh

@@ -1,0 +1,123 @@
+//
+//  DevToolsCatalog.swift
+//  Deep Sleep
+//
+//  内置软件包目录：从打包进应用的 `devtools-catalog.json` 读取 17 种工具的
+//  版本、下载地址（官方 / 国内镜像 / GitHub 加速）、校验值与安装方式。
+//
+//  这份目录是「已验证可下载」的快照；不联网也能安装。设置里可以以后再刷新。
+//
+
+import Foundation
+
+public struct DevToolsCatalogFile: Codable, Sendable {
+    public var version: Int
+    public var generatedAt: String?
+    public var entries: [DevToolCatalogEntry]
+
+    public init(version: Int = 1, generatedAt: String? = nil, entries: [DevToolCatalogEntry]) {
+        self.version = version
+        self.generatedAt = generatedAt
+        self.entries = entries
+    }
+}
+
+public final class DevToolsCatalog: @unchecked Sendable {
+
+    public let entries: [DevToolCatalogEntry]
+    public let sourceDescription: String
+
+    public init(entries: [DevToolCatalogEntry], sourceDescription: String = "内置") {
+        self.entries = entries
+        self.sourceDescription = sourceDescription
+    }
+
+    public static let bundledResourceName = "devtools-catalog"
+
+    public static func load(from url: URL) throws -> DevToolsCatalog {
+        let data = try Data(contentsOf: url)
+        let decoder = JSONDecoder()
+        let file = try decoder.decode(DevToolsCatalogFile.self, from: data)
+        return DevToolsCatalog(entries: file.entries, sourceDescription: url.path)
+    }
+
+    /// 依次尝试：环境变量 DEEPSLEEP_DEVTOOLS_CATALOG → 应用包资源 → 源码树相对路径（测试用）。
+    public static func loadBundled() -> DevToolsCatalog {
+        if let override = ProcessInfo.processInfo.environment["DEEPSLEEP_DEVTOOLS_CATALOG"],
+           !override.isEmpty,
+           let catalog = try? load(from: URL(fileURLWithPath: override)) {
+            return catalog
+        }
+        if let url = Bundle.main.url(forResource: bundledResourceName, withExtension: "json"),
+           let catalog = try? load(from: url) {
+            return catalog
+        }
+        // 测试二进制不在 .app 里时，按仓库相对路径找。
+        let cwd = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        let candidates = [
+            cwd.appendingPathComponent("DeepSleep/Resources/\(bundledResourceName).json"),
+            cwd.appendingPathComponent("Resources/\(bundledResourceName).json")
+        ]
+        for url in candidates where FileManager.default.fileExists(atPath: url.path) {
+            if let catalog = try? load(from: url) { return catalog }
+        }
+        return DevToolsCatalog(entries: [], sourceDescription: L10n.t("目录缺失"))
+    }
+
+    public static let shared: DevToolsCatalog = DevToolsCatalog.loadBundled()
+
+    public func entry(for kind: DevToolKind) -> DevToolCatalogEntry? {
+        entries.first { $0.kind == kind }
+    }
+
+    public func releases(for kind: DevToolKind) -> [DevToolRelease] {
+        entry(for: kind)?.releases ?? []
+    }
+
+    public func release(kind: DevToolKind, version: String) -> DevToolRelease? {
+        releases(for: kind).first { $0.version == version }
+    }
+
+    public func option(kind: DevToolKind,
+                       version: String,
+                       method: DevInstallMethod,
+                       arch: DevCPUArch = .current) -> DevInstallOption? {
+        guard let release = release(kind: kind, version: version) else { return nil }
+        let matchingMethod = release.options.filter { $0.method == method }
+        return matchingMethod.first { $0.arch == arch }
+            ?? matchingMethod.first { $0.arch == nil }
+    }
+
+    public func availableMethods(kind: DevToolKind, version: String, arch: DevCPUArch = .current) -> [DevInstallMethod] {
+        guard let release = release(kind: kind, version: version) else { return [] }
+        var methods: [DevInstallMethod] = []
+        for option in release.options where option.arch == arch || option.arch == nil {
+            if !methods.contains(option.method) { methods.append(option.method) }
+        }
+        return methods
+    }
+
+    /// 某个版本 + 架构下所有可安装方式及其人读说明。
+    public func installChoices(kind: DevToolKind, version: String, arch: DevCPUArch = .current) -> [DevInstallChoice] {
+        guard let release = release(kind: kind, version: version) else { return [] }
+        return release.options
+            .filter { $0.arch == arch || $0.arch == nil }
+            .map { option in
+                DevInstallChoice(option: option,
+                                 title: option.method.title,
+                                 subtitle: option.method.detail)
+            }
+    }
+}
+
+public struct DevInstallChoice: Hashable, Sendable {
+    public var option: DevInstallOption
+    public var title: String
+    public var subtitle: String
+
+    public init(option: DevInstallOption, title: String, subtitle: String) {
+        self.option = option
+        self.title = title
+        self.subtitle = subtitle
+    }
+}

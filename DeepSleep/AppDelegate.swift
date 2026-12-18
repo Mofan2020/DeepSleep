@@ -85,10 +85,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
+    /// 用户在退出确认弹窗里点过「退出」后置真，避免再次弹窗。
+    private var devToolsQuitConfirmed = false
+
     /// 退出前先异步清理：释放 assertion、按需恢复 disablesleep。
     /// 用 `.terminateLater` 保证清理动作能跑完，不会留下占用中的 assertion。
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if DevToolsService.shared.shouldConfirmQuit && !devToolsQuitConfirmed {
+            let alert = NSAlert()
+            alert.messageText = L10n.t("还有开发者服务正在运行")
+            alert.informativeText = L10n.t("退出 Deep Sleep 会停止所有本地服务。确定要退出吗？")
+            alert.addButton(withTitle: L10n.t("退出"))
+            alert.addButton(withTitle: L10n.t("取消"))
+            guard alert.runModal() == .alertFirstButtonReturn else {
+                return .terminateCancel
+            }
+            devToolsQuitConfirmed = true
+        }
         Task { @MainActor in
+            await DevToolsService.shared.stopAllForExit()
             await SleepController.shared.shutdown()
             await SleepController.shared.restoreSleepDisabledIfNeeded()
             // 音频控制：必须拆掉 tap 与聚合设备，否则被 tap 的应用会一直哑掉。

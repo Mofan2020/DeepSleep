@@ -86,6 +86,11 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case ddns
     /// 证书中心：自签 CA、系统信任、签发与续期各类证书。从工具箱进入。
     case certificates
+    /// 开发者工具：软件包、服务、站点管理。
+    case devOverview
+    case devPackages
+    case devServices
+    case devSites
 
     var id: String { rawValue }
 
@@ -127,6 +132,10 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .networkTools:   return L10n.t("网络工具")
         case .ddns:           return "DDNS"
         case .certificates:   return L10n.t("证书中心")
+        case .devOverview:    return L10n.t("开发者工具")
+        case .devPackages:    return L10n.t("软件包")
+        case .devServices:    return L10n.t("服务")
+        case .devSites:       return L10n.t("网站")
         }
     }
 
@@ -168,6 +177,10 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .networkTools:   return "globe"
         case .ddns:           return "arrow.triangle.2.circlepath"
         case .certificates:   return "checkmark.seal.fill"
+        case .devOverview:    return "hammer"
+        case .devPackages:    return "shippingbox"
+        case .devServices:    return "play.square.stack"
+        case .devSites:       return "globe"
         }
     }
 
@@ -210,6 +223,10 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .networkTools:   return L10n.t("whois dns ping 网络 查询 解析 域名")
         case .ddns:           return L10n.t("ddns 动态域名 dns ipv4 ipv6 自动更新 域名")
         case .certificates:   return L10n.t("证书 证书中心 ca 自签 根证书 ssl tls 电邮 文档 代码 签名 信任 续期 导出 备份 导入")
+        case .devOverview:    return L10n.t("开发者 工具 软件包 服务 网站 运行时 数据库 nginx php node postgres mysql redis")
+        case .devPackages:    return L10n.t("开发者 软件包 下载 安装 卸载 版本 node go python php dotnet postgres mysql redis nginx caddy apache")
+        case .devServices:    return L10n.t("开发者 服务 启动 停止 重启 配置 日志")
+        case .devSites:       return L10n.t("开发者 网站 站点 域名 hosts https 证书 本地")
         }
     }
 }
@@ -236,6 +253,7 @@ extension ContentView {
         SidebarGroup(id: "thermal", title: L10n.t("散热"), items: [.thermal, .fan, .alertRules]),
         SidebarGroup(id: "system", title: L10n.t("系统"), items: [.systemMonitor, .hangDetection, .external, .quickQuit]),
         SidebarGroup(id: "tools", title: L10n.t("工具"), items: [.toolbox]),
+        SidebarGroup(id: "developer", title: L10n.t("开发者"), items: [.devOverview, .devPackages, .devServices, .devSites]),
         SidebarGroup(id: "maintenance", title: L10n.t("维护"), items: [.update, .uninstall])
     ]
 }
@@ -364,6 +382,7 @@ struct ContentView: View {
         switch selection {
         case .toolbox: return 980
         case .certificates: return 980
+        case .devOverview, .devPackages, .devServices, .devSites: return 900
         default: return 760
         }
     }
@@ -423,6 +442,10 @@ struct ContentView: View {
         case .networkTools:   NetworkToolsView()
         case .ddns:           DDNSView()
         case .certificates:   CertificateView()
+        case .devOverview:    DevToolsOverviewView()
+        case .devPackages:    DevToolsPackagesView()
+        case .devServices:    DevToolsServicesView()
+        case .devSites:       DevToolsSitesView()
         }
     }
 }

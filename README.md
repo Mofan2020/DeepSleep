@@ -132,6 +132,7 @@ Pinned tools sit in their own group at the top; the rest are grouped by type: Sy
 | Wake-on-LAN | Scan the local network and send a magic packet to the devices you pick. |
 | DDNS | Store a DNS provider API key (Cloudflare / Alibaba Cloud DNS / DNSPod / DigitalOcean; Keychain only), list existing DNS records, and configure rules that fetch this Mac's public IPv4 / IPv6 and create or update the chosen domain's A / AAAA records. |
 | Certificate Center | Create a self-signed CA in one click and add it to system trust, then issue email, document, code and SSL/TLS certificates with it. Set the subject, validity and renewal timing yourself, let renewal run automatically, export certificates with their private keys or a full backup, and import an existing self-signed CA to keep managing it. |
+| Developer Tools | A built-in package manager that downloads, installs and manages local development tools without Homebrew: PostgreSQL, MySQL, Mailpit, llama.cpp, MLX, Nginx, Caddy, Apache, Cloudflare Tunnel, frp, PHP, Node.js, Go, .NET, Python, Redis and dnsmasq, with several versions each. Pick a prebuilt package, a China mirror or a source build; the app probes routes and switches on failure. Start, stop and restart services, edit structured configuration or the generated files, read logs, bind local folders to domains through hosts and HTTPS certificates, and forward ports 80/443 through the privileged helper. |
 
 ## AI Keep-Alive
 

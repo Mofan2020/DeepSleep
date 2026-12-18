@@ -1749,3 +1749,40 @@ TLS 证书到期日（输出非空、无 error）。
 互操作：用 `openssl req -x509` 生成的 CA（PKCS#8 私钥）能被 `inspectAuthority` 导入，用它签的叶子证书交给 `openssl verify -CAfile ca.crt leaf.pem` 输出 `leaf.pem: OK`。
 
 **没验证**：系统级信任写入没有在 root 下真跑过 —— 助手那两条命令只验证到编译通过，本机没有 root 授权流程；证书在 Mail / Safari / curl 里的实际信任表现没有实测；证书页在真机窗口里的排版与交互需要人眼确认。
+
+## 2026-12-18 · 开发者工具（软件包管理器，未改版本号、未发布）
+
+发布冻结期间完成的后端与界面第一版：由 Deep Sleep 自己下载、安装和管理 17 种本地开发工具（PostgreSQL、MySQL、Mailpit、llama.cpp、MLX、Nginx、Caddy、Apache、cloudflared、frp、PHP、Node.js、Go、.NET、Python、Redis、dnsmasq），不依赖 Homebrew。
+
+### 组成
+
+- `DevToolsModels.swift`：工具种类、安装方式（预编译 / 源码编译 / Python 虚拟环境）、下载线路与候选 URL、配置字段、安装记录、站点、设置与存档结构。`DevInstallOption` / `DevInstallPart` 实现 `init(from:)` 用 `decodeIfPresent` 填默认值，内置目录可以省略 `extraParts`、`binaryHint` 等键。
+- `DevToolsRoutes.swift` / `DevToolsDownloader.swift`：一条逻辑资源展开为官方 / 国内镜像 / GitHub 加速多候选；`DevRouteSelector` 先测速排序，失败换线并惩罚连续失败的线路。分块下载 4 连接 × 4MB，失败退回单流；下载后校验大小与 SHA-256（或 MD5），取消时清理半成品。
+- `DevToolsArchive.swift`：tar.gz / tar.xz / tar.bz2 / zip 统一解压并归一化布局（剥唯一顶层目录、可执行文件收进 `bin/`）。单文件归档单独解到临时目录再合并进包目录，避免第二个归档看到已存在的 `bin/` 跳过归一化（PHP 的 `php-fpm` 曾因此落在包根目录）。
+- `DevToolsPaths.swift` / `DevToolsPersistence.swift`：全部落在 `~/Library/Application Support/DeepSleep/DevTools/`（`packages/`、`data/`、`config/`、`logs/`、`build/`、`downloads/`、`bin/`、`sites/`），测试可用 `DEEPSLEEP_DEVTOOLS_DIR` 重定向。存档 0600，损坏时备份成 `.corrupt-<时间>` 再用默认值启动。
+- `DevToolsSpecs.swift` / `DevToolsLaunchPlans.swift`：每种工具的配置字段（带校验）、初始化步骤（PostgreSQL `initdb`、MySQL `--initialize-insecure`）、可执行文件查找与启动计划（参数、环境、生成的配置文件、就绪判定）。Web 服务器（Nginx / Caddy / Apache）默认 HTTP 80、HTTPS 443，生成按站点分块的虚拟主机配置；PHP 作为 FastCGI 后端挂到站点上。
+- `DevToolsConfig.swift` / `DevToolsProcess.swift` / `DevToolsSupervisor.swift`：字段校验与默认值合并；子进程参数数组不经 shell、stdout/stderr 合写日志、超时先 SIGTERM 再 SIGKILL；服务监督按端口就绪判定，优雅停止、意外退出回调并标记。
+- `DevToolsSourceBuilder.swift` / `DevToolsInstaller.swift`：预编译包走「下载 → 解压 → 校验可执行文件 → 保存记录」；源码编译（Nginx / Apache / Redis / dnsmasq）先构建依赖（pcre2 10.50、zlib 1.3.1、openssl 3.5.10、apr 1.7.6、apr-util 1.6.6）再 `configure && make && make install`；MLX 基于已安装的 Python 建 venv 并用清华 PyPI 镜像安装 `mlx`、`mlx-lm`，失败退回官方 PyPI。安装先落 staging，成功才移入 `packages/`。
+- `DevToolsCatalog.swift` + `Resources/devtools-catalog.json`：内置 17 种工具的最新三个版本（含文件名、大小、SHA-256/MD5、官方 / 国内镜像 / GitHub 加速地址）。`xcodegen` 资源列表里已加入这份 JSON。
+- `DevToolsManagedBlocks.swift`：`/etc/hosts` 与 `~/.zshrc` 的托管区块纯函数（`# >>> DeepSleep DevTools >>>` 到 `# <<< DeepSleep DevTools <<<`），以及证书 / 私钥 PEM 拆分。
+- `DevToolsService.swift`：`@MainActor ObservableObject`，管安装 / 卸载 / 启停 / 重启 / 配置保存与恢复默认 / 原始配置覆盖 / 日志读取 / 端口占用查询 / 站点增删改 / 证书签发 / hosts 同步 / zsh 区块 / 安装目录软链接 / 退出停止。
+- 端口 80/443：Web 服务器以普通用户监听 `外部端口 + 8000`（80→8080、443→8443），`DevToolsService` 把 `外部=内部` 规则发给特权助手；`HelperCommand.setPortForwards` 在助手侧用 NWListener 在 127.0.0.1 监听外部端口并做四层转发，TLS 由后端终结，Host / SNI 原样透传。没有助手或关闭转发时，低端口启动会提示改端口或安装助手。
+- 站点：`addSite` / `updateSite` 校验域名（`DevToolPathSanitizer.isValidDomain`）与冲突，写 hosts 托管区块（需要助手；没装助手时给出 `hostsWarning`），启用 HTTPS 时通过 `CertificateService` 创建本地开发 CA（没有时自动建一个名为 DeepSleep 本地开发 CA 的 RSA 2048 CA）并签发 `tlsServer` 证书，证书与私钥写到 `config/<kind>/<version>/certs/<site id>.crt|.key`（私钥 0600）。
+- 界面 `DevToolsView.swift`：侧边栏新增「开发者」分组（开发者工具 / 软件包 / 服务 / 网站）。软件包页按工具展开版本列表，每个版本按可用安装方式出按钮并显示进度与错误；服务页支持启动 / 停止 / 重启、配置弹窗（结构化字段 + 原始文件覆盖 + 恢复默认）与日志弹窗；网站页支持新建 / 编辑 / 删除 / 在浏览器打开；概览页有统计卡、警告与设置弹窗（下载线路、自定义 GitHub 前缀、zsh 区块、退出确认、80/443 转发、数据目录）。AppDelegate 退出时若有服务在运行且打开了退出确认，会先弹 NSAlert。
+- 文档：`docs/architecture.md` 协议命令表加入 `setPortForwards`；中英 README 的工具栏加入开发者工具条目；新增 229 条中英文案。
+
+### 验证
+
+- `bash scripts/run-all-tests.sh`：4173 项通过，0 个脚本失败；其中新增 `devtools-download` 37、`devtools-archive` 30、`devtools-runtime` 39、`devtools-catalog` 38。
+- `python3 scripts/check-l10n.py`：源码 key 3137、译文 3206，缺译 / 占位符 / 未翻译 / 多余均为 0；`python3 scripts/check-docs.py` 全部一致。
+- `xcodegen generate && xcodebuild -configuration Debug build CODE_SIGNING_ALLOWED=NO`：BUILD SUCCEEDED。
+- 真机实测（临时目录，不碰真实安装目录）：`DevToolsInstaller` 以 `chinaFirst` 策略安装 Mailpit 1.35.1（经由 gh-proxy.com 线路，28,167,805 字节）与 PHP 8.5.8（官方线路，CLI + FPM 两个归档，89,029,864 字节），`bin/mailpit version` 输出 `mailpit v1.35.1 compiled with go1.27.5 on darwin/arm64`；PHP 包内 `bin/php` 与 `bin/php-fpm` 均在位，`php-fpm` 版本输出 `PHP 8.5.8 (fpm-fcgi)`。
+- 真机实测启动 / 停止：用装好的 Mailpit 生成启动计划，`DevToolsSupervisor.start` 按端口 8025 就绪返回 PID 46874，日志出现 `[http] accessible via http://127.0.0.1:8025/`；`stop` 后 `isRunning` 为 false，日志出现 `[db] got terminated signal, shutting down`。
+
+### 未验证 / 已知边界
+
+- Nginx、Apache、Redis、dnsmasq 的源码编译路径只做了计划生成与依赖 URL 校验，**没有真正跑过 configure / make**（Apache 需要先构建 openssl 3.5.10，耗时数分钟）。
+- MLX 的 venv 安装没有实跑（需要先有已安装的 Python 检测）。
+- 站点 HTTPS 的证书签发、hosts 写入、zsh 区块写入、80/443 转发都依赖特权助手，本机未在已安装新助手的条件下实测；`setPortForwards` 的转发的真实连通性也未在真机验证。
+- 界面只经过编译，没有人工点击验证。
+- 数据库 Web 管理（Adminer 等）、站点目录文件浏览、日志实时跟随之外的其它 ServBay 功能留待下一批。

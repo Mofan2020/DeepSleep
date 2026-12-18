@@ -1,0 +1,840 @@
+//
+//  DevToolsModels.swift
+//  Deep Sleep
+//
+//  开发者工具（本地开发栈）的数据模型：
+//  - 工具种类（17 种）、分类、安装方式、下载线路；
+//  - 配置字段类型与默认值；
+//  - 已安装的安装记录、本地站点、设置与存档；
+//  - 服务运行状态（内存态）与错误类型。
+//
+//  所有状态最终由 `DevToolsService` 统一管理；本文件只定义纯数据与轻量校验。
+//
+
+import Foundation
+
+// MARK: - 分类
+
+public enum DevToolCategory: String, Codable, CaseIterable, Identifiable, Sendable {
+    case database
+    case web
+    case runtime
+    case llm
+    case mail
+    case network
+    case dns
+
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .database: return L10n.t("数据库")
+        case .web:      return L10n.t("Web 服务器与 PHP")
+        case .runtime:  return L10n.t("运行时")
+        case .llm:      return L10n.t("本地模型")
+        case .mail:     return L10n.t("邮件测试")
+        case .network:  return L10n.t("隧道与内网穿透")
+        case .dns:      return L10n.t("DNS")
+        }
+    }
+
+    public var symbol: String {
+        switch self {
+        case .database: return "cylinder.split.1x2"
+        case .web:      return "globe"
+        case .runtime:  return "shippingbox"
+        case .llm:      return "brain"
+        case .mail:     return "envelope"
+        case .network:  return "network"
+        case .dns:      return "network.badge.shield.half.filled"
+        }
+    }
+}
+
+// MARK: - 工具种类
+
+public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
+    case postgres
+    case mysql
+    case mailpit
+    case llamaCpp = "llama-cpp"
+    case mlx
+    case nginx
+    case caddy
+    case apache
+    case cloudflared
+    case frp
+    case php
+    case node
+    case go
+    case dotnet
+    case python
+    case redis
+    case dnsmasq
+
+    public var id: String { rawValue }
+
+    public var displayName: String {
+        switch self {
+        case .postgres:    return "PostgreSQL"
+        case .mysql:       return "MySQL"
+        case .mailpit:     return "Mailpit"
+        case .llamaCpp:    return "llama.cpp"
+        case .mlx:         return "MLX"
+        case .nginx:       return "Nginx"
+        case .caddy:       return "Caddy"
+        case .apache:      return "Apache HTTP Server"
+        case .cloudflared: return "Cloudflare Tunnel"
+        case .frp:         return "frp"
+        case .php:         return "PHP"
+        case .node:        return "Node.js"
+        case .go:          return "Go"
+        case .dotnet:      return ".NET SDK"
+        case .python:      return "Python"
+        case .redis:       return "Redis"
+        case .dnsmasq:     return "dnsmasq"
+        }
+    }
+
+    public var category: DevToolCategory {
+        switch self {
+        case .postgres, .mysql, .redis:
+            return .database
+        case .nginx, .caddy, .apache, .php:
+            return .web
+        case .node, .go, .dotnet, .python:
+            return .runtime
+        case .llamaCpp, .mlx:
+            return .llm
+        case .mailpit:
+            return .mail
+        case .cloudflared, .frp:
+            return .network
+        case .dnsmasq:
+            return .dns
+        }
+    }
+
+    public var symbol: String {
+        switch self {
+        case .postgres:    return "cylinder.split.1x2"
+        case .mysql:       return "cylinder.split.1x2.fill"
+        case .mailpit:     return "envelope.open.fill"
+        case .llamaCpp:    return "brain.head.profile"
+        case .mlx:         return "sparkles"
+        case .nginx:       return "server.rack"
+        case .caddy:       return "checkmark.shield"
+        case .apache:      return "globe.europe.africa.fill"
+        case .cloudflared: return "cloud.fill"
+        case .frp:         return "arrow.left.arrow.right"
+        case .php:         return "chevron.left.forwardslash.chevron.right"
+        case .node:        return "hexagon"
+        case .go:          return "hare"
+        case .dotnet:      return "square.stack.3d.up"
+        case .python:      return "pawprint"
+        case .redis:       return "bolt.fill"
+        case .dnsmasq:     return "network"
+        }
+    }
+
+    public var summary: String {
+        switch self {
+        case .postgres:    return L10n.t("对象关系型数据库")
+        case .mysql:       return L10n.t("MySQL 数据库服务器")
+        case .mailpit:     return L10n.t("本地邮件捕获与测试（SMTP + Web）")
+        case .llamaCpp:    return L10n.t("llama.cpp 本地推理服务器")
+        case .mlx:         return L10n.t("Apple Silicon 上的 MLX 推理服务器（mlx-lm）")
+        case .nginx:       return L10n.t("高性能 Web 服务器与反向代理")
+        case .caddy:       return L10n.t("自动 HTTPS 的 Web 服务器")
+        case .apache:      return L10n.t("Apache HTTP Server")
+        case .cloudflared: return L10n.t("Cloudflare Tunnel 客户端")
+        case .frp:         return L10n.t("frp 内网穿透客户端与服务器")
+        case .php:         return L10n.t("PHP 命令行与 PHP-FPM")
+        case .node:        return L10n.t("Node.js 运行时")
+        case .go:          return L10n.t("Go 工具链")
+        case .dotnet:      return L10n.t(".NET SDK")
+        case .python:      return L10n.t("CPython 运行时（python-build-standalone）")
+        case .redis:       return L10n.t("内存键值数据库")
+        case .dnsmasq:     return L10n.t("轻量 DNS 与 DHCP 服务器")
+        }
+    }
+
+    public var homepage: String {
+        switch self {
+        case .postgres:    return "https://www.postgresql.org/"
+        case .mysql:       return "https://www.mysql.com/"
+        case .mailpit:     return "https://mailpit.axllent.org/"
+        case .llamaCpp:    return "https://github.com/ggml-org/llama.cpp"
+        case .mlx:         return "https://github.com/ml-explore/mlx"
+        case .nginx:       return "https://nginx.org/"
+        case .caddy:       return "https://caddyserver.com/"
+        case .apache:      return "https://httpd.apache.org/"
+        case .cloudflared: return "https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/"
+        case .frp:         return "https://github.com/fatedier/frp"
+        case .php:         return "https://www.php.net/"
+        case .node:        return "https://nodejs.org/"
+        case .go:          return "https://go.dev/"
+        case .dotnet:      return "https://dotnet.microsoft.com/"
+        case .python:      return "https://www.python.org/"
+        case .redis:       return "https://redis.io/"
+        case .dnsmasq:     return "https://thekelleys.org.uk/dnsmasq/doc.html"
+        }
+    }
+
+    /// 有没有可以启停的常驻服务。
+    ///
+    /// Node / Go / .NET / Python 本身是运行时（没有守护进程），只在「软件包」里安装与
+    /// 提供终端路径；真正要启停的是数据库、Web 服务器、PHP-FPM、邮件、模型服务、
+    /// 隧道与 DNS。
+    public var hasService: Bool {
+        switch self {
+        case .node, .go, .dotnet, .python:
+            return false
+        default:
+            return true
+        }
+    }
+
+    /// 默认端口（只是默认值，用户可在配置里改）。
+    public var defaultPort: Int? {
+        switch self {
+        case .postgres:    return 5432
+        case .mysql:       return 3306
+        case .mailpit:     return 1025
+        case .llamaCpp:    return 8080
+        case .mlx:         return 8080
+        case .nginx:       return 8080
+        case .caddy:       return 8080
+        case .apache:      return 8080
+        case .cloudflared: return nil
+        case .frp:         return nil
+        case .php:         return 9000
+        case .node, .go, .dotnet, .python: return nil
+        case .redis:       return 6379
+        case .dnsmasq:     return 5353
+        }
+    }
+}
+
+// MARK: - 架构与安装方式
+
+public enum DevCPUArch: String, Codable, CaseIterable, Sendable {
+    case arm64
+    case x86_64
+
+    public static var current: DevCPUArch {
+        #if arch(arm64)
+        return .arm64
+        #else
+        return .x86_64
+        #endif
+    }
+
+    public var title: String {
+        switch self {
+        case .arm64:  return "Apple Silicon (arm64)"
+        case .x86_64: return "Intel (x86_64)"
+        }
+    }
+}
+
+public enum DevInstallMethod: String, Codable, CaseIterable, Identifiable, Sendable {
+    case prebuilt
+    case sourceBuild
+    case pythonVenv
+
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .prebuilt:   return L10n.t("预编译包")
+        case .sourceBuild: return L10n.t("源码编译")
+        case .pythonVenv: return L10n.t("Python 虚拟环境")
+        }
+    }
+
+    public var detail: String {
+        switch self {
+        case .prebuilt:   return L10n.t("下载官方或镜像站提供的二进制包，解压即用，速度最快")
+        case .sourceBuild: return L10n.t("下载源码在本机编译，需要 Xcode 命令行工具，首次需要几分钟")
+        case .pythonVenv: return L10n.t("基于已安装的 Python 创建虚拟环境并用 pip 安装")
+        }
+    }
+
+    public var requiresXcode: Bool { self == .sourceBuild }
+}
+
+public enum DevArchiveFormat: String, Codable, Sendable {
+    case tarGz
+    case tarXz
+    case tarBz2
+    case zip
+    case raw
+
+    public var title: String {
+        switch self {
+        case .tarGz:  return "tar.gz"
+        case .tarXz:  return "tar.xz"
+        case .tarBz2: return "tar.bz2"
+        case .zip:    return "zip"
+        case .raw:    return L10n.t("单文件")
+        }
+    }
+}
+
+public enum DevDownloadChannel: String, Codable, Sendable {
+    case official
+    case chinaMirror
+    case githubProxy
+    case custom
+
+    public var title: String {
+        switch self {
+        case .official:    return L10n.t("官方")
+        case .chinaMirror: return L10n.t("国内镜像")
+        case .githubProxy: return L10n.t("GitHub 加速")
+        case .custom:      return L10n.t("自定义")
+        }
+    }
+}
+
+// MARK: - 下载目录
+
+public struct DevDownloadURL: Codable, Hashable, Sendable {
+    public var channel: DevDownloadChannel
+    public var url: String
+
+    public init(channel: DevDownloadChannel, url: String) {
+        self.channel = channel
+        self.url = url
+    }
+}
+
+/// 安装包里需要下载的单个归档。
+public struct DevInstallPart: Codable, Hashable, Sendable {
+    public var fileName: String
+    public var archive: DevArchiveFormat
+    public var sizeBytes: Int64?
+    public var sha256: String?
+    public var md5: String?
+    public var urls: [DevDownloadURL]
+    public var stripRoot: Bool
+
+    public init(fileName: String,
+                archive: DevArchiveFormat,
+                sizeBytes: Int64? = nil,
+                sha256: String? = nil,
+                md5: String? = nil,
+                urls: [DevDownloadURL],
+                stripRoot: Bool = true) {
+        self.fileName = fileName
+        self.archive = archive
+        self.sizeBytes = sizeBytes
+        self.sha256 = sha256
+        self.md5 = md5
+        self.urls = urls
+        self.stripRoot = stripRoot
+    }
+    private enum PartCodingKeys: String, CodingKey {
+        case fileName, archive, sizeBytes, sha256, md5, urls, stripRoot
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: PartCodingKeys.self)
+        fileName = try container.decode(String.self, forKey: .fileName)
+        archive = try container.decode(DevArchiveFormat.self, forKey: .archive)
+        sizeBytes = try container.decodeIfPresent(Int64.self, forKey: .sizeBytes)
+        sha256 = try container.decodeIfPresent(String.self, forKey: .sha256)
+        md5 = try container.decodeIfPresent(String.self, forKey: .md5)
+        urls = try container.decode([DevDownloadURL].self, forKey: .urls)
+        stripRoot = try container.decodeIfPresent(Bool.self, forKey: .stripRoot) ?? true
+    }
+}
+
+/// 一个可安装的版本 + 安装方式。
+public struct DevInstallOption: Codable, Hashable, Sendable {
+    public var method: DevInstallMethod
+    public var arch: DevCPUArch?
+    public var fileName: String
+    public var archive: DevArchiveFormat
+    public var sizeBytes: Int64?
+    public var sha256: String?
+    public var md5: String?
+    public var urls: [DevDownloadURL]
+    /// 解压后是否去掉唯一的顶层目录（大多数 tar 包都是 `xxx/...`）。
+    public var stripRoot: Bool
+    /// 安装完成后用于确认布局的可执行文件相对路径（如 `bin/node`）。
+    public var binaryHint: String?
+    /// 依赖的另一个工具（例如 MLX 依赖 Python）。
+    public var dependsOn: DevToolKind?
+    public var notes: String?
+    /// 同一安装方式下还要额外下载的归档（例如 PHP 需要 CLI + FPM 两个包）。
+    public var extraParts: [DevInstallPart]
+    /// 解压后是否把根目录里的可执行文件收进 bin/（.NET SDK 必须保持根目录结构，设为 false）。
+    public var normalizeExecutables: Bool
+
+    public init(method: DevInstallMethod,
+                arch: DevCPUArch? = nil,
+                fileName: String,
+                archive: DevArchiveFormat,
+                sizeBytes: Int64? = nil,
+                sha256: String? = nil,
+                md5: String? = nil,
+                urls: [DevDownloadURL],
+                stripRoot: Bool = true,
+                binaryHint: String? = nil,
+                dependsOn: DevToolKind? = nil,
+                notes: String? = nil,
+                extraParts: [DevInstallPart] = [],
+                normalizeExecutables: Bool = true) {
+        self.method = method
+        self.arch = arch
+        self.fileName = fileName
+        self.archive = archive
+        self.sizeBytes = sizeBytes
+        self.sha256 = sha256
+        self.md5 = md5
+        self.urls = urls
+        self.stripRoot = stripRoot
+        self.binaryHint = binaryHint
+        self.dependsOn = dependsOn
+        self.notes = notes
+        self.extraParts = extraParts
+        self.normalizeExecutables = normalizeExecutables
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case method, arch, fileName, archive, sizeBytes, sha256, md5, urls
+        case stripRoot, binaryHint, dependsOn, notes, extraParts, normalizeExecutables
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        method = try container.decode(DevInstallMethod.self, forKey: .method)
+        arch = try container.decodeIfPresent(DevCPUArch.self, forKey: .arch)
+        fileName = try container.decode(String.self, forKey: .fileName)
+        archive = try container.decode(DevArchiveFormat.self, forKey: .archive)
+        sizeBytes = try container.decodeIfPresent(Int64.self, forKey: .sizeBytes)
+        sha256 = try container.decodeIfPresent(String.self, forKey: .sha256)
+        md5 = try container.decodeIfPresent(String.self, forKey: .md5)
+        urls = try container.decode([DevDownloadURL].self, forKey: .urls)
+        stripRoot = try container.decodeIfPresent(Bool.self, forKey: .stripRoot) ?? true
+        binaryHint = try container.decodeIfPresent(String.self, forKey: .binaryHint)
+        dependsOn = try container.decodeIfPresent(DevToolKind.self, forKey: .dependsOn)
+        notes = try container.decodeIfPresent(String.self, forKey: .notes)
+        extraParts = try container.decodeIfPresent([DevInstallPart].self, forKey: .extraParts) ?? []
+        normalizeExecutables = try container.decodeIfPresent(Bool.self, forKey: .normalizeExecutables) ?? true
+    }
+
+    /// 主归档 + 附加归档。
+    public var parts: [DevInstallPart] {
+        var list = [DevInstallPart(fileName: fileName, archive: archive, sizeBytes: sizeBytes,
+                                   sha256: sha256, md5: md5, urls: urls, stripRoot: stripRoot)]
+        list.append(contentsOf: extraParts)
+        return list
+    }
+}
+
+public struct DevToolRelease: Codable, Hashable, Identifiable, Sendable {
+    public var version: String
+    public var channelLabel: String?
+    public var options: [DevInstallOption]
+
+    public var id: String { version }
+
+    public init(version: String, channelLabel: String? = nil, options: [DevInstallOption]) {
+        self.version = version
+        self.channelLabel = channelLabel
+        self.options = options
+    }
+}
+
+public struct DevToolCatalogEntry: Codable, Hashable, Identifiable, Sendable {
+    public var kind: DevToolKind
+    public var releases: [DevToolRelease]
+
+    public var id: String { kind.rawValue }
+
+    public init(kind: DevToolKind, releases: [DevToolRelease]) {
+        self.kind = kind
+        self.releases = releases
+    }
+}
+
+// MARK: - 配置
+
+public enum DevConfigValue: Codable, Hashable, Sendable {
+    case string(String)
+    case int(Int)
+    case bool(Bool)
+
+    public var stringValue: String {
+        switch self {
+        case .string(let value): return value
+        case .int(let value):    return String(value)
+        case .bool(let value):   return value ? "true" : "false"
+        }
+    }
+
+    public var intValue: Int? {
+        switch self {
+        case .int(let value):    return value
+        case .string(let value): return Int(value.trimmingCharacters(in: .whitespacesAndNewlines))
+        case .bool:              return nil
+        }
+    }
+
+    public var boolValue: Bool? {
+        switch self {
+        case .bool(let value):   return value
+        case .string(let value):
+            let lower = value.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            if ["1", "true", "yes", "on"].contains(lower) { return true }
+            if ["0", "false", "no", "off"].contains(lower) { return false }
+            return nil
+        case .int(let value):    return value != 0
+        }
+    }
+
+    public var displayText: String { stringValue }
+}
+
+public struct DevConfigOption: Codable, Hashable, Sendable {
+    public var value: String
+    public var title: String
+
+    public init(value: String, title: String) {
+        self.value = value
+        self.title = title
+    }
+}
+
+public enum DevConfigFieldType: Codable, Hashable, Sendable {
+    case text
+    case textArea
+    case port
+    case integer(min: Int?, max: Int?)
+    case toggle
+    case select([DevConfigOption])
+    case filePath
+    case directoryPath
+    case secret
+}
+
+public struct DevConfigField: Codable, Hashable, Identifiable, Sendable {
+    public var key: String
+    public var title: String
+    public var help: String?
+    public var type: DevConfigFieldType
+    public var defaultValue: DevConfigValue
+    public var placeholder: String?
+    public var required: Bool
+
+    public var id: String { key }
+
+    public init(key: String,
+                title: String,
+                help: String? = nil,
+                type: DevConfigFieldType,
+                defaultValue: DevConfigValue,
+                placeholder: String? = nil,
+                required: Bool = false) {
+        self.key = key
+        self.title = title
+        self.help = help
+        self.type = type
+        self.defaultValue = defaultValue
+        self.placeholder = placeholder
+        self.required = required
+    }
+}
+
+public struct DevConfigSchema: Codable, Hashable, Sendable {
+    public var fields: [DevConfigField]
+
+    public init(fields: [DevConfigField]) {
+        self.fields = fields
+    }
+
+    public func defaults() -> [String: DevConfigValue] {
+        var values: [String: DevConfigValue] = [:]
+        for field in fields {
+            values[field.key] = field.defaultValue
+        }
+        return values
+    }
+}
+
+// MARK: - 安装记录与站点
+
+public enum DevServiceStatus: String, Sendable {
+    case stopped
+    case starting
+    case running
+    case stopping
+
+    public var title: String {
+        switch self {
+        case .stopped:  return L10n.t("已停止")
+        case .starting: return L10n.t("启动中")
+        case .running:  return L10n.t("运行中")
+        case .stopping: return L10n.t("停止中")
+        }
+    }
+}
+
+public struct DevServiceState: Equatable, Sendable {
+    public var status: DevServiceStatus
+    public var pid: Int32?
+    public var startedAt: Date?
+    public var lastError: String?
+
+    public init(status: DevServiceStatus = .stopped,
+                pid: Int32? = nil,
+                startedAt: Date? = nil,
+                lastError: String? = nil) {
+        self.status = status
+        self.pid = pid
+        self.startedAt = startedAt
+        self.lastError = lastError
+    }
+}
+
+public struct DevInstallation: Codable, Identifiable, Hashable, Sendable {
+    public var id: UUID
+    public var kind: DevToolKind
+    public var version: String
+    public var method: DevInstallMethod
+    public var arch: DevCPUArch?
+    /// 相对 DeepTools 根目录的安装目录，例如 `packages/node/26.15.1`。
+    public var relativePath: String
+    public var installedAt: Date
+    public var sizeBytes: Int64?
+    /// 结构化配置值（缺省由 schema 默认值补齐）。
+    public var config: [String: DevConfigValue]
+    /// 用户直接改过的配置文件原文（按相对路径存），存在时优先于模板生成。
+    public var rawOverrides: [String: String]
+    /// 数据目录是否已经初始化（例如 PostgreSQL 的 initdb）。
+    public var initialised: Bool
+    public var binaryHint: String?
+
+    public var displayName: String { "\(kind.displayName) \(version)" }
+
+    public init(id: UUID = UUID(),
+                kind: DevToolKind,
+                version: String,
+                method: DevInstallMethod,
+                arch: DevCPUArch? = nil,
+                relativePath: String,
+                installedAt: Date = Date(),
+                sizeBytes: Int64? = nil,
+                config: [String: DevConfigValue] = [:],
+                rawOverrides: [String: String] = [:],
+                initialised: Bool = false,
+                binaryHint: String? = nil) {
+        self.id = id
+        self.kind = kind
+        self.version = version
+        self.method = method
+        self.arch = arch
+        self.relativePath = relativePath
+        self.installedAt = installedAt
+        self.sizeBytes = sizeBytes
+        self.config = config
+        self.rawOverrides = rawOverrides
+        self.initialised = initialised
+        self.binaryHint = binaryHint
+    }
+}
+
+public struct DevSite: Codable, Identifiable, Hashable, Sendable {
+    public var id: UUID
+    public var name: String
+    /// 例如 `myapp.test` 或 `demo.deepsleep.host`。
+    public var domain: String
+    public var documentRoot: String
+    /// 由哪个已安装的 Web 服务器（nginx / caddy / apache 的 installation id）承载。
+    public var serverInstallationID: UUID
+    public var phpInstallationID: UUID?
+    public var httpsEnabled: Bool
+    /// 证书工具里签发的那张叶子证书 id。
+    public var certificateID: UUID?
+    public var extraConfig: String?
+    public var createdAt: Date
+
+    public init(id: UUID = UUID(),
+                name: String,
+                domain: String,
+                documentRoot: String,
+                serverInstallationID: UUID,
+                phpInstallationID: UUID? = nil,
+                httpsEnabled: Bool = false,
+                certificateID: UUID? = nil,
+                extraConfig: String? = nil,
+                createdAt: Date = Date()) {
+        self.id = id
+        self.name = name
+        self.domain = domain
+        self.documentRoot = documentRoot
+        self.serverInstallationID = serverInstallationID
+        self.phpInstallationID = phpInstallationID
+        self.httpsEnabled = httpsEnabled
+        self.certificateID = certificateID
+        self.extraConfig = extraConfig
+        self.createdAt = createdAt
+    }
+}
+
+public enum DevDownloadPolicy: String, Codable, CaseIterable, Sendable {
+    case automatic
+    case chinaFirst
+    case officialOnly
+
+    public var title: String {
+        switch self {
+        case .automatic:    return L10n.t("自动选最快线路")
+        case .chinaFirst:   return L10n.t("优先国内镜像")
+        case .officialOnly: return L10n.t("只用官方源")
+        }
+    }
+}
+
+public struct DevToolsSettings: Codable, Hashable, Sendable {
+    public var downloadPolicy: DevDownloadPolicy
+    /// 自定义 GitHub 加速前缀，例如 `https://ghfast.top/`（末尾带 /）。
+    public var customGitHubProxyPrefix: String
+    /// 是否把 DeepSleep 管理的 bin 目录写进 ~/.zshrc 里的注释区块。
+    public var zshBlockEnabled: Bool
+    /// 有服务运行时退出 DeepSleep 是否先弹确认。
+    public var confirmQuitWithServices: Bool
+    /// 是否使用特权助手的 80/443 端口转发。
+    public var helperPortForwardEnabled: Bool
+
+    public init(downloadPolicy: DevDownloadPolicy = .automatic,
+                customGitHubProxyPrefix: String = "",
+                zshBlockEnabled: Bool = false,
+                confirmQuitWithServices: Bool = true,
+                helperPortForwardEnabled: Bool = true) {
+        self.downloadPolicy = downloadPolicy
+        self.customGitHubProxyPrefix = customGitHubProxyPrefix
+        self.zshBlockEnabled = zshBlockEnabled
+        self.confirmQuitWithServices = confirmQuitWithServices
+        self.helperPortForwardEnabled = helperPortForwardEnabled
+    }
+}
+
+public struct DevToolsArchive: Codable, Equatable, Sendable {
+    public static let currentVersion = 1
+
+    public var version: Int
+    public var installations: [DevInstallation]
+    public var sites: [DevSite]
+    public var settings: DevToolsSettings
+
+    public init(version: Int = DevToolsArchive.currentVersion,
+                installations: [DevInstallation] = [],
+                sites: [DevSite] = [],
+                settings: DevToolsSettings = DevToolsSettings()) {
+        self.version = version
+        self.installations = installations
+        self.sites = sites
+        self.settings = settings
+    }
+}
+
+// MARK: - 错误
+
+public enum DevToolsError: LocalizedError, Equatable {
+    case validation([String])
+    case notInstalled(String)
+    case noInstallOptionForArch(DevToolKind, DevCPUArch)
+    case downloadFailed(String)
+    case cancelled
+    case httpStatus(Int, String)
+    case checksumMismatch(expected: String, actual: String)
+    case archiveFailed(String)
+    case missingExecutable(String)
+    case missingXcode
+    case buildFailed(String)
+    case configError(String)
+    case launchFailed(String)
+    case serviceNotRunning(String)
+    case unsupported(String)
+    case storageFailed(String)
+    case portInUse(port: Int, details: String)
+
+    public var errorDescription: String? {
+        switch self {
+        case .validation(let issues):
+            return issues.joined(separator: "\n")
+        case .notInstalled(let what):
+            return L10n.f("没有安装：{0}", what)
+        case .noInstallOptionForArch(let kind, let arch):
+            return L10n.f("{0} 没有适用于 {1} 的安装包", kind.displayName, arch.title)
+        case .downloadFailed(let reason):
+            return L10n.f("下载失败：{0}", reason)
+        case .cancelled:
+            return L10n.t("已取消")
+        case .httpStatus(let status, let url):
+            return L10n.f("下载失败（HTTP {0}）：{1}", status, url)
+        case .checksumMismatch(let expected, let actual):
+            return L10n.f("校验值不一致：期望 {0}，实际 {1}", expected, actual)
+        case .archiveFailed(let reason):
+            return L10n.f("解压失败：{0}", reason)
+        case .missingExecutable(let path):
+            return L10n.f("安装后找不到可执行文件：{0}", path)
+        case .missingXcode:
+            return L10n.t("源码编译需要 Xcode 命令行工具，请先在终端执行 xcode-select --install")
+        case .buildFailed(let reason):
+            return L10n.f("编译失败：{0}", reason)
+        case .configError(let reason):
+            return L10n.f("配置错误：{0}", reason)
+        case .launchFailed(let reason):
+            return L10n.f("启动失败：{0}", reason)
+        case .serviceNotRunning(let what):
+            return L10n.f("{0} 没有在运行", what)
+        case .unsupported(let reason):
+            return L10n.f("暂不支持：{0}", reason)
+        case .storageFailed(let reason):
+            return L10n.f("写入失败：{0}", reason)
+        case .portInUse(let port, let details):
+            return L10n.f("端口 {0} 已被占用：{1}", port, details)
+        }
+    }
+}
+
+// MARK: - 小工具
+
+public enum DevToolPathSanitizer {
+    /// 把版本号 / 文件名里的不安全字符去掉，用于目录名与保存文件名。
+    public static func safeComponent(_ raw: String) -> String {
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "._-+"))
+        let filtered = raw.unicodeScalars.map { allowed.contains($0) ? Character($0) : "-" }
+        let text = String(filtered).trimmingCharacters(in: CharacterSet(charactersIn: "-"))
+        return text.isEmpty ? "unknown" : text
+    }
+
+    /// 域名合法性（站点域名用）：小写字母、数字、连字符与点，至少两段。
+    public static func isValidDomain(_ raw: String) -> Bool {
+        let domain = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !domain.isEmpty, domain.count <= 253, !domain.hasPrefix("."), !domain.hasSuffix(".") else {
+            return false
+        }
+        let labels = domain.split(separator: ".", omittingEmptySubsequences: false)
+        guard labels.count >= 2 else { return false }
+        for label in labels {
+            guard !label.isEmpty, label.count <= 63,
+                  !label.hasPrefix("-"), !label.hasSuffix("-") else { return false }
+            for scalar in label.unicodeScalars {
+                let ok = (scalar >= "a" && scalar <= "z") || (scalar >= "0" && scalar <= "9") || scalar == "-"
+                if !ok { return false }
+            }
+        }
+        return true
+    }
+
+    /// 端口范围。
+    public static func isValidPort(_ port: Int) -> Bool {
+        (1...65535).contains(port)
+    }
+}

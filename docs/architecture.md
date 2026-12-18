@@ -92,6 +92,7 @@
 | `cancelRepeatWake` | 取消全部循环排定（`pmset repeat cancel`） |
 | `addTrustedCertificate` | 把一张公开证书（payload `certificate` = DER 的 base64）写入**系统级**信任设置（`SecTrustSettingsSetTrustSettings` 的 admin 域）。只接受证书本身，**不涉及私钥**。用途：证书工具生成自签 CA 后，一键让系统所有用户信任它 |
 | `removeTrustedCertificate` | 移除上面写入的系统级信任设置（admin 域） |
+| `setPortForwards` | 设置低端口到高端口的本机 TCP 转发（参数 `rules` 形如 `80=8080,443=8443`，空字符串清除）。助手以 root 在 127.0.0.1 监听并原样转发，供开发者工具的 Web 服务器使用；TLS 由后端终结 |
 
 ## 二、权限模型：管理员密码只输一次
 

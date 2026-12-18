@@ -509,6 +509,14 @@ private final class CommandHandler {
         case .addTrustedCertificate:
             return updateTrustedCertificate(request, add: true)
 
+        case .setPortForwards:
+            let rules = request.arguments["rules"] ?? ""
+            if let failure = PortForwarder.shared.apply(rules: rules) {
+                return .failure(failure)
+            }
+            logLine("setPortForwards \(rules)")
+            return .ok("端口转发已更新", payload: ["count": "\(PortForwarder.shared.listenerCount)"])
+
         case .removeTrustedCertificate:
             return updateTrustedCertificate(request, add: false)
 

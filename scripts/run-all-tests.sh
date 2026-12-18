@@ -380,6 +380,44 @@ build_and_run "certificate-service" /tmp/t_certificate_service \
     DeepSleep/Core/CertificateService.swift \
     scripts/test-certificate-service.swift
 
+# ---------------------------------------------------------------- 开发者工具
+# 下载层：自动选线、失败换线、分块合并、SHA 校验、取消清理（假传输，不联网）。
+build_and_run "devtools-download" /tmp/t_devtools_download \
+    DeepSleep/Core/ExternalCommand.swift \
+    DeepSleep/Core/DevToolsModels.swift \
+    DeepSleep/Core/DevToolsRoutes.swift \
+    DeepSleep/Core/DevToolsDownloader.swift \
+    scripts/test-devtools-download.swift
+
+# 目录布局、存档读写、解压与布局归一化（临时目录）。
+build_and_run "devtools-archive" /tmp/t_devtools_archive \
+    DeepSleep/Core/ExternalCommand.swift \
+    DeepSleep/Core/DevToolsModels.swift \
+    DeepSleep/Core/DevToolsPaths.swift \
+    DeepSleep/Core/DevToolsPersistence.swift \
+    DeepSleep/Core/DevToolsArchive.swift \
+    scripts/test-devtools-archive.swift
+
+# 配置校验、进程运行器、服务监督（端口探测、优雅停止、意外退出）。
+build_and_run "devtools-runtime" /tmp/t_devtools_runtime \
+    DeepSleep/Core/ExternalCommand.swift \
+    DeepSleep/Core/DevToolsModels.swift \
+    DeepSleep/Core/DevToolsPaths.swift \
+    DeepSleep/Core/DevToolsConfig.swift \
+    DeepSleep/Core/DevToolsProcess.swift \
+    DeepSleep/Core/DevToolsSupervisor.swift \
+    scripts/test-devtools-runtime.swift
+
+# 内置软件目录完整性、默认端口、hosts / zsh 托管区块、PEM 拆分。
+build_and_run "devtools-catalog" /tmp/t_devtools_catalog \
+    DeepSleep/Core/DevToolsModels.swift \
+    DeepSleep/Core/DevToolsCatalog.swift \
+    DeepSleep/Core/DevToolsSpecs.swift \
+    DeepSleep/Core/DevToolsConfig.swift \
+    DeepSleep/Core/DevToolsPaths.swift \
+    DeepSleep/Core/DevToolsManagedBlocks.swift \
+    scripts/test-devtools-catalog.swift
+
 echo
 echo "=== 结果 ==="
 echo "  断言通过: $PASS"

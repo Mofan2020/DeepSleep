@@ -1,0 +1,1784 @@
+{
+ "version": 1,
+ "generatedAt": "2026-12-18T22:15:33+08:00",
+ "entries": [
+  {
+   "kind": "node",
+   "releases": [
+    {
+     "version": "26.15.1",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "node-v26.15.1-darwin-arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 58495756,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-darwin-arm64.tar.gz"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://npmmirror.com/mirrors/node/v26.15.1/node-v26.15.1-darwin-arm64.tar.gz"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://mirrors.aliyun.com/nodejs-release/v26.15.1/node-v26.15.1-darwin-arm64.tar.gz"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://mirrors.cloud.tencent.com/nodejs-release/v26.15.1/node-v26.15.1-darwin-arm64.tar.gz"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://mirrors.tuna.tsinghua.edu.cn/nodejs-release/v26.15.1/node-v26.15.1-darwin-arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "61736b6519adcc3142aba5a7cffe0763cd750f96b58a27ea4c95f109d9fe6515"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "node-v26.15.1-darwin-x64.tar.gz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-darwin-x64.tar.gz"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://npmmirror.com/mirrors/node/v26.15.1/node-v26.15.1-darwin-x64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sizeBytes": 60010689,
+       "sha256": "e03baed9ebdf74d98987bff133984d3546458ace517fe6669c6e995ff0c61a32"
+      }
+     ],
+     "channelLabel": "Current"
+    },
+    {
+     "version": "24.24.0",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "node-v24.24.0-darwin-arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 53188409,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-arm64.tar.gz"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://npmmirror.com/mirrors/node/v24.24.0/node-v24.24.0-darwin-arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "node-v24.24.0-darwin-x64.tar.gz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-x64.tar.gz"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://npmmirror.com/mirrors/node/v24.24.0/node-v24.24.0-darwin-x64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "584e8ea7a28ae61bd74d550c23883026b6febf7c0def35588a0ff62128875272"
+      }
+     ],
+     "channelLabel": "LTS"
+    },
+    {
+     "version": "22.24.0",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "node-v22.24.0-darwin-arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 50034294,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://nodejs.org/dist/v22.24.0/node-v22.24.0-darwin-arm64.tar.gz"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://npmmirror.com/mirrors/node/v22.24.0/node-v22.24.0-darwin-arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "3c50870c74752340f1413be9b5005f1b1d71dbbe8e1a890a9425568614a75b5b"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "node-v22.24.0-darwin-x64.tar.gz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://nodejs.org/dist/v22.24.0/node-v22.24.0-darwin-x64.tar.gz"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://npmmirror.com/mirrors/node/v22.24.0/node-v22.24.0-darwin-x64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "c31d8e8e0312aa534472f9bbc08745cc00df11ec32038a29a52c34a486478741"
+      }
+     ],
+     "channelLabel": "LTS"
+    }
+   ]
+  },
+  {
+   "kind": "go",
+   "releases": [
+    {
+     "version": "1.27.5",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "go1.27.5.darwin-arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 68324942,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://go.dev/dl/go1.27.5.darwin-arm64.tar.gz"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://mirrors.aliyun.com/golang/go1.27.5.darwin-arm64.tar.gz"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://golang.google.cn/dl/go1.27.5.darwin-arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "fc3e42ad253316ca380b8c79650e5949a2070035240bcba14020400eef19d2b0"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "go1.27.5.darwin-amd64.tar.gz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://go.dev/dl/go1.27.5.darwin-amd64.tar.gz"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://mirrors.aliyun.com/golang/go1.27.5.darwin-amd64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sizeBytes": 71849432,
+       "sha256": "830cfc7aa9cac957f03908131bee2a0e0e5d5b22f1596e2b5dcdd8740e1ee597"
+      }
+     ]
+    },
+    {
+     "version": "1.27.4",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "go1.27.4.darwin-arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 68231011,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://go.dev/dl/go1.27.4.darwin-arm64.tar.gz"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://mirrors.aliyun.com/golang/go1.27.4.darwin-arm64.tar.gz"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://golang.google.cn/dl/go1.27.4.darwin-arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "91a44a2b8a716600ad94a4f143e156116620db8828086a6e3602291be9bd0bb4"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "go1.27.4.darwin-amd64.tar.gz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://go.dev/dl/go1.27.4.darwin-amd64.tar.gz"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://mirrors.aliyun.com/golang/go1.27.4.darwin-amd64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sizeBytes": 71756705,
+       "sha256": "2b799377704ef12db39bd254995d5c348c9cc8d86562ca817724390e56c38f43"
+      }
+     ]
+    },
+    {
+     "version": "1.26.12",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "go1.26.12.darwin-arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 64828905,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://go.dev/dl/go1.26.12.darwin-arm64.tar.gz"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://mirrors.aliyun.com/golang/go1.26.12.darwin-arm64.tar.gz"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://golang.google.cn/dl/go1.26.12.darwin-arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "8b4ad658d0e26c675a8ea1577dd19720e0abaa71d1b74745fb780e271889674d"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "go1.26.12.darwin-amd64.tar.gz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://go.dev/dl/go1.26.12.darwin-amd64.tar.gz"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://mirrors.aliyun.com/golang/go1.26.12.darwin-amd64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sizeBytes": 67991455,
+       "sha256": "2fe7122cfcb50fd1e41e804402900c9ff142bd00aa9e4ffaa0de4f0340b0b5e6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "python",
+   "releases": [
+    {
+     "version": "3.15.3",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "cpython-3.15.3+20261215-aarch64-apple-darwin-install_only.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 25448640,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.15.3%2B20261215-aarch64-apple-darwin-install_only.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://gh-proxy.com/https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.15.3%2B20261215-aarch64-apple-darwin-install_only.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://hk.gh-proxy.com/https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.15.3%2B20261215-aarch64-apple-darwin-install_only.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://ghproxy.xyz/https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.15.3%2B20261215-aarch64-apple-darwin-install_only.tar.gz"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://mirrors.ustc.edu.cn/github-release/astral-sh/python-build-standalone/20261215/cpython-3.15.3%2B20261215-aarch64-apple-darwin-install_only.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "9c1903c3ab5bfc0af38a946b434b03e85c5a531f4ca1d13271f599e606a52536"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "cpython-3.15.3+20261215-x86_64-apple-darwin-install_only.tar.gz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.15.3%2B20261215-x86_64-apple-darwin-install_only.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sizeBytes": 25222710,
+       "sha256": "dac94977ad1c1cbf87f2fea190eae3bc088bc5bafb424db33914640a887304e9"
+      }
+     ],
+     "channelLabel": "python-build-standalone"
+    },
+    {
+     "version": "3.14.11",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "cpython-3.14.11+20261215-aarch64-apple-darwin-install_only.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 24283713,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-aarch64-apple-darwin-install_only.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://gh-proxy.com/https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-aarch64-apple-darwin-install_only.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://hk.gh-proxy.com/https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-aarch64-apple-darwin-install_only.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://ghproxy.xyz/https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-aarch64-apple-darwin-install_only.tar.gz"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://mirrors.ustc.edu.cn/github-release/astral-sh/python-build-standalone/20261215/cpython-3.14.11%2B20261215-aarch64-apple-darwin-install_only.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "1484d8e95022ead98930a7adb668a33f318c23e99ac148b416d8b9c31f37fcd9"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "cpython-3.14.11+20261215-x86_64-apple-darwin-install_only.tar.gz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-x86_64-apple-darwin-install_only.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sizeBytes": 24174851,
+       "sha256": "addf05290dabf0e21a07d7e623529e5beda6df65d1e7b8d3118a04e5862be4c4"
+      }
+     ],
+     "channelLabel": "python-build-standalone"
+    },
+    {
+     "version": "3.13.18",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "cpython-3.13.18+20261215-aarch64-apple-darwin-install_only.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 23102466,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-aarch64-apple-darwin-install_only.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://gh-proxy.com/https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-aarch64-apple-darwin-install_only.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://hk.gh-proxy.com/https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-aarch64-apple-darwin-install_only.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://ghproxy.xyz/https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-aarch64-apple-darwin-install_only.tar.gz"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://mirrors.ustc.edu.cn/github-release/astral-sh/python-build-standalone/20261215/cpython-3.13.18%2B20261215-aarch64-apple-darwin-install_only.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "181427362c2020b901e316118aecf7f1c8960a5cba34981c597e2dde35b01793"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "cpython-3.13.18+20261215-x86_64-apple-darwin-install_only.tar.gz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-x86_64-apple-darwin-install_only.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sizeBytes": 22619323,
+       "sha256": "7acd7e68e2acfc14a3ef90b9b542083a098cd2a34372827cc3169482b7516391"
+      }
+     ],
+     "channelLabel": "python-build-standalone"
+    }
+   ]
+  },
+  {
+   "kind": "dotnet",
+   "releases": [
+    {
+     "version": "10.0.405",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "dotnet-sdk-10.0.405-osx-arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 233688102,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-osx-arm64.tar.gz"
+        },
+        {
+         "channel": "official",
+         "url": "https://dotnetcli.azureedge.net/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-osx-arm64.tar.gz"
+        },
+        {
+         "channel": "official",
+         "url": "https://dotnetcli.blob.core.windows.net/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-osx-arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": false
+      }
+     ],
+     "channelLabel": "LTS"
+    },
+    {
+     "version": "11.0.101",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "dotnet-sdk-11.0.101-osx-arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 201069458,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.101/dotnet-sdk-11.0.101-osx-arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": false
+      }
+     ],
+     "channelLabel": "STS"
+    }
+   ]
+  },
+  {
+   "kind": "postgres",
+   "releases": [
+    {
+     "version": "19.0",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "postgresql-19.0-3-osx-binaries.zip",
+       "archive": "zip",
+       "sizeBytes": 168973900,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://get.enterprisedb.com/postgresql/postgresql-19.0-3-osx-binaries.zip"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true
+      }
+     ]
+    },
+    {
+     "version": "18.7",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "postgresql-18.7-3-osx-binaries.zip",
+       "archive": "zip",
+       "sizeBytes": 459479424,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://get.enterprisedb.com/postgresql/postgresql-18.7-3-osx-binaries.zip"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true
+      }
+     ]
+    },
+    {
+     "version": "17.12",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "postgresql-17.12-2-osx-binaries.zip",
+       "archive": "zip",
+       "sizeBytes": 448842681,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://get.enterprisedb.com/postgresql/postgresql-17.12-2-osx-binaries.zip"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "mysql",
+   "releases": [
+    {
+     "version": "8.4.13",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "mysql-8.4.13-macos15-arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 165362783,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://cdn.mysql.com/Downloads/MySQL-8.4/mysql-8.4.13-macos15-arm64.tar.gz"
+        },
+        {
+         "channel": "official",
+         "url": "https://downloads.mysql.com/archives/get/p/23/file/mysql-8.4.13-macos15-arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "md5": "73926da59774274b5cdfe78cd2150840"
+      }
+     ],
+     "channelLabel": "LTS"
+    },
+    {
+     "version": "9.7.4",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "mysql-9.7.4-macos15-arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 174454473,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://cdn.mysql.com/Downloads/MySQL-9.7/mysql-9.7.4-macos15-arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "md5": "221b1e720d1852c5f1f7367957b50574"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "mysql-9.7.4-macos15-x86_64.tar.gz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://cdn.mysql.com/Downloads/MySQL-9.7/mysql-9.7.4-macos15-x86_64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sizeBytes": 181509239
+      }
+     ],
+     "channelLabel": "Innovation"
+    }
+   ]
+  },
+  {
+   "kind": "mailpit",
+   "releases": [
+    {
+     "version": "1.35.1",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "mailpit-darwin-arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 10549683,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/axllent/mailpit/releases/download/v1.35.1/mailpit-darwin-arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://gh-proxy.com/https://github.com/axllent/mailpit/releases/download/v1.35.1/mailpit-darwin-arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://hk.gh-proxy.com/https://github.com/axllent/mailpit/releases/download/v1.35.1/mailpit-darwin-arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://ghproxy.xyz/https://github.com/axllent/mailpit/releases/download/v1.35.1/mailpit-darwin-arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "b4a10f859ceaef30f19aa320571a4ea0c885d127e67dcede2bb4da66dd15443a"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "mailpit-darwin-amd64.tar.gz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/axllent/mailpit/releases/download/v1.35.1/mailpit-darwin-amd64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sizeBytes": 11295396,
+       "sha256": "53ef44158d9219f17f6373f7f5abee0febe65f1affecff3808b2390e7932484b"
+      }
+     ]
+    },
+    {
+     "version": "1.35.0",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "mailpit-darwin-arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 10536590,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/axllent/mailpit/releases/download/v1.35.0/mailpit-darwin-arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://gh-proxy.com/https://github.com/axllent/mailpit/releases/download/v1.35.0/mailpit-darwin-arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://hk.gh-proxy.com/https://github.com/axllent/mailpit/releases/download/v1.35.0/mailpit-darwin-arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://ghproxy.xyz/https://github.com/axllent/mailpit/releases/download/v1.35.0/mailpit-darwin-arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "fe06e41ba3d4d91687377236a05c3d11adc2736c7576d52fb0debcc9dedc1b76"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "mailpit-darwin-amd64.tar.gz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/axllent/mailpit/releases/download/v1.35.0/mailpit-darwin-amd64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sizeBytes": 11280280,
+       "sha256": "a0d94ea13e8aefa3981dfd3a73fbdb49891d9b43e4e40b42b610b96a91ad8509"
+      }
+     ]
+    },
+    {
+     "version": "1.34.1",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "mailpit-darwin-arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 10498804,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/axllent/mailpit/releases/download/v1.34.1/mailpit-darwin-arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://gh-proxy.com/https://github.com/axllent/mailpit/releases/download/v1.34.1/mailpit-darwin-arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://hk.gh-proxy.com/https://github.com/axllent/mailpit/releases/download/v1.34.1/mailpit-darwin-arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://ghproxy.xyz/https://github.com/axllent/mailpit/releases/download/v1.34.1/mailpit-darwin-arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "78d38a3a625d52133cc1542fda6f2936eae9e27b21996b89ca777a85d906144e"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "mailpit-darwin-amd64.tar.gz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/axllent/mailpit/releases/download/v1.34.1/mailpit-darwin-amd64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sizeBytes": 11240454,
+       "sha256": "85521713bd38f73c6fce2ffdfd756df1644f6e6e294334aa944d485e76c45d56"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "llama-cpp",
+   "releases": [
+    {
+     "version": "b13435",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "llama-b13435-bin-macos-arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 17775148,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13435/llama-b13435-bin-macos-arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://gh-proxy.com/https://github.com/ggml-org/llama.cpp/releases/download/b13435/llama-b13435-bin-macos-arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://hk.gh-proxy.com/https://github.com/ggml-org/llama.cpp/releases/download/b13435/llama-b13435-bin-macos-arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://ghproxy.xyz/https://github.com/ggml-org/llama.cpp/releases/download/b13435/llama-b13435-bin-macos-arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "b8fc9481304339d3cc5f65765c15a586ac23685a889e7f1c0d72a2e3218240b4"
+      }
+     ]
+    },
+    {
+     "version": "b13433",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "llama-b13433-bin-macos-arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 17762964,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13433/llama-b13433-bin-macos-arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://gh-proxy.com/https://github.com/ggml-org/llama.cpp/releases/download/b13433/llama-b13433-bin-macos-arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://hk.gh-proxy.com/https://github.com/ggml-org/llama.cpp/releases/download/b13433/llama-b13433-bin-macos-arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://ghproxy.xyz/https://github.com/ggml-org/llama.cpp/releases/download/b13433/llama-b13433-bin-macos-arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "5614f88c9ee0b4722156e0fceb58fe6f0e2ec2e21879df3d7e409a02937355aa"
+      }
+     ]
+    },
+    {
+     "version": "b13432",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "llama-b13432-bin-macos-arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 17762216,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13432/llama-b13432-bin-macos-arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://gh-proxy.com/https://github.com/ggml-org/llama.cpp/releases/download/b13432/llama-b13432-bin-macos-arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://hk.gh-proxy.com/https://github.com/ggml-org/llama.cpp/releases/download/b13432/llama-b13432-bin-macos-arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://ghproxy.xyz/https://github.com/ggml-org/llama.cpp/releases/download/b13432/llama-b13432-bin-macos-arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "0957ccaaf2b635c8239b50bf3a86b9966c61072c9a363770d01edfdb6073275c"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "caddy",
+   "releases": [
+    {
+     "version": "2.11.9",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "caddy_2.11.9_mac_arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 17162425,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_mac_arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://gh-proxy.com/https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_mac_arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://hk.gh-proxy.com/https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_mac_arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://ghproxy.xyz/https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_mac_arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "d075afc620376679a77b453399bf7ada264cab3280b2833e4ed1372abc0c1c13"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "caddy_2.11.9_mac_amd64.tar.gz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_mac_amd64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sizeBytes": 18468908,
+       "sha256": "22af256a2cc45606f6bfa8786cd89130529331319665926f4e972234a658fb30"
+      }
+     ]
+    },
+    {
+     "version": "2.11.8",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "caddy_2.11.8_mac_arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 17156524,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/caddyserver/caddy/releases/download/v2.11.8/caddy_2.11.8_mac_arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://gh-proxy.com/https://github.com/caddyserver/caddy/releases/download/v2.11.8/caddy_2.11.8_mac_arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://hk.gh-proxy.com/https://github.com/caddyserver/caddy/releases/download/v2.11.8/caddy_2.11.8_mac_arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://ghproxy.xyz/https://github.com/caddyserver/caddy/releases/download/v2.11.8/caddy_2.11.8_mac_arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "efb5b0cb4e24091d9788075e57a4949a6c7905704b099c77ffb61a0b0a0422c8"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "caddy_2.11.8_mac_amd64.tar.gz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/caddyserver/caddy/releases/download/v2.11.8/caddy_2.11.8_mac_amd64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sizeBytes": 18465698,
+       "sha256": "2e7d89092bb963a3b64b353738a13e8240922c2e812f5c332ff00c2e4ac8e39b"
+      }
+     ]
+    },
+    {
+     "version": "2.11.7",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "caddy_2.11.7_mac_arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 17297953,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/caddyserver/caddy/releases/download/v2.11.7/caddy_2.11.7_mac_arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://gh-proxy.com/https://github.com/caddyserver/caddy/releases/download/v2.11.7/caddy_2.11.7_mac_arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://hk.gh-proxy.com/https://github.com/caddyserver/caddy/releases/download/v2.11.7/caddy_2.11.7_mac_arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://ghproxy.xyz/https://github.com/caddyserver/caddy/releases/download/v2.11.7/caddy_2.11.7_mac_arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "cda3030e5d5b13eb9f0b6fb541037f633bddd958c070c5f561d7a5cccb581665"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "caddy_2.11.7_mac_amd64.tar.gz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/caddyserver/caddy/releases/download/v2.11.7/caddy_2.11.7_mac_amd64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sizeBytes": 18551994,
+       "sha256": "110c53e5c093e4cfce6eda787f94f23bef913c309f620fab26b4f678031841ad"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "cloudflared",
+   "releases": [
+    {
+     "version": "2026.12.2",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "cloudflared-darwin-arm64.tgz",
+       "archive": "tarGz",
+       "sizeBytes": 20120113,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-darwin-arm64.tgz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://gh-proxy.com/https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-darwin-arm64.tgz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://hk.gh-proxy.com/https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-darwin-arm64.tgz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://ghproxy.xyz/https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-darwin-arm64.tgz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "9a01239dc2fbdb1af4b7ea7230db612069ae2e6a2ca4466ee70e18b04b7156e3"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "cloudflared-darwin-amd64.tgz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-darwin-amd64.tgz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sizeBytes": 22082726,
+       "sha256": "f64432dc7b116f78f70853900cc2bb2fd8bc2d9b38acd704b23dcdce2cacfa97"
+      }
+     ]
+    },
+    {
+     "version": "2026.12.1",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "cloudflared-darwin-arm64.tgz",
+       "archive": "tarGz",
+       "sizeBytes": 20085234,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/cloudflare/cloudflared/releases/download/2026.12.1/cloudflared-darwin-arm64.tgz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://gh-proxy.com/https://github.com/cloudflare/cloudflared/releases/download/2026.12.1/cloudflared-darwin-arm64.tgz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://hk.gh-proxy.com/https://github.com/cloudflare/cloudflared/releases/download/2026.12.1/cloudflared-darwin-arm64.tgz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://ghproxy.xyz/https://github.com/cloudflare/cloudflared/releases/download/2026.12.1/cloudflared-darwin-arm64.tgz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "9d632cca1a44988dc173a7de348589e5b0bdb67d37903f0474dfb0d62215aebb"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "cloudflared-darwin-amd64.tgz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/cloudflare/cloudflared/releases/download/2026.12.1/cloudflared-darwin-amd64.tgz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sizeBytes": 22041494,
+       "sha256": "647e4c9fdad530636928e855c40a8d612c54d3901e3082382589a459204d30b4"
+      }
+     ]
+    },
+    {
+     "version": "2026.12.0",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "cloudflared-darwin-arm64.tgz",
+       "archive": "tarGz",
+       "sizeBytes": 19979778,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/cloudflare/cloudflared/releases/download/2026.12.0/cloudflared-darwin-arm64.tgz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://gh-proxy.com/https://github.com/cloudflare/cloudflared/releases/download/2026.12.0/cloudflared-darwin-arm64.tgz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://hk.gh-proxy.com/https://github.com/cloudflare/cloudflared/releases/download/2026.12.0/cloudflared-darwin-arm64.tgz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://ghproxy.xyz/https://github.com/cloudflare/cloudflared/releases/download/2026.12.0/cloudflared-darwin-arm64.tgz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "898c3fbb9660b56c1badc03e9cb978e9c503c206dc9ce611126da681de726d60"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "cloudflared-darwin-amd64.tgz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/cloudflare/cloudflared/releases/download/2026.12.0/cloudflared-darwin-amd64.tgz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sizeBytes": 21901409,
+       "sha256": "09d1bf18ac1659e14d008e4111be2e312b0227173ace39f96219c8e1fa3bf5a7"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "frp",
+   "releases": [
+    {
+     "version": "0.72.1",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "frp_0.72.1_darwin_arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 13219871,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/fatedier/frp/releases/download/v0.72.1/frp_0.72.1_darwin_arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://gh-proxy.com/https://github.com/fatedier/frp/releases/download/v0.72.1/frp_0.72.1_darwin_arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://hk.gh-proxy.com/https://github.com/fatedier/frp/releases/download/v0.72.1/frp_0.72.1_darwin_arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://ghproxy.xyz/https://github.com/fatedier/frp/releases/download/v0.72.1/frp_0.72.1_darwin_arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "05b04f1b23ada78c1bd683f510914e4631e8726a3c069a2ab0327600b0aea6cc"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "frp_0.72.1_darwin_amd64.tar.gz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/fatedier/frp/releases/download/v0.72.1/frp_0.72.1_darwin_amd64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sizeBytes": 14567013,
+       "sha256": "01fd607f73775a79dc7dd4288413b5e0f8efcf790182f05b6ea979e7d88ae039"
+      }
+     ]
+    },
+    {
+     "version": "0.72.0",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "frp_0.72.0_darwin_arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 13217943,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/fatedier/frp/releases/download/v0.72.0/frp_0.72.0_darwin_arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://gh-proxy.com/https://github.com/fatedier/frp/releases/download/v0.72.0/frp_0.72.0_darwin_arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://hk.gh-proxy.com/https://github.com/fatedier/frp/releases/download/v0.72.0/frp_0.72.0_darwin_arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://ghproxy.xyz/https://github.com/fatedier/frp/releases/download/v0.72.0/frp_0.72.0_darwin_arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "6e8576c5b6b9914a86850f6ff4fb81c5a09e706f91f70f64d5f398558bdc9db8"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "frp_0.72.0_darwin_amd64.tar.gz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/fatedier/frp/releases/download/v0.72.0/frp_0.72.0_darwin_amd64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sizeBytes": 14560907,
+       "sha256": "60439dc6bf794c4182a1a4cac147d642f839d55201607208979eb23aecd09be9"
+      }
+     ]
+    },
+    {
+     "version": "0.71.1",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "frp_0.71.1_darwin_arm64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 12867210,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/fatedier/frp/releases/download/v0.71.1/frp_0.71.1_darwin_arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://gh-proxy.com/https://github.com/fatedier/frp/releases/download/v0.71.1/frp_0.71.1_darwin_arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://hk.gh-proxy.com/https://github.com/fatedier/frp/releases/download/v0.71.1/frp_0.71.1_darwin_arm64.tar.gz"
+        },
+        {
+         "channel": "githubProxy",
+         "url": "https://ghproxy.xyz/https://github.com/fatedier/frp/releases/download/v0.71.1/frp_0.71.1_darwin_arm64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sha256": "d15d0324b99e14619c9aa46e37f6db588c06a09be4bc6f7948890b6b61077842"
+      },
+      {
+       "method": "prebuilt",
+       "arch": "x86_64",
+       "fileName": "frp_0.71.1_darwin_amd64.tar.gz",
+       "archive": "tarGz",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/fatedier/frp/releases/download/v0.71.1/frp_0.71.1_darwin_amd64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "sizeBytes": 14185816,
+       "sha256": "8acb59b6fb998cc8d209d1373d90bf70fa5ec3efeb4dfbc7bda6ce3abd78cb45"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "php",
+   "releases": [
+    {
+     "version": "8.5.8",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "php-8.5.8-cli-macos-aarch64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 15106458,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://dl.static-php.dev/static-php-cli/common/php-8.5.8-cli-macos-aarch64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "extraParts": [
+        {
+         "fileName": "php-8.5.8-fpm-macos-aarch64.tar.gz",
+         "archive": "tarGz",
+         "sizeBytes": 15129320,
+         "urls": [
+          {
+           "channel": "official",
+           "url": "https://dl.static-php.dev/static-php-cli/common/php-8.5.8-fpm-macos-aarch64.tar.gz"
+          }
+         ],
+         "stripRoot": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "version": "8.5.7",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "php-8.5.7-cli-macos-aarch64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 15103302,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://dl.static-php.dev/static-php-cli/common/php-8.5.7-cli-macos-aarch64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "extraParts": [
+        {
+         "fileName": "php-8.5.7-fpm-macos-aarch64.tar.gz",
+         "archive": "tarGz",
+         "sizeBytes": 15127728,
+         "urls": [
+          {
+           "channel": "official",
+           "url": "https://dl.static-php.dev/static-php-cli/common/php-8.5.7-fpm-macos-aarch64.tar.gz"
+          }
+         ],
+         "stripRoot": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "version": "8.4.23",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "php-8.4.23-cli-macos-aarch64.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 14435029,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://dl.static-php.dev/static-php-cli/common/php-8.4.23-cli-macos-aarch64.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "extraParts": [
+        {
+         "fileName": "php-8.4.23-fpm-macos-aarch64.tar.gz",
+         "archive": "tarGz",
+         "sizeBytes": 14457789,
+         "urls": [
+          {
+           "channel": "official",
+           "url": "https://dl.static-php.dev/static-php-cli/common/php-8.4.23-fpm-macos-aarch64.tar.gz"
+          }
+         ],
+         "stripRoot": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "nginx",
+   "releases": [
+    {
+     "version": "1.30.9",
+     "options": [
+      {
+       "method": "sourceBuild",
+       "arch": "arm64",
+       "fileName": "nginx-1.30.9.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 1335461,
+       "sha256": "ac9d2bdee6da1f98e12eedf25775048dab2ca2253a4979f54f0402eaaf414039",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://nginx.org/download/nginx-1.30.9.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true
+      }
+     ]
+    },
+    {
+     "version": "1.31.11",
+     "options": [
+      {
+       "method": "sourceBuild",
+       "arch": "arm64",
+       "fileName": "nginx-1.31.11.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 1391900,
+       "sha256": "70a9423c0adb82c6092ce2aed7b724c0fb5a50ca15749b1be36f5d76eb19915e",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://nginx.org/download/nginx-1.31.11.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true
+      }
+     ]
+    },
+    {
+     "version": "1.28.3",
+     "options": [
+      {
+       "method": "sourceBuild",
+       "arch": "arm64",
+       "fileName": "nginx-1.28.3.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 1284562,
+       "sha256": "2c96a946bfb0882a21744ed429770a2123ae1828c7c48665092993ddee91a918",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://nginx.org/download/nginx-1.28.3.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "apache",
+   "releases": [
+    {
+     "version": "2.4.72",
+     "options": [
+      {
+       "method": "sourceBuild",
+       "arch": "arm64",
+       "fileName": "httpd-2.4.72.tar.bz2",
+       "archive": "tarBz2",
+       "sizeBytes": 8756815,
+       "sha256": "da1f6afbe82a8f4425a0b1990c7faf1f8dc0432e12ed540680c6d9054ec37051",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://dlcdn.apache.org/httpd/httpd-2.4.72.tar.bz2"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://mirrors.tuna.tsinghua.edu.cn/apache/httpd/httpd-2.4.72.tar.bz2"
+        },
+        {
+         "channel": "chinaMirror",
+         "url": "https://mirrors.aliyun.com/apache/httpd/httpd-2.4.72.tar.bz2"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true
+      }
+     ]
+    },
+    {
+     "version": "2.4.71",
+     "options": [
+      {
+       "method": "sourceBuild",
+       "arch": "arm64",
+       "fileName": "httpd-2.4.71.tar.bz2",
+       "archive": "tarBz2",
+       "sizeBytes": 8618142,
+       "sha256": "2bc5da5a33c247341de082717d4ebcb5cb49e8b73a05b7fddf7d5d6dc2f8de62",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://archive.apache.org/dist/httpd/httpd-2.4.71.tar.bz2"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true
+      }
+     ]
+    },
+    {
+     "version": "2.4.70",
+     "options": [
+      {
+       "method": "sourceBuild",
+       "arch": "arm64",
+       "fileName": "httpd-2.4.70.tar.bz2",
+       "archive": "tarBz2",
+       "sizeBytes": 8612617,
+       "sha256": "1eefd7dc95836c5872894ce8e6a37f773d5a6764f0766869d39b8bcf0b1bafc3",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://archive.apache.org/dist/httpd/httpd-2.4.70.tar.bz2"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "redis",
+   "releases": [
+    {
+     "version": "8.12.2",
+     "options": [
+      {
+       "method": "sourceBuild",
+       "arch": "arm64",
+       "fileName": "redis-8.12.2.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 24320937,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://download.redis.io/releases/redis-8.12.2.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true
+      }
+     ]
+    },
+    {
+     "version": "8.10.5",
+     "options": [
+      {
+       "method": "sourceBuild",
+       "arch": "arm64",
+       "fileName": "redis-8.10.5.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 21656861,
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://download.redis.io/releases/redis-8.10.5.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true
+      }
+     ]
+    },
+    {
+     "version": "8.8.6",
+     "options": [
+      {
+       "method": "sourceBuild",
+       "arch": "arm64",
+       "fileName": "redis-8.8.6.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 4505814,
+       "sha256": "ac29d4217892d61b8c49345df7ccea92f7f5dde065f94ad86e2d3a5e6f9d3395",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://download.redis.io/releases/redis-8.8.6.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "dnsmasq",
+   "releases": [
+    {
+     "version": "2.93",
+     "options": [
+      {
+       "method": "sourceBuild",
+       "arch": "arm64",
+       "fileName": "dnsmasq-2.93.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 955434,
+       "sha256": "cc967771abdafeb43d10db18932d6b59fd4bed2c69c22acf8cb96aff6920d55f",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://thekelleys.org.uk/dnsmasq/dnsmasq-2.93.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true
+      }
+     ]
+    },
+    {
+     "version": "2.92",
+     "options": [
+      {
+       "method": "sourceBuild",
+       "arch": "arm64",
+       "fileName": "dnsmasq-2.92.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 949327,
+       "sha256": "fd908e79ff37f73234afcb6d3363f78353e768703d92abd8e3220ade6819b1e1",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://thekelleys.org.uk/dnsmasq/dnsmasq-2.92.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true
+      }
+     ]
+    },
+    {
+     "version": "2.91",
+     "options": [
+      {
+       "method": "sourceBuild",
+       "arch": "arm64",
+       "fileName": "dnsmasq-2.91.tar.gz",
+       "archive": "tarGz",
+       "sizeBytes": 850169,
+       "sha256": "2d26a048df452b3cfa7ba05efbbcdb19b12fe7a0388761eb5d00938624bd76c8",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://thekelleys.org.uk/dnsmasq/dnsmasq-2.91.tar.gz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "mlx",
+   "releases": [
+    {
+     "version": "0.33.0",
+     "channelLabel": "mlx 0.33.0 + 0.32.2",
+     "options": [
+      {
+       "method": "pythonVenv",
+       "arch": "arm64",
+       "fileName": "",
+       "archive": "raw",
+       "urls": [],
+       "stripRoot": false,
+       "normalizeExecutables": false,
+       "dependsOn": "python"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

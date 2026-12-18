@@ -5986,5 +5986,463 @@ Top 3: %@</string>
 	<string>Organizational unit can be at most 64 characters</string>
 	<key>序列号 {0}…</key>
 	<string>Serial {0}…</string>
+	<key>开发者工具</key>
+	<string>Developer Tools</string>
+	<key>软件包</key>
+	<string>Packages</string>
+	<key>服务</key>
+	<string>Services</string>
+	<key>网站</key>
+	<string>Websites</string>
+	<key>开发者 工具 软件包 服务 网站 运行时 数据库 nginx php node postgres mysql redis</key>
+	<string>developer tools packages services websites runtime database nginx php node postgres mysql redis</string>
+	<key>开发者 软件包 下载 安装 卸载 版本 node go python php dotnet postgres mysql redis nginx caddy apache</key>
+	<string>developer packages download install uninstall version node go python php dotnet postgres mysql redis nginx caddy apache</string>
+	<key>开发者 服务 启动 停止 重启 配置 日志</key>
+	<string>developer services start stop restart config logs</string>
+	<key>开发者 网站 站点 域名 hosts https 证书 本地</key>
+	<string>developer websites sites domain hosts https certificate local</string>
+	<key>开发者</key>
+	<string>Developer</string>
+	<key>启动中</key>
+	<string>Starting</string>
+	<key>停止中</key>
+	<string>Stopping</string>
+	<key>下载、安装并管理本地开发用的数据库、Web 服务器、运行时与内网穿透工具，不依赖 Homebrew。</key>
+	<string>Download, install and manage local development databases, web servers, runtimes and tunnels, without Homebrew.</string>
+	<key>设置</key>
+	<string>Settings</string>
+	<key>已安装软件包</key>
+	<string>Installed Packages</string>
+	<key>运行中的服务</key>
+	<string>Running Services</string>
+	<key>本地站点</key>
+	<string>Local Sites</string>
+	<key>软件目录</key>
+	<string>Catalog</string>
+	<key>未安装特权助手：80/443 端口转发与 /etc/hosts 写入暂不可用，可在「完全控制」页安装。</key>
+	<string>Privileged helper is not installed: port 80/443 forwarding and /etc/hosts writing are unavailable. Install it on the Full Control page.</string>
+	<key>每个版本可选择预编译包、国内镜像或源码编译，下载线路由 Deep Sleep 自动选择。</key>
+	<string>Each version can be installed from a prebuilt package, a China mirror or built from source; Deep Sleep picks the fastest download route automatically.</string>
+	<key>搜索工具</key>
+	<string>Search tools</string>
+	<key>内置软件目录缺失，无法安装软件包。</key>
+	<string>The built-in catalog is missing, so packages cannot be installed.</string>
+	<key>已安装 {0}</key>
+	<string>Installed {0}</string>
+	<key>源码编译</key>
+	<string>Source build</string>
+	<key>目录里没有这款工具的版本。</key>
+	<string>No versions of this tool in the catalog.</string>
+	<key>启动、停止服务，修改配置并查看日志。</key>
+	<string>Start and stop services, change configuration and read logs.</string>
+	<key>还没有安装可以启动的服务</key>
+	<string>No services installed yet</string>
+	<key>到「软件包」里安装数据库、Web 服务器或其它工具后会出现在这里。</key>
+	<string>Install a database, web server or other tool from Packages and it will appear here.</string>
+	<key>重启</key>
+	<string>Restart</string>
+	<key>配置</key>
+	<string>Configure</string>
+	<key>日志</key>
+	<string>Logs</string>
+	<key>配置 · {0}</key>
+	<string>Configure · {0}</string>
+	<key>原始配置文件</key>
+	<string>Raw Config Files</string>
+	<key>直接编辑生成后的配置文件；保存后优先于上面的结构化配置。</key>
+	<string>Edit generated config files directly; saved overrides take precedence over the fields above.</string>
+	<key>配置文件</key>
+	<string>Config file</string>
+	<key>保存为原始覆盖</key>
+	<string>Save as Raw Override</string>
+	<key>恢复模板</key>
+	<string>Restore Template</string>
+	<key>已保存。服务若在运行，需要重启后生效。</key>
+	<string>Saved. A running service needs a restart to apply it.</string>
+	<key>恢复默认</key>
+	<string>Restore Defaults</string>
+	<key>日志 · {0}</key>
+	<string>Logs · {0}</string>
+	<key>为本地目录绑定域名，由 Nginx / Caddy / Apache 提供服务，自动写入 hosts 并可选 HTTPS。</key>
+	<string>Bind a domain to a local folder, served by Nginx / Caddy / Apache, with hosts entries and optional HTTPS.</string>
+	<key>新建站点</key>
+	<string>New Site</string>
+	<key>还没有站点。点「新建站点」为本地目录绑定一个域名。</key>
+	<string>No sites yet. Click New Site to bind a domain to a local folder.</string>
+	<key>未指定服务器</key>
+	<string>No server selected</string>
+	<key>编辑站点</key>
+	<string>Edit Site</string>
+	<key>例如 我的博客</key>
+	<string>e.g. My Blog</string>
+	<key>站点目录</key>
+	<string>Document Root</string>
+	<key>例如 ~/Sites/myapp</key>
+	<string>e.g. ~/Sites/myapp</string>
+	<key>Web 服务器</key>
+	<string>Web Server</string>
+	<key>请选择</key>
+	<string>Choose…</string>
+	<key>不使用</key>
+	<string>None</string>
+	<key>启用 HTTPS（自动签发并信任本地证书）</key>
+	<string>Enable HTTPS (issue and trust a local certificate)</string>
+	<key>需要先安装 Nginx、Caddy 或 Apache 才能创建站点。</key>
+	<string>Install Nginx, Caddy or Apache before creating a site.</string>
+	<key>开发者工具设置</key>
+	<string>Developer Tools Settings</string>
+	<key>下载线路</key>
+	<string>Download Route</string>
+	<key>自动模式会对官方源、国内镜像与 GitHub 加速线路测速后选最快的；失败自动换线。</key>
+	<string>Automatic mode measures official, China mirror and GitHub proxy routes and picks the fastest; failures switch routes automatically.</string>
+	<key>自定义 GitHub 加速前缀</key>
+	<string>Custom GitHub Proxy Prefix</string>
+	<key>形如 https://example.com/ 的前缀，会拼在 GitHub 下载地址前面。</key>
+	<string>A prefix such as https://example.com/ prepended to GitHub download URLs.</string>
+	<key>一键把 bin 目录写入 ~/.zshrc</key>
+	<string>Add the bin directory to ~/.zshrc</string>
+	<key>在 ~/.zshrc 里用 # &gt;&gt;&gt; DeepSleep DevTools &gt;&gt;&gt; 注释圈出一块托管区域，随时可以取消。</key>
+	<string>Adds a managed block marked # &gt;&gt;&gt; DeepSleep DevTools &gt;&gt;&gt; to ~/.zshrc; you can turn it off at any time.</string>
+	<key>有服务运行时，退出前先确认</key>
+	<string>Confirm before quitting while services are running</string>
+	<key>使用特权助手转发 80/443 端口</key>
+	<string>Forward ports 80/443 via the privileged helper</string>
+	<key>Web 服务器以普通用户运行在高端口，助手下发给它监听 80/443 并原样转发。</key>
+	<string>Web servers run as your user on high ports; the helper listens on 80/443 and forwards traffic untouched.</string>
+	<key>数据目录</key>
+	<string>Data Directory</string>
+	<key>目录布局：packages/ 安装的软件包，data/ 数据，config/ 配置，logs/ 日志，bin/ 命令软链接。</key>
+	<string>Layout: packages/ installed packages, data/ data, config/ configuration, logs/ logs, bin/ command symlinks.</string>
+	<key>已保存</key>
+	<string>Saved</string>
+	<key>解压工具返回错误</key>
+	<string>Extraction tool returned an error</string>
+	<key>解压超时</key>
+	<string>Extraction timed out</string>
+	<key>内置</key>
+	<string>Built-in</string>
+	<key>目录缺失</key>
+	<string>Catalog missing</string>
+	<key>{0} 不能为空</key>
+	<string>{0} cannot be empty</string>
+	<key>{0} 必须是 1–65535 之间的端口</key>
+	<string>{0} must be a port between 1 and 65535</string>
+	<key>{0} 必须是整数</key>
+	<string>{0} must be an integer</string>
+	<key>{0} 不能小于 {1}</key>
+	<string>{0} cannot be less than {1}</string>
+	<key>{0} 不能大于 {1}</key>
+	<string>{0} cannot be greater than {1}</string>
+	<key>{0} 必须是开关值</key>
+	<string>{0} must be a boolean</string>
+	<key>{0} 的取值不在允许范围内</key>
+	<string>{0} is not an allowed value</string>
+	<key>非 HTTP 响应</key>
+	<string>Non-HTTP response</string>
+	<key>响应为空</key>
+	<string>Empty response</string>
+	<key>没有可用的下载地址</key>
+	<string>No download URL available</string>
+	<key>所有线路都失败了</key>
+	<string>All routes failed</string>
+	<key>文件大小不符：期望 {0} 字节，实际 {1} 字节</key>
+	<string>File size mismatch: expected {0} bytes, got {1} bytes</string>
+	<key>分块下载失败</key>
+	<string>Chunk download failed</string>
+	<key>分块请求返回 HTTP {0}</key>
+	<string>Chunk request returned HTTP {0}</string>
+	<key>分块长度异常：期望 {0} 字节，实际 {1} 字节</key>
+	<string>Unexpected chunk length: expected {0} bytes, got {1} bytes</string>
+	<key>准备中</key>
+	<string>Preparing</string>
+	<key>解压中</key>
+	<string>Extracting</string>
+	<key>编译中</key>
+	<string>Building</string>
+	<key>准备安装 {0} {1}</key>
+	<string>Preparing to install {0} {1}</string>
+	<key>检查可执行文件</key>
+	<string>Checking executables</string>
+	<key>{0} 安装后找不到服务可执行文件</key>
+	<string>No service executable found after installing {0}</string>
+	<key>安装完成</key>
+	<string>Installation complete</string>
+	<key>下载 {0}（{1}/{2}）</key>
+	<string>Downloading {0} ({1}/{2})</string>
+	<key>下载 {0}（{1}）</key>
+	<string>Downloading {0} ({1})</string>
+	<key>解压 {0}</key>
+	<string>Extracting {0}</string>
+	<key>下载源码 {0}</key>
+	<string>Downloading source {0}</string>
+	<key>下载依赖 {0}</key>
+	<string>Downloading dependency {0}</string>
+	<key>编译依赖 {0}：{1}</key>
+	<string>Building dependency {0}: {1}</string>
+	<key>编译 {0}：{1}</key>
+	<string>Building {0}: {1}</string>
+	<key>安装 {0} 文件</key>
+	<string>Installing {0} files</string>
+	<key>{0} 超时，请查看构建日志：{1}</key>
+	<string>{0} timed out; see the build log: {1}</string>
+	<key>{0} 退出码 {1}：{2}</key>
+	<string>{0} exited with code {1}: {2}</string>
+	<key>请先安装 Python 运行时（MLX 依赖 Python）</key>
+	<string>Install the Python runtime first (MLX depends on Python)</string>
+	<key>创建 Python 虚拟环境</key>
+	<string>Creating Python virtual environment</string>
+	<key>创建虚拟环境失败：{0}</key>
+	<string>Failed to create virtual environment: {0}</string>
+	<key>安装 mlx 与 mlx-lm（国内 PyPI 镜像）</key>
+	<string>Installing mlx and mlx-lm (China PyPI mirror)</string>
+	<key>pip 安装失败：{0}</key>
+	<string>pip install failed: {0}</string>
+	<key>请先选择模型文件</key>
+	<string>Select a model file first</string>
+	<key>命名隧道需要填写令牌</key>
+	<string>Named tunnels require a token</string>
+	<key>{0} 不是常驻服务</key>
+	<string>{0} is not a long-running service</string>
+	<key>数据库</key>
+	<string>Databases</string>
+	<key>Web 服务器与 PHP</key>
+	<string>Web Servers &amp; PHP</string>
+	<key>运行时</key>
+	<string>Runtimes</string>
+	<key>本地模型</key>
+	<string>Local Models</string>
+	<key>邮件测试</key>
+	<string>Mail Testing</string>
+	<key>隧道与内网穿透</key>
+	<string>Tunnels &amp; Port Forwarding</string>
+	<key>对象关系型数据库</key>
+	<string>Relational database</string>
+	<key>MySQL 数据库服务器</key>
+	<string>MySQL database server</string>
+	<key>本地邮件捕获与测试（SMTP + Web）</key>
+	<string>Local mail capture and testing (SMTP + Web)</string>
+	<key>llama.cpp 本地推理服务器</key>
+	<string>llama.cpp local inference server</string>
+	<key>Apple Silicon 上的 MLX 推理服务器（mlx-lm）</key>
+	<string>MLX inference server on Apple Silicon (mlx-lm)</string>
+	<key>高性能 Web 服务器与反向代理</key>
+	<string>High-performance web server and reverse proxy</string>
+	<key>自动 HTTPS 的 Web 服务器</key>
+	<string>Web server with automatic HTTPS</string>
+	<key>Cloudflare Tunnel 客户端</key>
+	<string>Cloudflare Tunnel client</string>
+	<key>frp 内网穿透客户端与服务器</key>
+	<string>frp tunnel client and server</string>
+	<key>PHP 命令行与 PHP-FPM</key>
+	<string>PHP CLI and PHP-FPM</string>
+	<key>Node.js 运行时</key>
+	<string>Node.js runtime</string>
+	<key>Go 工具链</key>
+	<string>Go toolchain</string>
+	<key>CPython 运行时（python-build-standalone）</key>
+	<string>CPython runtime (python-build-standalone)</string>
+	<key>内存键值数据库</key>
+	<string>In-memory key-value store</string>
+	<key>轻量 DNS 与 DHCP 服务器</key>
+	<string>Lightweight DNS and DHCP server</string>
+	<key>预编译包</key>
+	<string>Prebuilt package</string>
+	<key>Python 虚拟环境</key>
+	<string>Python virtual environment</string>
+	<key>下载官方或镜像站提供的二进制包，解压即用，速度最快</key>
+	<string>Download an official or mirror binary package; extract and run, fastest option</string>
+	<key>下载源码在本机编译，需要 Xcode 命令行工具，首次需要几分钟</key>
+	<string>Download source and build locally; requires Xcode command line tools and takes a few minutes</string>
+	<key>基于已安装的 Python 创建虚拟环境并用 pip 安装</key>
+	<string>Create a virtual environment from an installed Python and install with pip</string>
+	<key>单文件</key>
+	<string>Single file</string>
+	<key>官方</key>
+	<string>Official</string>
+	<key>国内镜像</key>
+	<string>China mirror</string>
+	<key>GitHub 加速</key>
+	<string>GitHub proxy</string>
+	<key>自定义</key>
+	<string>Custom</string>
+	<key>自动选最快线路</key>
+	<string>Pick the fastest route automatically</string>
+	<key>优先国内镜像</key>
+	<string>Prefer China mirrors</string>
+	<key>只用官方源</key>
+	<string>Official sources only</string>
+	<key>没有安装：{0}</key>
+	<string>Not installed: {0}</string>
+	<key>{0} 没有适用于 {1} 的安装包</key>
+	<string>{0} has no package for {1}</string>
+	<key>下载失败：{0}</key>
+	<string>Download failed: {0}</string>
+	<key>下载失败（HTTP {0}）：{1}</key>
+	<string>Download failed (HTTP {0}): {1}</string>
+	<key>校验值不一致：期望 {0}，实际 {1}</key>
+	<string>Checksum mismatch: expected {0}, got {1}</string>
+	<key>解压失败：{0}</key>
+	<string>Extraction failed: {0}</string>
+	<key>安装后找不到可执行文件：{0}</key>
+	<string>Executable not found after installation: {0}</string>
+	<key>源码编译需要 Xcode 命令行工具，请先在终端执行 xcode-select --install</key>
+	<string>Source builds need the Xcode command line tools; run xcode-select --install first</string>
+	<key>编译失败：{0}</key>
+	<string>Build failed: {0}</string>
+	<key>配置错误：{0}</key>
+	<string>Configuration error: {0}</string>
+	<key>{0} 没有在运行</key>
+	<string>{0} is not running</string>
+	<key>暂不支持：{0}</key>
+	<string>Not supported: {0}</string>
+	<key>端口 {0} 已被占用：{1}</key>
+	<string>Port {0} is in use: {1}</string>
+	<key>测试注入的写入失败</key>
+	<string>Injected write failure for testing</string>
+	<key>进程意外退出（退出码 {0}）</key>
+	<string>Process exited unexpectedly (exit code {0})</string>
+	<key>目录里找不到 {0} {1} 的安装方式</key>
+	<string>No install method for {0} {1} in the catalog</string>
+	<key>无法写入 ~/.zshrc：{0}</key>
+	<string>Cannot write ~/.zshrc: {0}</string>
+	<key>{0} 是运行时，没有可以启动的服务</key>
+	<string>{0} is a runtime and has no service to start</string>
+	<key>初始化失败（{0} 退出码 {1}），详情见 {2}</key>
+	<string>Initialisation failed ({0} exited with code {1}); see {2} for details</string>
+	<key>端口 {0} 需要管理员权限：请先在「完全控制」安装助手，或把端口改到 1024 以上</key>
+	<string>Port {0} requires administrator privileges: install the helper on the Full Control page or use a port above 1024</string>
+	<key>另一个 Web 服务器</key>
+	<string>Another web server</string>
+	<key>端口转发设置失败：{0}</key>
+	<string>Failed to set up port forwarding: {0}</string>
+	<key>域名格式不正确，例如 myapp.test 或 demo.deepsleep.host</key>
+	<string>Invalid domain; for example myapp.test or demo.deepsleep.host</string>
+	<key>域名 {0} 已经被其它站点使用</key>
+	<string>Domain {0} is already used by another site</string>
+	<key>请选择已安装的 Nginx、Caddy 或 Apache</key>
+	<string>Choose an installed Nginx, Caddy or Apache</string>
+	<key>站点目录不能为空</key>
+	<string>Document root cannot be empty</string>
+	<key>站点目录不是文件夹</key>
+	<string>Document root is not a folder</string>
+	<key>DeepSleep 本地开发 CA</key>
+	<string>DeepSleep Local Dev CA</string>
+	<key>无法创建本地 CA</key>
+	<string>Unable to create local CA</string>
+	<key>未安装特权助手，无法写入 /etc/hosts；域名暂时无法解析到本机</key>
+	<string>The privileged helper is not installed, so /etc/hosts cannot be updated; domains will not resolve to this Mac yet</string>
+	<key>写入 hosts 需要先在「完全控制」安装助手</key>
+	<string>Install the helper on the Full Control page to write hosts</string>
+	<key>{0} 不支持源码编译</key>
+	<string>{0} does not support source builds</string>
+	<key>监听地址</key>
+	<string>Listen Address</string>
+	<key>只允许本机连接时填 127.0.0.1</key>
+	<string>Use 127.0.0.1 to allow local connections only</string>
+	<key>仅本机</key>
+	<string>Localhost only</string>
+	<key>所有网卡</key>
+	<string>All interfaces</string>
+	<key>最大连接数</key>
+	<string>Max connections</string>
+	<key>共享内存</key>
+	<string>Shared memory</string>
+	<key>缓冲池大小</key>
+	<string>Buffer pool size</string>
+	<key>数据库数量</key>
+	<string>Databases</string>
+	<key>开启 AOF 持久化</key>
+	<string>Enable AOF persistence</string>
+	<key>最大内存</key>
+	<string>Max memory</string>
+	<key>0 表示不限制</key>
+	<string>0 means unlimited</string>
+	<key>认证口令</key>
+	<string>Password</string>
+	<key>SMTP 端口</key>
+	<string>SMTP port</string>
+	<key>网页端口</key>
+	<string>Web port</string>
+	<key>最多保留邮件</key>
+	<string>Max stored messages</string>
+	<key>模型文件</key>
+	<string>Model file</string>
+	<key>GGUF 模型文件的完整路径</key>
+	<string>Full path to a GGUF model file</string>
+	<key>上下文长度</key>
+	<string>Context length</string>
+	<key>GPU 层数</key>
+	<string>GPU layers</string>
+	<key>-1 表示全部卸载到 GPU</key>
+	<string>-1 offloads all layers to the GPU</string>
+	<key>CPU 线程数</key>
+	<string>CPU threads</string>
+	<key>额外参数</key>
+	<string>Extra arguments</string>
+	<key>模型</key>
+	<string>Model</string>
+	<key>Hugging Face 上的模型名</key>
+	<string>Model name on Hugging Face</string>
+	<key>HTTP 端口</key>
+	<string>HTTP port</string>
+	<key>HTTPS 端口</key>
+	<string>HTTPS port</string>
+	<key>服务器名</key>
+	<string>Server name</string>
+	<key>FPM 端口</key>
+	<string>FPM port</string>
+	<key>最大子进程数</key>
+	<string>Max children</string>
+	<key>内存上限</key>
+	<string>Memory limit</string>
+	<key>显示错误</key>
+	<string>Display errors</string>
+	<key>模式</key>
+	<string>Mode</string>
+	<key>快速隧道（临时域名）</key>
+	<string>Quick tunnel (temporary domain)</string>
+	<key>命名隧道（需要令牌）</key>
+	<string>Named tunnel (token required)</string>
+	<key>隧道令牌</key>
+	<string>Tunnel token</string>
+	<key>本地地址</key>
+	<string>Local address</string>
+	<key>例如 http://127.0.0.1:8080</key>
+	<string>e.g. http://127.0.0.1:8080</string>
+	<key>角色</key>
+	<string>Role</string>
+	<key>客户端</key>
+	<string>Client</string>
+	<key>服务端</key>
+	<string>Server</string>
+	<key>服务端监听端口</key>
+	<string>Server bind port</string>
+	<key>服务端地址</key>
+	<string>Server address</string>
+	<key>代理名称</key>
+	<string>Proxy name</string>
+	<key>本地端口</key>
+	<string>Local port</string>
+	<key>远程端口</key>
+	<string>Remote port</string>
+	<key>DNS 端口</key>
+	<string>DNS port</string>
+	<key>53 端口需要管理员权限</key>
+	<string>Port 53 requires administrator privileges</string>
+	<key>上游 DNS 一</key>
+	<string>Upstream DNS 1</string>
+	<key>上游 DNS 二</key>
+	<string>Upstream DNS 2</string>
+	<key>缓存条数</key>
+	<string>Cache entries</string>
+	<key>模型文件不存在：{0}</key>
+	<string>Model file not found: {0}</string>
+	<key>{0} 已经在运行</key>
+	<string>{0} is already running</string>
+	<key>{0} 启动后立即退出（退出码 {1}），请查看日志：{2}</key>
+	<string>{0} exited right after starting (exit code {1}); see the log: {2}</string>
+	<key>{0} 在 {1} 秒内没有就绪（端口 {2}），请查看日志：{3}</key>
+	<string>{0} did not become ready within {1} seconds (port {2}); see the log: {3}</string>
 </dict>
 </plist>

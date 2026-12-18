@@ -88,7 +88,7 @@ brew install mofan2020/tap/deepsleep
 ### 其他
 
 - 倒计时睡眠
-- 工具箱：所有工具收在一页，卡片可置顶（进程优先级 / Hosts 编辑 / Quarantine / AI 保活 / 音频控制 / 图片超分 / 权限工具 / 代码签名 / lsof 查询 / Shell 配置 / 设备诊断 / DDNS / 证书中心）
+- 工具箱：所有工具收在一页，卡片可置顶（进程优先级 / Hosts 编辑 / Quarantine / AI 保活 / 音频控制 / 图片超分 / 权限工具 / 代码签名 / lsof 查询 / Shell 配置 / 设备诊断 / DDNS / 证书中心），另有「开发者」分组管理本地软件包、服务与站点
 - 音频控制（实验性）：单独调节不同应用的音量，不改系统主音量。默认关闭，在工具箱里开启。列表按「应用名」列出，同一个应用有多个进程时写成「应用名/进程名」（比如 `SkycMedia/GPU`），DeepSleep 自己的进程不列、不给调。
 - 未响应应用检测：自动发现卡死的应用，从菜单栏位置弹出提示，可选忽略 / 强制退出 / 重启
 - AI 保活：每天固定时刻给订阅制 AI 服务发一条极短请求，让使用窗口别闲置到点重置
@@ -297,6 +297,7 @@ open "deepsleep://quarantine-clear?path=~/Downloads"
 | 网络唤醒 | 扫描局域网设备，向选定设备发送 WOL 魔术包 |
 | DDNS | 保存 DNS 服务商 API Key（Cloudflare / 阿里云 DNS / DNSPod / DigitalOcean，只存 macOS 钥匙串），列出已有 DNS 条目，按规则获取本机公网 IPv4 / IPv6 并自动创建或更新域名的 A / AAAA 记录 |
 | 证书中心 | 一键生成自签 CA 并写入系统信任，用它签发电邮、文档、代码与 SSL/TLS 证书；自定义主题、有效期与续期时间，支持自动续期；导出证书与私钥、整体备份，也能导入已有的自签 CA 继续管理 |
+| 开发者工具 | 由 Deep Sleep 自己下载、安装和管理的本地开发工具包管理器，不依赖 Homebrew：PostgreSQL、MySQL、Mailpit、llama.cpp、MLX、Nginx、Caddy、Apache、Cloudflare Tunnel、frp、PHP、Node.js、Go、.NET、Python、Redis 与 dnsmasq，每个工具多个版本。可选预编译包、国内镜像或源码编译，下载前自动测速并支持失败换线。支持启动、停止、重启服务，编辑结构化配置或生成后的配置文件，查看日志；为本机目录绑定域名（写入 hosts）并可一键签发 HTTPS 证书；通过特权助手转发 80/443 端口。 |
 
 ## AI 保活
 
