@@ -9,6 +9,21 @@
 
 import Foundation
 
+/// 数据库数据目录的权限策略：PostgreSQL 启动时会校验数据目录权限，
+/// 只接受 0700 或 0750；应用创建目录默认 0755，必须在启动前收紧。
+public enum DevToolsDataDirectoryPolicy {
+    public static func enforce(for kind: DevToolKind, dataDirectory: URL) throws {
+        guard kind == .postgres else { return }
+        try FileManager.default.setAttributes([.posixPermissions: 0o700],
+                                              ofItemAtPath: dataDirectory.path)
+    }
+
+    /// PostgreSQL 的数据目录是否缺少 PG_VERSION（空目录或被清空后需要重新 initdb）。
+    public static func needsPostgresInitialization(dataDirectory: URL) -> Bool {
+        !FileManager.default.fileExists(atPath: dataDirectory.appendingPathComponent("PG_VERSION").path)
+    }
+}
+
 public struct DevToolsPaths: Sendable {
 
     public let root: URL

@@ -418,6 +418,19 @@ build_and_run "devtools-archive" /tmp/t_devtools_archive \
     DeepSleep/Core/DevToolsArchive.swift \
     scripts/test-devtools-archive.swift
 
+# 备份中心核心：分类、设置、定时计划、快照、ZIP、恢复、清理。
+build_and_run "backup-core" /tmp/t_backup_core \
+    DeepSleep/Core/BackupModels.swift \
+    DeepSleep/Core/BackupArchive.swift \
+    scripts/test-backup.swift
+
+# 备份服务：手动/定时备份、数据库暂停与恢复、导入导出、恢复、清理。
+build_and_run "backup-service" /tmp/t_backup_service \
+    DeepSleep/Core/BackupModels.swift \
+    DeepSleep/Core/BackupArchive.swift \
+    DeepSleep/Core/BackupService.swift \
+    scripts/test-backup-service.swift
+
 # 配置校验、进程运行器、服务监督（端口探测、优雅停止、意外退出）。
 build_and_run "devtools-runtime" /tmp/t_devtools_runtime \
     DeepSleep/Core/ExternalCommand.swift \

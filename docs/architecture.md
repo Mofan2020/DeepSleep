@@ -418,6 +418,10 @@ starting ──(准备动作做完：写 disablesleep、装事件监听)──�
 | `DeepSleep/Intents/DeepSleepIntents.swift` | App Intents（Siri / 快捷指令 / 聚焦） | 每个 intent 先 `ensureReady()`；复用应用内方法，不绕过授权 |
 | `DeepSleep/Intents/DeepSleepAppShortcuts.swift` | App Shortcuts 短语与展示目录 | 短语是编译期常量、必须含 `\(.applicationName)`；两份短语由 check-docs 逐条比对 |
 | `DeepSleep/Core/UpdateManager.swift` | 应用自更新：检查、校验、替换 | 回滚分支不要删目标路径 |
+| `DeepSleep/Core/BackupModels.swift` | 备份分类、设置、清单、定时计算与备份库列表 | 备份清单带格式标识与版本；保留份数下限 1 |
+| `DeepSleep/Core/BackupArchive.swift` | 备份快照收集、ZIP 打包/解包、清单校验与恢复写回 | ZIP 用 `/usr/bin/ditto` 生成与解压，备份文件权限 0600；恢复整目录先落到同目录临时项再替换 |
+| `DeepSleep/Core/BackupService.swift` | 备份服务：手动/定时备份、自动清理、导出/导入/恢复 | 备份/恢复数据库前通过注入闭包暂停与恢复服务；恢复开发者工具内容前调用停止钩子 |
+| `DeepSleep/Core/BackupService+App.swift` | 应用内 `BackupCenter.shared` 与开发者工具/证书中心/偏好设置钩子 | 界面只访问 `BackupCenter.shared`；测试用注入闭包不碰真实钥匙串与服务 |
 | `DeepSleep/Core/HelperVersionManager.swift` | 助手版本状态与触发自我更新 | 判据是内容摘要 |
 | `DeepSleep/AIKeepAlive/` | AI 保活：每日定时给订阅制 AI 服务发极短请求，维持滚动使用窗口 | **不依赖 `LLMGateway/`** —— 网关随时可能被移除，保活必须自己带 HTTP / Keychain / 错误类型；`scripts/check-keepalive-isolation.py` 守着这条线 |
 | `DeepSleep/LLMGateway/` | Token 监控 + 本地 LLM 网关（v1.5.0 新增） | **当前不参与编译**（`project.yml` 的 `excludes`）—— 功能已对用户完全隐藏，源码保留待定去留 |

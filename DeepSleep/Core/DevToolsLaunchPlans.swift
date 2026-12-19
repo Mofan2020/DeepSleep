@@ -194,7 +194,7 @@ public enum DevToolsLaunchPlans {
             var lines = [
                 "bind \(bind)",
                 "port \(port)",
-                "dir \(dataDir.path)",
+                "dir \(redisQuote(dataDir.path))",
                 "dbfilename dump.rdb",
                 "databases \(reader.int("databases", 16))",
                 "maxmemory \(reader.string("maxMemory", "0"))",
@@ -202,7 +202,7 @@ public enum DevToolsLaunchPlans {
                 "daemonize no",
                 "protected-mode yes",
                 "logfile \"\"",
-                "pidfile \(runtimeDir.path)/redis.pid"
+                "pidfile \(redisQuote(runtimeDir.path + "/redis.pid"))"
             ]
             let password = reader.string("requirePass")
             if !password.isEmpty { lines.append("requirepass \(password)") }
@@ -775,6 +775,10 @@ public enum DevToolsLaunchPlans {
             return "\"" + value.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
         }
         return value
+    }
+
+    private static func redisQuote(_ value: String) -> String {
+        "\"" + value.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
     }
 
     private static func caddyQuote(_ value: String) -> String {

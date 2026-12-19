@@ -523,6 +523,20 @@ public final class DevToolsService: ObservableObject {
             for dir in [dataDir, configDir, logDir, runtimeDir, paths.sitesDirectory] {
                 try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             }
+            // PostgreSQL 要求数据目录权限为 0700 或 0750，否则 postgres 启动即报
+            // invalid permissions；应用创建目录的默认权限是 0755，必须显式收紧。
+            try DevToolsDataDirectoryPolicy.enforce(for: updated.kind, dataDirectory: dataDir)
+
+            // 数据目录为空但标记仍是 initialised 时（例如目录被清空后重试），
+            // 要重新跑 initdb，否则 postgres 找不到 PG_VERSION 还是起不来。
+            if updated.kind == .postgres, updated.initialised,
+               DevToolsDataDirectoryPolicy.needsPostgresInitialization(dataDirectory: dataDir) {
+                updated.initialised = false
+                if let index = installations.firstIndex(where: { $0.id == id }) {
+                    installations[index].initialised = false
+                    persist()
+                }
+            }
 
             // 端口占用检查：Web 服务器查实际监听的内部端口，其它服务查配置里的端口
             let forwarding = try await planForwarding(for: updated, values: values)

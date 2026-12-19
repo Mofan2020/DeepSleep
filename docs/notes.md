@@ -1913,3 +1913,23 @@ TLS 证书到期日（输出非空、无 error）。
 - `xcodebuild ... Debug build CODE_SIGNING_ALLOWED=NO`：BUILD SUCCEEDED。
 - 本地 Release 构建与 CI artifact 均通过 `scripts/sign-app.sh --verify`（应用与助手固定签名）；`zipfile` 验证导出 ZIP 的 CRC 与条目（`private-key.pem`、`ca.pem`）。
 - 未验证：系统级信任管理员授权弹窗（需真机点击授权）、证书签发新 CA 选择流程的界面点击、PHP 动态模块开关（当前发行包无 `.so` 可测）、11 家新 DDNS 服务商的真实 API。
+
+### 备份中心与数据库启动修复（2026-12-19）
+
+#### 备份中心
+
+- 新增侧边栏「维护」组的「备份」页（`BackupView.swift`，`SidebarItem.backup`），提供手动备份、导入 / 导出、恢复与备份记录列表。备份目录在 `~/Library/Application Support/DeepSleep/Backups`，设置存同目录 `settings.json`。
+- 可备份内容分七类（`BackupCategory`）：应用设置（两份 Preferences plist 与本应用的 LaunchAgent，如开机自启）、应用数据（支持目录顶层文件，排除 `DevTools`、`Backups`、`certificates.json`）、证书中心（`CertificateService.exportBackup()` 的含私钥 JSON）、开发者工具配置（`devtools.json` 与 `config/`）、网站文件（`DevTools/sites`）、数据库数据（`DevTools/data`）、已安装软件包（`DevTools/packages`，体积大，默认不勾选，其余六类默认勾选）。
+- 备份文件是标准 ZIP（`/usr/bin/ditto -c -k --sequesterRsrc --norsrc`），根目录 `manifest.json` 记录格式标识 `deepsleep-backup`、版本、创建时间、应用版本、分类、文件数与总字节；分类内容放在 `categories/<rawValue>/`。备份 ZIP 权限设为 0600。同目录写一份 `.zip.json` 附属清单避免列表时解压。读取清单用 `/usr/bin/unzip -p archive manifest.json`；导入时校验格式标识与版本并拒绝非本应用归档。
+- 定时备份：`BackupSettings.scheduleEnabled`、`frequency`（每天 / 每周）、`weekday`（1=周日）、`hour`、`minute`；`BackupSchedule.nextDate` 计算严格晚于当前时刻的下一次；`BackupService` 的 `Timer` 每 30 秒检查，到点调用 `createBackup` 并排定下一次。应用未运行时的计划不补跑。
+- 自动清理：`BackupRetention.trim(in:keep:)` 按清单创建时间倒序保留最新 N 份，删除更早的 ZIP 与附属清单；保留份数下限 1。开启自动清理时每次备份后执行，修改份数时立即执行。
+- 导出把 ZIP 复制到 `NSSavePanel` 选定的位置（同样 0600）；导入把 ZIP 复制进备份目录并写附属清单，支持本地已有备份的导出文件与外部导入文件。恢复前会再次校验归档，解压到临时目录后用 `BackupRestore.apply` 写回：应用设置走 `UserDefaults.setPersistentDomain` 写回应用域名与音频 suite，并把 `launchAgents/` 写回 `~/Library/LaunchAgents`（需要重启应用 / 重新登录生效）；应用数据写回支持目录顶层文件；开发者工具配置 / 网站文件 / 数据库数据 / 软件包按整目录替换（先复制到目标同目录临时项再 `replaceItemAt`，避免半写状态）；证书中心调用 `CertificateService.importBackup(data:)` 合并进钥匙串。恢复内容包含开发者工具分类时先调用 `DevToolsService.stopAllForExit()` 并提示按需重新启动服务。
+- 备份数据库数据时会通过注入闭包暂停运行中的 PostgreSQL、MySQL、Redis 服务并在备份结束后恢复（失败路径也恢复）；恢复开发者工具分类前调用停止全部开发者工具服务的钩子，不自动重启；证书导出失败、空选择等不会留下半截 ZIP 或卡在工作状态。
+- 应用侧接线在 `BackupService+App.swift`：`BackupCenter.shared` 注入 `DevToolsService.shared`、`CertificateService.shared` 与 `UserDefaults` 恢复钩子；测试直接构造 `BackupService` 注入假闭包，不碰真实钥匙串和用户服务。
+- 测试：`backup-core` 73 项（设置默认值与持久化、每日/每周定时计算、含空格路径快照与 ZIP、LaunchAgent 收集与恢复、清单读取、分类内容、恢复覆盖与旧文件清理、无效归档拦截、自动清理）；`backup-service` 62 项（设置写入与重载、手动备份暂停/恢复数据库、0600 权限、导出/导入/删除、恢复触发停止钩子与证书/偏好设置导入、自动清理、定时触发、空选择与导出失败时数据库恢复）。全量 `scripts/run-all-tests.sh` 4932 项通过，0 失败；`check-l10n.py` 缺译 0 / 占位符不匹配 0 / 多余 key 0。
+
+#### PostgreSQL 19.0 与 Redis 8.12.2 启动失败
+
+- PostgreSQL 报 `data directory ... has invalid permissions`：`DevToolsService.start` 用默认权限创建数据目录（0755），而 PostgreSQL 只接受 0700 或 0750。新增 `DevToolsDataDirectoryPolicy.enforce(for:dataDirectory:)` 在启动前对 PostgreSQL 数据目录执行 `chmod 0700`（其它数据库不动），`DevToolsService.start` 调用它。既有数据目录在下次启动时自动收紧；如果 `initialised` 为真但数据目录缺少 `PG_VERSION`（例如目录被清空过），启动前会重置 `initialised` 并重新执行 initdb，避免修完权限后又报找不到集群。
+- Redis 报 `wrong number of arguments`（`dir /Users/.../Application Support/...`）：macOS 的 `Application Support` 含空格，生成的 `redis.conf` 中 `dir` 与 `pidfile` 未加引号，Redis 把路径拆成多个参数。`DevToolsLaunchPlans` 新增 `redisQuote`，对 `dir`、`pidfile` 的值加双引号并转义反斜杠与引号。`scripts/test-devtools-sites.swift` 增至 84 项，补 Redis 带空格路径配置断言、PostgreSQL 数据目录 0700 / 其它数据库不变断言、空数据目录需要重新 initdb 与已有 PG_VERSION 不重置断言。
+- 未验证：用本机已安装的 PostgreSQL 19.0 与 Redis 8.12.2 重新实际启动（本次只跑配置生成与权限策略单测及构建）；root 特权助手直接监听 80/443 的真机启动仍需更新助手后由星空喵实测。

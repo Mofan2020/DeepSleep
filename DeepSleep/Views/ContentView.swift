@@ -29,6 +29,8 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case log
     /// 更新：应用自身与特权助手的版本维护。
     case update
+    /// 备份：备份 / 恢复应用设置、证书、开发者工具、网站与数据库。
+    case backup
     /// 系统监控：CPU/RAM 过载检测 + 内存泄漏告警。
     case systemMonitor
     /// 温度监控：各传感器实时温度 + 90°C 安全兜底状态。
@@ -106,6 +108,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .external:       return L10n.t("外部活动")
         case .log:            return L10n.t("运行日志")
         case .update:         return L10n.t("更新")
+        case .backup:         return L10n.t("备份")
         case .systemMonitor:  return L10n.t("系统监控")
         case .thermal:        return L10n.t("温度监控")
         case .fan:            return L10n.t("风扇控制")
@@ -152,6 +155,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .external:       return "person.2"
         case .log:            return "doc.text"
         case .update:         return "arrow.down.circle"
+        case .backup:         return "archivebox"
         case .systemMonitor:  return "waveform.path.ecg"
         case .thermal:        return "thermometer.medium"
         case .fan:            return "fan"
@@ -199,6 +203,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .external:       return L10n.t("阻止 抢占 外部 活动 断言")
         case .log:            return L10n.t("日志 log 输出")
         case .update:         return L10n.t("版本 升级 检查 更新")
+        case .backup:         return L10n.t("备份 恢复 导入 导出 定时 自动清理 数据库 网页 设置 证书 开发者工具")
         case .systemMonitor:  return L10n.t("cpu 内存 ram 负载 进程 监控 温度")
         case .thermal:        return L10n.t("温度 传感器 过热 散热 温度监控")
         case .fan:            return L10n.t("风扇 转速 rpm 散热 降温")
@@ -259,7 +264,7 @@ extension ContentView {
         SidebarGroup(id: "tools", title: L10n.t("工具"), items: [.toolbox]),
         SidebarGroup(id: "developer", title: L10n.t("开发者"), items: [.devOverview, .devPackages, .devServices, .devSites]),
         SidebarGroup(id: "database", title: L10n.t("数据库"), items: [.devDatabases]),
-        SidebarGroup(id: "maintenance", title: L10n.t("维护"), items: [.update, .uninstall])
+        SidebarGroup(id: "maintenance", title: L10n.t("维护"), items: [.backup, .update, .uninstall])
     ]
 }
 
@@ -388,6 +393,7 @@ struct ContentView: View {
         case .toolbox: return 980
         case .certificates: return 980
         case .devOverview, .devPackages, .devServices, .devSites, .devDatabases: return 900
+        case .backup: return 900
         default: return 760
         }
     }
@@ -417,6 +423,7 @@ struct ContentView: View {
         case .external:       ExternalActivityView()
         case .log:            LogView()
         case .update:         UpdateView()
+        case .backup:         BackupView()
         case .systemMonitor:  MonitoringView()
         case .thermal:        ThermalView(monitor: ThermalMonitor.shared)
         case .fan:            FanControlView(controller: FanController.shared)

@@ -304,6 +304,49 @@ struct DevToolsSitesTests {
         check("nginx 直接监听站点绑定 80", spaceSiteContent.contains("listen 127.0.0.1:80;"))
         check("nginx PHP 站点的 fastcgi_params include 加引号", spaceSiteContent.contains("include \"\(spaceInstall.appendingPathComponent("conf/fastcgi_params").path)\";"))
 
+        // Redis：目录和 pidfile 带空格时必须加双引号，否则 Redis 解析成多个参数
+        // （FATAL CONFIG FILE ERROR: wrong number of arguments）。
+        let redisVersion = "8.12.2"
+        let redisInstallDir = spacePaths.packageDirectory(kind: .redis, version: redisVersion)
+        let redisBinary = redisInstallDir.appendingPathComponent("bin/redis-server")
+        try? fm.createDirectory(at: redisBinary.deletingLastPathComponent(), withIntermediateDirectories: true)
+        fm.createFile(atPath: redisBinary.path, contents: Data())
+        try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: redisBinary.path)
+        let spaceRedis = DevInstallation(kind: .redis, version: redisVersion, method: .prebuilt,
+                                         relativePath: "packages/redis/\(redisVersion)")
+        let redisPlan = try? DevToolsLaunchPlans.plan(for: spaceRedis, paths: spacePaths,
+                                                      context: DevSpecContext(sitesRoot: spacePaths.sitesDirectory))
+        let redisConf = redisPlan?.configFiles.first(where: { $0.relativePath == "redis.conf" })?.content ?? ""
+        let redisData = spacePaths.dataDirectory(kind: .redis, version: redisVersion)
+        let redisRuntime = spacePaths.runtimeDirectory(kind: .redis, version: redisVersion)
+        check("Redis 配置存在", !redisConf.isEmpty)
+        check("Redis dir 带空格时加双引号",
+              redisConf.contains("dir \"\(redisData.path)\"") && redisData.path.contains(" "),
+              redisConf)
+        check("Redis pidfile 带空格时加双引号",
+              redisConf.contains("pidfile \"\(redisRuntime.appendingPathComponent("redis.pid").path)\""),
+              redisConf)
+        check("Redis 启动参数仍传配置文件路径",
+              redisPlan?.arguments.first?.hasSuffix("redis.conf") == true)
+
+        // PostgreSQL：数据目录权限必须是 0700（应用创建默认 0755，启动会 FATAL invalid permissions）。
+        let pgVersion = "19.0"
+        let pgData = spacePaths.dataDirectory(kind: .postgres, version: pgVersion)
+        try? fm.createDirectory(at: pgData, withIntermediateDirectories: true)
+        try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: pgData.path)
+        try? DevToolsDataDirectoryPolicy.enforce(for: .postgres, dataDirectory: pgData)
+        let pgMode = ((try? fm.attributesOfItem(atPath: pgData.path)[.posixPermissions] as? Int) ?? 0) & 0o777
+        checkEqual("PostgreSQL 数据目录收紧为 0700", 0o700, pgMode)
+        try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: pgData.path)
+        try? DevToolsDataDirectoryPolicy.enforce(for: .mysql, dataDirectory: pgData)
+        let mysqlMode = ((try? fm.attributesOfItem(atPath: pgData.path)[.posixPermissions] as? Int) ?? 0) & 0o777
+        checkEqual("其它数据库的数据目录权限不受影响", 0o755, mysqlMode)
+        check("空 PostgreSQL 数据目录需要重新 initdb",
+              DevToolsDataDirectoryPolicy.needsPostgresInitialization(dataDirectory: pgData))
+        try? "19".write(to: pgData.appendingPathComponent("PG_VERSION"), atomically: true, encoding: .utf8)
+        check("已有 PG_VERSION 的 PostgreSQL 数据目录不重置",
+              !DevToolsDataDirectoryPolicy.needsPostgresInitialization(dataDirectory: pgData))
+
         print("—— 通过 \(passed)，失败 \(failed) ——")
         exit(failed > 0 ? 1 : 0)
     }
