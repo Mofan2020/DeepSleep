@@ -647,6 +647,148 @@ public struct DevInstallation: Codable, Identifiable, Hashable, Sendable {
     }
 }
 
+// MARK: - 站点配置
+
+public enum DevSiteProtocol: String, Codable, CaseIterable, Identifiable, Sendable {
+    case http
+    case https
+    case both
+
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .http:  return L10n.t("仅 HTTP")
+        case .https: return L10n.t("仅 HTTPS")
+        case .both:  return L10n.t("HTTP 与 HTTPS")
+        }
+    }
+
+    public var servesHTTP: Bool { self == .http || self == .both }
+    public var servesHTTPS: Bool { self == .https || self == .both }
+}
+
+public enum DevSiteType: String, Codable, CaseIterable, Identifiable, Sendable {
+    case staticSite = "static"
+    case php
+    case reverseProxy = "reverse-proxy"
+    case redirect
+
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .staticSite:   return L10n.t("静态网站")
+        case .php:          return L10n.t("PHP 网站")
+        case .reverseProxy: return L10n.t("反向代理")
+        case .redirect:     return L10n.t("重定向")
+        }
+    }
+
+    public var needsDocumentRoot: Bool { self == .staticSite || self == .php }
+}
+
+public enum DevSiteCertificateMode: String, Codable, CaseIterable, Identifiable, Sendable {
+    case automatic
+    case custom
+
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .automatic: return L10n.t("自动签发自签名证书")
+        case .custom:    return L10n.t("使用已签发的证书")
+        }
+    }
+}
+
+public enum DevCORSMode: String, Codable, CaseIterable, Identifiable, Sendable {
+    case off
+    case any
+    case list
+
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .off:  return L10n.t("不启用（默认同源）")
+        case .any:  return L10n.t("允许所有来源")
+        case .list: return L10n.t("仅允许指定来源")
+        }
+    }
+}
+
+public struct DevCORSConfig: Codable, Hashable, Sendable {
+    public var mode: DevCORSMode
+    /// 允许的来源（`mode == .list` 时有效），可写完整来源 `https://a.com` 或裸域名 `a.com`。
+    public var origins: [String]
+    public var methods: String
+    public var headers: String
+    public var exposeHeaders: String
+    public var credentials: Bool
+    public var maxAge: Int
+
+    public init(mode: DevCORSMode = .off,
+                origins: [String] = [],
+                methods: String = "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+                headers: String = "*",
+                exposeHeaders: String = "",
+                credentials: Bool = false,
+                maxAge: Int = 86400) {
+        self.mode = mode
+        self.origins = origins
+        self.methods = methods
+        self.headers = headers
+        self.exposeHeaders = exposeHeaders
+        self.credentials = credentials
+        self.maxAge = maxAge
+    }
+}
+
+public enum DevRewriteAction: String, Codable, CaseIterable, Identifiable, Sendable {
+    case rewrite
+    case redirect301
+    case redirect302
+
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .rewrite:     return L10n.t("内部重写")
+        case .redirect301: return L10n.t("外部跳转 301")
+        case .redirect302: return L10n.t("外部跳转 302")
+        }
+    }
+
+    public var redirectCode: Int? {
+        switch self {
+        case .rewrite: return nil
+        case .redirect301: return 301
+        case .redirect302: return 302
+        }
+    }
+}
+
+public struct DevRewriteRule: Codable, Hashable, Identifiable, Sendable {
+    public var id: UUID
+    public var pattern: String
+    public var replacement: String
+    public var action: DevRewriteAction
+    public var enabled: Bool
+
+    public init(id: UUID = UUID(),
+                pattern: String = "",
+                replacement: String = "",
+                action: DevRewriteAction = .rewrite,
+                enabled: Bool = true) {
+        self.id = id
+        self.pattern = pattern
+        self.replacement = replacement
+        self.action = action
+        self.enabled = enabled
+    }
+}
+
 public struct DevSite: Codable, Identifiable, Hashable, Sendable {
     public var id: UUID
     public var name: String
@@ -656,20 +798,44 @@ public struct DevSite: Codable, Identifiable, Hashable, Sendable {
     /// 由哪个已安装的 Web 服务器（nginx / caddy / apache 的 installation id）承载。
     public var serverInstallationID: UUID
     public var phpInstallationID: UUID?
-    public var httpsEnabled: Bool
-    /// 证书工具里签发的那张叶子证书 id。
+    public var protocolMode: DevSiteProtocol
+    public var siteType: DevSiteType
+    /// 站点单独指定的 HTTP / HTTPS 端口；nil 表示沿用 Web 服务器配置里的默认端口。
+    public var httpPort: Int?
+    public var httpsPort: Int?
+    public var certificateMode: DevSiteCertificateMode
+    /// 证书工具里签发的那张叶子证书 id（`certificateMode == .custom` 时由用户选择，`.automatic` 时自动签发）。
     public var certificateID: UUID?
+    public var upstreamURL: String?
+    public var redirectTarget: String?
+    public var redirectStatus: Int
+    public var rewriteRules: [DevRewriteRule]
+    public var cors: DevCORSConfig
+    /// 手动配置模式：直接使用 `rawConfig` 作为该站点的配置文件内容。
+    public var manualConfig: Bool
+    public var rawConfig: String?
     public var extraConfig: String?
     public var createdAt: Date
 
     public init(id: UUID = UUID(),
                 name: String,
                 domain: String,
-                documentRoot: String,
+                documentRoot: String = "",
                 serverInstallationID: UUID,
                 phpInstallationID: UUID? = nil,
-                httpsEnabled: Bool = false,
+                protocolMode: DevSiteProtocol = .http,
+                siteType: DevSiteType = .staticSite,
+                httpPort: Int? = nil,
+                httpsPort: Int? = nil,
+                certificateMode: DevSiteCertificateMode = .automatic,
                 certificateID: UUID? = nil,
+                upstreamURL: String? = nil,
+                redirectTarget: String? = nil,
+                redirectStatus: Int = 301,
+                rewriteRules: [DevRewriteRule] = [],
+                cors: DevCORSConfig = DevCORSConfig(),
+                manualConfig: Bool = false,
+                rawConfig: String? = nil,
                 extraConfig: String? = nil,
                 createdAt: Date = Date()) {
         self.id = id
@@ -678,10 +844,83 @@ public struct DevSite: Codable, Identifiable, Hashable, Sendable {
         self.documentRoot = documentRoot
         self.serverInstallationID = serverInstallationID
         self.phpInstallationID = phpInstallationID
-        self.httpsEnabled = httpsEnabled
+        self.protocolMode = protocolMode
+        self.siteType = siteType
+        self.httpPort = httpPort
+        self.httpsPort = httpsPort
+        self.certificateMode = certificateMode
         self.certificateID = certificateID
+        self.upstreamURL = upstreamURL
+        self.redirectTarget = redirectTarget
+        self.redirectStatus = redirectStatus
+        self.rewriteRules = rewriteRules
+        self.cors = cors
+        self.manualConfig = manualConfig
+        self.rawConfig = rawConfig
         self.extraConfig = extraConfig
         self.createdAt = createdAt
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, name, domain, documentRoot, serverInstallationID, phpInstallationID
+        case httpsEnabled, protocolMode, siteType, httpPort, httpsPort
+        case certificateMode, certificateID, upstreamURL, redirectTarget, redirectStatus
+        case rewriteRules, cors, manualConfig, rawConfig, extraConfig, createdAt
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        domain = try c.decodeIfPresent(String.self, forKey: .domain) ?? ""
+        documentRoot = try c.decodeIfPresent(String.self, forKey: .documentRoot) ?? ""
+        serverInstallationID = try c.decode(UUID.self, forKey: .serverInstallationID)
+        phpInstallationID = try c.decodeIfPresent(UUID.self, forKey: .phpInstallationID)
+        if let mode = try c.decodeIfPresent(DevSiteProtocol.self, forKey: .protocolMode) {
+            protocolMode = mode
+        } else {
+            let legacyHTTPS = try c.decodeIfPresent(Bool.self, forKey: .httpsEnabled) ?? false
+            protocolMode = legacyHTTPS ? .https : .http
+        }
+        siteType = try c.decodeIfPresent(DevSiteType.self, forKey: .siteType) ?? .staticSite
+        httpPort = try c.decodeIfPresent(Int.self, forKey: .httpPort)
+        httpsPort = try c.decodeIfPresent(Int.self, forKey: .httpsPort)
+        certificateMode = try c.decodeIfPresent(DevSiteCertificateMode.self, forKey: .certificateMode) ?? .automatic
+        certificateID = try c.decodeIfPresent(UUID.self, forKey: .certificateID)
+        upstreamURL = try c.decodeIfPresent(String.self, forKey: .upstreamURL)
+        redirectTarget = try c.decodeIfPresent(String.self, forKey: .redirectTarget)
+        redirectStatus = try c.decodeIfPresent(Int.self, forKey: .redirectStatus) ?? 301
+        rewriteRules = try c.decodeIfPresent([DevRewriteRule].self, forKey: .rewriteRules) ?? []
+        cors = try c.decodeIfPresent(DevCORSConfig.self, forKey: .cors) ?? DevCORSConfig()
+        manualConfig = try c.decodeIfPresent(Bool.self, forKey: .manualConfig) ?? false
+        rawConfig = try c.decodeIfPresent(String.self, forKey: .rawConfig)
+        extraConfig = try c.decodeIfPresent(String.self, forKey: .extraConfig)
+        createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(name, forKey: .name)
+        try c.encode(domain, forKey: .domain)
+        try c.encode(documentRoot, forKey: .documentRoot)
+        try c.encode(serverInstallationID, forKey: .serverInstallationID)
+        try c.encodeIfPresent(phpInstallationID, forKey: .phpInstallationID)
+        try c.encode(protocolMode, forKey: .protocolMode)
+        try c.encode(siteType, forKey: .siteType)
+        try c.encodeIfPresent(httpPort, forKey: .httpPort)
+        try c.encodeIfPresent(httpsPort, forKey: .httpsPort)
+        try c.encode(certificateMode, forKey: .certificateMode)
+        try c.encodeIfPresent(certificateID, forKey: .certificateID)
+        try c.encodeIfPresent(upstreamURL, forKey: .upstreamURL)
+        try c.encodeIfPresent(redirectTarget, forKey: .redirectTarget)
+        try c.encode(redirectStatus, forKey: .redirectStatus)
+        try c.encode(rewriteRules, forKey: .rewriteRules)
+        try c.encode(cors, forKey: .cors)
+        try c.encode(manualConfig, forKey: .manualConfig)
+        try c.encodeIfPresent(rawConfig, forKey: .rawConfig)
+        try c.encodeIfPresent(extraConfig, forKey: .extraConfig)
+        try c.encode(createdAt, forKey: .createdAt)
     }
 }
 
@@ -709,17 +948,36 @@ public struct DevToolsSettings: Codable, Hashable, Sendable {
     public var confirmQuitWithServices: Bool
     /// 是否使用特权助手的 80/443 端口转发。
     public var helperPortForwardEnabled: Bool
+    /// Adminer 数据库管理页面监听的端口。
+    public var adminerPort: Int
 
     public init(downloadPolicy: DevDownloadPolicy = .automatic,
                 customGitHubProxyPrefix: String = "",
                 zshBlockEnabled: Bool = false,
                 confirmQuitWithServices: Bool = true,
-                helperPortForwardEnabled: Bool = true) {
+                helperPortForwardEnabled: Bool = true,
+                adminerPort: Int = 8090) {
         self.downloadPolicy = downloadPolicy
         self.customGitHubProxyPrefix = customGitHubProxyPrefix
         self.zshBlockEnabled = zshBlockEnabled
         self.confirmQuitWithServices = confirmQuitWithServices
         self.helperPortForwardEnabled = helperPortForwardEnabled
+        self.adminerPort = adminerPort
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case downloadPolicy, customGitHubProxyPrefix, zshBlockEnabled
+        case confirmQuitWithServices, helperPortForwardEnabled, adminerPort
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        downloadPolicy = try c.decodeIfPresent(DevDownloadPolicy.self, forKey: .downloadPolicy) ?? .automatic
+        customGitHubProxyPrefix = try c.decodeIfPresent(String.self, forKey: .customGitHubProxyPrefix) ?? ""
+        zshBlockEnabled = try c.decodeIfPresent(Bool.self, forKey: .zshBlockEnabled) ?? false
+        confirmQuitWithServices = try c.decodeIfPresent(Bool.self, forKey: .confirmQuitWithServices) ?? true
+        helperPortForwardEnabled = try c.decodeIfPresent(Bool.self, forKey: .helperPortForwardEnabled) ?? true
+        adminerPort = try c.decodeIfPresent(Int.self, forKey: .adminerPort) ?? 8090
     }
 }
 

@@ -747,7 +747,7 @@ struct DevToolsSitesView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(L10n.t("网站"))
                             .font(.title2.bold())
-                        Text(L10n.t("为本地目录绑定域名，由 Nginx / Caddy / Apache 提供服务，自动写入 hosts 并可选 HTTPS。"))
+                        Text(L10n.t("为本地目录或上游服务绑定域名，自选 Web 服务器、站点类型、端口、HTTPS 证书、CORS 与重写规则，全部可视化配置。"))
                             .font(.callout)
                             .foregroundStyle(.secondary)
                     }
@@ -773,7 +773,7 @@ struct DevToolsSitesView: View {
 
                 if service.sites.isEmpty {
                     devCard {
-                        Text(L10n.t("还没有站点。点「新建站点」为本地目录绑定一个域名。"))
+                        Text(L10n.t("还没有站点。点「新建站点」创建一个静态网站、PHP 网站、反向代理或重定向。"))
                             .font(.callout)
                             .foregroundStyle(.secondary)
                     }
@@ -787,35 +787,39 @@ struct DevToolsSitesView: View {
         }
         .sheet(isPresented: $showNew) {
             DevSiteEditorSheet(service: service, existing: nil)
-                .frame(minWidth: 520, minHeight: 420)
+                .frame(minWidth: 640, minHeight: 640)
         }
         .sheet(item: $editing) { site in
             DevSiteEditorSheet(service: service, existing: site)
-                .frame(minWidth: 520, minHeight: 420)
+                .frame(minWidth: 640, minHeight: 640)
         }
+    }
+
+    private func siteURL(_ site: DevSite) -> URL? {
+        let scheme = site.protocolMode.servesHTTPS ? "https" : "http"
+        let port = site.protocolMode.servesHTTPS ? site.httpsPort : site.httpPort
+        var text = "\(scheme)://\(site.domain)"
+        if let port { text += ":\(port)" }
+        return URL(string: text)
     }
 
     @ViewBuilder
     private func siteRow(_ site: DevSite) -> some View {
         let serverName = service.installation(site.serverInstallationID)?.displayName ?? L10n.t("未指定服务器")
+        let phpName = site.phpInstallationID.flatMap { service.installation($0)?.displayName }
         devCard {
             VStack(alignment: .leading, spacing: 6) {
-                HStack {
+                HStack(spacing: 8) {
                     Text(site.name)
                         .font(.headline)
-                    if site.httpsEnabled {
-                        Text("HTTPS")
-                            .font(.caption2)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Capsule().fill(Color.blue.opacity(0.15)))
+                    tag(site.siteType.title, color: .gray)
+                    tag(site.protocolMode.title, color: site.protocolMode.servesHTTPS ? .blue : .green)
+                    if site.manualConfig {
+                        tag(L10n.t("手动配置"), color: .orange)
                     }
                     Spacer()
                     Button(L10n.t("打开")) {
-                        let scheme = site.httpsEnabled ? "https" : "http"
-                        if let url = URL(string: "\(scheme)://\(site.domain)") {
-                            NSWorkspace.shared.open(url)
-                        }
+                        if let url = siteURL(site) { NSWorkspace.shared.open(url) }
                     }
                     Button(L10n.t("编辑")) { editing = site }
                     Button(L10n.t("删除")) {
@@ -824,11 +828,36 @@ struct DevToolsSitesView: View {
                 }
                 Text(site.domain)
                     .font(.callout.monospaced())
-                Text("\(site.documentRoot) · \(serverName)")
+                Text(detailLine(site, serverName: serverName, phpName: phpName))
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .lineLimit(2)
             }
         }
+    }
+
+    private func tag(_ text: String, color: Color) -> some View {
+        Text(text)
+            .font(.caption2)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(Capsule().fill(color.opacity(0.15)))
+    }
+
+    private func detailLine(_ site: DevSite, serverName: String, phpName: String?) -> String {
+        var parts: [String] = [serverName]
+        switch site.siteType {
+        case .staticSite:
+            parts.append(site.documentRoot)
+        case .php:
+            parts.append(site.documentRoot)
+            if let phpName { parts.append(phpName) }
+        case .reverseProxy:
+            parts.append("→ \(site.upstreamURL ?? "")")
+        case .redirect:
+            parts.append("→ \(site.redirectTarget ?? "") (\(site.redirectStatus))")
+        }
+        return parts.joined(separator: " · ")
     }
 }
 
@@ -843,9 +872,29 @@ struct DevSiteEditorSheet: View {
     @State private var documentRoot = ""
     @State private var serverID: UUID?
     @State private var phpID: UUID?
-    @State private var httpsEnabled = false
+    @State private var protocolMode: DevSiteProtocol = .http
+    @State private var siteType: DevSiteType = .staticSite
+    @State private var httpPortText = ""
+    @State private var httpsPortText = ""
+    @State private var certificateMode: DevSiteCertificateMode = .automatic
+    @State private var certificateID: UUID?
+    @State private var upstreamURL = ""
+    @State private var redirectTarget = ""
+    @State private var redirectStatus = 301
+    @State private var rewriteRules: [DevRewriteRule] = []
+    @State private var corsMode: DevCORSMode = .off
+    @State private var corsOriginsText = ""
+    @State private var corsMethods = DevCORSConfig().methods
+    @State private var corsHeaders = DevCORSConfig().headers
+    @State private var corsExpose = ""
+    @State private var corsCredentials = false
+    @State private var corsMaxAgeText = "86400"
+    @State private var manualConfig = false
+    @State private var rawConfig = ""
+    @State private var certificates: [(id: UUID, name: String, commonName: String)] = []
     @State private var errorText: String?
     @State private var saving = false
+    @State private var didLoad = false
 
     private var servers: [DevInstallation] {
         service.installations.filter { $0.kind == .nginx || $0.kind == .caddy || $0.kind == .apache }
@@ -865,45 +914,15 @@ struct DevSiteEditorSheet: View {
             Divider()
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    labeledField(L10n.t("名称"), text: $name, placeholder: L10n.t("例如 我的博客"))
-                    labeledField(L10n.t("域名"), text: $domain, placeholder: "myapp.test")
-                    HStack(spacing: 6) {
-                        Text(L10n.t("站点目录"))
-                            .frame(minWidth: 80, alignment: .leading)
-                        TextField(L10n.t("例如 ~/Sites/myapp"), text: $documentRoot)
-                            .textFieldStyle(.roundedBorder)
-                        Button(L10n.t("选择…")) { chooseDirectory() }
+                VStack(alignment: .leading, spacing: 16) {
+                    basicSection
+                    protocolSection
+                    if protocolMode.servesHTTPS {
+                        certificateSection
                     }
-                    HStack(spacing: 6) {
-                        Text(L10n.t("Web 服务器"))
-                            .frame(minWidth: 80, alignment: .leading)
-                        Picker("", selection: $serverID) {
-                            Text(L10n.t("请选择")).tag(Optional<UUID>.none)
-                            ForEach(servers) { server in
-                                Text(server.displayName).tag(Optional(server.id))
-                            }
-                        }
-                        .labelsHidden()
-                    }
-                    HStack(spacing: 6) {
-                        Text("PHP")
-                            .frame(minWidth: 80, alignment: .leading)
-                        Picker("", selection: $phpID) {
-                            Text(L10n.t("不使用")).tag(Optional<UUID>.none)
-                            ForEach(phps) { php in
-                                Text(php.displayName).tag(Optional(php.id))
-                            }
-                        }
-                        .labelsHidden()
-                    }
-                    Toggle(L10n.t("启用 HTTPS（自动签发并信任本地证书）"), isOn: $httpsEnabled)
-
-                    if servers.isEmpty {
-                        Text(L10n.t("需要先安装 Nginx、Caddy 或 Apache 才能创建站点。"))
-                            .font(.caption)
-                            .foregroundStyle(.orange)
-                    }
+                    corsSection
+                    rewriteSection
+                    manualSection
                     if let errorText {
                         Text(errorText)
                             .font(.caption)
@@ -924,26 +943,314 @@ struct DevSiteEditorSheet: View {
             }
             .padding(16)
         }
-        .onAppear {
-            if let existing {
-                name = existing.name
-                domain = existing.domain
-                documentRoot = existing.documentRoot
-                serverID = existing.serverInstallationID
-                phpID = existing.phpInstallationID
-                httpsEnabled = existing.httpsEnabled
-            } else if serverID == nil {
-                serverID = servers.first?.id
+        .onAppear(perform: load)
+    }
+
+    // MARK: 表单分区
+
+    private var basicSection: some View {
+        GroupBox(L10n.t("基本信息")) {
+            VStack(alignment: .leading, spacing: 10) {
+                row(L10n.t("名称")) {
+                    TextField(L10n.t("例如 我的博客"), text: $name)
+                        .textFieldStyle(.roundedBorder)
+                }
+                row(L10n.t("域名")) {
+                    TextField("myapp.test", text: $domain)
+                        .textFieldStyle(.roundedBorder)
+                }
+                row(L10n.t("网站类型")) {
+                    Picker("", selection: $siteType) {
+                        ForEach(DevSiteType.allCases) { type in
+                            Text(type.title).tag(type)
+                        }
+                    }
+                    .labelsHidden()
+                }
+                row(L10n.t("Web 服务器")) {
+                    Picker("", selection: $serverID) {
+                        Text(L10n.t("请选择")).tag(Optional<UUID>.none)
+                        ForEach(servers) { server in
+                            Text(server.displayName).tag(Optional(server.id))
+                        }
+                    }
+                    .labelsHidden()
+                }
+                if servers.isEmpty {
+                    Text(L10n.t("需要先安装 Nginx、Caddy 或 Apache 才能创建站点。"))
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
+                switch siteType {
+                case .staticSite, .php:
+                    row(L10n.t("站点目录")) {
+                        TextField(L10n.t("例如 ~/Sites/myapp"), text: $documentRoot)
+                            .textFieldStyle(.roundedBorder)
+                        Button(L10n.t("选择…")) { chooseDirectory() }
+                    }
+                case .reverseProxy:
+                    row(L10n.t("目标地址")) {
+                        TextField("http://127.0.0.1:3000", text: $upstreamURL)
+                            .textFieldStyle(.roundedBorder)
+                    }
+                case .redirect:
+                    row(L10n.t("目标地址")) {
+                        TextField("https://example.com/new", text: $redirectTarget)
+                            .textFieldStyle(.roundedBorder)
+                    }
+                    row(L10n.t("状态码")) {
+                        Picker("", selection: $redirectStatus) {
+                            Text("301").tag(301)
+                            Text("302").tag(302)
+                        }
+                        .labelsHidden()
+                        .frame(width: 100)
+                    }
+                }
+                if siteType == .php {
+                    row(L10n.t("PHP 版本")) {
+                        Picker("", selection: $phpID) {
+                            Text(phps.isEmpty ? L10n.t("请先安装 PHP") : L10n.t("请选择")).tag(Optional<UUID>.none)
+                            ForEach(phps) { php in
+                                Text(php.displayName).tag(Optional(php.id))
+                            }
+                        }
+                        .labelsHidden()
+                    }
+                }
             }
+            .padding(6)
         }
     }
 
-    private func labeledField(_ title: String, text: Binding<String>, placeholder: String) -> some View {
-        HStack(spacing: 6) {
+    private var protocolSection: some View {
+        GroupBox(L10n.t("协议与端口")) {
+            VStack(alignment: .leading, spacing: 10) {
+                Picker("", selection: $protocolMode) {
+                    ForEach(DevSiteProtocol.allCases) { mode in
+                        Text(mode.title).tag(mode)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                row(L10n.t("HTTP 端口")) {
+                    TextField(serverDefaultPortText(https: false), text: $httpPortText)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(width: 120)
+                    Text(L10n.t("留空则用 Web 服务器的默认端口"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                row(L10n.t("HTTPS 端口")) {
+                    TextField(serverDefaultPortText(https: true), text: $httpsPortText)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(width: 120)
+                    Text(L10n.t("留空则用 Web 服务器的默认端口"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(6)
+        }
+    }
+
+    private var certificateSection: some View {
+        GroupBox(L10n.t("HTTPS 证书")) {
+            VStack(alignment: .leading, spacing: 10) {
+                Picker(L10n.t("证书来源"), selection: $certificateMode) {
+                    ForEach(DevSiteCertificateMode.allCases) { mode in
+                        Text(mode.title).tag(mode)
+                    }
+                }
+                if certificateMode == .custom {
+                    if certificates.isEmpty {
+                        Text(L10n.t("证书中心里还没有可用的 TLS 证书，请先到「工具 → 证书中心」签发一张。"))
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
+                    Picker(L10n.t("选择证书"), selection: $certificateID) {
+                        Text(L10n.t("请选择")).tag(Optional<UUID>.none)
+                        ForEach(certificates, id: \.id) { cert in
+                            Text("\(cert.name)（\(cert.commonName)）").tag(Optional(cert.id))
+                        }
+                    }
+                } else {
+                    Text(L10n.t("保存时自动为这个域名签发一张自签名证书（通过证书中心的本地 CA），可在证书中心查看与导出。"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(6)
+        }
+    }
+
+    private var corsSection: some View {
+        GroupBox(L10n.t("跨域限制（CORS）")) {
+            VStack(alignment: .leading, spacing: 10) {
+                row(L10n.t("模式")) {
+                    Picker("", selection: $corsMode) {
+                        ForEach(DevCORSMode.allCases) { mode in
+                            Text(mode.title).tag(mode)
+                        }
+                    }
+                    .labelsHidden()
+                }
+                if corsMode == .list {
+                    Text(L10n.t("允许的来源（每行一个，可写 https://example.com 或裸域名 example.com）"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    TextEditor(text: $corsOriginsText)
+                        .font(.system(.caption, design: .monospaced))
+                        .frame(minHeight: 60)
+                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.primary.opacity(0.12)))
+                }
+                if corsMode != .off {
+                    row(L10n.t("允许的方法")) {
+                        TextField("GET, POST, ...", text: $corsMethods)
+                            .textFieldStyle(.roundedBorder)
+                    }
+                    row(L10n.t("允许的请求头")) {
+                        TextField("*", text: $corsHeaders)
+                            .textFieldStyle(.roundedBorder)
+                    }
+                    row(L10n.t("暴露的响应头")) {
+                        TextField(L10n.t("可选"), text: $corsExpose)
+                            .textFieldStyle(.roundedBorder)
+                    }
+                    row(L10n.t("允许携带凭据")) {
+                        Toggle("", isOn: $corsCredentials)
+                            .labelsHidden()
+                    }
+                    row(L10n.t("预检缓存（秒）")) {
+                        TextField("86400", text: $corsMaxAgeText)
+                            .textFieldStyle(.roundedBorder)
+                            .frame(width: 120)
+                    }
+                }
+            }
+            .padding(6)
+        }
+    }
+
+    private var rewriteSection: some View {
+        GroupBox(L10n.t("重写规则（Rewrite）")) {
+            VStack(alignment: .leading, spacing: 8) {
+                if rewriteRules.isEmpty {
+                    Text(L10n.t("还没有规则。替换内容里可以用 $1、$2 引用正则捕获组。"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                ForEach($rewriteRules) { $rule in
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 6) {
+                            TextField(L10n.t("匹配正则，例如 ^/old/(.*)$"), text: $rule.pattern)
+                                .textFieldStyle(.roundedBorder)
+                            TextField(L10n.t("替换为，例如 /new/$1"), text: $rule.replacement)
+                                .textFieldStyle(.roundedBorder)
+                        }
+                        HStack(spacing: 8) {
+                            Picker("", selection: $rule.action) {
+                                ForEach(DevRewriteAction.allCases) { action in
+                                    Text(action.title).tag(action)
+                                }
+                            }
+                            .labelsHidden()
+                            .frame(width: 150)
+                            Toggle(L10n.t("启用"), isOn: $rule.enabled)
+                            Spacer()
+                            Button(L10n.t("删除")) {
+                                rewriteRules.removeAll { $0.id == rule.id }
+                            }
+                        }
+                    }
+                    .padding(8)
+                    .background(RoundedRectangle(cornerRadius: 8).fill(devPanelBackground))
+                }
+                Button {
+                    rewriteRules.append(DevRewriteRule())
+                } label: {
+                    Label(L10n.t("添加规则"), systemImage: "plus")
+                }
+            }
+            .padding(6)
+        }
+    }
+
+    private var manualSection: some View {
+        GroupBox(L10n.t("配置模式")) {
+            VStack(alignment: .leading, spacing: 8) {
+                Toggle(L10n.t("手动配置模式（直接编辑该站点的原始配置文件）"), isOn: $manualConfig)
+                if manualConfig {
+                    HStack {
+                        Button(L10n.t("从可视化配置生成")) {
+                            if let generated = generatePreview() {
+                                rawConfig = generated
+                            }
+                        }
+                        Text(L10n.t("开启后上面所有可视化选项只作为参考，实际写入下面这份配置。"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    TextEditor(text: $rawConfig)
+                        .font(.system(.caption, design: .monospaced))
+                        .frame(minHeight: 200)
+                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.primary.opacity(0.12)))
+                }
+            }
+            .padding(6)
+        }
+    }
+
+    private func row<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {
+        HStack(spacing: 8) {
             Text(title)
-                .frame(minWidth: 80, alignment: .leading)
-            TextField(placeholder, text: text)
-                .textFieldStyle(.roundedBorder)
+                .frame(minWidth: 96, alignment: .leading)
+            content()
+        }
+    }
+
+    private func serverDefaultPortText(https: Bool) -> String {
+        guard let serverID, let server = service.installation(serverID) else {
+            return https ? "443" : "80"
+        }
+        let reader = DevConfigReader(service.resolvedConfig(for: server))
+        return String(https ? reader.int("httpsPort", 443) : reader.int("httpPort", 80))
+    }
+
+    // MARK: 数据
+
+    private func load() {
+        guard !didLoad else { return }
+        didLoad = true
+        certificates = service.selectableCertificates()
+        if let existing {
+            name = existing.name
+            domain = existing.domain
+            documentRoot = existing.documentRoot
+            serverID = existing.serverInstallationID
+            phpID = existing.phpInstallationID
+            protocolMode = existing.protocolMode
+            siteType = existing.siteType
+            httpPortText = existing.httpPort.map(String.init) ?? ""
+            httpsPortText = existing.httpsPort.map(String.init) ?? ""
+            certificateMode = existing.certificateMode
+            certificateID = existing.certificateID
+            upstreamURL = existing.upstreamURL ?? ""
+            redirectTarget = existing.redirectTarget ?? ""
+            redirectStatus = existing.redirectStatus
+            rewriteRules = existing.rewriteRules
+            corsMode = existing.cors.mode
+            corsOriginsText = existing.cors.origins.joined(separator: "\n")
+            corsMethods = existing.cors.methods
+            corsHeaders = existing.cors.headers
+            corsExpose = existing.cors.exposeHeaders
+            corsCredentials = existing.cors.credentials
+            corsMaxAgeText = String(existing.cors.maxAge)
+            manualConfig = existing.manualConfig
+            rawConfig = existing.rawConfig ?? ""
+        } else {
+            serverID = servers.first?.id
+            phpID = phps.first?.id
         }
     }
 
@@ -958,33 +1265,267 @@ struct DevSiteEditorSheet: View {
         }
     }
 
+    private func parsePort(_ text: String) -> Int?? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty { return .some(nil) }
+        guard let value = Int(trimmed), (1...65535).contains(value) else { return nil }
+        return .some(value)
+    }
+
+    private func buildDraft(id: UUID) -> DevSite? {
+        guard let serverID else { return nil }
+        guard let httpPort = parsePort(httpPortText), let httpsPort = parsePort(httpsPortText) else {
+            errorText = L10n.t("端口必须是 1–65535 之间的数字")
+            return nil
+        }
+        guard let maxAge = Int(corsMaxAgeText.trimmingCharacters(in: .whitespaces)) else {
+            errorText = L10n.t("预检缓存秒数必须是整数")
+            return nil
+        }
+        let origins = corsOriginsText
+            .components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        let cors = DevCORSConfig(mode: corsMode,
+                                 origins: origins,
+                                 methods: corsMethods,
+                                 headers: corsHeaders,
+                                 exposeHeaders: corsExpose,
+                                 credentials: corsCredentials,
+                                 maxAge: maxAge)
+        return DevSite(id: id,
+                       name: name,
+                       domain: domain,
+                       documentRoot: documentRoot,
+                       serverInstallationID: serverID,
+                       phpInstallationID: phpID,
+                       protocolMode: protocolMode,
+                       siteType: siteType,
+                       httpPort: httpPort,
+                       httpsPort: httpsPort,
+                       certificateMode: certificateMode,
+                       certificateID: certificateID,
+                       upstreamURL: upstreamURL.isEmpty ? nil : upstreamURL,
+                       redirectTarget: redirectTarget.isEmpty ? nil : redirectTarget,
+                       redirectStatus: redirectStatus,
+                       rewriteRules: rewriteRules,
+                       cors: cors,
+                       manualConfig: manualConfig,
+                       rawConfig: manualConfig ? rawConfig : nil,
+                       extraConfig: existing?.extraConfig,
+                       createdAt: existing?.createdAt ?? Date())
+    }
+
+    private func generatePreview() -> String? {
+        guard var draft = buildDraft(id: existing?.id ?? UUID()) else { return nil }
+        draft.manualConfig = false
+        guard let serverID, let server = service.installation(serverID) else { return nil }
+        let reader = DevConfigReader(service.resolvedConfig(for: server))
+        let defaultHTTP = reader.int("httpPort", 80)
+        let defaultHTTPS = reader.int("httpsPort", 443)
+        let configDir = DevToolsPaths.default().configDirectory(kind: server.kind, version: server.version)
+        var context = DevSpecContext(sites: [draft], sitesRoot: DevToolsPaths.default().sitesDirectory)
+        let certDir = configDir.appendingPathComponent("certs", isDirectory: true)
+        context.siteCertificates[draft.id] = DevSiteCertificateFiles(
+            certificatePath: certDir.appendingPathComponent("\(draft.id.uuidString).crt").path,
+            privateKeyPath: certDir.appendingPathComponent("\(draft.id.uuidString).key").path)
+        context.phpEndpointBySite[draft.id] = "127.0.0.1:9000"
+        context.phpFPMEndpoint = "127.0.0.1:9000"
+        let installDir = DevToolsPaths.default().installationDirectory(for: server)
+        do {
+            return try DevToolsLaunchPlans.renderSiteFile(for: draft, serverKind: server.kind,
+                                                          defaultHTTPPort: defaultHTTP,
+                                                          defaultHTTPSPort: defaultHTTPS,
+                                                          context: context,
+                                                          installDir: installDir,
+                                                          logDir: DevToolsPaths.default().logsDirectory(kind: server.kind, version: server.version))
+        } catch {
+            errorText = error.localizedDescription
+            return nil
+        }
+    }
+
     private func save() {
+        guard let draft = buildDraft(id: existing?.id ?? UUID()) else { return }
         guard let serverID else { return }
-        saving = true
+        _ = serverID
         errorText = nil
+        saving = true
         Task {
             do {
-                if var site = existing {
-                    site.name = name
-                    site.domain = domain
-                    site.documentRoot = documentRoot
-                    site.serverInstallationID = serverID
-                    site.phpInstallationID = phpID
-                    site.httpsEnabled = httpsEnabled
-                    try await service.updateSite(site)
+                if existing != nil {
+                    try await service.updateSite(draft)
                 } else {
-                    _ = try await service.addSite(name: name,
-                                                   domain: domain,
-                                                   documentRoot: documentRoot,
-                                                   serverInstallationID: serverID,
-                                                   phpInstallationID: phpID,
-                                                   httpsEnabled: httpsEnabled)
+                    _ = try await service.addSite(draft)
                 }
                 saving = false
                 dismiss()
             } catch {
                 errorText = error.localizedDescription
                 saving = false
+            }
+        }
+    }
+}
+
+// MARK: - 数据库管理
+
+struct DevToolsDatabaseView: View {
+
+    @ObservedObject var service: DevToolsService
+    @State private var portText = ""
+    @State private var savedPort = false
+
+    init(service: DevToolsService = .shared) { self.service = service }
+
+    private var adminerRunning: Bool {
+        service.adminerState.status == .running
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L10n.t("数据库管理"))
+                        .font(.title2.bold())
+                    Text(L10n.t("用 Adminer 在浏览器里管理本地数据库；Adminer 由 Deep Sleep 用已安装的 PHP 运行时在 127.0.0.1 上启动。"))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+
+                adminerCard
+                databasesSection
+            }
+            .padding(24)
+        }
+        .onAppear { portText = String(service.settings.adminerPort) }
+    }
+
+    private var adminerCard: some View {
+        devCard {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    Image(systemName: "cylinder.split.1x2")
+                        .frame(width: 24)
+                        .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Adminer")
+                            .font(.headline)
+                        HStack(spacing: 6) {
+                            Circle()
+                                .fill(devStatusColor(service.adminerState.status))
+                                .frame(width: 8, height: 8)
+                            Text(adminerRunning ? L10n.t("运行中") : L10n.t("已停止"))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            if let version = service.adminerVersion {
+                                Text("v\(version)")
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            } else {
+                                Text(L10n.t("未安装"))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            if adminerRunning, let pid = service.adminerState.pid {
+                                Text("PID \(pid)")
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    Spacer()
+                    if service.adminerInstalling {
+                        ProgressView()
+                            .controlSize(.small)
+                    } else {
+                        Button(service.adminerVersion == nil ? L10n.t("安装 Adminer") : L10n.t("重新下载")) {
+                            Task { await service.installAdminer() }
+                        }
+                    }
+                    if adminerRunning {
+                        Button(L10n.t("停止")) { Task { await service.stopAdminer() } }
+                    } else {
+                        Button(L10n.t("启动")) { Task { await service.startAdminer() } }
+                    }
+                    Button(L10n.t("打开 Adminer")) {
+                        NSWorkspace.shared.open(service.adminerHomeURL())
+                    }
+                    .disabled(!adminerRunning)
+                }
+
+                if service.adminerPHPExecutable() == nil {
+                    Text(L10n.t("需要先安装 PHP 运行时（软件包页）才能启动 Adminer。"))
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
+
+                HStack(spacing: 8) {
+                    Text(L10n.t("监听端口"))
+                        .font(.callout)
+                    TextField("8090", text: $portText)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(width: 100)
+                    Button(L10n.t("保存端口")) {
+                        if let port = Int(portText.trimmingCharacters(in: .whitespaces)), (1...65535).contains(port) {
+                            service.updateSettings { $0.adminerPort = port }
+                            savedPort = true
+                        } else {
+                            service.lastError = L10n.t("端口必须是 1–65535 之间的数字")
+                        }
+                    }
+                    if savedPort {
+                        Text(L10n.t("已保存，重启 Adminer 后生效"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                if let error = service.adminerError ?? service.adminerState.lastError {
+                    Text(error)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    private var databasesSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(L10n.t("正在运行的数据库"))
+                .font(.headline)
+            let databases = service.runningDatabases()
+            if databases.isEmpty {
+                devCard {
+                    Text(L10n.t("还没有运行中的数据库。到「软件包」安装 MySQL 或 PostgreSQL 并启动后，可以在这里一键登录管理。"))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+            } else {
+                ForEach(databases) { db in
+                    devCard {
+                        HStack(spacing: 10) {
+                            Image(systemName: db.kind.symbol)
+                                .frame(width: 22)
+                                .foregroundStyle(.secondary)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(db.displayName)
+                                    .font(.headline)
+                                Text("\(db.host):\(db.port) · \(db.username) · \(L10n.t("空密码"))")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Button(L10n.t("在 Adminer 中登录")) {
+                                Task {
+                                    if !adminerRunning { await service.startAdminer() }
+                                    NSWorkspace.shared.open(service.adminerLoginURL(for: db))
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }

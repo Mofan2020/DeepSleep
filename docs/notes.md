@@ -1785,4 +1785,43 @@ TLS 证书到期日（输出非空、无 error）。
 - MLX 的 venv 安装没有实跑（需要先有已安装的 Python 检测）。
 - 站点 HTTPS 的证书签发、hosts 写入、zsh 区块写入、80/443 转发都依赖特权助手，本机未在已安装新助手的条件下实测；`setPortForwards` 的转发的真实连通性也未在真机验证。
 - 界面只经过编译，没有人工点击验证。
-- 数据库 Web 管理（Adminer 等）、站点目录文件浏览、日志实时跟随之外的其它 ServBay 功能留待下一批。
+- 数据库 Web 管理（Adminer）与完整站点配置在 2026-12-19 补齐，见下节；站点目录文件浏览、日志实时跟随之外的其它 ServBay 功能留待下一批。
+
+## 2026-12-19 · 开发者工具：完整站点配置与数据库管理（未改版本号、未发布）
+
+### 站点模型
+
+- `DevSite`：`protocolMode`（http / https / both）、`siteType`（staticSite / php / reverseProxy / redirect）、`httpPort` / `httpsPort`（nil 表示跟随 Web 服务器默认）、`certificateMode`（custom 用证书中心已签发的证书 / automatic 自动签发）、`certificateID`、`upstreamURL`、`redirectTarget` / `redirectStatus`、`rewriteRules`（`DevRewriteRule`：pattern、replacement、action = rewrite / redirect301 / redirect302、enabled）、`cors`（`DevCORSConfig`：mode = off / any / list、origins、methods、headers、exposeHeaders、credentials、maxAge）、`manualConfig` + `rawConfig`、`extraConfig`。
+- 旧存档兼容：`init(from:)` 把 `httpsEnabled` 映射为仅 HTTPS；缺省 siteType = staticSite、protocolMode = http（httpsEnabled 时 https）、CORS off、manualConfig false。`encode(to:)` 显式实现（CodingKeys 保留旧键，合成编码找不到 `httpsEnabled` 属性）。
+- HTTP 与 HTTPS 各自生成独立的 server 块（Caddy 也是两个 site block）。Caddy 同一个 server 里混用 http 地址与 TLS 会报 `server listening on [:80] is HTTP, but attempts to configure TLS connection policies`。
+
+### 端口映射
+
+- `DevSpecContext.portMap`：外部端口到服务器实际监听端口的映射。`planForwarding` 汇总该服务器（含所有站点的自定义端口）用到的外部端口：≥1024 直接监听；<1024 要求特权助手已安装且 `helperPortForwardEnabled`，映射到 `port + 8000` 起的空闲端口并下发 `setPortForwards`；与其它运行中的 Web 服务器重复外部端口时报 `portInUse` 并带对方名称。
+- Web 服务器启动前的端口占用检查改为检查内部端口（`forwarding.portMap.values`），其它服务不变。`applyPortForwards` 在 Web 服务器启停时重新下发所有运行中服务器的转发规则。
+- 站点增删改成功后同步 `/etc/hosts`；Web 服务器正在运行时自动重启以加载新配置。
+
+### 配置生成
+
+- Nginx：每个协议变体一个 `server` 块。静态站点 `try_files`；PHP 站点 `fastcgi_pass` + 包内 `conf/fastcgi_params`（不存在时写内联参数）+ `try_files ... /index.php?$query_string`；反代 `proxy_pass` 与 WebSocket 升级头；重定向 `return 301/302`。`rewrite` 规则按 action 用 `last` / `permanent` / `redirect`。CORS 指定来源用 http 级 `map $http_origin $deepsleep_cors_<站点 id 前八位>`（`~*` 正则）与 `add_header ... always`，`OPTIONS` 返回 204。早先的 `set` + `if` 实现在内部重写后的请求上报 “using uninitialized variable”，所以改成 map。
+- Caddy：每站点每协议一个块。`tls <cert> <key>`、`@name path_regexp <name> <pattern>` + `rewrite` / `redir`（替换内容里的 `$1` 转成 `{re.<name>.<n>}`）、`root *` + `file_server`、`php_fastcgi`、`reverse_proxy`、`redir <to> <code>`；CORS 用 `header`、`header_regexp` 命名 matcher 与 `respond @deepsleep_options "" 204`。主 Caddyfile 写 `auto_https off` / `admin off`；有站点时 `import <configDir>/sites/*.caddy`，无站点时生成 `http://127.0.0.1:<port> { respond 404 }` 占位块，让三种 Web 服务器在空站点时都监听默认 HTTP 端口，就绪判定统一用 `primaryListenPort`。
+- Apache：每个协议变体一个 `<VirtualHost 127.0.0.1:port>`；`Listen` 汇总所有实际端口；重写用 `RewriteEngine On` + `RewriteRule`；PHP 用 `<FilesMatch "\.php$">` + `SetHandler "proxy:fcgi://…"`；反代 `ProxyPass` / `ProxyPassReverse`；重定向 `Redirect <code> / <target>`；CORS 用 `SetEnvIf Origin` + `Header always set`。主配置额外加载 `proxy_http`、`headers`、`setenvif` 模块。
+- 手动配置模式：`renderSiteFile` 直接返回 `rawConfig`（首尾空白视为空并抛 `configError`），保存校验要求非空。界面里「从可视化配置生成」按当前服务器类型与默认端口渲染一份放进编辑框。
+- 站点保存校验：域名格式与重复、Web 服务器、端口范围、目录存在或创建、PHP 站点必须选已安装的 PHP、反代 / 重定向目标格式、重写正则（`NSRegularExpression`）与替换非空、CORS 指定来源非空、手动内容非空。HTTPS 自动签发时复用或创建「DeepSleep 本地开发 CA」，用 `CertificateService.issueCertificate` 签发 `tlsServer` 证书；自定义模式要求证书在证书中心存在。证书文件按站点写入 `config/<kind>/<version>/certs/<site id>.crt|.key`（私钥 0600），来自 `exportCertificatePEM(id:includePrivateKey:)`。
+
+### 数据库管理（Adminer）
+
+- `DevToolsAdminer.swift`：`DevAdminerSpec` 钉 Adminer 6.3.3 单文件 PHP（`adminer-6.3.3.php`，593,945 字节，SHA-256 `3ee6992bb46e04472c8f1d6e9282791a753b9db5c01182145fc763720795b24b`），走与其他软件包相同的下载层。下载后校验大小、SHA-256 与 `<?php` 文件头，落 `Adminer/index.php` + `meta.json`。`launchPlan` 用已安装的 PHP 内置服务器 `-S 127.0.0.1:<adminerPort> -t <Adminer 目录>`，就绪探测 TCP。
+- `DevToolsService`：`adminerState` / `adminerVersion` / `adminerError` / `adminerInstalling`，`installAdminer` / `startAdminer` / `stopAdminer` / `adminerLoginURL`；`runningDatabases()` 列出运行中的 MySQL 与 PostgreSQL（`port`、`bind` / `listen`、MySQL 用户 root、PostgreSQL 用户 postgres；本地初始化均是免密码认证）。Adminer 有固定服务 id，意外退出更新 `adminerState`；`runningCount` 计入 Adminer，退出确认与 `stopAllForExit` 一并处理。
+- Adminer 6 登录预填：MySQL 驱动参数名是 `server`（`?server=host:port`），PostgreSQL 是 `pgsql`；带 `username` 的 GET 请求会被 Adminer 回 403（避免凭据进 URL），所以登录地址只预填服务器与驱动，不预填用户名。
+- 界面：侧边栏新增「数据库」分组 →「数据库管理」页，含 Adminer 卡片（状态、版本、PID、安装 / 重新下载、启动 / 停止、打开、端口）与运行中数据库列表（「在 Adminer 中登录」先启动 Adminer 再打开预填地址）。
+
+### 验证
+
+- `bash scripts/run-all-tests.sh`：4241 项通过，0 失败；新增 `devtools-sites` 50、`devtools-adminer` 18。
+- `python3 scripts/check-l10n.py`：源码 key 3216、译文 3285，缺译 / 占位符 / 已翻译 / 多余均为 0；删除 4 条旧站点文案。`python3 scripts/check-docs.py` 全部一致。
+- `xcodegen generate` + `xcodebuild ... Debug build CODE_SIGNING_ALLOWED=NO`：BUILD SUCCEEDED。
+- 真机（临时目录）验证 Caddy 2.11.9：`DevToolsLaunchPlans.plan` 生成并写入 Caddyfile 与站点文件，`caddy validate` 输出 `Valid configuration`；实际启动后 curl：静态首页 200、`/old/x` 重写到 `/new/x`、白名单 Origin 回显 `Access-Control-Allow-Origin` 而非白名单无该头、重定向 302 到 `https://example.com/`、反代返回本地 18099 上游内容、HTTPS 18443 用自签证书 `--resolve` 拿到页面，SIGTERM 正常退出。
+- 真机（临时目录）验证 Nginx 1.31.11（借用 ServBay 的二进制，独立 prefix 与高端口）：`nginx -t` 通过；同样六项 curl 全部通过，错误日志无 uninitialized 变量告警。
+- 真机（临时目录）验证 Adminer：`DevAdminerManager.install` 从 GitHub 下载 6.3.3 并通过大小 / SHA-256 校验；用 ServBay 的 PHP 8.6 CLI 内置服务器启动，`GET /` 200（Adminer 登录页），`?server=127.0.0.1:3306` 200 且服务器栏预填，带 `username` 的 URL 为 403（Adminer 的设计）。
+- 未验证：Apache 配置只用单元测试的字符串断言，没有用 httpd 实跑；80/443 特权转发仍停在代码层，未在已装新助手的条件下实测；站点编辑表单没有人工点击验证。

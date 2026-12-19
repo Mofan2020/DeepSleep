@@ -297,7 +297,7 @@ open "deepsleep://quarantine-clear?path=~/Downloads"
 | 网络唤醒 | 扫描局域网设备，向选定设备发送 WOL 魔术包 |
 | DDNS | 保存 DNS 服务商 API Key（Cloudflare / 阿里云 DNS / DNSPod / DigitalOcean，只存 macOS 钥匙串），列出已有 DNS 条目，按规则获取本机公网 IPv4 / IPv6 并自动创建或更新域名的 A / AAAA 记录 |
 | 证书中心 | 一键生成自签 CA 并写入系统信任，用它签发电邮、文档、代码与 SSL/TLS 证书；自定义主题、有效期与续期时间，支持自动续期；导出证书与私钥、整体备份，也能导入已有的自签 CA 继续管理 |
-| 开发者工具 | 由 Deep Sleep 自己下载、安装和管理的本地开发工具包管理器，不依赖 Homebrew：PostgreSQL、MySQL、Mailpit、llama.cpp、MLX、Nginx、Caddy、Apache、Cloudflare Tunnel、frp、PHP、Node.js、Go、.NET、Python、Redis 与 dnsmasq，每个工具多个版本。可选预编译包、国内镜像或源码编译，下载前自动测速并支持失败换线。支持启动、停止、重启服务，编辑结构化配置或生成后的配置文件，查看日志；为本机目录绑定域名（写入 hosts）并可一键签发 HTTPS 证书；通过特权助手转发 80/443 端口。 |
+| 开发者工具 | 由 Deep Sleep 自己下载、安装和管理的本地开发工具包管理器，不依赖 Homebrew：PostgreSQL、MySQL、Mailpit、llama.cpp、MLX、Nginx、Caddy、Apache、Cloudflare Tunnel、frp、PHP、Node.js、Go、.NET、Python、Redis 与 dnsmasq，每个工具多个版本。可选预编译包、国内镜像或源码编译，下载前自动测速并支持失败换线。支持启动、停止、重启服务，编辑结构化配置或生成后的配置文件，查看日志；可视化配置本地网站（静态、PHP 并可选 PHP 版本、反向代理、重定向），自选 Web 服务器、域名、HTTP/HTTPS 端口、CORS、重写规则与证书（选证书中心里已签发的证书或自动签发自签名证书），也可切到手动模式直接编辑原始配置；内置 Adminer 在浏览器里管理 MySQL 与 PostgreSQL；通过特权助手转发 80/443 端口。 |
 
 ## AI 保活
 

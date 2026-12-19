@@ -32,6 +32,13 @@ public final class DevToolsService: ObservableObject {
     @Published public private(set) var installingKeys: Set<String> = []
     @Published public private(set) var hostsWarning: String?
     @Published public var lastError: String?
+    @Published public private(set) var adminerState: DevServiceState = DevServiceState(status: .stopped)
+    @Published public private(set) var adminerVersion: String?
+    @Published public private(set) var adminerError: String?
+    @Published public private(set) var adminerInstalling = false
+
+    private let adminerServiceID = UUID(uuidString: "DEEF0000-0000-4000-8000-00000000AD01")!
+    private var adminerManager: DevAdminerManager { DevAdminerManager(paths: paths) }
 
     // MARK: 依赖
 
@@ -63,10 +70,15 @@ public final class DevToolsService: ObservableObject {
         for installation in archive.installations where !installation.kind.hasService {
             states[installation.id] = DevServiceState(status: .stopped)
         }
+        self.adminerVersion = DevAdminerManager(paths: paths).installedVersion()
         supervisor.onUnexpectedExit = { [weak self] id, code in
             guard let self else { return }
-            self.states[id] = DevServiceState(status: .stopped,
-                                              lastError: L10n.f("进程意外退出（退出码 {0}）", Int(code)))
+            let message = L10n.f("进程意外退出（退出码 {0}）", Int(code))
+            if id == self.adminerServiceID {
+                self.adminerState = DevServiceState(status: .stopped, lastError: message)
+                return
+            }
+            self.states[id] = DevServiceState(status: .stopped, lastError: message)
             self.clearPortForwards(for: id)
         }
     }
@@ -120,7 +132,9 @@ public final class DevToolsService: ObservableObject {
     }
 
     public func runningCount() -> Int {
-        states.values.filter { $0.status == .running || $0.status == .starting }.count
+        let services = states.values.filter { $0.status == .running || $0.status == .starting }.count
+        let adminer = (adminerState.status == .running || adminerState.status == .starting) ? 1 : 0
+        return services + adminer
     }
 
     public func runningInstallations() -> [DevInstallation] {
@@ -337,14 +351,18 @@ public final class DevToolsService: ObservableObject {
                 try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             }
 
-            // 端口占用检查（外部端口由助手转发时跳过）
+            // 端口占用检查：Web 服务器查实际监听的内部端口，其它服务查配置里的端口
             let forwarding = try planForwarding(for: updated, values: values)
-            let ports = schema.fields.compactMap { field -> Int? in
-                guard case .port = field.type else { return nil }
-                return values[field.key]?.intValue
+            let ports: [Int]
+            if isWebServer(updated.kind) {
+                ports = Array(Set(forwarding.portMap.values)).sorted()
+            } else {
+                ports = schema.fields.compactMap { field -> Int? in
+                    guard case .port = field.type else { return nil }
+                    return values[field.key]?.intValue
+                }
             }
-            let forwardedPorts = Set(forwarding.rules.map { $0.external })
-            for port in ports where !forwardedPorts.contains(port) {
+            for port in ports {
                 if let occupant = await occupyingProcesses(port: port).first {
                     throw DevToolsError.portInUse(port: port, details: occupant)
                 }
@@ -381,6 +399,11 @@ public final class DevToolsService: ObservableObject {
 
             // 写配置文件（原始覆盖优先）
             let configDirForKind = paths.configDirectory(kind: updated.kind, version: updated.version)
+            let sitesConfigDir = configDirForKind.appendingPathComponent("sites", isDirectory: true)
+            if FileManager.default.fileExists(atPath: sitesConfigDir.path) {
+                let stale = (try? FileManager.default.contentsOfDirectory(at: sitesConfigDir, includingPropertiesForKeys: nil)) ?? []
+                for item in stale { try? FileManager.default.removeItem(at: item) }
+            }
             for file in plan.configFiles {
                 let content = updated.rawOverrides[file.relativePath] ?? file.content
                 let target = configDirForKind.appendingPathComponent(file.relativePath)
@@ -428,6 +451,7 @@ public final class DevToolsService: ObservableObject {
     public func stopAllForExit() async {
         await supervisor.stopAll()
         for id in states.keys { states[id] = DevServiceState(status: .stopped) }
+        adminerState = DevServiceState(status: .stopped)
         portForwards.removeAll()
         try? await applyPortForwards()
     }
@@ -442,54 +466,63 @@ public final class DevToolsService: ObservableObject {
 
     private struct ForwardingPlan {
         var rules: [(external: Int, internal: Int)]
-        var httpOverride: Int?
-        var httpsOverride: Int?
+        var portMap: [Int: Int]
     }
 
     private func isWebServer(_ kind: DevToolKind) -> Bool {
         kind == .nginx || kind == .caddy || kind == .apache
     }
 
+    /// 计算这个 Web 服务器（含各站点的自定义端口）用到的外部端口，以及 80/443 等低端口到高端口的映射。
     private func planForwarding(for installation: DevInstallation,
                                 values: [String: DevConfigValue]) throws -> ForwardingPlan {
-        guard isWebServer(installation.kind) else { return ForwardingPlan(rules: [], httpOverride: nil, httpsOverride: nil) }
+        guard isWebServer(installation.kind) else { return ForwardingPlan(rules: [], portMap: [:]) }
         let reader = DevConfigReader(values)
-        let externalHTTP = reader.int("httpPort", 80)
-        let externalHTTPS = reader.int("httpsPort", 443)
-        var rules: [(external: Int, internal: Int)] = []
-        var httpOverride: Int?
-        var httpsOverride: Int?
+        let defaultHTTP = reader.int("httpPort", 80)
+        let defaultHTTPS = reader.int("httpsPort", 443)
+        let mySites = sites.filter { $0.serverInstallationID == installation.id }
 
+        var externals = Set<Int>()
+        if mySites.isEmpty {
+            externals.insert(defaultHTTP)
+        } else {
+            for site in mySites {
+                if site.protocolMode.servesHTTP { externals.insert(site.httpPort ?? defaultHTTP) }
+                if site.protocolMode.servesHTTPS { externals.insert(site.httpsPort ?? defaultHTTPS) }
+            }
+        }
+        for port in externals where !DevToolPathSanitizer.isValidPort(port) {
+            throw DevToolsError.validation([L10n.f("端口 {0} 不在 1–65535 范围内", port)])
+        }
+
+        var portMap: [Int: Int] = [:]
+        var usedInternal = Set<Int>()
+        for port in externals where port >= 1024 {
+            portMap[port] = port
+            usedInternal.insert(port)
+        }
         let helperReady = HelperInstaller.isInstalled
-
-        if externalHTTP > 0 && externalHTTP < 1024 {
+        var rules: [(external: Int, internal: Int)] = []
+        for port in externals.sorted() where port < 1024 {
             guard helperReady, settings.helperPortForwardEnabled else {
-                throw DevToolsError.unsupported(L10n.f("端口 {0} 需要管理员权限：请先在「完全控制」安装助手，或把端口改到 1024 以上", externalHTTP))
+                throw DevToolsError.unsupported(L10n.f("端口 {0} 需要管理员权限：请先在「完全控制」安装助手，或把端口改到 1024 以上", port))
             }
-            let internalPort = externalHTTP + 8000
-            rules.append((externalHTTP, internalPort))
-            httpOverride = internalPort
-        }
-        if externalHTTPS > 0 && externalHTTPS < 1024 {
-            guard helperReady, settings.helperPortForwardEnabled else {
-                throw DevToolsError.unsupported(L10n.f("端口 {0} 需要管理员权限：请先在「完全控制」安装助手，或把端口改到 1024 以上", externalHTTPS))
+            var candidate = port + 8000
+            while usedInternal.contains(candidate) || externals.contains(candidate) || candidate > 65535 {
+                candidate += 1
             }
-            let internalPort = externalHTTPS + 8000
-            rules.append((externalHTTPS, internalPort))
-            httpsOverride = internalPort
+            portMap[port] = candidate
+            usedInternal.insert(candidate)
+            rules.append((port, candidate))
         }
-        // 其它正在运行的 Web 服务器不能占同一组外部端口
-        if !rules.isEmpty {
-            for (otherID, otherRules) in portForwards where otherID != installation.id {
-                for rule in rules {
-                    if otherRules.contains(where: { $0.external == rule.external }) {
-                        let otherName = self.installation(otherID)?.displayName ?? L10n.t("另一个 Web 服务器")
-                        throw DevToolsError.portInUse(port: rule.external, details: otherName)
-                    }
-                }
+        // 其它正在运行的 Web 服务器不能占同一个外部端口
+        for (otherID, otherRules) in portForwards where otherID != installation.id {
+            for rule in rules where otherRules.contains(where: { $0.external == rule.external }) {
+                let otherName = self.installation(otherID)?.displayName ?? L10n.t("另一个 Web 服务器")
+                throw DevToolsError.portInUse(port: rule.external, details: otherName)
             }
         }
-        return ForwardingPlan(rules: rules, httpOverride: httpOverride, httpsOverride: httpsOverride)
+        return ForwardingPlan(rules: rules, portMap: portMap)
     }
 
     /// 把所有运行中的 Web 服务器需要的转发一次性发给助手；没有规则就清空。
@@ -517,29 +550,34 @@ public final class DevToolsService: ObservableObject {
     private func makeSpecContext(for installation: DevInstallation,
                                  forwarding: ForwardingPlan) async throws -> DevSpecContext {
         var context = DevSpecContext(sites: [], siteCertificates: [:], phpFPMEndpoint: nil,
-                                     sitesRoot: paths.sitesDirectory)
-        context.httpPortOverride = forwarding.httpOverride
-        context.httpsPortOverride = forwarding.httpsOverride
+                                     phpEndpointBySite: [:], sitesRoot: paths.sitesDirectory,
+                                     portMap: forwarding.portMap)
         guard isWebServer(installation.kind) else { return context }
 
         let mySites = sites.filter { $0.serverInstallationID == installation.id }
         context.sites = mySites
 
-        // PHP-FPM 端点：取第一个关联到站点且在运行的 PHP 安装
-        if let phpID = mySites.compactMap({ $0.phpInstallationID }).first(where: { isRunning($0) }),
-           let phpInstallation = self.installation(phpID) {
+        // 每个 PHP 站点各自的 PHP-FPM 端点
+        for site in mySites where site.siteType == .php {
+            guard let phpID = site.phpInstallationID,
+                  let phpInstallation = self.installation(phpID) else {
+                throw DevToolsError.configError(L10n.f("站点 {0} 是 PHP 网站，但没有选择 PHP 版本", site.domain))
+            }
             let values = resolvedConfig(for: phpInstallation)
             let reader = DevConfigReader(values)
             let bind = reader.string("bind", "127.0.0.1")
             let port = reader.int("port", 9000)
-            context.phpFPMEndpoint = "\(bind == "0.0.0.0" ? "127.0.0.1" : bind):\(port)"
+            context.phpEndpointBySite[site.id] = "\(bind == "0.0.0.0" ? "127.0.0.1" : bind):\(port)"
+        }
+        if context.phpFPMEndpoint == nil {
+            context.phpFPMEndpoint = context.phpEndpointBySite.values.first
         }
 
         // HTTPS 证书文件
         let certDir = paths.configDirectory(kind: installation.kind, version: installation.version)
             .appendingPathComponent("certs", isDirectory: true)
         try? FileManager.default.createDirectory(at: certDir, withIntermediateDirectories: true)
-        for site in mySites where site.httpsEnabled {
+        for site in mySites where site.protocolMode.servesHTTPS {
             guard let certID = site.certificateID,
                   let pem = try? CertificateService.shared.exportCertificatePEM(id: certID, includePrivateKey: true) else {
                 continue
@@ -559,70 +597,35 @@ public final class DevToolsService: ObservableObject {
 
     // MARK: 站点
 
-    public func addSite(name: String,
-                        domain: String,
-                        documentRoot: String,
-                        serverInstallationID: UUID,
-                        phpInstallationID: UUID?,
-                        httpsEnabled: Bool) async throws -> DevSite {
-        let trimmedDomain = domain.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard DevToolPathSanitizer.isValidDomain(trimmedDomain) else {
-            throw DevToolsError.validation([L10n.t("域名格式不正确，例如 myapp.test 或 demo.deepsleep.host")])
-        }
-        guard !sites.contains(where: { $0.domain == trimmedDomain }) else {
-            throw DevToolsError.validation([L10n.f("域名 {0} 已经被其它站点使用", trimmedDomain)])
-        }
-        guard let server = installation(serverInstallationID), isWebServer(server.kind) else {
-            throw DevToolsError.validation([L10n.t("请选择已安装的 Nginx、Caddy 或 Apache")])
-        }
-        let root = (documentRoot as NSString).expandingTildeInPath
-        guard !root.isEmpty else {
-            throw DevToolsError.validation([L10n.t("站点目录不能为空")])
-        }
-        var isDir: ObjCBool = false
-        if !FileManager.default.fileExists(atPath: root, isDirectory: &isDir) {
-            try FileManager.default.createDirectory(atPath: root, withIntermediateDirectories: true)
-        } else if !isDir.boolValue {
-            throw DevToolsError.validation([L10n.t("站点目录不是文件夹")])
-        }
-        var site = DevSite(name: name.trimmingCharacters(in: .whitespaces).isEmpty ? trimmedDomain : name,
-                           domain: trimmedDomain,
-                           documentRoot: root,
-                           serverInstallationID: serverInstallationID,
-                           phpInstallationID: phpInstallationID,
-                           httpsEnabled: httpsEnabled)
-        if httpsEnabled {
-            site.certificateID = try await ensureTLSCertificate(domain: trimmedDomain)
-        }
-        sites.append(site)
+    /// 证书中心里可选的 TLS 证书（供站点选择）。
+    public func selectableCertificates() -> [(id: UUID, name: String, commonName: String)] {
+        let service = CertificateService.shared
+        service.loadIfNeeded()
+        return service.certificates
+            .filter { $0.purpose == .tlsServer }
+            .map { (id: $0.id, name: $0.name, commonName: $0.subject.commonName) }
+    }
+
+    public func addSite(_ site: DevSite) async throws -> DevSite {
+        var cleaned = try await validatedSite(site, existingID: nil)
+        cleaned.createdAt = Date()
+        sites.append(cleaned)
         persist()
-        try await syncHostsEntries()
-        await reloadWebServerIfRunning(serverInstallationID)
-        return site
+        do { try await syncHostsEntries() } catch { hostsWarning = error.localizedDescription }
+        await reloadWebServerIfRunning(cleaned.serverInstallationID)
+        return cleaned
     }
 
     public func updateSite(_ site: DevSite) async throws {
         guard let index = sites.firstIndex(where: { $0.id == site.id }) else { return }
-        let trimmedDomain = site.domain.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard DevToolPathSanitizer.isValidDomain(trimmedDomain) else {
-            throw DevToolsError.validation([L10n.t("域名格式不正确，例如 myapp.test 或 demo.deepsleep.host")])
-        }
-        guard !sites.contains(where: { $0.id != site.id && $0.domain == trimmedDomain }) else {
-            throw DevToolsError.validation([L10n.f("域名 {0} 已经被其它站点使用", trimmedDomain)])
-        }
-        var updated = site
-        updated.domain = trimmedDomain
-        if updated.httpsEnabled && updated.certificateID == nil {
-            updated.certificateID = try await ensureTLSCertificate(domain: trimmedDomain)
-        }
-        if !updated.httpsEnabled { updated.certificateID = nil }
+        let cleaned = try await validatedSite(site, existingID: site.id)
         let oldServer = sites[index].serverInstallationID
-        sites[index] = updated
+        sites[index] = cleaned
         persist()
-        try await syncHostsEntries()
+        do { try await syncHostsEntries() } catch { hostsWarning = error.localizedDescription }
         await reloadWebServerIfRunning(oldServer)
-        if updated.serverInstallationID != oldServer {
-            await reloadWebServerIfRunning(updated.serverInstallationID)
+        if cleaned.serverInstallationID != oldServer {
+            await reloadWebServerIfRunning(cleaned.serverInstallationID)
         }
     }
 
@@ -630,13 +633,132 @@ public final class DevToolsService: ObservableObject {
         guard let site = sites.first(where: { $0.id == id }) else { return }
         sites.removeAll { $0.id == id }
         persist()
-        try? await syncHostsEntries()
+        do { try await syncHostsEntries() } catch { hostsWarning = error.localizedDescription }
         await reloadWebServerIfRunning(site.serverInstallationID)
     }
 
     private func reloadWebServerIfRunning(_ serverID: UUID) async {
         guard isRunning(serverID) else { return }
         await restart(serverID)
+    }
+
+    /// 校验并补全站点（域名、目录、类型字段、端口、正则、证书）。
+    private func validatedSite(_ input: DevSite, existingID: UUID?) async throws -> DevSite {
+        var site = input
+        var issues: [String] = []
+        site.name = site.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        site.domain = site.domain.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard DevToolPathSanitizer.isValidDomain(site.domain) else {
+            throw DevToolsError.validation([L10n.t("域名格式不正确，例如 myapp.test 或 demo.deepsleep.host")])
+        }
+        guard !sites.contains(where: { $0.id != existingID && $0.domain == site.domain }) else {
+            throw DevToolsError.validation([L10n.f("域名 {0} 已经被其它站点使用", site.domain)])
+        }
+        if site.name.isEmpty { site.name = site.domain }
+        guard let server = installation(site.serverInstallationID), isWebServer(server.kind) else {
+            throw DevToolsError.validation([L10n.t("请选择已安装的 Nginx、Caddy 或 Apache")])
+        }
+        if let httpPort = site.httpPort, !DevToolPathSanitizer.isValidPort(httpPort) {
+            issues.append(L10n.t("HTTP 端口必须是 1–65535 之间的数字"))
+        }
+        if let httpsPort = site.httpsPort, !DevToolPathSanitizer.isValidPort(httpsPort) {
+            issues.append(L10n.t("HTTPS 端口必须是 1–65535 之间的数字"))
+        }
+        switch site.siteType {
+        case .staticSite, .php:
+            let root = (site.documentRoot as NSString).expandingTildeInPath
+            if root.isEmpty {
+                issues.append(L10n.t("站点目录不能为空"))
+            } else {
+                var isDir: ObjCBool = false
+                if FileManager.default.fileExists(atPath: root, isDirectory: &isDir) {
+                    if !isDir.boolValue { issues.append(L10n.t("站点目录不是文件夹")) }
+                } else {
+                    do {
+                        try FileManager.default.createDirectory(atPath: root, withIntermediateDirectories: true)
+                    } catch {
+                        issues.append(L10n.f("无法创建站点目录：{0}", error.localizedDescription))
+                    }
+                }
+                site.documentRoot = root
+            }
+            if site.siteType == .php {
+                guard let phpID = site.phpInstallationID, let php = installation(phpID), php.kind == .php else {
+                    issues.append(L10n.t("PHP 网站需要选择已安装的 PHP 版本"))
+                    break
+                }
+            }
+
+        case .reverseProxy:
+            let upstream = (site.upstreamURL ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            if !(upstream.hasPrefix("http://") || upstream.hasPrefix("https://")) || URL(string: upstream)?.host == nil {
+                issues.append(L10n.t("反向代理需要填写以 http:// 或 https:// 开头的目标地址"))
+            }
+            site.upstreamURL = upstream
+            site.documentRoot = ""
+
+        case .redirect:
+            let target = (site.redirectTarget ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            if target.isEmpty || !(target.hasPrefix("http://") || target.hasPrefix("https://") || target.hasPrefix("/")) {
+                issues.append(L10n.t("重定向需要填写目标地址（http://… 或 /path）"))
+            }
+            site.redirectTarget = target
+            if site.redirectStatus != 301 && site.redirectStatus != 302 { site.redirectStatus = 301 }
+            site.documentRoot = ""
+        }
+
+        // rewrite 规则
+        for (index, rule) in site.rewriteRules.enumerated() {
+            let pattern = rule.pattern.trimmingCharacters(in: .whitespacesAndNewlines)
+            if rule.enabled && pattern.isEmpty {
+                issues.append(L10n.f("第 {0} 条重写规则缺少匹配正则", index + 1))
+                continue
+            }
+            if !pattern.isEmpty, (try? NSRegularExpression(pattern: pattern)) == nil {
+                issues.append(L10n.f("第 {0} 条重写规则的正则表达式无效", index + 1))
+            }
+            if rule.replacement.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                issues.append(L10n.f("第 {0} 条重写规则缺少替换内容", index + 1))
+            }
+        }
+
+        // CORS
+        if site.cors.mode == .list {
+            let origins = site.cors.origins
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+            if origins.isEmpty {
+                issues.append(L10n.t("允许指定来源时至少填写一个来源"))
+            }
+        }
+
+        // 手动配置
+        if site.manualConfig && (site.rawConfig ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            issues.append(L10n.t("手动配置模式下需要填写配置内容"))
+        }
+
+        guard issues.isEmpty else { throw DevToolsError.validation(issues) }
+
+        // 证书
+        if site.protocolMode.servesHTTPS {
+            if site.certificateMode == .custom {
+                guard let certID = site.certificateID,
+                      selectableCertificates().contains(where: { $0.id == certID }) else {
+                    throw DevToolsError.validation([L10n.t("请选择一张已签发的 TLS 证书，或改为自动签发自签名证书")])
+                }
+            } else {
+                let previousDomain = sites.first(where: { $0.id == existingID })?.domain
+                if site.certificateID == nil
+                    || previousDomain != site.domain
+                    || !selectableCertificates().contains(where: { $0.id == site.certificateID }) {
+                    site.certificateID = try await ensureTLSCertificate(domain: site.domain)
+                }
+            }
+        } else {
+            site.certificateMode = .automatic
+            site.certificateID = nil
+        }
+        return site
     }
 
     /// 为站点签发一张 TLS 证书（没有 CA 时先建一个本地开发 CA）。
@@ -686,6 +808,111 @@ public final class DevToolsService: ObservableObject {
         }
         _ = try await HostsService.shared.write(updated)
         hostsWarning = nil
+    }
+
+    // MARK: - Adminer（数据库 Web 管理）
+
+    public struct DevDatabaseEndpoint: Identifiable, Hashable, Sendable {
+        public var id: UUID
+        public var kind: DevToolKind
+        public var displayName: String
+        public var host: String
+        public var port: Int
+        /// Adminer 的驱动参数名：mysql / pgsql。
+        public var driver: String
+        public var username: String
+        public var passwordIsEmpty: Bool
+    }
+
+    /// 正在运行的数据库服务，供数据库管理页给出“登录”入口。
+    public func runningDatabases() -> [DevDatabaseEndpoint] {
+        installations
+            .filter { ($0.kind == .mysql || $0.kind == .postgres) && isRunning($0.id) }
+            .map { inst in
+                let reader = DevConfigReader(resolvedConfig(for: inst))
+                let port = reader.int("port", inst.kind == .mysql ? 3306 : 5432)
+                let bindRaw = reader.string(inst.kind == .mysql ? "bind" : "listen", "127.0.0.1")
+                let host = (bindRaw == "0.0.0.0" || bindRaw == "*" || bindRaw.isEmpty) ? "127.0.0.1" : bindRaw
+                return DevDatabaseEndpoint(id: inst.id,
+                                           kind: inst.kind,
+                                           displayName: inst.displayName,
+                                           host: host,
+                                           port: port,
+                                           driver: inst.kind == .mysql ? "mysql" : "pgsql",
+                                           username: inst.kind == .mysql ? "root" : "postgres",
+                                           passwordIsEmpty: true)
+            }
+    }
+
+    public func adminerHomeURL() -> URL {
+        adminerManager.loginURL(port: settings.adminerPort)
+    }
+
+    public func adminerLoginURL(for db: DevDatabaseEndpoint) -> URL {
+        adminerManager.loginURL(port: settings.adminerPort,
+                                driver: db.driver, host: db.host, port: db.port)
+    }
+
+    public func adminerPHPExecutable() -> URL? {
+        guard let php = installedInstallations(of: .php).first else { return nil }
+        let url = paths.installationDirectory(for: php).appendingPathComponent("bin/php")
+        return FileManager.default.isExecutableFile(atPath: url.path) ? url : nil
+    }
+
+    public func installAdminer() async {
+        guard !adminerInstalling else { return }
+        adminerInstalling = true
+        adminerError = nil
+        do {
+            adminerVersion = try await adminerManager.install(
+                downloader: downloader,
+                policy: settings.downloadPolicy,
+                customProxyPrefix: settings.customGitHubProxyPrefix.isEmpty ? nil : settings.customGitHubProxyPrefix)
+        } catch {
+            adminerError = error.localizedDescription
+        }
+        adminerInstalling = false
+    }
+
+    public func startAdminer() async {
+        guard adminerState.status != .running, adminerState.status != .starting else { return }
+        guard adminerManager.isInstalled else {
+            adminerError = L10n.t("请先安装 Adminer")
+            return
+        }
+        guard let php = adminerPHPExecutable() else {
+            adminerError = L10n.t("数据库管理需要先安装 PHP 运行时")
+            return
+        }
+        let port = settings.adminerPort
+        guard DevToolPathSanitizer.isValidPort(port) else {
+            adminerError = L10n.t("Adminer 端口必须是 1–65535 之间的数字")
+            return
+        }
+        adminerError = nil
+        adminerState = DevServiceState(status: .starting)
+        do {
+            if let occupant = await occupyingProcesses(port: port).first {
+                throw DevToolsError.portInUse(port: port, details: occupant)
+            }
+            let plan = try adminerManager.launchPlan(phpExecutable: php, port: port)
+            let launch = DevProcessLaunch(executable: plan.executable,
+                                          arguments: plan.arguments,
+                                          environment: plan.environment,
+                                          workingDirectory: plan.workingDirectory,
+                                          logFile: plan.logFile,
+                                          readiness: plan.readiness)
+            let pid = try await supervisor.start(id: adminerServiceID, label: "Adminer", launch: launch)
+            adminerState = DevServiceState(status: .running, pid: pid, startedAt: Date())
+        } catch {
+            adminerState = DevServiceState(status: .stopped, lastError: error.localizedDescription)
+            adminerError = error.localizedDescription
+        }
+    }
+
+    public func stopAdminer() async {
+        await supervisor.stop(id: adminerServiceID)
+        adminerState = DevServiceState(status: .stopped)
     }
 
     // MARK: 退出确认

@@ -5708,12 +5708,8 @@ Top 3：%@</string>
 	<string>恢复默认</string>
 	<key>日志 · {0}</key>
 	<string>日志 · {0}</string>
-	<key>为本地目录绑定域名，由 Nginx / Caddy / Apache 提供服务，自动写入 hosts 并可选 HTTPS。</key>
-	<string>为本地目录绑定域名，由 Nginx / Caddy / Apache 提供服务，自动写入 hosts 并可选 HTTPS。</string>
 	<key>新建站点</key>
 	<string>新建站点</string>
-	<key>还没有站点。点「新建站点」为本地目录绑定一个域名。</key>
-	<string>还没有站点。点「新建站点」为本地目录绑定一个域名。</string>
 	<key>未指定服务器</key>
 	<string>未指定服务器</string>
 	<key>编辑站点</key>
@@ -5728,10 +5724,6 @@ Top 3：%@</string>
 	<string>Web 服务器</string>
 	<key>请选择</key>
 	<string>请选择</string>
-	<key>不使用</key>
-	<string>不使用</string>
-	<key>启用 HTTPS（自动签发并信任本地证书）</key>
-	<string>启用 HTTPS（自动签发并信任本地证书）</string>
 	<key>需要先安装 Nginx、Caddy 或 Apache 才能创建站点。</key>
 	<string>需要先安装 Nginx、Caddy 或 Apache 才能创建站点。</string>
 	<key>开发者工具设置</key>
@@ -6088,5 +6080,171 @@ Top 3：%@</string>
 	<string>{0} 启动后立即退出（退出码 {1}），请查看日志：{2}</string>
 	<key>{0} 在 {1} 秒内没有就绪（端口 {2}），请查看日志：{3}</key>
 	<string>{0} 在 {1} 秒内没有就绪（端口 {2}），请查看日志：{3}</string>
+	<key>Adminer 下载不完整：期望 {0} 字节，实际 {1} 字节</key>
+	<string>Adminer 下载不完整：期望 {0} 字节，实际 {1} 字节</string>
+	<key>下载到的 Adminer 不是 PHP 文件</key>
+	<string>下载到的 Adminer 不是 PHP 文件</string>
+	<key>站点 {0} 启用了 HTTPS 但没有证书文件</key>
+	<string>站点 {0} 启用了 HTTPS 但没有证书文件</string>
+	<key>站点 {0} 开启了手动配置但内容为空</key>
+	<string>站点 {0} 开启了手动配置但内容为空</string>
+	<key>站点 {0} 是 PHP 网站，但所选 PHP 服务不可用</key>
+	<string>站点 {0} 是 PHP 网站，但所选 PHP 服务不可用</string>
+	<key>HTTP 与 HTTPS</key>
+	<string>HTTP 与 HTTPS</string>
+	<key>PHP 网站</key>
+	<string>PHP 网站</string>
+	<key>不启用（默认同源）</key>
+	<string>不启用（默认同源）</string>
+	<key>仅 HTTP</key>
+	<string>仅 HTTP</string>
+	<key>仅 HTTPS</key>
+	<string>仅 HTTPS</string>
+	<key>仅允许指定来源</key>
+	<string>仅允许指定来源</string>
+	<key>使用已签发的证书</key>
+	<string>使用已签发的证书</string>
+	<key>允许所有来源</key>
+	<string>允许所有来源</string>
+	<key>内部重写</key>
+	<string>内部重写</string>
+	<key>反向代理</key>
+	<string>反向代理</string>
+	<key>外部跳转 301</key>
+	<string>外部跳转 301</string>
+	<key>外部跳转 302</key>
+	<string>外部跳转 302</string>
+	<key>自动签发自签名证书</key>
+	<string>自动签发自签名证书</string>
+	<key>重定向</key>
+	<string>重定向</string>
+	<key>静态网站</key>
+	<string>静态网站</string>
+	<key>Adminer 端口必须是 1–65535 之间的数字</key>
+	<string>Adminer 端口必须是 1–65535 之间的数字</string>
+	<key>HTTP 端口必须是 1–65535 之间的数字</key>
+	<string>HTTP 端口必须是 1–65535 之间的数字</string>
+	<key>HTTPS 端口必须是 1–65535 之间的数字</key>
+	<string>HTTPS 端口必须是 1–65535 之间的数字</string>
+	<key>PHP 网站需要选择已安装的 PHP 版本</key>
+	<string>PHP 网站需要选择已安装的 PHP 版本</string>
+	<key>允许指定来源时至少填写一个来源</key>
+	<string>允许指定来源时至少填写一个来源</string>
+	<key>反向代理需要填写以 http:// 或 https:// 开头的目标地址</key>
+	<string>反向代理需要填写以 http:// 或 https:// 开头的目标地址</string>
+	<key>手动配置模式下需要填写配置内容</key>
+	<string>手动配置模式下需要填写配置内容</string>
+	<key>数据库管理需要先安装 PHP 运行时</key>
+	<string>数据库管理需要先安装 PHP 运行时</string>
+	<key>无法创建站点目录：{0}</key>
+	<string>无法创建站点目录：{0}</string>
+	<key>站点 {0} 是 PHP 网站，但没有选择 PHP 版本</key>
+	<string>站点 {0} 是 PHP 网站，但没有选择 PHP 版本</string>
+	<key>端口 {0} 不在 1–65535 范围内</key>
+	<string>端口 {0} 不在 1–65535 范围内</string>
+	<key>第 {0} 条重写规则的正则表达式无效</key>
+	<string>第 {0} 条重写规则的正则表达式无效</string>
+	<key>第 {0} 条重写规则缺少匹配正则</key>
+	<string>第 {0} 条重写规则缺少匹配正则</string>
+	<key>第 {0} 条重写规则缺少替换内容</key>
+	<string>第 {0} 条重写规则缺少替换内容</string>
+	<key>请先安装 Adminer</key>
+	<string>请先安装 Adminer</string>
+	<key>请选择一张已签发的 TLS 证书，或改为自动签发自签名证书</key>
+	<string>请选择一张已签发的 TLS 证书，或改为自动签发自签名证书</string>
+	<key>重定向需要填写目标地址（http://… 或 /path）</key>
+	<string>重定向需要填写目标地址（http://… 或 /path）</string>
+	<key>数据库 adminer mysql postgres 管理 web</key>
+	<string>数据库 adminer mysql postgres 管理 web</string>
+	<key>数据库管理</key>
+	<string>数据库管理</string>
+	<key>HTTPS 证书</key>
+	<string>HTTPS 证书</string>
+	<key>PHP 版本</key>
+	<string>PHP 版本</string>
+	<key>为本地目录或上游服务绑定域名，自选 Web 服务器、站点类型、端口、HTTPS 证书、CORS 与重写规则，全部可视化配置。</key>
+	<string>为本地目录或上游服务绑定域名，自选 Web 服务器、站点类型、端口、HTTPS 证书、CORS 与重写规则，全部可视化配置。</string>
+	<key>从可视化配置生成</key>
+	<string>从可视化配置生成</string>
+	<key>保存时自动为这个域名签发一张自签名证书（通过证书中心的本地 CA），可在证书中心查看与导出。</key>
+	<string>保存时自动为这个域名签发一张自签名证书（通过证书中心的本地 CA），可在证书中心查看与导出。</string>
+	<key>保存端口</key>
+	<string>保存端口</string>
+	<key>允许携带凭据</key>
+	<string>允许携带凭据</string>
+	<key>允许的方法</key>
+	<string>允许的方法</string>
+	<key>允许的来源（每行一个，可写 https://example.com 或裸域名 example.com）</key>
+	<string>允许的来源（每行一个，可写 https://example.com 或裸域名 example.com）</string>
+	<key>允许的请求头</key>
+	<string>允许的请求头</string>
+	<key>匹配正则，例如 ^/old/(.*)$</key>
+	<string>匹配正则，例如 ^/old/(.*)$</string>
+	<key>协议与端口</key>
+	<string>协议与端口</string>
+	<key>可选</key>
+	<string>可选</string>
+	<key>在 Adminer 中登录</key>
+	<string>在 Adminer 中登录</string>
+	<key>基本信息</key>
+	<string>基本信息</string>
+	<key>安装 Adminer</key>
+	<string>安装 Adminer</string>
+	<key>已保存，重启 Adminer 后生效</key>
+	<string>已保存，重启 Adminer 后生效</string>
+	<key>开启后上面所有可视化选项只作为参考，实际写入下面这份配置。</key>
+	<string>开启后上面所有可视化选项只作为参考，实际写入下面这份配置。</string>
+	<key>手动配置</key>
+	<string>手动配置</string>
+	<key>手动配置模式（直接编辑该站点的原始配置文件）</key>
+	<string>手动配置模式（直接编辑该站点的原始配置文件）</string>
+	<key>打开 Adminer</key>
+	<string>打开 Adminer</string>
+	<key>暴露的响应头</key>
+	<string>暴露的响应头</string>
+	<key>替换为，例如 /new/$1</key>
+	<string>替换为，例如 /new/$1</string>
+	<key>正在运行的数据库</key>
+	<string>正在运行的数据库</string>
+	<key>状态码</key>
+	<string>状态码</string>
+	<key>用 Adminer 在浏览器里管理本地数据库；Adminer 由 Deep Sleep 用已安装的 PHP 运行时在 127.0.0.1 上启动。</key>
+	<string>用 Adminer 在浏览器里管理本地数据库；Adminer 由 Deep Sleep 用已安装的 PHP 运行时在 127.0.0.1 上启动。</string>
+	<key>留空则用 Web 服务器的默认端口</key>
+	<string>留空则用 Web 服务器的默认端口</string>
+	<key>目标地址</key>
+	<string>目标地址</string>
+	<key>端口必须是 1–65535 之间的数字</key>
+	<string>端口必须是 1–65535 之间的数字</string>
+	<key>网站类型</key>
+	<string>网站类型</string>
+	<key>证书中心里还没有可用的 TLS 证书，请先到「工具 → 证书中心」签发一张。</key>
+	<string>证书中心里还没有可用的 TLS 证书，请先到「工具 → 证书中心」签发一张。</string>
+	<key>证书来源</key>
+	<string>证书来源</string>
+	<key>请先安装 PHP</key>
+	<string>请先安装 PHP</string>
+	<key>跨域限制（CORS）</key>
+	<string>跨域限制（CORS）</string>
+	<key>还没有站点。点「新建站点」创建一个静态网站、PHP 网站、反向代理或重定向。</key>
+	<string>还没有站点。点「新建站点」创建一个静态网站、PHP 网站、反向代理或重定向。</string>
+	<key>还没有规则。替换内容里可以用 $1、$2 引用正则捕获组。</key>
+	<string>还没有规则。替换内容里可以用 $1、$2 引用正则捕获组。</string>
+	<key>还没有运行中的数据库。到「软件包」安装 MySQL 或 PostgreSQL 并启动后，可以在这里一键登录管理。</key>
+	<string>还没有运行中的数据库。到「软件包」安装 MySQL 或 PostgreSQL 并启动后，可以在这里一键登录管理。</string>
+	<key>选择证书</key>
+	<string>选择证书</string>
+	<key>配置模式</key>
+	<string>配置模式</string>
+	<key>重写规则（Rewrite）</key>
+	<string>重写规则（Rewrite）</string>
+	<key>重新下载</key>
+	<string>重新下载</string>
+	<key>需要先安装 PHP 运行时（软件包页）才能启动 Adminer。</key>
+	<string>需要先安装 PHP 运行时（软件包页）才能启动 Adminer。</string>
+	<key>预检缓存秒数必须是整数</key>
+	<string>预检缓存秒数必须是整数</string>
+	<key>预检缓存（秒）</key>
+	<string>预检缓存（秒）</string>
 </dict>
 </plist>

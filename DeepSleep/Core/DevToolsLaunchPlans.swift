@@ -37,26 +37,40 @@ public struct DevSpecContext: Sendable {
     public var sites: [DevSite]
     /// 站点证书文件（站点 id → 证书与私钥路径）。
     public var siteCertificates: [UUID: DevSiteCertificateFiles]
-    /// PHP-FPM 地址，形如 `127.0.0.1:9000`。
+    /// PHP-FPM 地址，形如 `127.0.0.1:9000`（单站点兼容用）。
     public var phpFPMEndpoint: String?
+    /// 每个站点单独指定的 PHP-FPM 地址（站点 id → 地址）。
+    public var phpEndpointBySite: [UUID: String]
     /// 站点根目录（每个站点一个子目录）。
     public var sitesRoot: URL
-    /// 端口被 80/443 转发接管时，Web 服务器实际监听的内部端口。
+    /// 外部端口 → 服务器实际监听的内部端口（80→8080、443→8443 等，由助手转发）。
+    public var portMap: [Int: Int]
+    /// 旧的单值覆盖字段（保留兼容，等价于 portMap 的特例）。
     public var httpPortOverride: Int?
     public var httpsPortOverride: Int?
 
     public init(sites: [DevSite] = [],
                 siteCertificates: [UUID: DevSiteCertificateFiles] = [:],
                 phpFPMEndpoint: String? = nil,
+                phpEndpointBySite: [UUID: String] = [:],
                 sitesRoot: URL,
+                portMap: [Int: Int] = [:],
                 httpPortOverride: Int? = nil,
                 httpsPortOverride: Int? = nil) {
         self.sites = sites
         self.siteCertificates = siteCertificates
         self.phpFPMEndpoint = phpFPMEndpoint
+        self.phpEndpointBySite = phpEndpointBySite
         self.sitesRoot = sitesRoot
+        self.portMap = portMap
         self.httpPortOverride = httpPortOverride
         self.httpsPortOverride = httpsPortOverride
+    }
+
+    /// 某个外部端口在服务器配置里实际监听的端口。
+    public func listenPort(_ external: Int, override: Int? = nil) -> Int {
+        if let override { return override }
+        return portMap[external] ?? external
     }
 }
 
@@ -250,7 +264,7 @@ public enum DevToolsLaunchPlans {
                 readiness: .tcp(host: host == "0.0.0.0" ? "127.0.0.1" : host, port: port, timeout: 120))
 
         case .nginx:
-            return nginxPlan(installation: installation,
+            return try nginxPlan(installation: installation,
                              paths: paths,
                              context: context,
                              installDir: installDir,
@@ -261,50 +275,51 @@ public enum DevToolsLaunchPlans {
                              executable: executable)
 
         case .caddy:
-            let httpPort = context.httpPortOverride ?? reader.int("httpPort", 80)
-            let httpsPort = context.httpsPortOverride ?? reader.int("httpsPort", 443)
-            var blocks: [String] = []
+            let defaultHTTP = reader.int("httpPort", 80)
+            let defaultHTTPS = reader.int("httpsPort", 443)
+            var siteFiles: [DevConfigFile] = []
             for site in context.sites {
-                var lines: [String] = []
-                let scheme = site.httpsEnabled ? "https" : "http"
-                lines.append("\(scheme)://\(site.domain) {")
-                if site.httpsEnabled, let files = context.siteCertificates[site.id] {
-                    lines.append("\ttls \(files.certificatePath) \(files.privateKeyPath)")
-                }
-                lines.append("\troot * \(site.documentRoot)")
-                lines.append("\tindex index.php index.html")
-                if let endpoint = context.phpFPMEndpoint {
-                    lines.append("\tphp_fastcgi \(endpoint)")
-                }
-                lines.append("\tfile_server")
-                if let extra = site.extraConfig, !extra.isEmpty {
-                    lines.append(extra)
-                }
-                lines.append("}")
-                blocks.append(lines.joined(separator: "\n"))
+                let content = try renderSiteFile(for: site, serverKind: .caddy,
+                                                 defaultHTTPPort: defaultHTTP,
+                                                 defaultHTTPSPort: defaultHTTPS,
+                                                 context: context)
+                siteFiles.append(DevConfigFile(relativePath: siteFileRelativePath(for: site, serverKind: .caddy),
+                                               content: content))
             }
-            let caddyfile = """
+            var mainParts: [String] = ["""
             {
-            	auto_https disable_redirects
-            	http_port \(httpPort)
-            	https_port \(httpsPort)
-            	admin off
+            \tauto_https off
+            \tadmin off
             }
-
-            \(blocks.joined(separator: "\n\n"))
-            """
+            """]
+            if context.sites.isEmpty {
+                let port = context.listenPort(defaultHTTP, override: context.httpPortOverride)
+                mainParts.append("""
+                http://127.0.0.1:\(port) {
+                \trespond 404
+                }
+                """)
+            } else {
+                mainParts.append("import \(configDir.path)/sites/*.caddy")
+            }
+            let caddyfile = mainParts.joined(separator: "\n\n") + "\n"
             return DevLaunchPlan(
                 executable: executable,
                 arguments: ["run", "--config", "\(configDir.path)/Caddyfile", "--adapter", "caddyfile"],
                 environment: ["XDG_DATA_HOME": "\(dataDir.path)/caddy",
                               "XDG_CONFIG_HOME": "\(dataDir.path)/caddy-config"],
                 workingDirectory: installDir,
-                configFiles: [DevConfigFile(relativePath: "Caddyfile", content: caddyfile)],
+                configFiles: [DevConfigFile(relativePath: "Caddyfile", content: caddyfile)] + siteFiles,
                 logFile: logDir.appendingPathComponent("caddy.log"),
-                readiness: .tcp(host: "127.0.0.1", port: httpPort, timeout: 20))
+                readiness: .tcp(host: "127.0.0.1",
+                                port: primaryListenPort(sites: context.sites,
+                                                        defaultHTTPPort: defaultHTTP,
+                                                        defaultHTTPSPort: defaultHTTPS,
+                                                        context: context),
+                                timeout: 20))
 
         case .apache:
-            return apachePlan(installation: installation,
+            return try apachePlan(installation: installation,
                               paths: paths,
                               context: context,
                               installDir: installDir,
@@ -452,56 +467,33 @@ public enum DevToolsLaunchPlans {
                                   logDir: URL,
                                   runtimeDir: URL,
                                   reader: DevConfigReader,
-                                  executable: URL) -> DevLaunchPlan {
-        let httpPort = context.httpPortOverride ?? reader.int("httpPort", 80)
-        let httpsPort = context.httpsPortOverride ?? reader.int("httpsPort", 443)
+                                  executable: URL) throws -> DevLaunchPlan {
+        let defaultHTTP = reader.int("httpPort", 80)
+        let defaultHTTPS = reader.int("httpsPort", 443)
         let mimeTypes = installDir.appendingPathComponent("conf/mime.types")
         let fastcgiParams = installDir.appendingPathComponent("conf/fastcgi_params")
 
         var siteFiles: [DevConfigFile] = []
+        if context.sites.isEmpty {
+            let port = context.listenPort(defaultHTTP, override: context.httpPortOverride)
+            let placeholder = """
+            server {
+                listen 127.0.0.1:\(port);
+                server_name _;
+                return 404;
+            }
+            """ + "\n"
+            siteFiles.append(DevConfigFile(relativePath: "sites/000-default.conf", content: placeholder))
+        }
         for site in context.sites {
-            var lines: [String] = []
-            lines.append("server {")
-            lines.append("    listen 127.0.0.1:\(site.httpsEnabled ? httpsPort : httpPort);")
-            if site.httpsEnabled {
-                lines.append("    listen 127.0.0.1:\(httpsPort) ssl;")
-            }
-            lines.append("    server_name \(site.domain);")
-            lines.append("    root \(site.documentRoot);")
-            lines.append("    index index.php index.html;")
-            if let endpoint = context.phpFPMEndpoint {
-                lines.append("    location ~ \\.php$ {")
-                lines.append("        fastcgi_pass \(endpoint);")
-                lines.append("        fastcgi_index index.php;")
-                if FileManager.default.fileExists(atPath: fastcgiParams.path) {
-                    lines.append("        include \(fastcgiParams.path);")
-                } else {
-                    lines.append("        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;")
-                    lines.append("        fastcgi_param QUERY_STRING $query_string;")
-                    lines.append("        fastcgi_param REQUEST_METHOD $request_method;")
-                    lines.append("        fastcgi_param CONTENT_TYPE $content_type;")
-                    lines.append("        fastcgi_param CONTENT_LENGTH $content_length;")
-                    lines.append("        fastcgi_param SCRIPT_NAME $fastcgi_script_name;")
-                }
-                lines.append("    }")
-                lines.append("    location / {")
-                lines.append("        try_files $uri $uri/ /index.php?$query_string;")
-                lines.append("    }")
-            } else {
-                lines.append("    location / {")
-                lines.append("        try_files $uri $uri/ =404;")
-                lines.append("    }")
-            }
-            if site.httpsEnabled, let files = context.siteCertificates[site.id] {
-                lines.append("    ssl_certificate \(files.certificatePath);")
-                lines.append("    ssl_certificate_key \(files.privateKeyPath);")
-            }
-            if let extra = site.extraConfig, !extra.isEmpty {
-                lines.append(extra)
-            }
-            lines.append("}")
-            siteFiles.append(DevConfigFile(relativePath: "sites/\(site.domain).conf",
-                                           content: lines.joined(separator: "\n") + "\n"))
+            let content = try renderSiteFile(for: site, serverKind: .nginx,
+                                             defaultHTTPPort: defaultHTTP,
+                                             defaultHTTPSPort: defaultHTTPS,
+                                             context: context,
+                                             installDir: installDir,
+                                             logDir: logDir)
+            siteFiles.append(DevConfigFile(relativePath: siteFileRelativePath(for: site, serverKind: .nginx),
+                                           content: content))
         }
 
         let main = """
@@ -519,7 +511,7 @@ public enum DevToolsLaunchPlans {
             client_max_body_size 64m;
             sendfile on;
             keepalive_timeout 65;
-            include \(configDir.path)/sites/*.conf;
+        \(nginxCORSMapBlocks(sites: context.sites))    include \(configDir.path)/sites/*.conf;
         }
         """
         return DevLaunchPlan(
@@ -528,7 +520,12 @@ public enum DevToolsLaunchPlans {
             workingDirectory: installDir,
             configFiles: [DevConfigFile(relativePath: "nginx.conf", content: main)] + siteFiles,
             logFile: logDir.appendingPathComponent("nginx.log"),
-            readiness: .tcp(host: "127.0.0.1", port: httpPort, timeout: 20),
+            readiness: .tcp(host: "127.0.0.1",
+                            port: primaryListenPort(sites: context.sites,
+                                                    defaultHTTPPort: defaultHTTP,
+                                                    defaultHTTPSPort: defaultHTTPS,
+                                                    context: context),
+                            timeout: 20),
             pidFile: runtimeDir.appendingPathComponent("nginx.pid"))
     }
 
@@ -542,11 +539,12 @@ public enum DevToolsLaunchPlans {
                                    logDir: URL,
                                    runtimeDir: URL,
                                    reader: DevConfigReader,
-                                   executable: URL) -> DevLaunchPlan {
-        let httpPort = context.httpPortOverride ?? reader.int("httpPort", 80)
-        let httpsPort = context.httpsPortOverride ?? reader.int("httpsPort", 443)
+                                   executable: URL) throws -> DevLaunchPlan {
+        let defaultHTTP = reader.int("httpPort", 80)
+        let defaultHTTPS = reader.int("httpsPort", 443)
         let modulesDir = installDir.appendingPathComponent("modules")
-        let sharedModules = ["ssl", "proxy", "proxy_fcgi", "rewrite", "socache_shmcb", "http2", "deflate"]
+        let sharedModules = ["ssl", "proxy", "proxy_http", "proxy_fcgi", "rewrite", "socache_shmcb",
+                             "http2", "deflate", "headers", "setenvif"]
         var moduleLines: [String] = []
         for name in sharedModules {
             let path = modulesDir.appendingPathComponent("mod_\(name).so")
@@ -557,33 +555,30 @@ public enum DevToolsLaunchPlans {
         let currentUser = NSUserName()
         var siteFiles: [DevConfigFile] = []
         for site in context.sites {
-            var lines: [String] = []
-            lines.append("<VirtualHost 127.0.0.1:\(site.httpsEnabled ? httpsPort : httpPort)>")
-            lines.append("    ServerName \(site.domain)")
-            lines.append("    DocumentRoot \"\(site.documentRoot)\"")
-            lines.append("    <Directory \"\(site.documentRoot)\">")
-            lines.append("        Options -Indexes +FollowSymLinks")
-            lines.append("        AllowOverride All")
-            lines.append("        Require all granted")
-            lines.append("    </Directory>")
-            lines.append("    ErrorLog \"\(logDir.path)/\(site.domain)-error.log\"")
-            lines.append("    CustomLog \"\(logDir.path)/\(site.domain)-access.log\" combined")
-            if let endpoint = context.phpFPMEndpoint {
-                lines.append("    <IfModule proxy_fcgi_module>")
-                lines.append("        SetHandler \"proxy:fcgi://\(endpoint)\"")
-                lines.append("    </IfModule>")
+            let content = try renderSiteFile(for: site, serverKind: .apache,
+                                             defaultHTTPPort: defaultHTTP,
+                                             defaultHTTPSPort: defaultHTTPS,
+                                             context: context,
+                                             installDir: installDir,
+                                             logDir: logDir)
+            siteFiles.append(DevConfigFile(relativePath: siteFileRelativePath(for: site, serverKind: .apache),
+                                           content: content))
+        }
+
+        var listenPorts = Set<Int>()
+        if context.sites.isEmpty {
+            listenPorts.insert(context.listenPort(defaultHTTP, override: context.httpPortOverride))
+        } else {
+            for site in context.sites {
+                if site.protocolMode.servesHTTP {
+                    listenPorts.insert(context.listenPort(site.httpPort ?? defaultHTTP,
+                                                         override: site.httpPort == nil ? context.httpPortOverride : nil))
+                }
+                if site.protocolMode.servesHTTPS {
+                    listenPorts.insert(context.listenPort(site.httpsPort ?? defaultHTTPS,
+                                                         override: site.httpsPort == nil ? context.httpsPortOverride : nil))
+                }
             }
-            if site.httpsEnabled, let files = context.siteCertificates[site.id] {
-                lines.append("    SSLEngine on")
-                lines.append("    SSLCertificateFile \"\(files.certificatePath)\"")
-                lines.append("    SSLCertificateKeyFile \"\(files.privateKeyPath)\"")
-            }
-            if let extra = site.extraConfig, !extra.isEmpty {
-                lines.append(extra)
-            }
-            lines.append("</VirtualHost>")
-            siteFiles.append(DevConfigFile(relativePath: "sites/\(site.domain).conf",
-                                           content: lines.joined(separator: "\n") + "\n"))
         }
 
         var main = [
@@ -592,7 +587,6 @@ public enum DevToolsLaunchPlans {
             "PidFile \"\(runtimeDir.path)/httpd.pid\"",
             "ErrorLog \"\(logDir.path)/apache-error.log\"",
             "CustomLog \"\(logDir.path)/apache-access.log\" common",
-            "Listen 127.0.0.1:\(httpPort)",
             "LoadModule mpm_event_module \(modulesDir.path)/mod_mpm_event.so",
             "User \(currentUser)",
             "Group staff",
@@ -608,6 +602,9 @@ public enum DevToolsLaunchPlans {
             "</Directory>"
         ]
         main.append(contentsOf: moduleLines)
+        for port in listenPorts.sorted() {
+            main.append("Listen 127.0.0.1:\(port)")
+        }
         main.append("Include \(configDir.path)/sites/*.conf")
 
         return DevLaunchPlan(
@@ -617,8 +614,533 @@ public enum DevToolsLaunchPlans {
             configFiles: [DevConfigFile(relativePath: "httpd.conf",
                                         content: main.joined(separator: "\n") + "\n")] + siteFiles,
             logFile: logDir.appendingPathComponent("apache.log"),
-            readiness: .tcp(host: "127.0.0.1", port: httpPort, timeout: 20),
+            readiness: .tcp(host: "127.0.0.1",
+                            port: primaryListenPort(sites: context.sites,
+                                                    defaultHTTPPort: defaultHTTP,
+                                                    defaultHTTPSPort: defaultHTTPS,
+                                                    context: context),
+                            timeout: 20),
             pidFile: runtimeDir.appendingPathComponent("httpd.pid"))
+    }
+
+    // MARK: - 站点配置生成（Nginx / Caddy / Apache 共用）
+
+    /// 站点配置文件的相对路径（按站点 id 命名，域名改了也不需要挪文件）。
+    public static func siteFileRelativePath(for site: DevSite, serverKind: DevToolKind) -> String {
+        let ext = serverKind == .caddy ? "caddy" : "conf"
+        return "sites/\(site.id.uuidString).\(ext)"
+    }
+
+    /// 生成单个站点的配置文件内容。手动模式直接返回 `rawConfig`。
+    public static func renderSiteFile(for site: DevSite,
+                                      serverKind: DevToolKind,
+                                      defaultHTTPPort: Int,
+                                      defaultHTTPSPort: Int,
+                                      context: DevSpecContext,
+                                      installDir: URL? = nil,
+                                      logDir: URL? = nil) throws -> String {
+        if site.manualConfig {
+            let rawText = (site.rawConfig ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !rawText.isEmpty else {
+                throw DevToolsError.configError(L10n.f("站点 {0} 开启了手动配置但内容为空", site.domain))
+            }
+            return rawText + "\n"
+        }
+        switch serverKind {
+        case .nginx:
+            return try nginxSiteBlocks(site: site, defaultHTTPPort: defaultHTTPPort, defaultHTTPSPort: defaultHTTPSPort,
+                                       context: context, installDir: installDir)
+        case .caddy:
+            return try caddySiteBlock(site: site, defaultHTTPPort: defaultHTTPPort, defaultHTTPSPort: defaultHTTPSPort,
+                                      context: context)
+        case .apache:
+            return try apacheSiteBlocks(site: site, defaultHTTPPort: defaultHTTPPort, defaultHTTPSPort: defaultHTTPSPort,
+                                        context: context, logDir: logDir)
+        default:
+            throw DevToolsError.unsupported(serverKind.displayName)
+        }
+    }
+
+    private static func siteHTTPPort(site: DevSite, defaultHTTPPort: Int, context: DevSpecContext) -> Int {
+        if let port = site.httpPort { return context.listenPort(port) }
+        return context.listenPort(defaultHTTPPort, override: context.httpPortOverride)
+    }
+
+    private static func siteHTTPSPort(site: DevSite, defaultHTTPSPort: Int, context: DevSpecContext) -> Int {
+        if let port = site.httpsPort { return context.listenPort(port) }
+        return context.listenPort(defaultHTTPSPort, override: context.httpsPortOverride)
+    }
+
+    /// 服务器主端口（就绪检测用）：有站点时取第一个实际监听的端口，没有站点时取默认 HTTP 端口。
+    public static func primaryListenPort(sites: [DevSite],
+                                         defaultHTTPPort: Int,
+                                         defaultHTTPSPort: Int,
+                                         context: DevSpecContext) -> Int {
+        if let site = sites.first(where: { $0.protocolMode.servesHTTP }) {
+            return siteHTTPPort(site: site, defaultHTTPPort: defaultHTTPPort, context: context)
+        }
+        if let site = sites.first(where: { $0.protocolMode.servesHTTPS }) {
+            return siteHTTPSPort(site: site, defaultHTTPSPort: defaultHTTPSPort, context: context)
+        }
+        return context.listenPort(defaultHTTPPort, override: context.httpPortOverride)
+    }
+
+    private static func phpEndpoint(for site: DevSite, context: DevSpecContext) throws -> String {
+        guard let endpoint = context.phpEndpointBySite[site.id] ?? context.phpFPMEndpoint else {
+            throw DevToolsError.configError(L10n.f("站点 {0} 是 PHP 网站，但所选 PHP 服务不可用", site.domain))
+        }
+        return endpoint
+    }
+
+    private static func enabledRules(_ site: DevSite) -> [DevRewriteRule] {
+        site.rewriteRules.filter {
+            $0.enabled && !$0.pattern.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+    }
+
+    // MARK: 引号与正则
+
+    private static func nginxQuote(_ value: String) -> String {
+        if value.contains(where: { $0.isWhitespace || $0 == ";" || $0 == "{" || $0 == "}" || $0 == "\"" }) {
+            return "\"" + value.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
+        }
+        return value
+    }
+
+    private static func caddyQuote(_ value: String) -> String {
+        if value.contains(where: { $0.isWhitespace || $0 == "\"" }) {
+            return "\"" + value.replacingOccurrences(of: "\"", with: "\\\"") + "\""
+        }
+        return value
+    }
+
+    private static func apacheQuote(_ value: String) -> String {
+        "\"" + value.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
+    }
+
+    private static func regexEscape(_ value: String) -> String {
+        let specials = CharacterSet(charactersIn: "\\.^$|?*+()[]{}")
+        var out = ""
+        for ch in value.unicodeScalars {
+            if specials.contains(ch) { out.append("\\") }
+            out.unicodeScalars.append(ch)
+        }
+        return out
+    }
+
+    /// 把来源列表变成一条正则：裸域名允许 http/https，带协议的来源按原样匹配。
+    public static func corsOriginPattern(_ origins: [String]) -> String {
+        var alternatives: [String] = []
+        for rawOrigin in origins {
+            let origin = rawOrigin.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !origin.isEmpty else { continue }
+            if origin.contains("://") {
+                alternatives.append(regexEscape(origin))
+            } else {
+                alternatives.append("https?://" + regexEscape(origin))
+            }
+        }
+        if alternatives.isEmpty { return "^$" }
+        return "^(?:" + alternatives.joined(separator: "|") + ")$"
+    }
+
+    // MARK: Nginx
+
+    private static func nginxCORSMapName(siteID: UUID) -> String {
+        "deepsleep_cors_" + siteID.uuidString.prefix(8).lowercased()
+    }
+
+    private static func nginxCORSMapBlocks(sites: [DevSite]) -> String {
+        var blocks: [String] = []
+        for site in sites where site.cors.mode == .list {
+            let origins = site.cors.origins
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+            guard !origins.isEmpty else { continue }
+            let pattern = corsOriginPattern(origins)
+            blocks.append("""
+            map $http_origin $\(nginxCORSMapName(siteID: site.id)) {
+                default "";
+                ~*\(pattern) $http_origin;
+            }
+            """)
+        }
+        return blocks.isEmpty ? "" : blocks.joined(separator: "\n") + "\n"
+    }
+
+    private static func nginxCORSLines(_ cors: DevCORSConfig, siteID: UUID) -> [String] {
+        guard cors.mode != .off else { return [] }
+        var lines: [String] = []
+        let originValue: String
+        switch cors.mode {
+        case .any:
+            if cors.credentials {
+                originValue = "$http_origin"
+                lines.append("    add_header Vary Origin always;")
+            } else {
+                originValue = "*"
+            }
+        case .list:
+            lines.append("    add_header Vary Origin always;")
+            originValue = "$\(nginxCORSMapName(siteID: siteID))"
+        case .off:
+            return []
+        }
+        lines.append("    add_header Access-Control-Allow-Origin \"\(originValue)\" always;")
+        if !cors.methods.trimmingCharacters(in: .whitespaces).isEmpty {
+            lines.append("    add_header Access-Control-Allow-Methods \"\(cors.methods)\" always;")
+        }
+        if !cors.headers.trimmingCharacters(in: .whitespaces).isEmpty {
+            lines.append("    add_header Access-Control-Allow-Headers \"\(cors.headers)\" always;")
+        }
+        if !cors.exposeHeaders.trimmingCharacters(in: .whitespaces).isEmpty {
+            lines.append("    add_header Access-Control-Expose-Headers \"\(cors.exposeHeaders)\" always;")
+        }
+        if cors.credentials {
+            lines.append("    add_header Access-Control-Allow-Credentials \"true\" always;")
+        }
+        lines.append("    add_header Access-Control-Max-Age \(max(0, cors.maxAge)) always;")
+        lines.append("    if ($request_method = OPTIONS) {")
+        lines.append("        return 204;")
+        lines.append("    }")
+        return lines
+    }
+
+    private static func nginxSiteBlocks(site: DevSite,
+                                        defaultHTTPPort: Int,
+                                        defaultHTTPSPort: Int,
+                                        context: DevSpecContext,
+                                        installDir: URL?) throws -> String {
+        let fastcgiParams = installDir?.appendingPathComponent("conf/fastcgi_params")
+        var variants: [(port: Int, ssl: Bool)] = []
+        if site.protocolMode.servesHTTP {
+            variants.append((siteHTTPPort(site: site, defaultHTTPPort: defaultHTTPPort, context: context), false))
+        }
+        if site.protocolMode.servesHTTPS {
+            variants.append((siteHTTPSPort(site: site, defaultHTTPSPort: defaultHTTPSPort, context: context), true))
+        }
+        var blocks: [String] = []
+        for variant in variants {
+            var lines: [String] = []
+            lines.append("server {")
+            lines.append("    listen 127.0.0.1:\(variant.port)\(variant.ssl ? " ssl" : "");")
+            lines.append("    server_name \(site.domain);")
+            if variant.ssl {
+                guard let files = context.siteCertificates[site.id] else {
+                    throw DevToolsError.configError(L10n.f("站点 {0} 启用了 HTTPS 但没有证书文件", site.domain))
+                }
+                lines.append("    ssl_certificate \(nginxQuote(files.certificatePath));")
+                lines.append("    ssl_certificate_key \(nginxQuote(files.privateKeyPath));")
+            }
+            for rule in enabledRules(site) {
+                let pattern = rule.pattern.trimmingCharacters(in: .whitespacesAndNewlines)
+                let replacement = rule.replacement.trimmingCharacters(in: .whitespacesAndNewlines)
+                let flag: String
+                switch rule.action {
+                case .rewrite: flag = "last"
+                case .redirect301: flag = "permanent"
+                case .redirect302: flag = "redirect"
+                }
+                lines.append("    rewrite \(nginxQuote(pattern)) \(nginxQuote(replacement)) \(flag);")
+            }
+            switch site.siteType {
+            case .staticSite:
+                lines.append("    root \(nginxQuote(site.documentRoot));")
+                lines.append("    index index.html index.htm;")
+                lines.append("    location / {")
+                lines.append("        try_files $uri $uri/ =404;")
+                lines.append("    }")
+            case .php:
+                let endpoint = try phpEndpoint(for: site, context: context)
+                lines.append("    root \(nginxQuote(site.documentRoot));")
+                lines.append("    index index.php index.html;")
+                lines.append("    location ~ \\.php$ {")
+                lines.append("        fastcgi_pass \(endpoint);")
+                lines.append("        fastcgi_index index.php;")
+                if let fastcgiParams, FileManager.default.fileExists(atPath: fastcgiParams.path) {
+                    lines.append("        include \(fastcgiParams.path);")
+                } else {
+                    lines.append("        fastcgi_param REQUEST_METHOD $request_method;")
+                    lines.append("        fastcgi_param QUERY_STRING $query_string;")
+                    lines.append("        fastcgi_param CONTENT_TYPE $content_type;")
+                    lines.append("        fastcgi_param CONTENT_LENGTH $content_length;")
+                    lines.append("        fastcgi_param SCRIPT_NAME $fastcgi_script_name;")
+                }
+                lines.append("        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;")
+                lines.append("    }")
+                lines.append("    location / {")
+                lines.append("        try_files $uri $uri/ /index.php?$query_string;")
+                lines.append("    }")
+            case .reverseProxy:
+                lines.append("    location / {")
+                lines.append("        proxy_pass \(site.upstreamURL ?? "");")
+                lines.append("        proxy_http_version 1.1;")
+                lines.append("        proxy_set_header Host $host;")
+                lines.append("        proxy_set_header X-Real-IP $remote_addr;")
+                lines.append("        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;")
+                lines.append("        proxy_set_header X-Forwarded-Proto $scheme;")
+                lines.append("        proxy_set_header Upgrade $http_upgrade;")
+                lines.append("        proxy_set_header Connection \"upgrade\";")
+                lines.append("    }")
+            case .redirect:
+                lines.append("    return \(site.redirectStatus) \(site.redirectTarget ?? "");")
+            }
+            lines.append(contentsOf: nginxCORSLines(site.cors, siteID: site.id))
+            if let extra = site.extraConfig, !extra.isEmpty {
+                lines.append(extra)
+            }
+            lines.append("}")
+            blocks.append(lines.joined(separator: "\n"))
+        }
+        return blocks.joined(separator: "\n\n") + "\n"
+    }
+
+    // MARK: Caddy
+
+    private static func caddyReplacement(_ replacement: String, regexName: String) -> String {
+        var out = ""
+        var chars = Array(replacement)
+        var i = 0
+        while i < chars.count {
+            if chars[i] == "$", i + 1 < chars.count {
+                if chars[i + 1] == "{", i + 3 < chars.count, chars[i + 3] == "}",
+                   let digit = chars[i + 2].wholeNumberValue {
+                    out += "{re.\(regexName).\(digit)}"
+                    i += 4
+                    continue
+                }
+                if let digit = chars[i + 1].wholeNumberValue {
+                    out += "{re.\(regexName).\(digit)}"
+                    i += 2
+                    continue
+                }
+            }
+            out.append(chars[i])
+            i += 1
+        }
+        return out
+    }
+
+    private static func caddyCORSLines(_ cors: DevCORSConfig) -> [String] {
+        guard cors.mode != .off else { return [] }
+        var lines: [String] = []
+        switch cors.mode {
+        case .any:
+            if cors.credentials {
+                lines.append("\theader Access-Control-Allow-Origin {http.request.header.Origin}")
+                lines.append("\theader Vary Origin")
+            } else {
+                lines.append("\theader Access-Control-Allow-Origin *")
+            }
+        case .list:
+            let pattern = corsOriginPattern(cors.origins)
+            lines.append("\t@deepsleep_cors header_regexp Origin \(caddyQuote(pattern))")
+            lines.append("\theader @deepsleep_cors Access-Control-Allow-Origin {http.request.header.Origin}")
+            lines.append("\theader @deepsleep_cors Vary Origin")
+        case .off:
+            return []
+        }
+        if !cors.methods.trimmingCharacters(in: .whitespaces).isEmpty {
+            lines.append("\theader Access-Control-Allow-Methods \(caddyQuote(cors.methods))")
+        }
+        if !cors.headers.trimmingCharacters(in: .whitespaces).isEmpty {
+            lines.append("\theader Access-Control-Allow-Headers \(caddyQuote(cors.headers))")
+        }
+        if !cors.exposeHeaders.trimmingCharacters(in: .whitespaces).isEmpty {
+            lines.append("\theader Access-Control-Expose-Headers \(caddyQuote(cors.exposeHeaders))")
+        }
+        if cors.credentials {
+            lines.append("\theader Access-Control-Allow-Credentials true")
+        }
+        lines.append("\theader Access-Control-Max-Age \(max(0, cors.maxAge))")
+        lines.append("\t@deepsleep_options method OPTIONS")
+        lines.append("\trespond @deepsleep_options \"\" 204")
+        return lines
+    }
+
+    private static func caddySiteBlock(site: DevSite,
+                                       defaultHTTPPort: Int,
+                                       defaultHTTPSPort: Int,
+                                       context: DevSpecContext) throws -> String {
+        var blocks: [String] = []
+        if site.protocolMode.servesHTTP {
+            blocks.append(try caddySiteVariant(site: site, scheme: "http",
+                                               port: siteHTTPPort(site: site, defaultHTTPPort: defaultHTTPPort, context: context),
+                                               ssl: false, context: context))
+        }
+        if site.protocolMode.servesHTTPS {
+            blocks.append(try caddySiteVariant(site: site, scheme: "https",
+                                               port: siteHTTPSPort(site: site, defaultHTTPSPort: defaultHTTPSPort, context: context),
+                                               ssl: true, context: context))
+        }
+        return blocks.joined(separator: "\n") + "\n"
+    }
+
+    private static func caddySiteVariant(site: DevSite,
+                                         scheme: String,
+                                         port: Int,
+                                         ssl: Bool,
+                                         context: DevSpecContext) throws -> String {
+        var lines: [String] = []
+        lines.append("\(scheme)://\(site.domain):\(port) {")
+        if ssl {
+            guard let files = context.siteCertificates[site.id] else {
+                throw DevToolsError.configError(L10n.f("站点 {0} 启用了 HTTPS 但没有证书文件", site.domain))
+            }
+            lines.append("\ttls \(caddyQuote(files.certificatePath)) \(caddyQuote(files.privateKeyPath))")
+        }
+        var ruleIndex = 0
+        for rule in enabledRules(site) {
+            ruleIndex += 1
+            let name = "deepsleep_rule_\(ruleIndex)"
+            let pattern = rule.pattern.trimmingCharacters(in: .whitespacesAndNewlines)
+            let replacement = rule.replacement.trimmingCharacters(in: .whitespacesAndNewlines)
+            lines.append("\t@\(name) path_regexp \(name) \(caddyQuote(pattern))")
+            let converted = caddyReplacement(replacement, regexName: name)
+            if let code = rule.action.redirectCode {
+                lines.append("\tredir @\(name) \(caddyQuote(converted)) \(code)")
+            } else {
+                lines.append("\trewrite @\(name) \(caddyQuote(converted))")
+            }
+        }
+        switch site.siteType {
+        case .staticSite:
+            lines.append("\troot * \(caddyQuote(site.documentRoot))")
+            lines.append("\tfile_server")
+        case .php:
+            let endpoint = try phpEndpoint(for: site, context: context)
+            lines.append("\troot * \(caddyQuote(site.documentRoot))")
+            lines.append("\tphp_fastcgi \(endpoint)")
+            lines.append("\tfile_server")
+        case .reverseProxy:
+            lines.append("\treverse_proxy \(caddyQuote(site.upstreamURL ?? ""))")
+        case .redirect:
+            lines.append("\tredir \(caddyQuote(site.redirectTarget ?? "")) \(site.redirectStatus)")
+        }
+        lines.append(contentsOf: caddyCORSLines(site.cors))
+        if let extra = site.extraConfig, !extra.isEmpty {
+            lines.append(extra)
+        }
+        lines.append("}")
+        return lines.joined(separator: "\n")
+    }
+
+    // MARK: Apache
+
+    private static func apacheCORSLines(_ cors: DevCORSConfig) -> [String] {
+        guard cors.mode != .off else { return [] }
+        var lines: [String] = []
+        switch cors.mode {
+        case .any:
+            if cors.credentials {
+                lines.append("    SetEnvIf Origin \".*\" deepsleep_cors_origin=$0")
+                lines.append("    Header always set Access-Control-Allow-Origin \"%{deepsleep_cors_origin}e\" env=deepsleep_cors_origin")
+                lines.append("    Header append Vary Origin")
+            } else {
+                lines.append("    Header always set Access-Control-Allow-Origin \"*\"")
+            }
+        case .list:
+            let pattern = corsOriginPattern(cors.origins)
+            lines.append("    SetEnvIf Origin \"\(pattern)\" deepsleep_cors_origin=$0")
+            lines.append("    Header always set Access-Control-Allow-Origin \"%{deepsleep_cors_origin}e\" env=deepsleep_cors_origin")
+            lines.append("    Header append Vary Origin")
+        case .off:
+            return []
+        }
+        if !cors.methods.trimmingCharacters(in: .whitespaces).isEmpty {
+            lines.append("    Header always set Access-Control-Allow-Methods \"\(cors.methods)\"")
+        }
+        if !cors.headers.trimmingCharacters(in: .whitespaces).isEmpty {
+            lines.append("    Header always set Access-Control-Allow-Headers \"\(cors.headers)\"")
+        }
+        if !cors.exposeHeaders.trimmingCharacters(in: .whitespaces).isEmpty {
+            lines.append("    Header always set Access-Control-Expose-Headers \"\(cors.exposeHeaders)\"")
+        }
+        if cors.credentials {
+            lines.append("    Header always set Access-Control-Allow-Credentials \"true\"")
+        }
+        lines.append("    Header always set Access-Control-Max-Age \"\(max(0, cors.maxAge))\"")
+        return lines
+    }
+
+    private static func apacheSiteBlocks(site: DevSite,
+                                         defaultHTTPPort: Int,
+                                         defaultHTTPSPort: Int,
+                                         context: DevSpecContext,
+                                         logDir: URL?) throws -> String {
+        var variants: [(port: Int, ssl: Bool)] = []
+        if site.protocolMode.servesHTTP {
+            variants.append((siteHTTPPort(site: site, defaultHTTPPort: defaultHTTPPort, context: context), false))
+        }
+        if site.protocolMode.servesHTTPS {
+            variants.append((siteHTTPSPort(site: site, defaultHTTPSPort: defaultHTTPSPort, context: context), true))
+        }
+        let rules = enabledRules(site)
+        var blocks: [String] = []
+        for variant in variants {
+            var lines: [String] = []
+            lines.append("<VirtualHost 127.0.0.1:\(variant.port)>")
+            lines.append("    ServerName \(site.domain)")
+            if let logDir {
+                lines.append("    ErrorLog \"\(logDir.path)/\(site.domain)-error.log\"")
+                lines.append("    CustomLog \"\(logDir.path)/\(site.domain)-access.log\" combined")
+            }
+            if variant.ssl {
+                guard let files = context.siteCertificates[site.id] else {
+                    throw DevToolsError.configError(L10n.f("站点 {0} 启用了 HTTPS 但没有证书文件", site.domain))
+                }
+                lines.append("    SSLEngine on")
+                lines.append("    SSLProtocol all -SSLv3 -TLSv1 -TLSv1.1")
+                lines.append("    SSLCertificateFile \"\(files.certificatePath)\"")
+                lines.append("    SSLCertificateKeyFile \"\(files.privateKeyPath)\"")
+            }
+            if !rules.isEmpty {
+                lines.append("    RewriteEngine On")
+                for rule in rules {
+                    let pattern = rule.pattern.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let replacement = rule.replacement.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let flags: String
+                    switch rule.action {
+                    case .rewrite: flags = "[L]"
+                    case .redirect301: flags = "[R=301,L]"
+                    case .redirect302: flags = "[R=302,L]"
+                    }
+                    lines.append("    RewriteRule \(apacheQuote(pattern)) \(apacheQuote(replacement)) \(flags)")
+                }
+            }
+            switch site.siteType {
+            case .staticSite, .php:
+                lines.append("    DocumentRoot \(apacheQuote(site.documentRoot))")
+                lines.append("    <Directory \(apacheQuote(site.documentRoot))>")
+                lines.append("        Options -Indexes +FollowSymLinks")
+                lines.append("        AllowOverride All")
+                lines.append("        Require all granted")
+                lines.append("    </Directory>")
+                if site.siteType == .php {
+                    let endpoint = try phpEndpoint(for: site, context: context)
+                    lines.append("    DirectoryIndex index.php index.html")
+                    lines.append("    <FilesMatch \"\\.php$\">")
+                    lines.append("        SetHandler \"proxy:fcgi://\(endpoint)\"")
+                    lines.append("    </FilesMatch>")
+                } else {
+                    lines.append("    DirectoryIndex index.html index.htm")
+                }
+            case .reverseProxy:
+                lines.append("    ProxyRequests Off")
+                lines.append("    ProxyPreserveHost On")
+                lines.append("    ProxyPass / \(site.upstreamURL ?? "")")
+                lines.append("    ProxyPassReverse / \(site.upstreamURL ?? "")")
+            case .redirect:
+                lines.append("    Redirect \(site.redirectStatus) / \(site.redirectTarget ?? "")")
+            }
+            lines.append(contentsOf: apacheCORSLines(site.cors))
+            if let extra = site.extraConfig, !extra.isEmpty {
+                lines.append(extra)
+            }
+            lines.append("</VirtualHost>")
+            blocks.append(lines.joined(separator: "\n"))
+        }
+        return blocks.joined(separator: "\n\n") + "\n"
     }
 
     private static func resolveFirst(_ candidates: [String], in directory: URL) -> URL? {

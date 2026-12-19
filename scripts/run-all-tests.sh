@@ -418,6 +418,35 @@ build_and_run "devtools-catalog" /tmp/t_devtools_catalog \
     DeepSleep/Core/DevToolsManagedBlocks.swift \
     scripts/test-devtools-catalog.swift
 
+# 站点配置生成：Nginx / Caddy / Apache 的静态、PHP、反代、重定向、CORS、
+# 重写规则、手动配置与旧存档兼容（纯字符串生成，不起进程）。
+build_and_run "devtools-sites" /tmp/t_devtools_sites \
+    DeepSleep/Core/ExternalCommand.swift \
+    DeepSleep/Core/DevToolsModels.swift \
+    DeepSleep/Core/DevToolsConfig.swift \
+    DeepSleep/Core/DevToolsPaths.swift \
+    DeepSleep/Core/DevToolsSpecs.swift \
+    DeepSleep/Core/DevToolsProcess.swift \
+    DeepSleep/Core/DevToolsSupervisor.swift \
+    DeepSleep/Core/DevToolsLaunchPlans.swift \
+    scripts/test-devtools-sites.swift
+
+# 数据库管理（Adminer）：规格、安装状态、启动计划、登录页参数。
+build_and_run "devtools-adminer" /tmp/t_devtools_adminer \
+    DeepSleep/Core/ExternalCommand.swift \
+    DeepSleep/Core/DevToolsModels.swift \
+    DeepSleep/Core/DevToolsRoutes.swift \
+    DeepSleep/Core/DevToolsDownloader.swift \
+    DeepSleep/Core/DevToolsPaths.swift \
+    DeepSleep/Core/DevToolsConfig.swift \
+    DeepSleep/Core/DevToolsArchive.swift \
+    DeepSleep/Core/DevToolsProcess.swift \
+    DeepSleep/Core/DevToolsSupervisor.swift \
+    DeepSleep/Core/DevToolsSpecs.swift \
+    DeepSleep/Core/DevToolsLaunchPlans.swift \
+    DeepSleep/Core/DevToolsAdminer.swift \
+    scripts/test-devtools-adminer.swift
+
 echo
 echo "=== 结果 ==="
 echo "  断言通过: $PASS"

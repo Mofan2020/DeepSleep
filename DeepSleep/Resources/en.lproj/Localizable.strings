@@ -6064,12 +6064,8 @@ Top 3: %@</string>
 	<string>Restore Defaults</string>
 	<key>日志 · {0}</key>
 	<string>Logs · {0}</string>
-	<key>为本地目录绑定域名，由 Nginx / Caddy / Apache 提供服务，自动写入 hosts 并可选 HTTPS。</key>
-	<string>Bind a domain to a local folder, served by Nginx / Caddy / Apache, with hosts entries and optional HTTPS.</string>
 	<key>新建站点</key>
 	<string>New Site</string>
-	<key>还没有站点。点「新建站点」为本地目录绑定一个域名。</key>
-	<string>No sites yet. Click New Site to bind a domain to a local folder.</string>
 	<key>未指定服务器</key>
 	<string>No server selected</string>
 	<key>编辑站点</key>
@@ -6084,10 +6080,6 @@ Top 3: %@</string>
 	<string>Web Server</string>
 	<key>请选择</key>
 	<string>Choose…</string>
-	<key>不使用</key>
-	<string>None</string>
-	<key>启用 HTTPS（自动签发并信任本地证书）</key>
-	<string>Enable HTTPS (issue and trust a local certificate)</string>
 	<key>需要先安装 Nginx、Caddy 或 Apache 才能创建站点。</key>
 	<string>Install Nginx, Caddy or Apache before creating a site.</string>
 	<key>开发者工具设置</key>
@@ -6444,5 +6436,171 @@ Top 3: %@</string>
 	<string>{0} exited right after starting (exit code {1}); see the log: {2}</string>
 	<key>{0} 在 {1} 秒内没有就绪（端口 {2}），请查看日志：{3}</key>
 	<string>{0} did not become ready within {1} seconds (port {2}); see the log: {3}</string>
+	<key>Adminer 下载不完整：期望 {0} 字节，实际 {1} 字节</key>
+	<string>Adminer download incomplete: expected {0} bytes, got {1} bytes</string>
+	<key>下载到的 Adminer 不是 PHP 文件</key>
+	<string>Downloaded Adminer is not a PHP file</string>
+	<key>站点 {0} 启用了 HTTPS 但没有证书文件</key>
+	<string>Site {0} uses HTTPS but has no certificate files</string>
+	<key>站点 {0} 开启了手动配置但内容为空</key>
+	<string>Site {0} has manual configuration enabled but its content is empty</string>
+	<key>站点 {0} 是 PHP 网站，但所选 PHP 服务不可用</key>
+	<string>Site {0} is a PHP site, but the selected PHP runtime is unavailable</string>
+	<key>HTTP 与 HTTPS</key>
+	<string>HTTP and HTTPS</string>
+	<key>PHP 网站</key>
+	<string>PHP site</string>
+	<key>不启用（默认同源）</key>
+	<string>Off (same-origin by default)</string>
+	<key>仅 HTTP</key>
+	<string>HTTP only</string>
+	<key>仅 HTTPS</key>
+	<string>HTTPS only</string>
+	<key>仅允许指定来源</key>
+	<string>Only allowed origins</string>
+	<key>使用已签发的证书</key>
+	<string>Use an issued certificate</string>
+	<key>允许所有来源</key>
+	<string>Allow any origin</string>
+	<key>内部重写</key>
+	<string>Internal rewrite</string>
+	<key>反向代理</key>
+	<string>Reverse proxy</string>
+	<key>外部跳转 301</key>
+	<string>External redirect 301</string>
+	<key>外部跳转 302</key>
+	<string>External redirect 302</string>
+	<key>自动签发自签名证书</key>
+	<string>Auto-issue a self-signed certificate</string>
+	<key>重定向</key>
+	<string>Redirect</string>
+	<key>静态网站</key>
+	<string>Static site</string>
+	<key>Adminer 端口必须是 1–65535 之间的数字</key>
+	<string>Adminer port must be a number between 1 and 65535</string>
+	<key>HTTP 端口必须是 1–65535 之间的数字</key>
+	<string>HTTP port must be a number between 1 and 65535</string>
+	<key>HTTPS 端口必须是 1–65535 之间的数字</key>
+	<string>HTTPS port must be a number between 1 and 65535</string>
+	<key>PHP 网站需要选择已安装的 PHP 版本</key>
+	<string>PHP sites need a selected installed PHP version</string>
+	<key>允许指定来源时至少填写一个来源</key>
+	<string>Add at least one origin when restricting to specific origins</string>
+	<key>反向代理需要填写以 http:// 或 https:// 开头的目标地址</key>
+	<string>Reverse proxy needs a target URL starting with http:// or https://</string>
+	<key>手动配置模式下需要填写配置内容</key>
+	<string>Manual configuration mode requires configuration content</string>
+	<key>数据库管理需要先安装 PHP 运行时</key>
+	<string>Database management requires a PHP runtime to be installed first</string>
+	<key>无法创建站点目录：{0}</key>
+	<string>Unable to create site directory: {0}</string>
+	<key>站点 {0} 是 PHP 网站，但没有选择 PHP 版本</key>
+	<string>Site {0} is a PHP site but has no PHP version selected</string>
+	<key>端口 {0} 不在 1–65535 范围内</key>
+	<string>Port {0} is outside the 1–65535 range</string>
+	<key>第 {0} 条重写规则的正则表达式无效</key>
+	<string>Rewrite rule {0} has an invalid regular expression</string>
+	<key>第 {0} 条重写规则缺少匹配正则</key>
+	<string>Rewrite rule {0} is missing a match pattern</string>
+	<key>第 {0} 条重写规则缺少替换内容</key>
+	<string>Rewrite rule {0} is missing a replacement</string>
+	<key>请先安装 Adminer</key>
+	<string>Install Adminer first</string>
+	<key>请选择一张已签发的 TLS 证书，或改为自动签发自签名证书</key>
+	<string>Select an issued TLS certificate, or switch to auto-issued self-signed certificates</string>
+	<key>重定向需要填写目标地址（http://… 或 /path）</key>
+	<string>Redirect needs a target URL (http://… or /path)</string>
+	<key>数据库 adminer mysql postgres 管理 web</key>
+	<string>database adminer mysql postgres manage web</string>
+	<key>数据库管理</key>
+	<string>Database</string>
+	<key>HTTPS 证书</key>
+	<string>HTTPS certificate</string>
+	<key>PHP 版本</key>
+	<string>PHP version</string>
+	<key>为本地目录或上游服务绑定域名，自选 Web 服务器、站点类型、端口、HTTPS 证书、CORS 与重写规则，全部可视化配置。</key>
+	<string>Bind a domain to a local directory or upstream service, choosing the web server, site type, ports, HTTPS certificate, CORS and rewrite rules visually.</string>
+	<key>从可视化配置生成</key>
+	<string>Generate from visual settings</string>
+	<key>保存时自动为这个域名签发一张自签名证书（通过证书中心的本地 CA），可在证书中心查看与导出。</key>
+	<string>Saves an auto-issued self-signed certificate for this domain through the certificate center's local CA; view and export it there.</string>
+	<key>保存端口</key>
+	<string>Save port</string>
+	<key>允许携带凭据</key>
+	<string>Allow credentials</string>
+	<key>允许的方法</key>
+	<string>Allowed methods</string>
+	<key>允许的来源（每行一个，可写 https://example.com 或裸域名 example.com）</key>
+	<string>Allowed origins (one per line; use https://example.com or a bare domain example.com)</string>
+	<key>允许的请求头</key>
+	<string>Allowed request headers</string>
+	<key>匹配正则，例如 ^/old/(.*)$</key>
+	<string>Match pattern, e.g. ^/old/(.*)$</string>
+	<key>协议与端口</key>
+	<string>Protocol and ports</string>
+	<key>可选</key>
+	<string>Optional</string>
+	<key>在 Adminer 中登录</key>
+	<string>Log in via Adminer</string>
+	<key>基本信息</key>
+	<string>Basics</string>
+	<key>安装 Adminer</key>
+	<string>Install Adminer</string>
+	<key>已保存，重启 Adminer 后生效</key>
+	<string>Saved; restart Adminer to apply</string>
+	<key>开启后上面所有可视化选项只作为参考，实际写入下面这份配置。</key>
+	<string>When enabled, the visual options above are only a reference; the configuration below is what gets written.</string>
+	<key>手动配置</key>
+	<string>Manual config</string>
+	<key>手动配置模式（直接编辑该站点的原始配置文件）</key>
+	<string>Manual mode (edit this site's raw configuration file directly)</string>
+	<key>打开 Adminer</key>
+	<string>Open Adminer</string>
+	<key>暴露的响应头</key>
+	<string>Exposed headers</string>
+	<key>替换为，例如 /new/$1</key>
+	<string>Replacement, e.g. /new/$1</string>
+	<key>正在运行的数据库</key>
+	<string>Running databases</string>
+	<key>状态码</key>
+	<string>Status code</string>
+	<key>用 Adminer 在浏览器里管理本地数据库；Adminer 由 Deep Sleep 用已安装的 PHP 运行时在 127.0.0.1 上启动。</key>
+	<string>Manage local databases in the browser with Adminer, started by Deep Sleep on 127.0.0.1 using the installed PHP runtime.</string>
+	<key>留空则用 Web 服务器的默认端口</key>
+	<string>Leave blank to use the web server's default port</string>
+	<key>目标地址</key>
+	<string>Target URL</string>
+	<key>端口必须是 1–65535 之间的数字</key>
+	<string>Port must be a number between 1 and 65535</string>
+	<key>网站类型</key>
+	<string>Site type</string>
+	<key>证书中心里还没有可用的 TLS 证书，请先到「工具 → 证书中心」签发一张。</key>
+	<string>No TLS certificate is available in the certificate center yet; issue one under Tools → Certificate Center first.</string>
+	<key>证书来源</key>
+	<string>Certificate source</string>
+	<key>请先安装 PHP</key>
+	<string>Install PHP first</string>
+	<key>跨域限制（CORS）</key>
+	<string>Cross-origin (CORS)</string>
+	<key>还没有站点。点「新建站点」创建一个静态网站、PHP 网站、反向代理或重定向。</key>
+	<string>No sites yet. Click New Site to create a static site, PHP site, reverse proxy or redirect.</string>
+	<key>还没有规则。替换内容里可以用 $1、$2 引用正则捕获组。</key>
+	<string>No rules yet. Use $1, $2 in replacements to reference capture groups.</string>
+	<key>还没有运行中的数据库。到「软件包」安装 MySQL 或 PostgreSQL 并启动后，可以在这里一键登录管理。</key>
+	<string>No database is running. Install MySQL or PostgreSQL from Packages, start it, then log in here.</string>
+	<key>选择证书</key>
+	<string>Select certificate</string>
+	<key>配置模式</key>
+	<string>Configuration mode</string>
+	<key>重写规则（Rewrite）</key>
+	<string>Rewrite rules</string>
+	<key>重新下载</key>
+	<string>Download again</string>
+	<key>需要先安装 PHP 运行时（软件包页）才能启动 Adminer。</key>
+	<string>Install a PHP runtime from Packages before starting Adminer.</string>
+	<key>预检缓存秒数必须是整数</key>
+	<string>Preflight cache seconds must be an integer</string>
+	<key>预检缓存（秒）</key>
+	<string>Preflight cache (seconds)</string>
 </dict>
 </plist>

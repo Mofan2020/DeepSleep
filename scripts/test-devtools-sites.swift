@@ -1,0 +1,213 @@
+//
+//  test-devtools-sites.swift
+//  DeepSleep 回归测试
+//
+//  开发者工具：站点配置生成（Nginx / Caddy / Apache）、站点类型、端口映射、
+//  CORS、重写规则、手动配置模式，以及旧存档字段兼容。
+//
+
+import Foundation
+
+private var passed = 0
+private var failed = 0
+
+private func check(_ name: String, _ condition: Bool, _ detail: String = "") {
+    if condition {
+        passed += 1
+        print("[通过] \(name)")
+    } else {
+        failed += 1
+        print("[失败] \(name)\(detail.isEmpty ? "" : " —— \(detail)")")
+    }
+}
+
+private func checkEqual<T: Equatable>(_ name: String, _ expected: T, _ actual: T) {
+    check(name, expected == actual, "期望 \(expected)，实际 \(actual)")
+}
+
+@main
+struct DevToolsSitesTests {
+    static func main() {
+        let serverID = UUID()
+        let phpID = UUID()
+        let siteID = UUID()
+        var site = DevSite(id: siteID, name: "Demo", domain: "a.test", documentRoot: "/tmp/site-a",
+                           serverInstallationID: serverID, phpInstallationID: phpID,
+                           protocolMode: .both, siteType: .staticSite)
+        site.rewriteRules = [DevRewriteRule(pattern: "^/old/(.*)$", replacement: "/new/$1", action: .rewrite)]
+        site.cors = DevCORSConfig(mode: .list, origins: ["https://app.example.com", "example.org"])
+
+        var context = DevSpecContext(sites: [site], sitesRoot: URL(fileURLWithPath: "/tmp/sites"))
+        context.siteCertificates[siteID] = DevSiteCertificateFiles(certificatePath: "/tmp/c.crt", privateKeyPath: "/tmp/c.key")
+        context.phpEndpointBySite[siteID] = "127.0.0.1:9000"
+        context.phpFPMEndpoint = "127.0.0.1:9000"
+        context.portMap = [80: 8080, 443: 8443]
+
+        // 端口映射
+        checkEqual("portMap 映射 80→8080", 8080, context.listenPort(80))
+        checkEqual("portMap 未映射端口保持原样", 8081, context.listenPort(8081))
+
+        // Nginx 静态站点（HTTP + HTTPS）
+        let nginx = (try? DevToolsLaunchPlans.renderSiteFile(for: site, serverKind: .nginx,
+                                                              defaultHTTPPort: 80, defaultHTTPSPort: 443,
+                                                              context: context)) ?? ""
+        check("nginx 生成 HTTP 与 HTTPS 两段 server", nginx.components(separatedBy: "server {").count - 1 == 2)
+        check("nginx HTTP 端口走映射 8080", nginx.contains("listen 127.0.0.1:8080;"))
+        check("nginx HTTPS 端口走映射 8443 并启用 ssl", nginx.contains("listen 127.0.0.1:8443 ssl;"))
+        check("nginx 写入 server_name", nginx.contains("server_name a.test;"))
+        check("nginx 写入证书路径", nginx.contains("ssl_certificate /tmp/c.crt;") && nginx.contains("ssl_certificate_key /tmp/c.key;"))
+        check("nginx 写入 root", nginx.contains("root /tmp/site-a;"))
+        check("nginx 写入重写规则", nginx.contains("rewrite ^/old/(.*)$ /new/$1 last;"))
+        check("nginx 写入 CORS 白名单 map 变量", nginx.contains("add_header Access-Control-Allow-Origin \"$deepsleep_cors_"))
+        check("nginx CORS 附上 Vary Origin", nginx.contains("add_header Vary Origin always;"))
+        check("nginx CORS map 名取站点 id 前八位", nginx.contains("$deepsleep_cors_" + siteID.uuidString.prefix(8).lowercased()))
+        check("nginx CORS 处理 OPTIONS 预检", nginx.contains("if ($request_method = OPTIONS)"))
+
+        // Nginx PHP 站点
+        var phpSite = DevSite(name: "PHP", domain: "php.test", documentRoot: "/tmp/site-php",
+                              serverInstallationID: serverID, phpInstallationID: phpID,
+                              protocolMode: .http, siteType: .php)
+        var phpContext = context
+        phpContext.siteCertificates = [:]
+        phpContext.phpEndpointBySite = [phpSite.id: "127.0.0.1:9010"]
+        let phpNginx = (try? DevToolsLaunchPlans.renderSiteFile(for: phpSite, serverKind: .nginx,
+                                                                 defaultHTTPPort: 80, defaultHTTPSPort: 443,
+                                                                 context: phpContext)) ?? ""
+        check("nginx PHP 站点走站点自己的 FPM 端点", phpNginx.contains("fastcgi_pass 127.0.0.1:9010;"))
+        check("nginx PHP 站点含 SCRIPT_FILENAME", phpNginx.contains("fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;"))
+
+        // Nginx 反向代理
+        var proxySite = DevSite(name: "Proxy", domain: "proxy.test", serverInstallationID: serverID,
+                                protocolMode: .http, siteType: .reverseProxy, upstreamURL: "http://127.0.0.1:3000")
+        let proxyNginx = (try? DevToolsLaunchPlans.renderSiteFile(for: proxySite, serverKind: .nginx,
+                                                                   defaultHTTPPort: 80, defaultHTTPSPort: 443,
+                                                                   context: phpContext)) ?? ""
+        check("nginx 反代写入 proxy_pass", proxyNginx.contains("proxy_pass http://127.0.0.1:3000;"))
+        check("nginx 反代带上 WebSocket 升级头", proxyNginx.contains("proxy_set_header Upgrade $http_upgrade;"))
+
+        // Nginx 重定向
+        var redirectSite = DevSite(name: "Redirect", domain: "go.test", serverInstallationID: serverID,
+                                   protocolMode: .http, siteType: .redirect,
+                                   redirectTarget: "https://example.com/new", redirectStatus: 302)
+        let redirectNginx = (try? DevToolsLaunchPlans.renderSiteFile(for: redirectSite, serverKind: .nginx,
+                                                                      defaultHTTPPort: 80, defaultHTTPSPort: 443,
+                                                                      context: phpContext)) ?? ""
+        check("nginx 重定向写入 return 302", redirectNginx.contains("return 302 https://example.com/new;"))
+
+        // 站点自定义端口
+        var customPortSite = site
+        customPortSite.httpPort = 8081
+        customPortSite.httpsPort = 8444
+        customPortSite.protocolMode = .http
+        customPortSite.cors = DevCORSConfig()
+        customPortSite.rewriteRules = []
+        var customContext = context
+        customContext.portMap = [80: 8080, 443: 8443, 8081: 8081, 8444: 8444]
+        let customNginx = (try? DevToolsLaunchPlans.renderSiteFile(for: customPortSite, serverKind: .nginx,
+                                                                    defaultHTTPPort: 80, defaultHTTPSPort: 443,
+                                                                    context: customContext)) ?? ""
+        check("nginx 使用站点自定义端口 8081", customNginx.contains("listen 127.0.0.1:8081;"))
+        check("nginx 仅 HTTP 时不输出 HTTPS 段", !customNginx.contains("ssl"))
+
+        // Caddy 站点
+        var caddySite = site
+        caddySite.rewriteRules = [DevRewriteRule(pattern: "^/old/(.*)$", replacement: "/new/$1", action: .rewrite),
+                                  DevRewriteRule(pattern: "^/go/(.*)$", replacement: "https://x.test/$1", action: .redirect301)]
+        caddySite.cors = DevCORSConfig(mode: .any)
+        let caddy = (try? DevToolsLaunchPlans.renderSiteFile(for: caddySite, serverKind: .caddy,
+                                                              defaultHTTPPort: 80, defaultHTTPSPort: 443,
+                                                              context: context)) ?? ""
+        check("caddy 同时生成 HTTP 与 HTTPS 两个站点块", caddy.contains("http://a.test:8080 {") && caddy.contains("https://a.test:8443 {"))
+        check("caddy 写入 tls 证书", caddy.contains("\ttls /tmp/c.crt /tmp/c.key"))
+        check("caddy 内部重写转换成 {re.*} 占位符", caddy.contains("rewrite @deepsleep_rule_1 /new/{re.deepsleep_rule_1.1}"))
+        check("caddy 外部跳转生成 redir 301", caddy.contains("redir @deepsleep_rule_2 https://x.test/{re.deepsleep_rule_2.1} 301"))
+        check("caddy 写入 root 与 file_server", caddy.contains("\troot * /tmp/site-a") && caddy.contains("\tfile_server"))
+        check("caddy 允许所有来源", caddy.contains("\theader Access-Control-Allow-Origin *"))
+        check("caddy 处理 OPTIONS 预检", caddy.contains("\t@deepsleep_options method OPTIONS") && caddy.contains("respond @deepsleep_options \"\" 204"))
+
+        var caddyProxy = proxySite
+        caddyProxy.cors = DevCORSConfig()
+        let caddyProxyFile = (try? DevToolsLaunchPlans.renderSiteFile(for: caddyProxy, serverKind: .caddy,
+                                                                       defaultHTTPPort: 80, defaultHTTPSPort: 443,
+                                                                       context: phpContext)) ?? ""
+        check("caddy 反代生成 reverse_proxy", caddyProxyFile.contains("\treverse_proxy http://127.0.0.1:3000"))
+
+        var caddyRedirect = redirectSite
+        caddyRedirect.cors = DevCORSConfig()
+        let caddyRedirectFile = (try? DevToolsLaunchPlans.renderSiteFile(for: caddyRedirect, serverKind: .caddy,
+                                                                          defaultHTTPPort: 80, defaultHTTPSPort: 443,
+                                                                          context: phpContext)) ?? ""
+        check("caddy 重定向生成 redir 302", caddyRedirectFile.contains("\tredir https://example.com/new 302"))
+
+        // Apache 站点
+        let apache = (try? DevToolsLaunchPlans.renderSiteFile(for: site, serverKind: .apache,
+                                                               defaultHTTPPort: 80, defaultHTTPSPort: 443,
+                                                               context: context)) ?? ""
+        check("apache 生成两个 VirtualHost", apache.components(separatedBy: "<VirtualHost ").count - 1 == 2)
+        check("apache HTTP 端口走映射", apache.contains("<VirtualHost 127.0.0.1:8080>"))
+        check("apache HTTPS 端口走映射并开启 SSL", apache.contains("<VirtualHost 127.0.0.1:8443>") && apache.contains("SSLEngine on"))
+        check("apache 写入证书与私钥", apache.contains("SSLCertificateFile \"/tmp/c.crt\"") && apache.contains("SSLCertificateKeyFile \"/tmp/c.key\""))
+        check("apache 写入 RewriteRule", apache.contains("RewriteRule \"^/old/(.*)$\" \"/new/$1\" [L]"))
+        check("apache CORS 使用 SetEnvIf", apache.contains("SetEnvIf Origin") && apache.contains("Header always set Access-Control-Allow-Origin"))
+
+        var apachePHP = phpSite
+        apachePHP.cors = DevCORSConfig()
+        let apachePHPFile = (try? DevToolsLaunchPlans.renderSiteFile(for: apachePHP, serverKind: .apache,
+                                                                      defaultHTTPPort: 80, defaultHTTPSPort: 443,
+                                                                      context: phpContext)) ?? ""
+        check("apache PHP 站点用 FilesMatch 限制 .php", apachePHPFile.contains("<FilesMatch \"\\.php$\">"))
+        check("apache PHP 站点走站点自己的 FPM 端点", apachePHPFile.contains("SetHandler \"proxy:fcgi://127.0.0.1:9010\""))
+
+        var apacheProxy = proxySite
+        apacheProxy.cors = DevCORSConfig()
+        let apacheProxyFile = (try? DevToolsLaunchPlans.renderSiteFile(for: apacheProxy, serverKind: .apache,
+                                                                        defaultHTTPPort: 80, defaultHTTPSPort: 443,
+                                                                        context: phpContext)) ?? ""
+        check("apache 反代写入 ProxyPass", apacheProxyFile.contains("ProxyPass / http://127.0.0.1:3000"))
+
+        var apacheRedirect = redirectSite
+        apacheRedirect.cors = DevCORSConfig()
+        let apacheRedirectFile = (try? DevToolsLaunchPlans.renderSiteFile(for: apacheRedirect, serverKind: .apache,
+                                                                          defaultHTTPPort: 80, defaultHTTPSPort: 443,
+                                                                          context: phpContext)) ?? ""
+        check("apache 重定向写入 Redirect 302", apacheRedirectFile.contains("Redirect 302 / https://example.com/new"))
+
+        // 手动配置模式
+        var manual = site
+        manual.manualConfig = true
+        manual.rawConfig = "server {\n    listen 9999;\n}\n"
+        let manualNginx = (try? DevToolsLaunchPlans.renderSiteFile(for: manual, serverKind: .nginx,
+                                                                   defaultHTTPPort: 80, defaultHTTPSPort: 443,
+                                                                   context: context)) ?? ""
+        checkEqual("手动配置直接返回原始内容", "server {\n    listen 9999;\n}\n", manualNginx)
+
+        var emptyManual = manual
+        emptyManual.rawConfig = "   \n"
+        check("手动配置为空时抛错", (try? DevToolsLaunchPlans.renderSiteFile(for: emptyManual, serverKind: .nginx,
+                                                                           defaultHTTPPort: 80, defaultHTTPSPort: 443,
+                                                                           context: context)) == nil)
+
+        // 旧存档兼容：只有 httpsEnabled
+        let legacy = """
+        {"id":"\(UUID().uuidString)","name":"Old","domain":"old.test","documentRoot":"/tmp/old","serverInstallationID":"\(serverID.uuidString)","httpsEnabled":true}
+        """
+        let decoded = try? JSONDecoder().decode(DevSite.self, from: Data(legacy.utf8))
+        check("旧站点 JSON 可以解码", decoded != nil)
+        checkEqual("旧 httpsEnabled=true 映射为仅 HTTPS", DevSiteProtocol.https, decoded?.protocolMode)
+        checkEqual("旧站点默认静态网站", DevSiteType.staticSite, decoded?.siteType)
+        checkEqual("旧站点默认不启用 CORS", DevCORSMode.off, decoded?.cors.mode)
+        checkEqual("旧站点默认不使用手动配置", false, decoded?.manualConfig)
+
+        let legacySettings = try? JSONDecoder().decode(DevToolsSettings.self, from: Data("{\"downloadPolicy\":\"automatic\"}".utf8))
+        checkEqual("旧设置缺少 adminerPort 时用默认 8090", 8090, legacySettings?.adminerPort)
+        checkEqual("旧设置默认确认退出", true, legacySettings?.confirmQuitWithServices)
+
+        // CORS 正则
+        checkEqual("CORS 空来源永不匹配", "^$", DevToolsLaunchPlans.corsOriginPattern([]))
+        checkEqual("CORS 裸域名允许 http/https", "^(?:https?://example\\.org|https://a\\.example\\.com)$",
+                   DevToolsLaunchPlans.corsOriginPattern(["example.org", "https://a.example.com"]))
+
+        print("—— 通过 \(passed)，失败 \(failed) ——")
+        exit(failed > 0 ? 1 : 0)
+    }
+}

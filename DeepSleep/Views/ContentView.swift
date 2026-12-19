@@ -91,6 +91,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case devPackages
     case devServices
     case devSites
+    case devDatabases
 
     var id: String { rawValue }
 
@@ -136,6 +137,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .devPackages:    return L10n.t("软件包")
         case .devServices:    return L10n.t("服务")
         case .devSites:       return L10n.t("网站")
+        case .devDatabases:   return L10n.t("数据库管理")
         }
     }
 
@@ -181,6 +183,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .devPackages:    return "shippingbox"
         case .devServices:    return "play.square.stack"
         case .devSites:       return "globe"
+        case .devDatabases:   return "cylinder.split.1x2"
         }
     }
 
@@ -227,6 +230,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .devPackages:    return L10n.t("开发者 软件包 下载 安装 卸载 版本 node go python php dotnet postgres mysql redis nginx caddy apache")
         case .devServices:    return L10n.t("开发者 服务 启动 停止 重启 配置 日志")
         case .devSites:       return L10n.t("开发者 网站 站点 域名 hosts https 证书 本地")
+        case .devDatabases:   return L10n.t("数据库 adminer mysql postgres 管理 web")
         }
     }
 }
@@ -254,6 +258,7 @@ extension ContentView {
         SidebarGroup(id: "system", title: L10n.t("系统"), items: [.systemMonitor, .hangDetection, .external, .quickQuit]),
         SidebarGroup(id: "tools", title: L10n.t("工具"), items: [.toolbox]),
         SidebarGroup(id: "developer", title: L10n.t("开发者"), items: [.devOverview, .devPackages, .devServices, .devSites]),
+        SidebarGroup(id: "database", title: L10n.t("数据库"), items: [.devDatabases]),
         SidebarGroup(id: "maintenance", title: L10n.t("维护"), items: [.update, .uninstall])
     ]
 }
@@ -382,7 +387,7 @@ struct ContentView: View {
         switch selection {
         case .toolbox: return 980
         case .certificates: return 980
-        case .devOverview, .devPackages, .devServices, .devSites: return 900
+        case .devOverview, .devPackages, .devServices, .devSites, .devDatabases: return 900
         default: return 760
         }
     }
@@ -446,6 +451,7 @@ struct ContentView: View {
         case .devPackages:    DevToolsPackagesView()
         case .devServices:    DevToolsServicesView()
         case .devSites:       DevToolsSitesView()
+        case .devDatabases:   DevToolsDatabaseView()
         }
     }
 }
