@@ -57,6 +57,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // 放在这里而不是更早：需要等助手 socket、风扇引擎与音频设备都就位，
             // 恢复流程自己也会再等一小会儿助手。
             await RunStateRestorer.shared.restoreIfNeeded()
+            // 开发者工具服务（数据库、PHP、Mailpit、Web 服务器等）：按退出前的启停状态恢复，
+            // 不用先打开开发者工具页面；单独放一个任务，不挡住 URL 命令处理。
+            Task { @MainActor in
+                await DevToolsService.shared.restoreServicesAfterLaunch()
+            }
             await Self.handleLaunchArguments()
         }
     }

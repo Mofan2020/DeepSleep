@@ -1126,21 +1126,54 @@ public struct DevToolsSettings: Codable, Hashable, Sendable {
 }
 
 public struct DevToolsArchive: Codable, Equatable, Sendable {
-    public static let currentVersion = 1
+    public static let currentVersion = 2
 
     public var version: Int
     public var installations: [DevInstallation]
     public var sites: [DevSite]
     public var settings: DevToolsSettings
+    /// 退出前处于运行状态的服务安装 id；下次启动时按这份清单恢复运行。
+    /// 用户手动停止或服务意外退出会从清单里移除，退出应用本身不会清空。
+    public var desiredRunningServiceIDs: [UUID]
+    /// Adminer 退出前是否在运行，下次启动时按此恢复。
+    public var adminerDesiredRunning: Bool
 
     public init(version: Int = DevToolsArchive.currentVersion,
                 installations: [DevInstallation] = [],
                 sites: [DevSite] = [],
-                settings: DevToolsSettings = DevToolsSettings()) {
+                settings: DevToolsSettings = DevToolsSettings(),
+                desiredRunningServiceIDs: [UUID] = [],
+                adminerDesiredRunning: Bool = false) {
         self.version = version
         self.installations = installations
         self.sites = sites
         self.settings = settings
+        self.desiredRunningServiceIDs = desiredRunningServiceIDs
+        self.adminerDesiredRunning = adminerDesiredRunning
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case version, installations, sites, settings
+        case desiredRunningServiceIDs, adminerDesiredRunning
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        version = try c.decodeIfPresent(Int.self, forKey: .version) ?? 1
+        installations = try c.decodeIfPresent([DevInstallation].self, forKey: .installations) ?? []
+        sites = try c.decodeIfPresent([DevSite].self, forKey: .sites) ?? []
+        settings = try c.decodeIfPresent(DevToolsSettings.self, forKey: .settings) ?? DevToolsSettings()
+        desiredRunningServiceIDs = try c.decodeIfPresent([UUID].self, forKey: .desiredRunningServiceIDs) ?? []
+        adminerDesiredRunning = try c.decodeIfPresent(Bool.self, forKey: .adminerDesiredRunning) ?? false
+    }
+}
+
+public enum DevToolsRestorePlan {
+    /// 应用启动时应该自动启动的服务：已安装、有常驻服务、且退出前处于运行状态。
+    /// 运行时（Node / Go / .NET / Python）没有常驻服务，不参与恢复。
+    public static func serviceIDsToRestore(desiredIDs: Set<UUID>,
+                                           installations: [DevInstallation]) -> [UUID] {
+        installations.filter { $0.kind.hasService && desiredIDs.contains($0.id) }.map(\.id)
     }
 }
 

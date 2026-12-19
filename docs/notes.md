@@ -1965,3 +1965,12 @@ TLS 证书到期日（输出非空、无 error）。
 - `MiniUptimeService.restoreAfterLaunch()`：`AppDelegate.applicationDidFinishLaunching` 中与证书、开发者工具服务一起调用；若存档 `monitoringWasRunning == true` 就调用 `start()`，暂停状态原样保留（重启前暂停则恢复循环但仍不探测，直到用户继续）。
 - 测试：`mini-uptime-service` 111 项（原 102 + 新增 9），覆盖存档保留运行/暂停字段、旧档缺字段默认关闭、从未运行不自动开启、运行中重启自动恢复探测、暂停状态重启后仍暂停且不探测、手动继续后恢复探测；全量 5015 项通过。
 - 未验证：真实退出重开 DeepSleep 后 Mini Uptime 持续监控（单元测试验证存档与恢复逻辑；需本机重启应用实测）。
+
+### 开发者工具服务重启恢复（未改版本号、未发布）
+
+- `DevToolsArchive.currentVersion` 升到 2，新增 `desiredRunningServiceIDs`（退出前处于运行状态的服务安装 id）与 `adminerDesiredRunning`；自定义解码在旧版存档缺字段时分别默认空数组与 `false`。`DevToolsService.persist()` 按 UUID 排序写入，`init` 与 `reloadFromStore()` 读回。
+- `DevToolsService.start(_:)` 在进入 `.starting` 时把 id 记入 `desiredRunningServiceIDs` 并落盘，失败 catch 移除并落盘；`stop(_:)` 移除并落盘；`onUnexpectedExit` 移除并落盘（Adminer 同步清 `adminerDesiredRunning`）；`uninstall` 先调用 `stop` 自然清理。`startAdminer()` 进入 starting 时置真，预检失败 / catch 清除，`stopAdminer()` 清除。
+- 退出应用走 `stopAllForExit()` 只停止进程与清端口转发，不清除 desired 状态；因此下一次启动时 `restoreServicesAfterLaunch()` 按存档逐个启动有常驻服务的 desired 安装（`DevToolsRestorePlan.serviceIDsToRestore` 排除 Node / Go / .NET / Python 运行时与未安装项），最后恢复 Adminer。若目标里有 Web 服务器且助手已安装，启动前最多等 5 秒探测助手就绪（`HelperClient.probe()`），避免冷启动时 80/443 转发没接上。
+- `AppDelegate.applicationDidFinishLaunching` 在 `RunStateRestorer.restoreIfNeeded()` 之后用单独 `Task { @MainActor }` 调用 `DevToolsService.shared.restoreServicesAfterLaunch()`，不阻塞 URL 命令处理。
+- 测试：`devtools-archive` 34 项（新增 4 条：存档读回运行服务列表与 Adminer 状态、旧存档缺字段兼容、恢复计划只含退出前运行且有服务的已安装项）；全量 5019 项通过，0 失败。
+- 未验证：真实退出重开 DeepSleep 后 Mailpit、MySQL / PostgreSQL、PHP、Web 服务器、Adminer 等逐个自动恢复（本次只跑存档/筛选单测与 Debug 构建，需真机重启应用实测）；启动恢复过程与助手冷启动竞争时的等待只在代码层处理。

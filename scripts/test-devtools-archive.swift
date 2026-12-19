@@ -88,13 +88,38 @@ struct DevToolsArchiveTests {
         archive.installations = [install]
         archive.settings.confirmQuitWithServices = false
         archive.settings.customGitHubProxyPrefix = "https://ghfast.top/"
+        let desiredID = UUID()
+        archive.desiredRunningServiceIDs = [desiredID]
+        archive.adminerDesiredRunning = true
         try persistence.save(archive)
         let loaded = persistence.load()
         checkEqual("存档读回安装记录", 1, loaded.installations.count)
         checkEqual("存档读回配置值", .int(6390), loaded.installations.first?.config["port"])
         checkEqual("存档读回原始覆盖", "port 6390\n", loaded.installations.first?.rawOverrides["redis.conf"])
         checkEqual("存档读回设置", false, loaded.settings.confirmQuitWithServices)
+        checkEqual("存档读回运行服务列表", [desiredID], loaded.desiredRunningServiceIDs)
+        check("存档读回 Adminer 运行状态", loaded.adminerDesiredRunning)
         checkEqual("存档文件权限收为 0600", 0o600, Int(fileMode(persistence.fileURL.path) & 0o777))
+
+        let oldArchiveData = try JSONSerialization.data(withJSONObject: [
+            "version": 1, "installations": [], "sites": [], "settings": [:]
+        ])
+        let decodedOld = try? JSONDecoder().decode(DevToolsArchive.self, from: oldArchiveData)
+        check("旧存档缺运行恢复字段时默认为空",
+              decodedOld?.desiredRunningServiceIDs.isEmpty == true
+                && decodedOld?.adminerDesiredRunning == false)
+
+        let nodeInstall = DevInstallation(kind: .node, version: "26.15.1", method: .prebuilt,
+                                          relativePath: "packages/node/26.15.1")
+        let mailInstall = DevInstallation(kind: .mailpit, version: "1.35.0", method: .prebuilt,
+                                          relativePath: "packages/mailpit/1.35.0")
+        let phpInstall = DevInstallation(kind: .php, version: "8.5.0", method: .prebuilt,
+                                         relativePath: "packages/php/8.5.0")
+        let restoreIDs = DevToolsRestorePlan.serviceIDsToRestore(
+            desiredIDs: [nodeInstall.id, mailInstall.id, UUID()],
+            installations: [nodeInstall, mailInstall, phpInstall])
+        checkEqual("恢复计划只启动退出前运行且有服务的已安装项",
+                   [mailInstall.id], restoreIDs)
 
         try manager.createDirectory(at: storeDir, withIntermediateDirectories: true)
         try Data("{ not json".utf8).write(to: persistence.fileURL)

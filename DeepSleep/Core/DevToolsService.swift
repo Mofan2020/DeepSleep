@@ -74,6 +74,10 @@ public final class DevToolsService: ObservableObject {
 
     private var portForwards: [UUID: [(external: Int, internal: Int)]] = [:]
     private var installTasks: [String: Task<Void, Never>] = [:]
+    /// 退出前在运行的服务 id；启动时按它恢复，stop 时移除，退出应用本身不清空。
+    private var desiredRunningServiceIDs: Set<UUID> = []
+    private var adminerDesiredRunning = false
+    private var didRestoreServices = false
     /// 直接监听（不经过助手转发）的 Web 服务器及其外部端口。
     private var directWebPorts: [UUID: Set<Int>] = [:]
     private var zshrcURL: URL { URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".zshrc") }
@@ -101,6 +105,8 @@ public final class DevToolsService: ObservableObject {
         self.installations = archive.installations
         self.sites = archive.sites
         self.settings = archive.settings
+        self.desiredRunningServiceIDs = Set(archive.desiredRunningServiceIDs)
+        self.adminerDesiredRunning = archive.adminerDesiredRunning
         for installation in archive.installations where !installation.kind.hasService {
             states[installation.id] = DevServiceState(status: .stopped)
         }
@@ -110,9 +116,12 @@ public final class DevToolsService: ObservableObject {
             let message = L10n.f("进程意外退出（退出码 {0}）", Int(code))
             if id == self.adminerServiceID {
                 self.adminerState = DevServiceState(status: .stopped, lastError: message)
+                self.updateAdminerDesiredRunning(false)
                 return
             }
             self.states[id] = DevServiceState(status: .stopped, lastError: message)
+            self.desiredRunningServiceIDs.remove(id)
+            self.persist()
             self.clearPortForwards(for: id)
         }
         supervisor.privilegedStart = { id, launch in
@@ -162,7 +171,12 @@ public final class DevToolsService: ObservableObject {
     // MARK: 存档
 
     private func persist() {
-        let archive = DevToolsArchive(installations: installations, sites: sites, settings: settings)
+        let archive = DevToolsArchive(installations: installations,
+                                      sites: sites,
+                                      settings: settings,
+                                      desiredRunningServiceIDs: Array(desiredRunningServiceIDs)
+                                          .sorted { $0.uuidString < $1.uuidString },
+                                      adminerDesiredRunning: adminerDesiredRunning)
         do {
             try store.save(archive)
         } catch {
@@ -175,6 +189,8 @@ public final class DevToolsService: ObservableObject {
         installations = archive.installations
         sites = archive.sites
         settings = archive.settings
+        desiredRunningServiceIDs = Set(archive.desiredRunningServiceIDs)
+        adminerDesiredRunning = archive.adminerDesiredRunning
     }
 
     // MARK: 版本目录刷新
@@ -564,6 +580,8 @@ public final class DevToolsService: ObservableObject {
         }
         guard state(for: id).status != .running, state(for: id).status != .starting else { return }
         states[id] = DevServiceState(status: .starting)
+        desiredRunningServiceIDs.insert(id)
+        persist()
         do {
             var updated = installation
             let schema = DevToolSpec.schema(for: updated.kind)
@@ -674,6 +692,8 @@ public final class DevToolsService: ObservableObject {
             }
         } catch {
             states[id] = DevServiceState(status: .stopped, lastError: error.localizedDescription)
+            desiredRunningServiceIDs.remove(id)
+            persist()
             lastError = error.localizedDescription
         }
     }
@@ -685,6 +705,8 @@ public final class DevToolsService: ObservableObject {
         }
         await supervisor.stop(id: id)
         states[id] = DevServiceState(status: .stopped)
+        desiredRunningServiceIDs.remove(id)
+        persist()
         directWebPorts.removeValue(forKey: id)
         if portForwards.removeValue(forKey: id) != nil {
             try? await applyPortForwards()
@@ -703,6 +725,42 @@ public final class DevToolsService: ObservableObject {
         portForwards.removeAll()
         directWebPorts.removeAll()
         try? await applyPortForwards()
+    }
+
+    /// 应用启动时恢复上次退出前处于运行状态的服务（包括 Adminer）。
+    /// 用户退出前手动停止的服务不会启动；退出应用本身只停进程、不清这里记录的状态。
+    public func restoreServicesAfterLaunch() async {
+        guard !didRestoreServices else { return }
+        didRestoreServices = true
+        let targetIDs = DevToolsRestorePlan.serviceIDsToRestore(desiredIDs: desiredRunningServiceIDs,
+                                                                installations: installations)
+        let targets = installations.filter { targetIDs.contains($0.id) }
+        guard !targets.isEmpty || adminerDesiredRunning else { return }
+        await waitForHelperIfNeeded(before: targets)
+        for installation in targets where desiredRunningServiceIDs.contains(installation.id) {
+            await start(installation.id)
+        }
+        if adminerDesiredRunning {
+            await startAdminer()
+        }
+    }
+
+    /// Web 服务器经助手转发 80/443 时需要助手已就绪，冷启动等一会儿。
+    private func waitForHelperIfNeeded(before targets: [DevInstallation]) async {
+        guard targets.contains(where: { isWebServer($0.kind) }),
+              HelperInstaller.isInstalled else { return }
+        let deadline = Date().addingTimeInterval(5)
+        while Date() < deadline {
+            let probe = await HelperClient.shared.probe()
+            if probe.reachable { return }
+            try? await Task.sleep(nanoseconds: 250_000_000)
+        }
+    }
+
+    private func updateAdminerDesiredRunning(_ running: Bool) {
+        guard adminerDesiredRunning != running else { return }
+        adminerDesiredRunning = running
+        persist()
     }
 
     private func clearPortForwards(for id: UUID) {
@@ -1309,19 +1367,23 @@ public final class DevToolsService: ObservableObject {
         guard adminerState.status != .running, adminerState.status != .starting else { return }
         guard adminerManager.isInstalled else {
             adminerError = L10n.t("请先安装 Adminer")
+            updateAdminerDesiredRunning(false)
             return
         }
         guard let php = adminerPHPExecutable() else {
             adminerError = L10n.t("数据库管理需要先安装 PHP 运行时")
+            updateAdminerDesiredRunning(false)
             return
         }
         let port = settings.adminerPort
         guard DevToolPathSanitizer.isValidPort(port) else {
             adminerError = L10n.t("Adminer 端口必须是 1–65535 之间的数字")
+            updateAdminerDesiredRunning(false)
             return
         }
         adminerError = nil
         adminerState = DevServiceState(status: .starting)
+        updateAdminerDesiredRunning(true)
         do {
             if let occupant = await occupyingProcesses(port: port).first {
                 throw DevToolsError.portInUse(port: port, details: occupant)
@@ -1338,12 +1400,14 @@ public final class DevToolsService: ObservableObject {
         } catch {
             adminerState = DevServiceState(status: .stopped, lastError: error.localizedDescription)
             adminerError = error.localizedDescription
+            updateAdminerDesiredRunning(false)
         }
     }
 
     public func stopAdminer() async {
         await supervisor.stop(id: adminerServiceID)
         adminerState = DevServiceState(status: .stopped)
+        updateAdminerDesiredRunning(false)
     }
 
     // MARK: 退出确认
