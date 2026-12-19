@@ -1896,9 +1896,16 @@ TLS 证书到期日（输出非空、无 error）。
 - CI 实测：run `50455891871`（head `a4cd590`）build 成功，下载 artifact 解压后 `sign-app.sh --verify` 通过（应用与助手均为 `CN=Skyc8266`，requirement 的 certificate root 哈希同上）；`DeepSleep.zip` SHA-256 `ea4c159ac2e0bf741526f272694cd5101d6777b416552ce44834a3a0c5ac2c9b`，与 `.sha256` 一致。
 - 注意：该证书有效期为 2026-12-19 至 2027-12-19；designated requirement 绑定 CA 根指纹，CA 不变时续期叶子证书不会改变 requirement。现有钥匙串条目的 ACL 绑定旧 ServBay 证书身份，切换到本证书后第一次访问可能还要授权一次，之后同一 CA 下的新版本不再因重建改变身份。
 
+### 站点端口、自动证书 CA 与常见重写规则
+
+- nginx 配置 80/443 时启动被 8080 占用挡住：80 会映射到 80+8000=8080 交给助手转发，`planForwarding` 原来只检查候选端口是否在本次或其它转发规则里，不检查系统里已被占用的端口；本机 `xerj` 正监听 127.0.0.1:8080，于是启动前端口检查报 8080 被占用。新增 `DevToolsPortPlanner.internalPort` 并把 `planForwarding` 改为异步：候选端口被其它程序或其它运行中的 Web 服务器内部端口占用时顺延到下一个空闲端口（80 会落到 8081 等），不再因为 8080 被占而阻止 80 启动；`test-devtools-sites.swift` 补 7 条分配断言。
+- 站点自动签发证书可选择 CA：`DevSite.certificateCAID`（nil 表示自动选择第一张可用 CA）持久化到存档；`devtools-sites` 编辑弹窗在「自动签发自签名证书」下新增「签发 CA」下拉框（只列有效期内的 CA）；保存时校验所选 CA 存在且可签发，切换 CA 或域名时重新签发；`ensureTLSCertificate(domain:caID:)` 按指定 CA 签发，找不到可用 CA 时才创建默认本地开发 CA。
+- 重写规则新增 13 个常见模板（`DevRewritePresets.common`：去除末尾斜杠、去除 index.html、合并重复斜杠、旧路径/博客/文章迁移、API 前缀、上传目录、静态资源版本前缀、短链接、RSS、登录跳转、下载路径等），站点编辑弹窗「重写规则」新增「添加常见规则」菜单，点击追加可继续修改的规则。
+- 测试：`devtools-sites` 增至 64 项（新增端口分配、CA 持久化、模板正则与 id 独立性断言）；全量 4768 项通过。
+
 ### 验证
 
-- `bash scripts/run-all-tests.sh`：4754 项通过，0 失败（含证书导出 ZIP 断言）。
+- `bash scripts/run-all-tests.sh`：4768 项通过，0 失败（含证书导出 ZIP、端口分配与常见重写规则断言）。
 - `python3 scripts/check-l10n.py`：缺译 / 占位符不匹配 / 空值 / 未真正翻译 / 多余旧 key 均为 0。
 - `python3 scripts/check-docs.py`：全部一致。
 - `xcodebuild ... Debug build CODE_SIGNING_ALLOWED=NO`：BUILD SUCCEEDED。

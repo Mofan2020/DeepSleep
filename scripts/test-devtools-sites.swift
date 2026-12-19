@@ -47,6 +47,21 @@ struct DevToolsSitesTests {
         checkEqual("portMap 映射 80→8080", 8080, context.listenPort(80))
         checkEqual("portMap 未映射端口保持原样", 8081, context.listenPort(8081))
 
+        // 内部转发端口分配：8080 被占用时不能连带让 80 端口启动失败
+        checkEqual("80 默认内部端口 8080", 8080,
+                   DevToolsPortPlanner.internalPort(external: 80, used: [], externals: [80], occupied: []) ?? -1)
+        checkEqual("8080 被占用时 80 顺延到 8081", 8081,
+                   DevToolsPortPlanner.internalPort(external: 80, used: [], externals: [80], occupied: [8080]) ?? -1)
+        checkEqual("8080 与 8081 都被占用时顺延到 8082", 8082,
+                   DevToolsPortPlanner.internalPort(external: 80, used: [], externals: [80], occupied: [8080, 8081]) ?? -1)
+        checkEqual("顺延时跳过其它外部端口 8081", 8082,
+                   DevToolsPortPlanner.internalPort(external: 80, used: [], externals: [80, 8081], occupied: [8080]) ?? -1)
+        checkEqual("顺延时跳过已用内部端口", 8082,
+                   DevToolsPortPlanner.internalPort(external: 80, used: [8081], externals: [80], occupied: [8080]) ?? -1)
+        checkEqual("443 默认内部端口 8443", 8443,
+                   DevToolsPortPlanner.internalPort(external: 443, used: [], externals: [443], occupied: []) ?? -1)
+        check("低端口偏移超出 65535 返回 nil", DevToolsPortPlanner.internalPort(external: 65000, used: [], externals: [], occupied: []) == nil)
+
         // Nginx 静态站点（HTTP + HTTPS）
         let nginx = (try? DevToolsLaunchPlans.renderSiteFile(for: site, serverKind: .nginx,
                                                               defaultHTTPPort: 80, defaultHTTPSPort: 443,
@@ -201,6 +216,26 @@ struct DevToolsSitesTests {
         let legacySettings = try? JSONDecoder().decode(DevToolsSettings.self, from: Data("{\"downloadPolicy\":\"automatic\"}".utf8))
         checkEqual("旧设置缺少 adminerPort 时用默认 8090", 8090, legacySettings?.adminerPort)
         checkEqual("旧设置默认确认退出", true, legacySettings?.confirmQuitWithServices)
+
+        // 常见重写规则模板
+        let presets = DevRewritePresets.common
+        check("内置至少 10 个常见重写规则", presets.count >= 10)
+        checkEqual("常见规则标题不重复", presets.count, Set(presets.map(\.title)).count)
+        check("常见规则正则全部有效", presets.allSatisfy { (try? NSRegularExpression(pattern: $0.pattern)) != nil })
+        check("常见规则替换内容非空", presets.allSatisfy { !$0.replacement.trimmingCharacters(in: .whitespaces).isEmpty })
+        let firstRuleA = presets[0].makeRule()
+        let firstRuleB = presets[0].makeRule()
+        check("每次追加的常见规则 id 独立", firstRuleA.id != firstRuleB.id)
+        checkEqual("常见规则保留动作", presets.first?.action, firstRuleA.action)
+
+        // certificateCAID 持久化
+        let presetCA = UUID()
+        let siteWithCA = DevSite(name: "CA", domain: "ca.test", documentRoot: "/tmp/ca",
+                                 serverInstallationID: serverID, protocolMode: .https,
+                                 certificateCAID: presetCA)
+        let siteWithCAData = try? JSONEncoder().encode(siteWithCA)
+        let siteWithCADecoded = siteWithCAData.flatMap { try? JSONDecoder().decode(DevSite.self, from: $0) }
+        checkEqual("站点自动签发 CA id 可以保存与读取", presetCA, siteWithCADecoded?.certificateCAID)
 
         // CORS 正则
         checkEqual("CORS 空来源永不匹配", "^$", DevToolsLaunchPlans.corsOriginPattern([]))

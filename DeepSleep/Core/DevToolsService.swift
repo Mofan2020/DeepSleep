@@ -481,7 +481,7 @@ public final class DevToolsService: ObservableObject {
             }
 
             // 端口占用检查：Web 服务器查实际监听的内部端口，其它服务查配置里的端口
-            let forwarding = try planForwarding(for: updated, values: values)
+            let forwarding = try await planForwarding(for: updated, values: values)
             let ports: [Int]
             if isWebServer(updated.kind) {
                 ports = Array(Set(forwarding.portMap.values)).sorted()
@@ -604,7 +604,7 @@ public final class DevToolsService: ObservableObject {
 
     /// 计算这个 Web 服务器（含各站点的自定义端口）用到的外部端口，以及 80/443 等低端口到高端口的映射。
     private func planForwarding(for installation: DevInstallation,
-                                values: [String: DevConfigValue]) throws -> ForwardingPlan {
+                                values: [String: DevConfigValue]) async throws -> ForwardingPlan {
         guard isWebServer(installation.kind) else { return ForwardingPlan(rules: [], portMap: [:]) }
         let reader = DevConfigReader(values)
         let defaultHTTP = reader.int("httpPort", 80)
@@ -632,13 +632,35 @@ public final class DevToolsService: ObservableObject {
         }
         let helperReady = HelperInstaller.isInstalled
         var rules: [(external: Int, internal: Int)] = []
+        // 其它运行中的 Web 服务器已占用的内部端口也算占用，不能把新服务映射过去。
+        var occupiedInternal = Set<Int>()
+        for (otherID, otherRules) in portForwards where otherID != installation.id {
+            for rule in otherRules {
+                occupiedInternal.insert(rule.internal)
+            }
+        }
         for port in externals.sorted() where port < 1024 {
             guard helperReady, settings.helperPortForwardEnabled else {
                 throw DevToolsError.unsupported(L10n.f("端口 {0} 需要管理员权限：请先在「完全控制」安装助手，或把端口改到 1024 以上", port))
             }
-            var candidate = port + 8000
-            while usedInternal.contains(candidate) || externals.contains(candidate) || candidate > 65535 {
-                candidate += 1
+            // 候选内部端口被别的程序占用时（比如 8080 被本机其它服务监听了），
+            // 顺延到下一个空闲端口；不能因为 8080 被占就让用户配置的 80 端口起不来。
+            var candidate: Int?
+            while true {
+                guard let next = DevToolsPortPlanner.internalPort(external: port,
+                                                                    used: usedInternal,
+                                                                    externals: externals,
+                                                                    occupied: occupiedInternal) else {
+                    throw DevToolsError.portInUse(port: port, details: L10n.t("找不到可用的内部转发端口"))
+                }
+                if await occupyingProcesses(port: next).isEmpty {
+                    candidate = next
+                    break
+                }
+                occupiedInternal.insert(next)
+            }
+            guard let candidate else {
+                throw DevToolsError.portInUse(port: port, details: L10n.t("找不到可用的内部转发端口"))
             }
             portMap[port] = candidate
             usedInternal.insert(candidate)
@@ -875,27 +897,65 @@ public final class DevToolsService: ObservableObject {
                       selectableCertificates().contains(where: { $0.id == certID }) else {
                     throw DevToolsError.validation([L10n.t("请选择一张已签发的 TLS 证书，或改为自动签发自签名证书")])
                 }
+                site.certificateCAID = nil
             } else {
-                let previousDomain = sites.first(where: { $0.id == existingID })?.domain
+                let previous = existingID.flatMap { id in sites.first(where: { $0.id == id }) }
+                let previousDomain = previous?.domain
+                let previousCA = previous?.certificateCAID
+                if let caID = site.certificateCAID {
+                    let certService = CertificateService.shared
+                    certService.loadIfNeeded()
+                    guard let ca = certService.authorities.first(where: { $0.id == caID }) else {
+                        throw DevToolsError.validation([L10n.t("找不到所选的 CA，请重新选择")])
+                    }
+                    if let reason = certService.signingUnavailableReason(for: ca) {
+                        throw DevToolsError.validation([reason])
+                    }
+                }
                 if site.certificateID == nil
                     || previousDomain != site.domain
+                    || previousCA != site.certificateCAID
                     || !selectableCertificates().contains(where: { $0.id == site.certificateID }) {
-                    site.certificateID = try await ensureTLSCertificate(domain: site.domain)
+                    let issued = try await ensureTLSCertificate(domain: site.domain, caID: site.certificateCAID)
+                    site.certificateID = issued.certificateID
                 }
             }
         } else {
             site.certificateMode = .automatic
+            site.certificateCAID = nil
             site.certificateID = nil
         }
         return site
     }
 
-    /// 为站点签发一张 TLS 证书（没有 CA 时先建一个本地开发 CA）。
-    public func ensureTLSCertificate(domain: String) async throws -> UUID {
+    /// 可用来给站点自动签发证书的 CA（只列有效、带私钥的）。
+    public func selectableAuthorities() -> [(id: UUID, title: String)] {
         let service = CertificateService.shared
         service.loadIfNeeded()
-        var ca = service.authorities.first
-        if ca == nil {
+        return service.authorities.compactMap { authority in
+            guard service.signingUnavailableReason(for: authority) == nil else { return nil }
+            return (authority.id, "\(authority.displayName)（\(authority.subject.commonName)）")
+        }
+    }
+
+    /// 为站点签发一张 TLS 证书。指定 caID 时必须存在且可用；否则使用第一张可用 CA，
+    /// 没有可用 CA 时先创建一个本地开发 CA。
+    public func ensureTLSCertificate(domain: String,
+                                     caID: UUID? = nil) async throws -> (certificateID: UUID, caID: UUID) {
+        let service = CertificateService.shared
+        service.loadIfNeeded()
+        let ca: CertificateAuthority?
+        if let caID {
+            guard let found = service.authorities.first(where: { $0.id == caID }) else {
+                throw DevToolsError.configError(L10n.t("找不到所选的 CA，请重新选择"))
+            }
+            if let reason = service.signingUnavailableReason(for: found) {
+                throw DevToolsError.configError(reason)
+            }
+            ca = found
+        } else if let available = service.authorities.first(where: { service.signingUnavailableReason(for: $0) == nil }) {
+            ca = available
+        } else {
             ca = try await service.createAuthority(
                 name: "DeepSleep 本地开发 CA",
                 subject: CertificateSubject(commonName: "DeepSleep Local Dev CA", organization: "DeepSleep"),
@@ -918,7 +978,7 @@ public final class DevToolsService: ObservableObject {
             validityDays: 365,
             renewBeforeDays: 30,
             autoRenew: true)
-        return certificate.id
+        return (certificate.id, ca.id)
     }
 
     // MARK: Hosts 同步

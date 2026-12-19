@@ -6152,8 +6152,6 @@ Top 3：%@</string>
 	<string>为本地目录或上游服务绑定域名，自选 Web 服务器、站点类型、端口、HTTPS 证书、CORS 与重写规则，全部可视化配置。</string>
 	<key>从可视化配置生成</key>
 	<string>从可视化配置生成</string>
-	<key>保存时自动为这个域名签发一张自签名证书（通过证书中心的本地 CA），可在证书中心查看与导出。</key>
-	<string>保存时自动为这个域名签发一张自签名证书（通过证书中心的本地 CA），可在证书中心查看与导出。</string>
 	<key>保存端口</key>
 	<string>保存端口</string>
 	<key>允许携带凭据</key>
@@ -6536,5 +6534,41 @@ Top 3：%@</string>
 	<string>导出的 ZIP 包含未加密私钥、CA 与证书，请妥善保管</string>
 	<key>找不到签发该证书的 CA</key>
 	<string>找不到签发该证书的 CA</string>
+	<key>自动选择可用 CA</key>
+	<string>自动选择可用 CA</string>
+	<key>保存时自动为这个域名签发一张 TLS 证书（通过证书中心），可使用上面指定的 CA；可在证书中心查看与导出。</key>
+	<string>保存时自动为这个域名签发一张 TLS 证书（通过证书中心），可使用上面指定的 CA；可在证书中心查看与导出。</string>
+	<key>添加常见规则</key>
+	<string>添加常见规则</string>
+	<key>去除末尾斜杠</key>
+	<string>去除末尾斜杠</string>
+	<key>去除 index.html</key>
+	<string>去除 index.html</string>
+	<key>合并重复斜杠</key>
+	<string>合并重复斜杠</string>
+	<key>旧路径 /old 迁到 /new</key>
+	<string>旧路径 /old 迁到 /new</string>
+	<key>旧博客 /blog 迁到 /articles</key>
+	<string>旧博客 /blog 迁到 /articles</string>
+	<key>旧文章 /post 迁到 /posts</key>
+	<string>旧文章 /post 迁到 /posts</string>
+	<key>API 前缀 /api 改写到 /v1</key>
+	<string>API 前缀 /api 改写到 /v1</string>
+	<key>媒体目录 /uploads 迁到 /media</key>
+	<string>媒体目录 /uploads 迁到 /media</string>
+	<key>去掉静态资源版本前缀</key>
+	<string>去掉静态资源版本前缀</string>
+	<key>短链接 /s 改写到 /share</key>
+	<string>短链接 /s 改写到 /share</string>
+	<key>RSS 订阅 /feed 改写到 /rss.xml</key>
+	<string>RSS 订阅 /feed 改写到 /rss.xml</string>
+	<key>登录路径 /login 跳到 /signin</key>
+	<string>登录路径 /login 跳到 /signin</string>
+	<key>下载路径 /download 迁到 /files</key>
+	<string>下载路径 /download 迁到 /files</string>
+	<key>找不到可用的内部转发端口</key>
+	<string>找不到可用的内部转发端口</string>
+	<key>找不到所选的 CA，请重新选择</key>
+	<string>找不到所选的 CA，请重新选择</string>
 </dict>
 </plist>

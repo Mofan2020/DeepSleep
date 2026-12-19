@@ -789,6 +789,39 @@ public struct DevRewriteRule: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
+/// 站点编辑器里的常见重写规则模板，点击即可追加一条可继续修改的规则。
+public struct DevRewritePreset: Identifiable, Sendable {
+    public var title: String
+    public var pattern: String
+    public var replacement: String
+    public var action: DevRewriteAction
+    public var id: String { title + "|" + pattern }
+
+    public func makeRule() -> DevRewriteRule {
+        DevRewriteRule(pattern: pattern, replacement: replacement, action: action)
+    }
+}
+
+public enum DevRewritePresets {
+    public static var common: [DevRewritePreset] {
+        [
+            DevRewritePreset(title: L10n.t("去除末尾斜杠"), pattern: "^(.+)/$", replacement: "$1", action: .redirect301),
+            DevRewritePreset(title: L10n.t("去除 index.html"), pattern: "^(.*)/index\\.html$", replacement: "$1/", action: .redirect301),
+            DevRewritePreset(title: L10n.t("合并重复斜杠"), pattern: "^/(.*)/+(.*)$", replacement: "/$1/$2", action: .redirect301),
+            DevRewritePreset(title: L10n.t("旧路径 /old 迁到 /new"), pattern: "^/old/(.*)$", replacement: "/new/$1", action: .rewrite),
+            DevRewritePreset(title: L10n.t("旧博客 /blog 迁到 /articles"), pattern: "^/blog/(.*)$", replacement: "/articles/$1", action: .rewrite),
+            DevRewritePreset(title: L10n.t("旧文章 /post 迁到 /posts"), pattern: "^/post/(.*)$", replacement: "/posts/$1", action: .redirect301),
+            DevRewritePreset(title: L10n.t("API 前缀 /api 改写到 /v1"), pattern: "^/api/(.*)$", replacement: "/v1/$1", action: .rewrite),
+            DevRewritePreset(title: L10n.t("媒体目录 /uploads 迁到 /media"), pattern: "^/uploads/(.*)$", replacement: "/media/$1", action: .rewrite),
+            DevRewritePreset(title: L10n.t("去掉静态资源版本前缀"), pattern: "^/static/v[0-9]+/(.*)$", replacement: "/static/$1", action: .rewrite),
+            DevRewritePreset(title: L10n.t("短链接 /s 改写到 /share"), pattern: "^/s/([A-Za-z0-9_-]+)$", replacement: "/share/$1", action: .rewrite),
+            DevRewritePreset(title: L10n.t("RSS 订阅 /feed 改写到 /rss.xml"), pattern: "^/feed/?$", replacement: "/rss.xml", action: .rewrite),
+            DevRewritePreset(title: L10n.t("登录路径 /login 跳到 /signin"), pattern: "^/login$", replacement: "/signin", action: .redirect302),
+            DevRewritePreset(title: L10n.t("下载路径 /download 迁到 /files"), pattern: "^/download/(.*)$", replacement: "/files/$1", action: .redirect301),
+        ]
+    }
+}
+
 public struct DevSite: Codable, Identifiable, Hashable, Sendable {
     public var id: UUID
     public var name: String
@@ -804,6 +837,8 @@ public struct DevSite: Codable, Identifiable, Hashable, Sendable {
     public var httpPort: Int?
     public var httpsPort: Int?
     public var certificateMode: DevSiteCertificateMode
+    /// 自动签发 TLS 证书时使用的 CA id；nil 表示自动选择第一张可用的 CA。
+    public var certificateCAID: UUID?
     /// 证书工具里签发的那张叶子证书 id（`certificateMode == .custom` 时由用户选择，`.automatic` 时自动签发）。
     public var certificateID: UUID?
     public var upstreamURL: String?
@@ -828,6 +863,7 @@ public struct DevSite: Codable, Identifiable, Hashable, Sendable {
                 httpPort: Int? = nil,
                 httpsPort: Int? = nil,
                 certificateMode: DevSiteCertificateMode = .automatic,
+                certificateCAID: UUID? = nil,
                 certificateID: UUID? = nil,
                 upstreamURL: String? = nil,
                 redirectTarget: String? = nil,
@@ -849,6 +885,7 @@ public struct DevSite: Codable, Identifiable, Hashable, Sendable {
         self.httpPort = httpPort
         self.httpsPort = httpsPort
         self.certificateMode = certificateMode
+        self.certificateCAID = certificateCAID
         self.certificateID = certificateID
         self.upstreamURL = upstreamURL
         self.redirectTarget = redirectTarget
@@ -864,7 +901,7 @@ public struct DevSite: Codable, Identifiable, Hashable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case id, name, domain, documentRoot, serverInstallationID, phpInstallationID
         case httpsEnabled, protocolMode, siteType, httpPort, httpsPort
-        case certificateMode, certificateID, upstreamURL, redirectTarget, redirectStatus
+        case certificateMode, certificateCAID, certificateID, upstreamURL, redirectTarget, redirectStatus
         case rewriteRules, cors, manualConfig, rawConfig, extraConfig, createdAt
     }
 
@@ -886,6 +923,7 @@ public struct DevSite: Codable, Identifiable, Hashable, Sendable {
         httpPort = try c.decodeIfPresent(Int.self, forKey: .httpPort)
         httpsPort = try c.decodeIfPresent(Int.self, forKey: .httpsPort)
         certificateMode = try c.decodeIfPresent(DevSiteCertificateMode.self, forKey: .certificateMode) ?? .automatic
+        certificateCAID = try c.decodeIfPresent(UUID.self, forKey: .certificateCAID)
         certificateID = try c.decodeIfPresent(UUID.self, forKey: .certificateID)
         upstreamURL = try c.decodeIfPresent(String.self, forKey: .upstreamURL)
         redirectTarget = try c.decodeIfPresent(String.self, forKey: .redirectTarget)
@@ -911,6 +949,7 @@ public struct DevSite: Codable, Identifiable, Hashable, Sendable {
         try c.encodeIfPresent(httpPort, forKey: .httpPort)
         try c.encodeIfPresent(httpsPort, forKey: .httpsPort)
         try c.encode(certificateMode, forKey: .certificateMode)
+        try c.encodeIfPresent(certificateCAID, forKey: .certificateCAID)
         try c.encodeIfPresent(certificateID, forKey: .certificateID)
         try c.encodeIfPresent(upstreamURL, forKey: .upstreamURL)
         try c.encodeIfPresent(redirectTarget, forKey: .redirectTarget)
@@ -1094,5 +1133,28 @@ public enum DevToolPathSanitizer {
     /// 端口范围。
     public static func isValidPort(_ port: Int) -> Bool {
         (1...65535).contains(port)
+    }
+}
+
+/// 低端口转发到高端口时的内部端口分配。
+/// 80 优先 8080，但如果 8080 被别的程序（例如本机另一个服务）占用，就顺延到下一个
+/// 空闲端口，而不是让 Web 服务器启动失败。
+public enum DevToolsPortPlanner {
+    public static let lowPortOffset = 8000
+
+    public static func internalPort(external: Int,
+                                    used: Set<Int>,
+                                    externals: Set<Int>,
+                                    occupied: Set<Int>) -> Int? {
+        var candidate = external + lowPortOffset
+        while candidate <= 65535 {
+            if !used.contains(candidate),
+               !externals.contains(candidate),
+               !occupied.contains(candidate) {
+                return candidate
+            }
+            candidate += 1
+        }
+        return nil
     }
 }

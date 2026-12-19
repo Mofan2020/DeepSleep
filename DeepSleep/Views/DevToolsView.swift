@@ -1244,6 +1244,7 @@ struct DevSiteEditorSheet: View {
     @State private var httpPortText = ""
     @State private var httpsPortText = ""
     @State private var certificateMode: DevSiteCertificateMode = .automatic
+    @State private var certificateCAID: UUID?
     @State private var certificateID: UUID?
     @State private var upstreamURL = ""
     @State private var redirectTarget = ""
@@ -1259,6 +1260,7 @@ struct DevSiteEditorSheet: View {
     @State private var manualConfig = false
     @State private var rawConfig = ""
     @State private var certificates: [(id: UUID, name: String, commonName: String)] = []
+    @State private var authorities: [(id: UUID, title: String)] = []
     @State private var errorText: String?
     @State private var saving = false
     @State private var didLoad = false
@@ -1442,7 +1444,15 @@ struct DevSiteEditorSheet: View {
                         }
                     }
                 } else {
-                    Text(L10n.t("保存时自动为这个域名签发一张自签名证书（通过证书中心的本地 CA），可在证书中心查看与导出。"))
+                    if !authorities.isEmpty {
+                        Picker(L10n.t("签发 CA"), selection: $certificateCAID) {
+                            Text(L10n.t("自动选择可用 CA")).tag(Optional<UUID>.none)
+                            ForEach(authorities, id: \.id) { authority in
+                                Text(authority.title).tag(Optional(authority.id))
+                            }
+                        }
+                    }
+                    Text(L10n.t("保存时自动为这个域名签发一张 TLS 证书（通过证书中心），可使用上面指定的 CA；可在证书中心查看与导出。"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -1533,10 +1543,21 @@ struct DevSiteEditorSheet: View {
                     .padding(8)
                     .background(RoundedRectangle(cornerRadius: 8).fill(devPanelBackground))
                 }
-                Button {
-                    rewriteRules.append(DevRewriteRule())
-                } label: {
-                    Label(L10n.t("添加规则"), systemImage: "plus")
+                HStack(spacing: 8) {
+                    Button {
+                        rewriteRules.append(DevRewriteRule())
+                    } label: {
+                        Label(L10n.t("添加规则"), systemImage: "plus")
+                    }
+                    Menu {
+                        ForEach(DevRewritePresets.common) { preset in
+                            Button(preset.title) {
+                                rewriteRules.append(preset.makeRule())
+                            }
+                        }
+                    } label: {
+                        Label(L10n.t("添加常见规则"), systemImage: "list.bullet")
+                    }
                 }
             }
             .padding(6)
@@ -1590,6 +1611,7 @@ struct DevSiteEditorSheet: View {
         guard !didLoad else { return }
         didLoad = true
         certificates = service.selectableCertificates()
+        authorities = service.selectableAuthorities()
         if let existing {
             name = existing.name
             domain = existing.domain
@@ -1601,6 +1623,7 @@ struct DevSiteEditorSheet: View {
             httpPortText = existing.httpPort.map(String.init) ?? ""
             httpsPortText = existing.httpsPort.map(String.init) ?? ""
             certificateMode = existing.certificateMode
+            certificateCAID = existing.certificateCAID
             certificateID = existing.certificateID
             upstreamURL = existing.upstreamURL ?? ""
             redirectTarget = existing.redirectTarget ?? ""
@@ -1671,6 +1694,7 @@ struct DevSiteEditorSheet: View {
                        httpPort: httpPort,
                        httpsPort: httpsPort,
                        certificateMode: certificateMode,
+                       certificateCAID: certificateCAID,
                        certificateID: certificateID,
                        upstreamURL: upstreamURL.isEmpty ? nil : upstreamURL,
                        redirectTarget: redirectTarget.isEmpty ? nil : redirectTarget,
