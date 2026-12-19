@@ -14,7 +14,7 @@ settings:
     # Xcode 这边保持 ad-hoc。
     #
     # 为什么不在这里写自签名证书：Xcode 的证书校验只接受 Apple 签发或
-    # 自签根的身份。本项目用的是 ServBay 用户 CA 中间证书签发的叶子证书，
+    # 自签根的身份。本项目用的是 DeepSleep 证书中心本地 CA 签发的叶子证书，
     # Xcode 直接报 `Signing certificate is invalid ... not valid for code
     # signing` —— 而同一张证书 `codesign --sign` 是能签的（实测通过）。
     #

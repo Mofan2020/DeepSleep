@@ -370,14 +370,9 @@ struct CertificateView: View {
                     trustMenu(authority: authority, status: status)
                     Divider()
                     Button {
-                        exportAuthority(authority, includePrivateKey: false)
+                        exportAuthority(authority)
                     } label: {
-                        Label(L10n.t("导出证书（公开）"), systemImage: "square.and.arrow.up")
-                    }
-                    Button {
-                        exportAuthority(authority, includePrivateKey: true)
-                    } label: {
-                        Label(L10n.t("导出证书与私钥"), systemImage: "key")
+                        Label(L10n.t("导出 ZIP（含私钥与 CA）"), systemImage: "square.and.arrow.up")
                     }
                     Divider()
                     Button(role: .destructive) {
@@ -588,14 +583,9 @@ struct CertificateView: View {
 
                 Menu {
                     Button {
-                        exportCertificate(certificate, includePrivateKey: false)
+                        exportCertificate(certificate)
                     } label: {
-                        Label(L10n.t("导出证书（公开）"), systemImage: "square.and.arrow.up")
-                    }
-                    Button {
-                        exportCertificate(certificate, includePrivateKey: true)
-                    } label: {
-                        Label(L10n.t("导出证书与私钥"), systemImage: "key")
+                        Label(L10n.t("导出 ZIP（含私钥、CA 与证书）"), systemImage: "square.and.arrow.up")
                     }
                     Divider()
                     Button(role: .destructive) {
@@ -833,29 +823,25 @@ struct CertificateView: View {
 
     // MARK: - 导出
 
-    private func exportAuthority(_ authority: CertificateAuthority, includePrivateKey: Bool) {
+    private func exportAuthority(_ authority: CertificateAuthority) {
         localError = nil
         notice = nil
         do {
-            let pem = try service.exportAuthorityPEM(id: authority.id, includePrivateKey: includePrivateKey)
-            let suffix = includePrivateKey ? "-with-key" : "-cert"
-            saveText(pem,
-                     suggestedName: sanitizedFileComponent(authority.displayName) + suffix + ".pem",
-                     sensitive: includePrivateKey)
+            let data = try service.exportAuthorityZip(id: authority.id)
+            saveArchive(data,
+                        suggestedName: sanitizedFileComponent(authority.displayName) + ".zip")
         } catch {
             localError = describeCertificateError(error)
         }
     }
 
-    private func exportCertificate(_ certificate: ManagedCertificate, includePrivateKey: Bool) {
+    private func exportCertificate(_ certificate: ManagedCertificate) {
         localError = nil
         notice = nil
         do {
-            let pem = try service.exportCertificatePEM(id: certificate.id, includePrivateKey: includePrivateKey)
-            let suffix = includePrivateKey ? "-with-key" : "-cert"
-            saveText(pem,
-                     suggestedName: sanitizedFileComponent(certificate.displayName) + suffix + ".pem",
-                     sensitive: includePrivateKey)
+            let data = try service.exportCertificateZip(id: certificate.id)
+            saveArchive(data,
+                        suggestedName: sanitizedFileComponent(certificate.displayName) + ".zip")
         } catch {
             localError = describeCertificateError(error)
         }
@@ -884,20 +870,16 @@ struct CertificateView: View {
         }
     }
 
-    private func saveText(_ text: String, suggestedName: String, sensitive: Bool) {
+    private func saveArchive(_ data: Data, suggestedName: String) {
         let panel = NSSavePanel()
         panel.nameFieldStringValue = suggestedName
-        panel.allowedContentTypes = [UTType(filenameExtension: "pem") ?? .plainText]
+        panel.allowedContentTypes = [.zip]
         panel.allowsOtherFileTypes = true
-        panel.message = sensitive
-            ? L10n.t("导出的文件包含未加密私钥，请妥善保管")
-            : L10n.t("导出的证书可公开分发")
+        panel.message = L10n.t("导出的 ZIP 包含未加密私钥、CA 与证书，请妥善保管")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
-            try Data(text.utf8).write(to: url, options: .atomic)
-            if sensitive {
-                try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
-            }
+            try data.write(to: url, options: .atomic)
+            try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
             notice = L10n.f("已导出到 {0}。", url.path)
             localError = nil
         } catch {

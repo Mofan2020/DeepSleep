@@ -1887,9 +1887,17 @@ TLS 证书到期日（输出非空、无 error）。
 - 测试：新增 `scripts/test-ddns-extra-a.swift`（224 项断言）与 `scripts/test-ddns-extra-b.swift`（182 项断言），均使用假 HTTP 客户端断言请求方法、URL、鉴权头、请求体与响应解析，不访问真实网络。
 - 未验证：11 家新服务商均未用真实账号调用真实 API；GoDaddy 的 zone 列表接口与 Vercel / dynv6 / Spaceship 的域名列表端点按官方文档形状实现，需要真实凭据确认；DDNS 规则实际同步只在本地假 HTTP 上测试过。
 
+### 证书导出 ZIP 与代码签名
+
+- 证书中心导出不再区分「公开」与「含私钥」：CA 与证书各自只有一个导出菜单项，导出为单个 ZIP（`private-key.pem`、`ca.pem`，证书另加 `cert.pem`；CA 导出不放重复的 `cert.pem`）。ZIP 由 `CertificateZipWriter` 在应用内生成（store 不压缩，0600 权限），不依赖外部命令；`CertificateService.exportAuthorityZip(id:)` / `exportCertificateZip(id:)` 新增，原 PEM 导出函数保留给站点 PHP 等处使用。
+- 代码签名：使用证书中心导出的 CN=Skyc8266 代码签名证书（issuer `Deep Sleep Local CA`，私钥仅在本机钥匙串/GitHub Secrets，不写入仓库）。`scripts/sign-app.sh` 先签 `Contents/Library/PrivilegedHelperTools/deepsleep-helper` 再签应用本体，逐个抽取签名证书核对 CN=Skyc8266 且 designated requirement 不含 cdhash；删除 ad-hoc 退回（`DEEPSLEEP_ALLOW_ADHOC` 不再生效）；支持 `--verify` 只校验与 `DEEPSLEEP_SIGN_KEYCHAIN` 指定临时钥匙串。
+- Local build 实测：用临时钥匙串导入 p12（含签发 CA），给 CA 与叶子证书写入临时信任后签名，应用与助手证书 subject 均为 `CN=Skyc8266`，designated requirement 均为 `identifier ... and certificate root = H"705084405c10836125eea636e22147a8a616712f"`；`sign-app.sh --verify` 对解压后的 app 通过，对内嵌助手被替换成 ad-hoc 的副本失败（负向验证）。
+- GitHub Actions：`release.yml` 构建前从 secrets `DEEPSLEEP_CODESIGN_P12_BASE64`（含 leaf、private key、CA 的 p12 base64）与 `DEEPSLEEP_CODESIGN_P12_PASSWORD` 导入临时钥匙串并写临时信任，再调用 `build-release.sh`；缺少 secrets 或导入后找不到身份直接失败；产物上传前和解压 zip 后各跑一次 `sign-app.sh --verify`，publish job 也先 verify 再建 Release。临时钥匙串与 p12 在构建结束的 `always()` 步骤删除。
+- 注意：该证书有效期为 2026-12-19 至 2027-12-19；designated requirement 绑定 CA 根指纹，CA 不变时续期叶子证书不会改变 requirement。现有钥匙串条目的 ACL 绑定旧 ServBay 证书身份，切换到本证书后第一次访问可能还要授权一次，之后同一 CA 下的新版本不再因重建改变身份。
+
 ### 验证
 
-- `bash scripts/run-all-tests.sh`：4744 项通过，0 失败。
+- `bash scripts/run-all-tests.sh`：4754 项通过，0 失败（含证书导出 ZIP 断言）。
 - `python3 scripts/check-l10n.py`：缺译 / 占位符不匹配 / 空值 / 未真正翻译 / 多余旧 key 均为 0。
 - `python3 scripts/check-docs.py`：全部一致。
 - `xcodebuild ... Debug build CODE_SIGNING_ALLOWED=NO`：BUILD SUCCEEDED。

@@ -114,8 +114,9 @@ macOS 上真正彻底的睡眠控制都需要 root：
 3. 此后所有提权操作都经 socket 交给助手，只要求 **Touch ID / 登录密码**做本地确认，
    不再要管理员密码
 
-**为什么不用 SMJobBless / SMAppService：** 它们要求开发者签名与更严格的 provisioning，
-本项目用 ad-hoc 签名分发，走不通。`osascript` 方案在无签名场景下可直接工作，
+**为什么不用 SMJobBless / SMAppService：** 它们要求 Apple 开发者签名与更严格的 provisioning，
+本项目没有 Apple Developer 证书（发布产物用本地 CA 签发的代码签名证书，只为稳定钥匙串
+授权身份），走不通。`osascript` 方案在无 Apple 签名场景下可直接工作，
 代价是"一次性"，但这正好符合需求。
 
 ### 助手侧的防护

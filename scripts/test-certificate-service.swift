@@ -607,6 +607,13 @@ struct CertificateServiceTests {
             checkEqual("导出 CA 公开证书", ca.certificatePEM, publicCA)
             let privateCA = try service.exportAuthorityPEM(id: ca.id, includePrivateKey: true)
             checkEqual("导出 CA 带私钥", ca.certificatePEM + "\n" + CertificateKeyTools.pkcs8PEM(fromPKCS1: Data("fake-ca-key-1".utf8)), privateCA)
+            let caZip = try service.exportAuthorityZip(id: ca.id)
+            check("CA 导出是 ZIP", caZip.prefix(4) == Data([0x50, 0x4b, 0x03, 0x04]))
+            let caZipText = String(decoding: caZip, as: UTF8.self)
+            check("CA ZIP 含 private-key.pem", caZipText.contains("private-key.pem"))
+            check("CA ZIP 含私钥 PEM", caZipText.contains("BEGIN PRIVATE KEY"))
+            check("CA ZIP 含 ca.pem 与 CA 证书", caZipText.contains("ca.pem") && caZipText.contains(ca.certificatePEM))
+            check("CA ZIP 不含重复的 cert.pem", !caZipText.contains("cert.pem"))
             let backupData = try service.exportBackup()
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
@@ -622,6 +629,13 @@ struct CertificateServiceTests {
             checkEqual("导出叶子证书带私钥",
                        leafToExport.certificatePEM + "\n" + CertificateKeyTools.pkcs8PEM(fromPKCS1: Data("fake-leaf-key-2002".utf8)),
                        leafPEM)
+            let leafZip = try service.exportCertificateZip(id: leafToExport.id)
+            let leafZipText = String(decoding: leafZip, as: UTF8.self)
+            check("证书导出是 ZIP", leafZip.prefix(4) == Data([0x50, 0x4b, 0x03, 0x04]))
+            check("证书 ZIP 含 private-key.pem", leafZipText.contains("private-key.pem"))
+            check("证书 ZIP 含私钥 PEM", leafZipText.contains("BEGIN PRIVATE KEY"))
+            check("证书 ZIP 含 ca.pem 与签发 CA", leafZipText.contains("ca.pem") && leafZipText.contains(ca.certificatePEM))
+            check("证书 ZIP 含 cert.pem 与叶子证书", leafZipText.contains("cert.pem") && leafZipText.contains(leafToExport.certificatePEM))
         } catch {
             check("导出与备份", false, "\(error)")
         }

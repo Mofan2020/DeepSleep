@@ -793,6 +793,41 @@ public final class CertificateService: ObservableObject {
 
     // MARK: - 导出
 
+    /// 导出一个 ZIP 压缩包：私钥、CA 证书，以及（签发证书时）证书本身。
+    /// CA 导出只有私钥与 ca.pem，不再单独放一份重复的证书。
+    public func exportAuthorityZip(id: UUID) throws -> Data {
+        loadIfNeeded()
+        guard let authority = authorities.first(where: { $0.id == id }) else {
+            throw CertificateError.notFound(L10n.t("CA 证书"))
+        }
+        guard let key = keyStore.loadKey(id: id) else {
+            throw CertificateError.missingPrivateKey(authority.displayName)
+        }
+        return CertificateZipWriter.archive(entries: [
+            (name: "private-key.pem", data: Data(CertificateKeyTools.pkcs8PEM(fromPKCS1: key).utf8)),
+            (name: "ca.pem", data: Data(authority.certificatePEM.utf8)),
+        ])
+    }
+
+    /// 签发证书导出：私钥、签发它的 CA 证书、证书本体。
+    public func exportCertificateZip(id: UUID) throws -> Data {
+        loadIfNeeded()
+        guard let certificate = certificates.first(where: { $0.id == id }) else {
+            throw CertificateError.notFound(L10n.t("证书"))
+        }
+        guard let key = keyStore.loadKey(id: id) else {
+            throw CertificateError.missingPrivateKey(certificate.displayName)
+        }
+        guard let authority = authorities.first(where: { $0.id == certificate.caID }) else {
+            throw CertificateError.exportFailed(L10n.t("找不到签发该证书的 CA"))
+        }
+        return CertificateZipWriter.archive(entries: [
+            (name: "private-key.pem", data: Data(CertificateKeyTools.pkcs8PEM(fromPKCS1: key).utf8)),
+            (name: "ca.pem", data: Data(authority.certificatePEM.utf8)),
+            (name: "cert.pem", data: Data(certificate.certificatePEM.utf8)),
+        ])
+    }
+
     public func exportAuthorityPEM(id: UUID, includePrivateKey: Bool) throws -> String {
         loadIfNeeded()
         guard let authority = authorities.first(where: { $0.id == id }) else {
@@ -1036,5 +1071,101 @@ public final class CertificateService: ObservableObject {
     public func clearLastError() {
         lastError = nil
         lastTrustWarning = nil
+    }
+}
+
+/// 极简 ZIP 打包器（store 不压缩，UTF-8 文件名，0600 权限）。
+/// 只用于证书导出，避免为一个小压缩包引入外部命令或第三方依赖。
+enum CertificateZipWriter {
+    private static let crcTable: [UInt32] = {
+        (0..<256).map { i -> UInt32 in
+            var c = UInt32(i)
+            for _ in 0..<8 {
+                c = (c & 1) == 1 ? (0xedb88320 ^ (c >> 1)) : (c >> 1)
+            }
+            return c
+        }
+    }()
+
+    private static func crc32(_ data: Data) -> UInt32 {
+        var crc: UInt32 = 0xffff_ffff
+        for byte in data {
+            crc = crcTable[Int((crc ^ UInt32(byte)) & 0xff)] ^ (crc >> 8)
+        }
+        return crc ^ 0xffff_ffff
+    }
+
+    private static func append16(_ data: inout Data, _ value: UInt16) {
+        data.append(UInt8(value & 0xff))
+        data.append(UInt8((value >> 8) & 0xff))
+    }
+
+    private static func append32(_ data: inout Data, _ value: UInt32) {
+        data.append(UInt8(value & 0xff))
+        data.append(UInt8((value >> 8) & 0xff))
+        data.append(UInt8((value >> 16) & 0xff))
+        data.append(UInt8((value >> 24) & 0xff))
+    }
+
+    static func archive(entries: [(name: String, data: Data)]) -> Data {
+        let dosTime: UInt16 = 0
+        let dosDate: UInt16 = 0x0021 // 1980-01-01，固定时间戳便于排版
+        let flags: UInt16 = 0x0800 // UTF-8 文件名
+        var output = Data()
+        var central = Data()
+        var offsets: [Int] = []
+
+        for entry in entries {
+            let nameBytes = Data(entry.name.utf8)
+            let crc = crc32(entry.data)
+            let size = UInt32(entry.data.count)
+            offsets.append(output.count)
+
+            append32(&output, 0x0403_4b50)
+            append16(&output, 20)
+            append16(&output, flags)
+            append16(&output, 0)
+            append16(&output, dosTime)
+            append16(&output, dosDate)
+            append32(&output, crc)
+            append32(&output, size)
+            append32(&output, size)
+            append16(&output, UInt16(nameBytes.count))
+            append16(&output, 0)
+            output.append(nameBytes)
+            output.append(entry.data)
+
+            append32(&central, 0x0201_4b50)
+            append16(&central, 0x0314) // 3.0，Unix
+            append16(&central, 20)
+            append16(&central, flags)
+            append16(&central, 0)
+            append16(&central, dosTime)
+            append16(&central, dosDate)
+            append32(&central, crc)
+            append32(&central, size)
+            append32(&central, size)
+            append16(&central, UInt16(nameBytes.count))
+            append16(&central, 0)
+            append16(&central, 0)
+            append16(&central, 0)
+            append16(&central, 0)
+            append32(&central, UInt32(0o100600) << 16)
+            append32(&central, UInt32(offsets[offsets.count - 1]))
+            central.append(nameBytes)
+        }
+
+        let centralOffset = UInt32(output.count)
+        let centralSize = UInt32(central.count)
+        output.append(central)
+        append32(&output, 0x0605_4b50)
+        append16(&output, 0)
+        append16(&output, 0)
+        append16(&output, UInt16(entries.count))
+        append16(&output, UInt16(entries.count))
+        append32(&output, centralSize)
+        append32(&output, centralOffset)
+        append16(&output, 0)
+        return output
     }
 }

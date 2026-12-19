@@ -61,8 +61,8 @@ echo "==> 用固定身份签名"
 # 也就是「这个 App 是哪个 App」每次构建答案都不同。钥匙串里「本程序始终允许」
 # 这类授权按**签名身份**匹配，于是每次升级，AI 保活存的 API Key 都要求重新授权。
 #
-# 换成固定证书（本机 ServBay 用户证书 CN=Skyc8266）之后，requirement 变成
-# `identifier "com.skyc8266.deepsleep" and certificate root = H"<证书指纹>"`
+# 换成固定证书（DeepSleep 证书中心签发的 CN=Skyc8266 代码签名证书）之后，
+# requirement 变成 `identifier "com.skyc8266.deepsleep" and certificate ...`
 # —— 重建、换版本号都不变，授权得以延续。
 #
 # 这一步不能挪回 Xcode 的构建设置：Xcode 的证书校验只接受 Apple 签发或自签根

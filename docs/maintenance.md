@@ -19,9 +19,11 @@
 改工程配置请改 `project.yml` 然后 `xcodegen generate`；
 直接改 `.xcodeproj` 的改动会在下次 generate 时被覆盖。
 
-**签名是 ad-hoc（`CODE_SIGN_IDENTITY = "-"`）**，本机可直接运行。
-要分发给别人需要换成自己的开发者证书，并且注意：换了签名之后，
-已安装的助手需要重装一次（二进制内容变了，摘要判据会发现）。
+**Xcode 构建阶段用 ad-hoc（`CODE_SIGN_IDENTITY = "-"`）**，本地 Debug 构建不需要证书。
+**发布脚本 `scripts/build-release.sh` 会用 `scripts/sign-app.sh` 给内嵌助手和应用本体
+重新签名**，身份是证书中心导出的 CN=Skyc8266 代码签名证书（p12 私钥只存在于本机钥匙串
+或 GitHub Actions Secrets），因此 Release 产物不是 ad-hoc 签名。
+换了签名之后，已安装的助手需要重装一次（二进制内容变了，摘要判据会发现）。
 
 ---
 

@@ -5710,14 +5710,6 @@ Top 3: %@</string>
 	<string>Export full backup (with private keys)</string>
 	<key>导出失败：{0}</key>
 	<string>Export failed: {0}</string>
-	<key>导出的文件包含未加密私钥，请妥善保管</key>
-	<string>The exported file contains an unencrypted private key. Keep it safe.</string>
-	<key>导出的证书可公开分发</key>
-	<string>The exported certificate can be shared publicly</string>
-	<key>导出证书与私钥</key>
-	<string>Export certificate and private key</string>
-	<key>导出证书（公开）</key>
-	<string>Export certificate (public)</string>
 	<key>将删除「{0}」、它签发的 {1} 张证书和钥匙串里的私钥，并移除已写入的信任设置。此操作不可撤销。</key>
 	<string>This deletes "{0}", the {1} certificates it issued and their private keys in the keychain, and removes the trust settings. This cannot be undone.</string>
 	<key>将删除「{0}」以及保存在钥匙串里的私钥。CA 证书不受影响，之后可以用它重新签发。</key>
@@ -6894,5 +6886,13 @@ Top 3: %@</string>
 	<string>Invalid Tencent Cloud request URL</string>
 	<key>腾讯云请求体编码失败</key>
 	<string>Failed to encode Tencent Cloud request body</string>
+	<key>导出 ZIP（含私钥与 CA）</key>
+	<string>Export ZIP (with private key and CA)</string>
+	<key>导出 ZIP（含私钥、CA 与证书）</key>
+	<string>Export ZIP (with private key, CA and certificate)</string>
+	<key>导出的 ZIP 包含未加密私钥、CA 与证书，请妥善保管</key>
+	<string>The exported ZIP contains an unencrypted private key, CA and certificate; keep it safe</string>
+	<key>找不到签发该证书的 CA</key>
+	<string>Could not find the CA that issued this certificate</string>
 </dict>
 </plist>

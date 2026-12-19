@@ -5356,14 +5356,6 @@ Top 3：%@</string>
 	<string>导出全部备份（含私钥）</string>
 	<key>导出失败：{0}</key>
 	<string>导出失败：{0}</string>
-	<key>导出的文件包含未加密私钥，请妥善保管</key>
-	<string>导出的文件包含未加密私钥，请妥善保管</string>
-	<key>导出的证书可公开分发</key>
-	<string>导出的证书可公开分发</string>
-	<key>导出证书与私钥</key>
-	<string>导出证书与私钥</string>
-	<key>导出证书（公开）</key>
-	<string>导出证书（公开）</string>
 	<key>将删除「{0}」、它签发的 {1} 张证书和钥匙串里的私钥，并移除已写入的信任设置。此操作不可撤销。</key>
 	<string>将删除「{0}」、它签发的 {1} 张证书和钥匙串里的私钥，并移除已写入的信任设置。此操作不可撤销。</string>
 	<key>将删除「{0}」以及保存在钥匙串里的私钥。CA 证书不受影响，之后可以用它重新签发。</key>
@@ -6536,5 +6528,13 @@ Top 3：%@</string>
 	<string>腾讯云请求地址不合法</string>
 	<key>腾讯云请求体编码失败</key>
 	<string>腾讯云请求体编码失败</string>
+	<key>导出 ZIP（含私钥与 CA）</key>
+	<string>导出 ZIP（含私钥与 CA）</string>
+	<key>导出 ZIP（含私钥、CA 与证书）</key>
+	<string>导出 ZIP（含私钥、CA 与证书）</string>
+	<key>导出的 ZIP 包含未加密私钥、CA 与证书，请妥善保管</key>
+	<string>导出的 ZIP 包含未加密私钥、CA 与证书，请妥善保管</string>
+	<key>找不到签发该证书的 CA</key>
+	<string>找不到签发该证书的 CA</string>
 </dict>
 </plist>

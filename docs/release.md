@@ -146,8 +146,16 @@ git push origin v1.2.2
 ```
 
 **从 v1.4.0 开始，第 6–8 步由 GitHub Actions 完成。** `.github/workflows/release.yml`
-监听 push tag（`v*`），在 macos-14 runner 上跑 `scripts/build-release.sh`，
-用 ditto 解压 + codesign 校验后用 `softprops/action-gh-release` 创建 Release。
+监听 push tag（`v*`），在 macos-26 runner 上跑 `scripts/build-release.sh`，
+用 ditto 解压 + `scripts/sign-app.sh --verify` 校验签名后用
+`softprops/action-gh-release` 创建 Release；也支持 `workflow_dispatch` 手动触发构建。
+
+**CI 的签名证书来自仓库 Secrets。** `DEEPSLEEP_CODESIGN_P12_BASE64` 是含
+`Skyc8266` 代码签名证书、私钥和签发 CA 的 p12（base64），
+`DEEPSLEEP_CODESIGN_P12_PASSWORD` 是 p12 密码。构建前 workflow 把 p12 导入临时钥匙串、
+给 CA 与叶子证书写入临时信任，然后由 `scripts/sign-app.sh` 给内嵌助手与应用本体签名；
+缺少任一 secret 或找不到 `Skyc8266` 身份会直接失败，不再允许 ad-hoc 退回。
+证书续期后要重新导出 p12 并更新这两个 secret（CA 不变时 designated requirement 不变）。
 
 **runner 建的 Release 一律是 pre-release。** 这是硬规则：版本发出去之前必须先有人
 实测确认没有严重问题，确认之后再手动翻成正式版：
@@ -187,7 +195,7 @@ ls -1 /tmp/ziptest
 /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" \
   "/tmp/ziptest/Deep Sleep.app/Contents/Info.plist"        # 应与版本号一致
 ls "/tmp/ziptest/Deep Sleep.app/Contents/Library/PrivilegedHelperTools/"
-codesign --verify --deep --strict "/tmp/ziptest/Deep Sleep.app"
+bash scripts/sign-app.sh --verify "/tmp/ziptest/Deep Sleep.app"
 shasum -a 256 DeepSleep.zip                                # 应与 .sha256 文件一致
 ```
 
