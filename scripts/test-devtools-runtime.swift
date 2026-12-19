@@ -105,6 +105,21 @@ struct DevToolsRuntimeTests {
                                                     timeout: 0.4)
         check("超时会被终止", slow.timedOut, "status=\(slow.status)")
 
+        let cancelTask = Task {
+            await DevToolsProcessRunner.run(executable: URL(fileURLWithPath: "/bin/sleep"),
+                                            arguments: ["10"],
+                                            timeout: 30)
+        }
+        try? await Task.sleep(nanoseconds: 150_000_000)
+        let cancelStart = Date()
+        cancelTask.cancel()
+        let cancelledRun = await cancelTask.value
+        let cancelElapsed = Date().timeIntervalSince(cancelStart)
+        check("取消短命令标记 cancelled", cancelledRun.cancelled, "status=\(cancelledRun.status)")
+        check("取消短命令不算成功", !cancelledRun.succeeded)
+        check("取消短命令在一秒内结束", cancelElapsed < 2.0, "elapsed=\(cancelElapsed)")
+        check("取消短命令不是超时", !cancelledRun.timedOut)
+
         let logPath = root.appendingPathComponent("cmd.log")
         let logged = await DevToolsProcessRunner.run(executable: URL(fileURLWithPath: "/bin/echo"),
                                                       arguments: ["logged-line"],

@@ -155,6 +155,36 @@ struct DevToolsCatalogTests {
         check("PEM 证书内容完整", parts.certificate?.contains("MIIBabc") == true)
         check("PEM 私钥内容完整", parts.privateKey?.contains("MIIEvQ") == true)
 
+        // 软件包分类与展示顺序
+        checkEqual("分类筛选顺序为用户指定的六类加本地模型",
+                   [.web, .network, .runtime, .mail, .dns, .database, .llm], DevToolCategory.displayOrder)
+        checkEqual("PHP 归到编程语言", .runtime, DevToolKind.php.category)
+        checkEqual("Node.js 归到编程语言", .runtime, DevToolKind.node.category)
+        checkEqual("Go 归到编程语言", .runtime, DevToolKind.go.category)
+        checkEqual(".NET 归到编程语言", .runtime, DevToolKind.dotnet.category)
+        checkEqual("Python 归到编程语言", .runtime, DevToolKind.python.category)
+        checkEqual("Nginx 归到 Web 服务器", .web, DevToolKind.nginx.category)
+        checkEqual("Caddy 归到 Web 服务器", .web, DevToolKind.caddy.category)
+        checkEqual("Apache 归到 Web 服务器", .web, DevToolKind.apache.category)
+        checkEqual("Cloudflare Tunnel 归到内网穿透", .network, DevToolKind.cloudflared.category)
+        checkEqual("frp 归到内网穿透", .network, DevToolKind.frp.category)
+        checkEqual("Mailpit 归到邮件", .mail, DevToolKind.mailpit.category)
+        checkEqual("dnsmasq 归到 DNS", .dns, DevToolKind.dnsmasq.category)
+        for kind in [DevToolKind.postgres, .mysql, .redis] {
+            checkEqual("\(kind.displayName) 归到数据库", .database, kind.category)
+        }
+        for kind in [DevToolKind.llamaCpp, .mlx] {
+            checkEqual("\(kind.displayName) 归到本地模型", .llm, kind.category)
+        }
+        let listedKinds = DevToolCategory.displayOrder.flatMap { category in
+            DevToolKind.allCases.filter { $0.category == category }
+        }
+        checkEqual("每个软件包恰好出现在一个分类", DevToolKind.allCases.count, listedKinds.count)
+        check("每个分类至少有一个软件包", DevToolCategory.displayOrder.allSatisfy { category in
+            DevToolKind.allCases.contains { $0.category == category }
+        })
+        check("分类标题都不为空", DevToolCategory.displayOrder.allSatisfy { !$0.title.isEmpty && !$0.symbol.isEmpty })
+
         print("—— 通过 \(passed)，失败 \(failed) ——")
         exit(failed > 0 ? 1 : 0)
     }

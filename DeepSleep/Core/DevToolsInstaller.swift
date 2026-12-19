@@ -59,6 +59,14 @@ public final class DevToolsInstaller {
 
     public typealias ProgressHandler = @Sendable (DevInstallProgress) -> Void
 
+    private func checkCancelled() throws {
+        if Task.isCancelled { throw DevToolsError.cancelled }
+    }
+
+    private func checkCommand(_ result: DevToolsCommandResult) throws {
+        if result.cancelled || Task.isCancelled { throw DevToolsError.cancelled }
+    }
+
     // MARK: - 安装入口
 
     public func install(kind: DevToolKind,
@@ -69,6 +77,7 @@ public final class DevToolsInstaller {
                         preferredRouteURL: URL? = nil,
                         pythonExecutable: URL? = nil,
                         progress: ProgressHandler? = nil) async throws -> DevInstallation {
+        try checkCancelled()
         try paths.ensureDirectories()
         progress?(DevInstallProgress(stage: .preparing, detail: L10n.f("准备安装 {0} {1}", kind.displayName, version), fraction: 0))
 
@@ -91,6 +100,7 @@ public final class DevToolsInstaller {
                                         pythonExecutable: pythonExecutable, progress: progress)
         }
 
+        try checkCancelled()
         progress?(DevInstallProgress(stage: .verifying, detail: L10n.t("检查可执行文件"), fraction: 0.94))
         if kind.hasService {
             guard DevToolSpec.resolveBinary(for: kind, in: staging) != nil else {
@@ -98,6 +108,7 @@ public final class DevToolsInstaller {
             }
         }
 
+        try checkCancelled()
         let destination = paths.packageDirectory(kind: kind, version: version)
         let manager = FileManager.default
         try manager.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -105,6 +116,10 @@ public final class DevToolsInstaller {
             try manager.removeItem(at: destination)
         }
         try manager.moveItem(at: staging, to: destination)
+        if Task.isCancelled {
+            try? manager.removeItem(at: destination)
+            throw DevToolsError.cancelled
+        }
 
         let size = directorySize(destination)
         let relativePath = "packages/\(kind.rawValue)/\(DevToolPathSanitizer.safeComponent(version))"
@@ -141,6 +156,7 @@ public final class DevToolsInstaller {
         let parts = option.parts
         let manager = FileManager.default
         for (index, part) in parts.enumerated() {
+            try checkCancelled()
             let weight = Double(index) / Double(max(1, parts.count))
             progress?(DevInstallProgress(stage: .downloading,
                                          detail: L10n.f("下载 {0}（{1}/{2}）", part.fileName, index + 1, parts.count),
@@ -156,6 +172,7 @@ public final class DevToolsInstaller {
                                              detail: L10n.f("下载 {0}（{1}）", part.fileName, p.routeLabel),
                                              fraction: base + (p.fraction ?? 0) * span))
             }
+            try checkCancelled()
             progress?(DevInstallProgress(stage: .extracting, detail: L10n.f("解压 {0}", part.fileName), fraction: 0.8))
             // 每个归档先解到独立目录再归并进 staging：否则第二个归档会看到
             // 已经存在的 bin/ 而跳过布局归一化（PHP 的 php-fpm 就会落在包根目录）。
@@ -167,7 +184,9 @@ public final class DevToolsInstaller {
                                                        into: partDir,
                                                        stripRoot: part.stripRoot,
                                                        normalizeExecutables: option.normalizeExecutables)
+            try checkCancelled()
             try mergeDirectory(partDir, into: staging)
+            try checkCancelled()
         }
     }
 
@@ -196,10 +215,12 @@ public final class DevToolsInstaller {
                               customProxyPrefix: String?,
                               preferredRouteURL: URL? = nil,
                               progress: (@Sendable (DevDownloadProgress) -> Void)? = nil) async throws -> URL {
+        try checkCancelled()
         let manager = FileManager.default
         try manager.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
         // 已有缓存且校验通过，不再重复下载。
         if manager.fileExists(atPath: destination.path), try verifyCachedFile(destination, part: part) {
+            try checkCancelled()
             return destination
         }
         return try await {
@@ -207,6 +228,7 @@ public final class DevToolsInstaller {
                                               policy: policy, customProxyPrefix: customProxyPrefix,
                                               preferredRouteURL: preferredRouteURL,
                                               progress: progress)
+            try checkCancelled()
             return destination
         }()
     }
@@ -239,8 +261,10 @@ public final class DevToolsInstaller {
             throw DevToolsError.missingXcode
         }
         // 真正检查命令行工具是否可用
+        try checkCancelled()
         let clt = await DevToolsProcessRunner.run(executable: URL(fileURLWithPath: "/usr/bin/xcode-select"),
                                                   arguments: ["-p"], timeout: 10)
+        try checkCommand(clt)
         guard clt.succeeded else { throw DevToolsError.missingXcode }
 
         let manager = FileManager.default
@@ -272,11 +296,13 @@ public final class DevToolsInstaller {
             progress?(DevInstallProgress(stage: .downloading, detail: L10n.f("下载源码 {0}", p.routeLabel),
                                          fraction: 0.05 + (p.fraction ?? 0) * 0.2))
         }
+        try checkCancelled()
         progress?(DevInstallProgress(stage: .extracting, detail: L10n.f("解压 {0}", sourcePart.fileName), fraction: 0.26))
         let sourceDir = buildRoot.appendingPathComponent("src", isDirectory: true)
         try manager.createDirectory(at: sourceDir, withIntermediateDirectories: true)
         try await DevToolsArchiveExtractor.extract(archiveURL: archive, format: sourcePart.archive,
                                                    into: sourceDir, stripRoot: true, normalizeExecutables: false)
+        try checkCancelled()
 
         let depsPrefix = buildRoot.appendingPathComponent("deps", isDirectory: true)
         try manager.createDirectory(at: depsPrefix, withIntermediateDirectories: true)
@@ -299,14 +325,17 @@ public final class DevToolsInstaller {
         }
 
         for dep in plan.dependencies {
+            try checkCancelled()
             let depURL = paths.downloadsDirectory.appendingPathComponent(dep.fileName)
             progress?(DevInstallProgress(stage: .downloading, detail: L10n.f("下载依赖 {0}", dep.name), fraction: 0.28))
             let depPart = DevInstallPart(fileName: dep.fileName, archive: dep.archive, sha256: dep.sha256, urls: dep.urls)
             let archiveURL = try await downloadPart(depPart, destination: depURL, policy: policy, customProxyPrefix: customProxyPrefix)
+            try checkCancelled()
             let depSrc = depsPrefix.appendingPathComponent("\(dep.name)-src", isDirectory: true)
             try manager.createDirectory(at: depSrc, withIntermediateDirectories: true)
             try await DevToolsArchiveExtractor.extract(archiveURL: archiveURL, format: dep.archive,
                                                        into: depSrc, stripRoot: true, normalizeExecutables: false)
+            try checkCancelled()
             if depsAreSourcesOnly { continue }
             let depPrefix = depsPrefix.appendingPathComponent(dep.name, isDirectory: true)
             let commands = DevToolsSourceBuilder.dependencyCommands(for: dep, prefix: depPrefix)
@@ -320,12 +349,14 @@ public final class DevToolsInstaller {
 
         // 3. 主程序 configure / make
         for command in plan.commands {
+            try checkCancelled()
             progress?(DevInstallProgress(stage: .building,
                                          detail: L10n.f("编译 {0}：{1}", kind.displayName, command.executable),
                                          fraction: stepFraction()))
             try await runBuildCommand(command, workingDirectory: sourceDir, logFile: logFile, extraEnvironment: [:])
         }
         for command in plan.installCommands {
+            try checkCancelled()
             progress?(DevInstallProgress(stage: .building,
                                          detail: L10n.f("安装 {0} 文件", kind.displayName),
                                          fraction: stepFraction()))
@@ -333,6 +364,7 @@ public final class DevToolsInstaller {
         }
         // 把临时安装前缀里的产物搬进 staging（staging 位于用户的 Application Support，
         // 允许带空格，但不再参与任何 make 规则）。
+        try checkCancelled()
         try mergeDirectory(installRoot, into: staging)
     }
 
@@ -356,6 +388,7 @@ public final class DevToolsInstaller {
         if let path = command.environment["PATH"] {
             env["PATH"] = path + ":/usr/bin:/bin:/usr/sbin:/sbin"
         }
+        try checkCancelled()
         let result = await DevToolsProcessRunner.run(executable: executable,
                                                      arguments: command.arguments,
                                                      workingDirectory: workingDirectory,
@@ -363,6 +396,7 @@ public final class DevToolsInstaller {
                                                      timeout: 3600,
                                                      logFile: logFile,
                                                      appendLog: true)
+        try checkCommand(result)
         if result.timedOut {
             throw DevToolsError.buildFailed(L10n.f("{0} 超时，请查看构建日志：{1}", command.executable, logFile.path))
         }
@@ -379,6 +413,7 @@ public final class DevToolsInstaller {
                                    staging: URL,
                                    pythonExecutable: URL?,
                                    progress: ProgressHandler?) async throws {
+        try checkCancelled()
         guard let python = pythonExecutable else {
             throw DevToolsError.validation([L10n.t("请先安装 Python 运行时（MLX 依赖 Python）")])
         }
@@ -393,9 +428,11 @@ public final class DevToolsInstaller {
                                                      timeout: 300,
                                                      logFile: logFile,
                                                      appendLog: true)
+        try checkCommand(create)
         guard create.succeeded else {
             throw DevToolsError.buildFailed(L10n.f("创建虚拟环境失败：{0}", String(create.output.suffix(400))))
         }
+        try checkCancelled()
         let venvPython = venv.appendingPathComponent("bin/python")
         let pipEnv = [
             "PIP_INDEX_URL": "https://pypi.tuna.tsinghua.edu.cn/simple",
@@ -410,15 +447,17 @@ public final class DevToolsInstaller {
                                                       timeout: 600,
                                                       logFile: logFile,
                                                       appendLog: true)
-        _ = install
+        try checkCommand(install)
         let result = await DevToolsProcessRunner.run(executable: venvPython,
                                                      arguments: ["-m", "pip", "install", "mlx", "mlx-lm"],
                                                      environment: pipEnv,
                                                      timeout: 1800,
                                                      logFile: logFile,
                                                      appendLog: true)
+        try checkCommand(result)
         if !result.succeeded {
             // 国内镜像失败时退回官方 PyPI 再试一次。
+            try checkCancelled()
             let fallbackEnv = ["PIP_DISABLE_PIP_VERSION_CHECK": "1", "PIP_NO_INPUT": "1"]
             let retry = await DevToolsProcessRunner.run(executable: venvPython,
                                                         arguments: ["-m", "pip", "install", "mlx", "mlx-lm"],
@@ -426,10 +465,12 @@ public final class DevToolsInstaller {
                                                         timeout: 1800,
                                                         logFile: logFile,
                                                         appendLog: true)
+            try checkCommand(retry)
             guard retry.succeeded else {
                 throw DevToolsError.buildFailed(L10n.f("pip 安装失败：{0}", String(retry.output.suffix(500))))
             }
         }
+        try checkCancelled()
         guard manager.isExecutableFile(atPath: venvPython.path) else {
             throw DevToolsError.missingExecutable("venv/bin/python")
         }

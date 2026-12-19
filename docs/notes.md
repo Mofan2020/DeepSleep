@@ -1933,3 +1933,11 @@ TLS 证书到期日（输出非空、无 error）。
 - PostgreSQL 报 `data directory ... has invalid permissions`：`DevToolsService.start` 用默认权限创建数据目录（0755），而 PostgreSQL 只接受 0700 或 0750。新增 `DevToolsDataDirectoryPolicy.enforce(for:dataDirectory:)` 在启动前对 PostgreSQL 数据目录执行 `chmod 0700`（其它数据库不动），`DevToolsService.start` 调用它。既有数据目录在下次启动时自动收紧；如果 `initialised` 为真但数据目录缺少 `PG_VERSION`（例如目录被清空过），启动前会重置 `initialised` 并重新执行 initdb，避免修完权限后又报找不到集群。
 - Redis 报 `wrong number of arguments`（`dir /Users/.../Application Support/...`）：macOS 的 `Application Support` 含空格，生成的 `redis.conf` 中 `dir` 与 `pidfile` 未加引号，Redis 把路径拆成多个参数。`DevToolsLaunchPlans` 新增 `redisQuote`，对 `dir`、`pidfile` 的值加双引号并转义反斜杠与引号。`scripts/test-devtools-sites.swift` 增至 84 项，补 Redis 带空格路径配置断言、PostgreSQL 数据目录 0700 / 其它数据库不变断言、空数据目录需要重新 initdb 与已有 PG_VERSION 不重置断言。
 - 未验证：用本机已安装的 PostgreSQL 19.0 与 Redis 8.12.2 重新实际启动（本次只跑配置生成与权限策略单测及构建）；root 特权助手直接监听 80/443 的真机启动仍需更新助手后由星空喵实测。
+
+#### 软件包取消与分类（2026-12-19）
+
+- 分类：`DevToolCategory.title` 改为「Web 服务器」「内网穿透」「编程语言」「邮件」「DNS」「数据库」，保留「本地模型」给 llama.cpp 与 MLX；PHP 从 `.web` 移到 `.runtime`。`DevToolCategory.displayOrder` 固定筛选顺序，`DevToolsPackagesView` 顶部横向分类筛选（含「全部」与每类数量），按 `DevToolKind.category` 过滤并参与搜索匹配；每张软件包卡片显示分类标签，空结果显示「没有匹配的软件包。」。
+- 取消：`DevToolsService.startInstall(...)` 创建并保存 `Task` 到 `installTasks[installKey]`，界面安装统一走它；`cancelInstall(kind:version:)` 先写入 `cancellingKeys` 再 `task.cancel()`，`performInstall` 的 `defer` 统一清理 `installingKeys`、`cancellingKeys`、`installProgress`、`installTasks`；取消不写 `installErrors`，界面安装行显示「正在取消…」与取消按钮。
+- 取消传递：`DevToolsInstaller` 在预编译、源码构建、Python venv 的下载/解压/编译/安装前后调用 `checkCancelled()`，并检查 `DevToolsCommandResult.cancelled`；`DevToolsProcessRunner.run` 取消时先 terminate、1 秒内 SIGKILL，返回 `cancelled=true` 且不算成功（等待退出用 `usleep`，避免取消状态的 `Task.sleep` 空转）；`DevToolsArchiveExtractor` 与 `DevToolsDownloader` 在阶段边界检查取消，单流删除 `.part` 与目标文件，分段下载删除 `.parts-*` 临时目录及未完成目标。
+- 测试：`devtools-download` 47 项（单流/分段取消抛 `cancelled`、2 秒内返回、不留目标与临时文件、不再换线路），`devtools-runtime` 52 项（取消 `/bin/sleep` 10 秒的标记、耗时与非超时断言），`devtools-catalog` 59 项（分类顺序、每个工具恰好归入一类、PHP 归编程语言）；全量 4967 项通过，0 失败。`check-l10n.py` 缺译 / 占位符不匹配 / 空值 / 未真正翻译 / 多余旧 key 为 0。
+- 未验证：真实网络下载/安装中途点取消的进程终止、临时文件清理与界面按钮交互；本地模型分类为原有分类保留项。

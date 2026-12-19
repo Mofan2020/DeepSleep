@@ -29,14 +29,17 @@ public enum DevToolCategory: String, Codable, CaseIterable, Identifiable, Sendab
     public var title: String {
         switch self {
         case .database: return L10n.t("数据库")
-        case .web:      return L10n.t("Web 服务器与 PHP")
-        case .runtime:  return L10n.t("运行时")
+        case .web:      return L10n.t("Web 服务器")
+        case .runtime:  return L10n.t("编程语言")
         case .llm:      return L10n.t("本地模型")
-        case .mail:     return L10n.t("邮件测试")
-        case .network:  return L10n.t("隧道与内网穿透")
+        case .mail:     return L10n.t("邮件")
+        case .network:  return L10n.t("内网穿透")
         case .dns:      return L10n.t("DNS")
         }
     }
+
+    /// 软件包页分类筛选的展示顺序。用户指定的六类在前，本地模型附在最后。
+    public static let displayOrder: [DevToolCategory] = [.web, .network, .runtime, .mail, .dns, .database, .llm]
 
     public var symbol: String {
         switch self {
@@ -100,9 +103,9 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
         switch self {
         case .postgres, .mysql, .redis:
             return .database
-        case .nginx, .caddy, .apache, .php:
+        case .nginx, .caddy, .apache:
             return .web
-        case .node, .go, .dotnet, .python:
+        case .php, .node, .go, .dotnet, .python:
             return .runtime
         case .llamaCpp, .mlx:
             return .llm

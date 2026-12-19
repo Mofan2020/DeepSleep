@@ -15,14 +15,15 @@ public struct DevToolsCommandResult: Sendable {
     public var status: Int32
     public var output: String
     public var timedOut: Bool
+    public var cancelled: Bool = false
 
-    public var succeeded: Bool { status == 0 && !timedOut }
+    public var succeeded: Bool { status == 0 && !timedOut && !cancelled }
 }
 
 public enum DevToolsProcessRunner {
 
     /// 跑一个命令，stdout/stderr 合并写入 `logFile`（不给则写到临时文件并读回）。
-    /// 超时会先 terminate，1 秒后 SIGKILL。
+    /// 超时或所属 Task 被取消时先 terminate，1 秒后 SIGKILL；取消单独标记为 cancelled。
     public static func run(executable: URL,
                            arguments: [String],
                            workingDirectory: URL? = nil,
@@ -50,6 +51,11 @@ public enum DevToolsProcessRunner {
 
         let outputHandle = try? FileHandle(forWritingTo: captureURL)
         if let outputHandle { try? outputHandle.seekToEnd() }
+        if Task.isCancelled {
+            try? outputHandle?.close()
+            if temporary { try? manager.removeItem(at: captureURL) }
+            return DevToolsCommandResult(status: -1, output: "", timedOut: false, cancelled: true)
+        }
 
         let process = Process()
         process.executableURL = executable
@@ -74,8 +80,10 @@ public enum DevToolsProcessRunner {
 
         let deadline = Date().addingTimeInterval(timeout)
         var timedOut = false
+        var cancelled = false
         while process.isRunning {
             if Task.isCancelled {
+                cancelled = true
                 process.terminate()
                 break
             }
@@ -86,23 +94,22 @@ public enum DevToolsProcessRunner {
             }
             try? await Task.sleep(nanoseconds: 50_000_000)
         }
-        if timedOut || !process.isRunning {
-            // terminate 之后仍不退出就 SIGKILL。
-            if timedOut {
-                var waited = 0.0
-                while process.isRunning && waited < 1.0 {
-                    try? await Task.sleep(nanoseconds: 50_000_000)
-                    waited += 0.05
-                }
-                if process.isRunning {
-                    kill(process.processIdentifier, SIGKILL)
-                }
+        if timedOut || cancelled {
+            // terminate 之后仍不退出就 SIGKILL。取消后的 Task.sleep 会立即返回，
+            // 这里用 usleep 等待，避免取消状态下空转。
+            var waited = 0.0
+            while process.isRunning && waited < 1.0 {
+                usleep(50_000)
+                waited += 0.05
+            }
+            if process.isRunning {
+                kill(process.processIdentifier, SIGKILL)
             }
         }
         // 等进程彻底结束，拿到退出码。
         var spins = 0
         while process.isRunning && spins < 40 {
-            try? await Task.sleep(nanoseconds: 25_000_000)
+            usleep(25_000)
             spins += 1
         }
         let status = process.isRunning ? -2 : process.terminationStatus
@@ -116,7 +123,7 @@ public enum DevToolsProcessRunner {
             text = String(decoding: slice, as: UTF8.self)
         }
         if temporary { try? manager.removeItem(at: captureURL) }
-        return DevToolsCommandResult(status: status, output: text, timedOut: timedOut)
+        return DevToolsCommandResult(status: status, output: text, timedOut: timedOut, cancelled: cancelled)
     }
 }
 

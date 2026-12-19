@@ -20,6 +20,7 @@ public enum DevToolsArchiveExtractor {
                                into destination: URL,
                                stripRoot: Bool = true,
                                normalizeExecutables: Bool = true) async throws {
+        if Task.isCancelled { throw DevToolsError.cancelled }
         let manager = FileManager.default
         try manager.createDirectory(at: destination, withIntermediateDirectories: true)
 
@@ -33,6 +34,7 @@ public enum DevToolsArchiveExtractor {
                                                    ["-xf", archiveURL.path, "-C", destination.path],
                                                    timeout: 300,
                                                    captureOutput: true)
+            if result.cancelled { throw DevToolsError.cancelled }
             guard !result.timedOut else { throw fail(L10n.t("解压超时")) }
             guard result.status == 0 else {
                 throw fail(result.stderr.trimmingCharacters(in: .whitespacesAndNewlines))
@@ -42,22 +44,27 @@ public enum DevToolsArchiveExtractor {
                                                    ["-x", "-k", archiveURL.path, destination.path],
                                                    timeout: 300,
                                                    captureOutput: true)
+            if result.cancelled { throw DevToolsError.cancelled }
             guard !result.timedOut else { throw fail(L10n.t("解压超时")) }
             guard result.status == 0 else {
                 throw fail(result.stderr.trimmingCharacters(in: .whitespacesAndNewlines))
             }
         case .raw:
+            if Task.isCancelled { throw DevToolsError.cancelled }
             let target = destination.appendingPathComponent(archiveURL.lastPathComponent)
             try manager.copyItem(at: archiveURL, to: target)
         }
+        if Task.isCancelled { throw DevToolsError.cancelled }
 
         if stripRoot {
             try stripSingleRootDirectory(in: destination)
         }
+        if Task.isCancelled { throw DevToolsError.cancelled }
         if normalizeExecutables {
             try normalizeLayout(in: destination, stripRoot: stripRoot)
             try markBinariesExecutable(in: destination)
         }
+        if Task.isCancelled { throw DevToolsError.cancelled }
     }
 
     // MARK: - 顶层目录

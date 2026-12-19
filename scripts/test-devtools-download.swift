@@ -38,6 +38,8 @@ private final class FakeTransport: DevHTTPFileTransport, @unchecked Sendable {
         var failGet: Bool = false
         var failGetToFile: Bool = false
         var headDelayNs: UInt64 = 0
+        var getDelayNs: UInt64 = 0
+        var getToFileDelayNs: UInt64 = 0
     }
 
     private let lock = NSLock()
@@ -95,6 +97,7 @@ private final class FakeTransport: DevHTTPFileTransport, @unchecked Sendable {
         if let byteRange {
             recordRange((url.absoluteString, byteRange))
         }
+        if b.getDelayNs > 0 { try await Task.sleep(nanoseconds: b.getDelayNs) }
         if b.failGet { throw URLError(.networkConnectionLost) }
         guard let byteRange else {
             return DevHTTPGetResult(statusCode: 200, data: b.payload, contentRangeTotal: Int64(b.payload.count))
@@ -111,6 +114,7 @@ private final class FakeTransport: DevHTTPFileTransport, @unchecked Sendable {
     func getToFile(url: URL, destination: URL, timeout: TimeInterval) async throws -> DevHTTPFileResult {
         let b = behavior(url.absoluteString)
         recordFile(url.absoluteString)
+        if b.getToFileDelayNs > 0 { try await Task.sleep(nanoseconds: b.getToFileDelayNs) }
         if b.failGetToFile { throw URLError(.networkConnectionLost) }
         try b.payload.write(to: destination)
         return DevHTTPFileResult(statusCode: 200, contentLength: Int64(b.payload.count))
@@ -363,6 +367,80 @@ struct DevToolsDownloadTests {
         _ = try await DevToolsDownloader(transport: fake5).download(option: mismatchSizeOption, destination: dest5,
                                                                     policy: .officialOnly)
         check("无 SHA 字段也正常完成", FileManager.default.fileExists(atPath: dest5.path))
+
+        // MARK: 取消下载
+
+        let cancelSingleURL = "https://cancel.example/single.tar.gz"
+        let cancelSingleData = payload(800)
+        let fakeCancelSingle = FakeTransport()
+        fakeCancelSingle.set(cancelSingleURL, .init(payload: cancelSingleData, supportsRanges: false,
+                                                    probe: DevRouteProbeResult(ok: true, latencyMs: 10, statusCode: 206),
+                                                    getToFileDelayNs: 5_000_000_000))
+        let cancelSingleOption = DevInstallOption(method: .prebuilt, arch: .arm64,
+                                                  fileName: "cancel-single.tar.gz", archive: .tarGz,
+                                                  sha256: sha256Hex(cancelSingleData),
+                                                  urls: [DevDownloadURL(channel: .official, url: cancelSingleURL)])
+        let cancelSingleDest = tempRoot.appendingPathComponent("cancel-single.tar.gz")
+        let cancelSingleDownloader = DevToolsDownloader(transport: fakeCancelSingle)
+        let cancelSingleTask = Task {
+            try await cancelSingleDownloader.download(option: cancelSingleOption,
+                                                      destination: cancelSingleDest,
+                                                      policy: .officialOnly)
+        }
+        try? await Task.sleep(nanoseconds: 120_000_000)
+        let cancelSingleStart = Date()
+        cancelSingleTask.cancel()
+        var singleCancelled = false
+        do {
+            _ = try await cancelSingleTask.value
+        } catch let error as DevToolsError {
+            if error == .cancelled { singleCancelled = true }
+        } catch {
+            singleCancelled = false
+        }
+        check("单流下载取消抛 cancelled", singleCancelled)
+        check("单流取消很快返回", Date().timeIntervalSince(cancelSingleStart) < 2.0)
+        check("单流取消不留目标文件", !FileManager.default.fileExists(atPath: cancelSingleDest.path))
+        check("单流取消不留 .part", !FileManager.default.fileExists(atPath: cancelSingleDest.appendingPathExtension("part").path))
+        check("单流取消不再尝试其他线路", fakeCancelSingle.fileCalls.count == 1)
+
+        let cancelSegURL = "https://cancel.example/segmented.tar.gz"
+        let cancelSegData = payload(2_000)
+        let fakeCancelSeg = FakeTransport()
+        fakeCancelSeg.set(cancelSegURL, .init(payload: cancelSegData, supportsRanges: true,
+                                              probe: DevRouteProbeResult(ok: true, latencyMs: 10, statusCode: 206),
+                                              getDelayNs: 5_000_000_000))
+        let cancelSegOption = DevInstallOption(method: .prebuilt, arch: .arm64,
+                                               fileName: "cancel-segmented.tar.gz", archive: .tarGz,
+                                               sha256: sha256Hex(cancelSegData),
+                                               urls: [DevDownloadURL(channel: .official, url: cancelSegURL)])
+        let cancelSegDest = tempRoot.appendingPathComponent("cancel-segmented.tar.gz")
+        let cancelSegDownloader = DevToolsDownloader(transport: fakeCancelSeg,
+                                                      chunkSize: 256, maxConcurrency: 2,
+                                                      segmentedThreshold: 100)
+        let cancelSegTask = Task {
+            try await cancelSegDownloader.download(option: cancelSegOption,
+                                                   destination: cancelSegDest,
+                                                   policy: .officialOnly)
+        }
+        try? await Task.sleep(nanoseconds: 150_000_000)
+        let cancelSegStart = Date()
+        cancelSegTask.cancel()
+        var segCancelled = false
+        do {
+            _ = try await cancelSegTask.value
+        } catch let error as DevToolsError {
+            if error == .cancelled { segCancelled = true }
+        } catch {
+            segCancelled = false
+        }
+        check("分段下载取消抛 cancelled", segCancelled)
+        check("分段取消很快返回", Date().timeIntervalSince(cancelSegStart) < 2.0)
+        check("分段取消不留目标文件", !FileManager.default.fileExists(atPath: cancelSegDest.path))
+        check("分段取消不留 .part", !FileManager.default.fileExists(atPath: cancelSegDest.appendingPathExtension("part").path))
+        let leftovers = ((try? FileManager.default.contentsOfDirectory(atPath: tempRoot.path)) ?? [])
+            .filter { $0.hasPrefix(".parts-") }
+        check("分段取消清理分块临时目录", leftovers.isEmpty, "\(leftovers)")
 
         print("—— 通过 \(passed)，失败 \(failed) ——")
         if failed > 0 { exit(1) }

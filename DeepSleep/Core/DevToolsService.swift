@@ -46,6 +46,7 @@ public final class DevToolsService: ObservableObject {
     @Published public private(set) var installProgress: [String: DevInstallProgress] = [:]
     @Published public private(set) var installErrors: [String: String] = [:]
     @Published public private(set) var installingKeys: Set<String> = []
+    @Published public private(set) var cancellingKeys: Set<String> = []
     @Published public private(set) var hostsWarning: String?
     @Published public var lastError: String?
     @Published public private(set) var adminerState: DevServiceState = DevServiceState(status: .stopped)
@@ -69,6 +70,7 @@ public final class DevToolsService: ObservableObject {
     private var installer: DevToolsInstaller
 
     private var portForwards: [UUID: [(external: Int, internal: Int)]] = [:]
+    private var installTasks: [String: Task<Void, Never>] = [:]
     /// 直接监听（不经过助手转发）的 Web 服务器及其外部端口。
     private var directWebPorts: [UUID: Set<Int>] = [:]
     private var zshrcURL: URL { URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".zshrc") }
@@ -270,13 +272,53 @@ public final class DevToolsService: ObservableObject {
         let key = installKey(kind, version)
         guard !installingKeys.contains(key) else { return }
         guard !isInstalled(kind: kind, version: version) else { return }
+        installingKeys.insert(key)
+        cancellingKeys.remove(key)
+        await performInstall(kind: kind, version: version, method: method,
+                             preferredRouteURL: preferredRouteURL, key: key)
+    }
+
+    /// 从界面启动安装并把 Task 记录在服务里，便于之后取消。
+    @discardableResult
+    public func startInstall(kind: DevToolKind, version: String, method: DevInstallMethod,
+                             preferredRouteURL: URL? = nil) -> Task<Void, Never>? {
+        let key = installKey(kind, version)
+        guard !installingKeys.contains(key), !isInstalled(kind: kind, version: version) else { return nil }
+        installingKeys.insert(key)
+        cancellingKeys.remove(key)
+        let task = Task { [weak self] in
+            guard let self else { return }
+            await self.performInstall(kind: kind, version: version, method: method,
+                                      preferredRouteURL: preferredRouteURL, key: key)
+        }
+        installTasks[key] = task
+        return task
+    }
+
+    /// 取消正在下载或安装的任务；下载器、解压与编译子进程会收到取消并清理临时文件。
+    public func cancelInstall(kind: DevToolKind, version: String) {
+        let key = installKey(kind, version)
+        guard installingKeys.contains(key), !cancellingKeys.contains(key),
+              let task = installTasks[key] else { return }
+        cancellingKeys.insert(key)
+        task.cancel()
+    }
+
+    private func performInstall(kind: DevToolKind, version: String, method: DevInstallMethod,
+                                preferredRouteURL: URL?, key: String) async {
+        defer {
+            installingKeys.remove(key)
+            cancellingKeys.remove(key)
+            installProgress[key] = nil
+            installTasks[key] = nil
+        }
+        installErrors[key] = nil
+        installProgress[key] = DevInstallProgress(stage: .preparing, detail: "", fraction: 0)
+
         guard let option = catalog.option(kind: kind, version: version, method: method) else {
             installErrors[key] = L10n.f("目录里找不到 {0} {1} 的安装方式", kind.displayName, version)
             return
         }
-        installingKeys.insert(key)
-        installErrors[key] = nil
-        installProgress[key] = DevInstallProgress(stage: .preparing, detail: "", fraction: 0)
 
         var pythonURL: URL?
         if method == .pythonVenv {
@@ -293,20 +335,22 @@ public final class DevToolsService: ObservableObject {
                 preferredRouteURL: preferredRouteURL,
                 pythonExecutable: pythonURL
             ) { [weak self] progress in
-                Task { @MainActor in
-                    self?.installProgress[key] = progress
+                Task { @MainActor [weak self] in
+                    guard let self, self.installingKeys.contains(key),
+                          !self.cancellingKeys.contains(key) else { return }
+                    self.installProgress[key] = progress
                 }
             }
+            if Task.isCancelled { throw DevToolsError.cancelled }
             installations.append(installation)
             states[installation.id] = DevServiceState(status: .stopped)
             persist()
             refreshShims()
-            installingKeys.remove(key)
-            installProgress[key] = nil
         } catch {
-            installingKeys.remove(key)
-            installProgress[key] = nil
-            installErrors[key] = error.localizedDescription
+            let cancelled = Task.isCancelled
+                || error is CancellationError
+                || (error as? DevToolsError) == .cancelled
+            installErrors[key] = cancelled ? nil : error.localizedDescription
         }
     }
 
@@ -566,6 +610,7 @@ public final class DevToolsService: ObservableObject {
                                                                  timeout: 600,
                                                                  logFile: step.logFile,
                                                                  appendLog: true)
+                    if result.cancelled { throw DevToolsError.cancelled }
                     guard result.succeeded else {
                         throw DevToolsError.buildFailed(L10n.f("初始化失败（{0} 退出码 {1}），详情见 {2}",
                                                                step.executable.lastPathComponent,

@@ -5640,8 +5640,8 @@ Top 3：%@</string>
 	<string>启动中</string>
 	<key>停止中</key>
 	<string>停止中</string>
-	<key>下载、安装并管理本地开发用的数据库、Web 服务器、运行时与内网穿透工具，不依赖 Homebrew。</key>
-	<string>下载、安装并管理本地开发用的数据库、Web 服务器、运行时与内网穿透工具，不依赖 Homebrew。</string>
+	<key>下载、安装并管理本地开发用的 Web 服务器、内网穿透、编程语言、邮件、DNS 与数据库工具，不依赖 Homebrew。</key>
+	<string>下载、安装并管理本地开发用的 Web 服务器、内网穿透、编程语言、邮件、DNS 与数据库工具，不依赖 Homebrew。</string>
 	<key>设置</key>
 	<string>设置</string>
 	<key>已安装软件包</key>
@@ -5828,16 +5828,8 @@ Top 3：%@</string>
 	<string>{0} 不是常驻服务</string>
 	<key>数据库</key>
 	<string>数据库</string>
-	<key>Web 服务器与 PHP</key>
-	<string>Web 服务器与 PHP</string>
-	<key>运行时</key>
-	<string>运行时</string>
 	<key>本地模型</key>
 	<string>本地模型</string>
-	<key>邮件测试</key>
-	<string>邮件测试</string>
-	<key>隧道与内网穿透</key>
-	<string>隧道与内网穿透</string>
 	<key>对象关系型数据库</key>
 	<string>对象关系型数据库</string>
 	<key>MySQL 数据库服务器</key>
@@ -6752,5 +6744,15 @@ Top 3：%@</string>
 	<string>LaunchAgent 已恢复，重新登录或重启后生效</string>
 	<key>证书中心、开发者工具配置里可能包含私钥；保存在 macOS 钥匙串里的 DDNS API 凭据不会随备份导出。导出的备份文件请妥善保管。</key>
 	<string>证书中心、开发者工具配置里可能包含私钥；保存在 macOS 钥匙串里的 DDNS API 凭据不会随备份导出。导出的备份文件请妥善保管。</string>
+	<key>没有匹配的软件包。</key>
+	<string>没有匹配的软件包。</string>
+	<key>正在取消…</key>
+	<string>正在取消…</string>
+	<key>停止当前下载或安装，并清理未完成的临时文件</key>
+	<string>停止当前下载或安装，并清理未完成的临时文件</string>
+	<key>编程语言</key>
+	<string>编程语言</string>
+	<key>内网穿透</key>
+	<string>内网穿透</string>
 </dict>
 </plist>

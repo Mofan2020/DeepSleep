@@ -55,7 +55,7 @@ struct DevToolsOverviewView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(L10n.t("开发者工具"))
                             .font(.title2.bold())
-                        Text(L10n.t("下载、安装并管理本地开发用的数据库、Web 服务器、运行时与内网穿透工具，不依赖 Homebrew。"))
+                        Text(L10n.t("下载、安装并管理本地开发用的 Web 服务器、内网穿透、编程语言、邮件、DNS 与数据库工具，不依赖 Homebrew。"))
                             .font(.callout)
                             .foregroundStyle(.secondary)
                     }
@@ -158,6 +158,7 @@ struct DevToolsPackagesView: View {
 
     @ObservedObject var service: DevToolsService
     @State private var query = ""
+    @State private var selectedCategory: DevToolCategory?
     @State private var expanded: Set<DevToolKind> = []
     @State private var routeChoice: DownloadRouteChoice?
 
@@ -167,12 +168,17 @@ struct DevToolsPackagesView: View {
 
     private var kinds: [DevToolKind] {
         let all = DevToolKind.allCases
+        let inCategory = selectedCategory.map { category in
+            all.filter { $0.category == category }
+        } ?? all
         let trimmed = query.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty else { return all }
-        return all.filter {
+        guard !trimmed.isEmpty else { return inCategory }
+        return inCategory.filter {
             $0.displayName.localizedCaseInsensitiveContains(trimmed)
                 || $0.summary.localizedCaseInsensitiveContains(trimmed)
                 || $0.rawValue.localizedCaseInsensitiveContains(trimmed)
+                || $0.category.title.localizedCaseInsensitiveContains(trimmed)
+                || $0.category.rawValue.localizedCaseInsensitiveContains(trimmed)
         }
     }
 
@@ -185,6 +191,24 @@ struct DevToolsPackagesView: View {
                     Text(L10n.t("每个版本可选择预编译包、国内镜像或源码编译；点安装后会先展示推荐线路与其他可选线路，由你决定用哪一条。"))
                         .font(.callout)
                         .foregroundStyle(.secondary)
+                }
+
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        categoryChip(title: L10n.t("全部"), symbol: "square.grid.2x2",
+                                     count: DevToolKind.allCases.count,
+                                     isSelected: selectedCategory == nil) {
+                            selectedCategory = nil
+                        }
+                        ForEach(DevToolCategory.displayOrder) { category in
+                            categoryChip(title: category.title, symbol: category.symbol,
+                                         count: DevToolKind.allCases.filter { $0.category == category }.count,
+                                         isSelected: selectedCategory == category) {
+                                selectedCategory = (selectedCategory == category) ? nil : category
+                            }
+                        }
+                    }
+                    .padding(.vertical, 2)
                 }
 
                 HStack(spacing: 8) {
@@ -213,6 +237,11 @@ struct DevToolsPackagesView: View {
                 if catalog.entries.isEmpty {
                     Text(L10n.t("内置软件目录缺失，无法安装软件包。"))
                         .foregroundStyle(.red)
+                } else if kinds.isEmpty {
+                    Text(L10n.t("没有匹配的软件包。"))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .padding(.vertical, 8)
                 }
 
                 ForEach(kinds) { kind in
@@ -223,7 +252,10 @@ struct DevToolsPackagesView: View {
         }
         .sheet(item: $routeChoice) { choice in
             DownloadRouteSheet(service: service, kind: choice.kind, version: choice.version, method: choice.method) { url in
-                Task { await service.install(kind: choice.kind, version: choice.version, method: choice.method, preferredRouteURL: url) }
+                Task { @MainActor in
+                    _ = service.startInstall(kind: choice.kind, version: choice.version,
+                                             method: choice.method, preferredRouteURL: url)
+                }
             }
         }
     }
@@ -245,9 +277,17 @@ struct DevToolsPackagesView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(kind.displayName)
                             .font(.headline)
-                        Text(kind.summary)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                        HStack(spacing: 6) {
+                            Text(kind.category.title)
+                                .font(.caption2)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 1)
+                                .background(Capsule().fill(Color.secondary.opacity(0.12)))
+                                .foregroundStyle(.secondary)
+                            Text(kind.summary)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                     Spacer()
                     if let latest = installed.first {
@@ -315,9 +355,17 @@ struct DevToolsPackagesView: View {
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             } else if isInstalling {
-                                Text(L10n.t("安装中…"))
+                                Text(service.cancellingKeys.contains(key) ? L10n.t("正在取消…") : L10n.t("安装中…"))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
+                                Button(L10n.t("取消")) {
+                                    Task { @MainActor in
+                                        service.cancelInstall(kind: kind, version: release.version)
+                                    }
+                                }
+                                .controlSize(.small)
+                                .disabled(service.cancellingKeys.contains(key))
+                                .help(L10n.t("停止当前下载或安装，并清理未完成的临时文件"))
                             } else {
                                 ForEach(catalog.availableMethods(kind: kind, version: release.version)) { method in
                                     Button(method.title) {
@@ -339,7 +387,9 @@ struct DevToolsPackagesView: View {
                                     ProgressView()
                                         .progressViewStyle(.linear)
                                 }
-                                Text("\(progress.stage.title) \(progress.detail)")
+                                Text(service.cancellingKeys.contains(key)
+                                     ? L10n.t("正在取消…")
+                                     : "\(progress.stage.title) \(progress.detail)")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -363,10 +413,36 @@ struct DevToolsPackagesView: View {
 
     private func beginInstall(kind: DevToolKind, version: String, method: DevInstallMethod) {
         if method == .pythonVenv {
-            Task { await service.install(kind: kind, version: version, method: method) }
+            Task { @MainActor in
+                _ = service.startInstall(kind: kind, version: version, method: method)
+            }
         } else {
             routeChoice = DownloadRouteChoice(kind: kind, version: version, method: method)
         }
+    }
+
+    private func categoryChip(title: String, symbol: String, count: Int,
+                              isSelected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Image(systemName: symbol)
+                    .font(.caption)
+                Text(title)
+                Text("\(count)")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+            }
+            .font(.callout.weight(isSelected ? .semibold : .regular))
+            .foregroundStyle(isSelected ? Color.accentColor : Color.primary)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Capsule().fill(isSelected ? Color.accentColor.opacity(0.16) : devPanelBackground))
+            .overlay(Capsule().strokeBorder(isSelected ? Color.accentColor.opacity(0.45)
+                                                       : Color.primary.opacity(0.08)))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(title)，\(count)")
     }
 
     @ViewBuilder

@@ -82,6 +82,7 @@ public final class URLSessionDevTransport: DevHTTPFileTransport, @unchecked Send
     }
 
     public func probe(url: URL, timeout: TimeInterval) async -> DevRouteProbeResult {
+        if Task.isCancelled { return DevRouteProbeResult(ok: false, failure: "已取消") }
         let start = Date()
         var request = makeRequest(url, method: "GET", timeout: timeout)
         request.setValue("bytes=0-1023", forHTTPHeaderField: "Range")
@@ -110,6 +111,7 @@ public final class URLSessionDevTransport: DevHTTPFileTransport, @unchecked Send
     }
 
     public func head(url: URL, timeout: TimeInterval) async throws -> DevHTTPHeadResult {
+        if Task.isCancelled { throw CancellationError() }
         let request = makeRequest(url, method: "HEAD", timeout: timeout)
         let (_, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else {
@@ -127,6 +129,7 @@ public final class URLSessionDevTransport: DevHTTPFileTransport, @unchecked Send
     }
 
     public func get(url: URL, byteRange: ClosedRange<Int64>?, timeout: TimeInterval) async throws -> DevHTTPGetResult {
+        if Task.isCancelled { throw CancellationError() }
         var request = makeRequest(url, method: "GET", timeout: timeout)
         if let byteRange {
             request.setValue("bytes=\(byteRange.lowerBound)-\(byteRange.upperBound)", forHTTPHeaderField: "Range")
@@ -150,6 +153,7 @@ public final class URLSessionDevTransport: DevHTTPFileTransport, @unchecked Send
     }
 
     public func getToFile(url: URL, destination: URL, timeout: TimeInterval) async throws -> DevHTTPFileResult {
+        if Task.isCancelled { throw CancellationError() }
         let request = makeRequest(url, method: "GET", timeout: timeout)
         let (tempURL, response) = try await session.download(for: request)
         guard let http = response as? HTTPURLResponse else {
@@ -239,6 +243,7 @@ public final class DevToolsDownloader: @unchecked Sendable {
             throw DevToolsError.downloadFailed(L10n.t("没有可用的下载地址"))
         }
         let ranked = await selector.rankedCandidates(candidates, probeLimit: probeLimit)
+        if Task.isCancelled { throw DevToolsError.cancelled }
         // 用户在下载前选了线路：把它排在最前，失败后仍按测速顺序自动换下一条。
         let ordered: [DevRouteCandidate]
         if let preferredRouteURL,
@@ -263,6 +268,9 @@ public final class DevToolsDownloader: @unchecked Sendable {
             } catch let error as DevToolsError where error == .cancelled {
                 throw error
             } catch {
+                if Task.isCancelled {
+                    throw DevToolsError.cancelled
+                }
                 await selector.recordFailure(url: candidate.url.absoluteString)
                 lastError = error
                 continue
@@ -278,8 +286,14 @@ public final class DevToolsDownloader: @unchecked Sendable {
                                  destination: URL,
                                  progress: (@Sendable (DevDownloadProgress) -> Void)?) async throws {
         let manager = FileManager.default
+        if Task.isCancelled { throw DevToolsError.cancelled }
         try manager.createDirectory(at: destination.deletingLastPathComponent(),
                                     withIntermediateDirectories: true)
+        let partial = destination.appendingPathExtension("part")
+        defer {
+            try? manager.removeItem(at: partial)
+            if Task.isCancelled { try? manager.removeItem(at: destination) }
+        }
         try? manager.removeItem(at: destination)
 
         // 先 HEAD 判断大小与是否支持 Range。HEAD 失败时直接退回整文件下载。
@@ -292,6 +306,7 @@ public final class DevToolsDownloader: @unchecked Sendable {
                 segmented = true
             }
         }
+        if Task.isCancelled { throw DevToolsError.cancelled }
 
         let started = Date()
         if segmented, let total {
@@ -331,7 +346,11 @@ public final class DevToolsDownloader: @unchecked Sendable {
             }
         }
         _ = started
-        try? manager.removeItem(at: destination.appendingPathExtension("part"))
+        try? manager.removeItem(at: partial)
+        if Task.isCancelled {
+            try? manager.removeItem(at: destination)
+            throw DevToolsError.cancelled
+        }
     }
 
     private func singleStreamDownload(candidate: DevRouteCandidate,
@@ -340,6 +359,10 @@ public final class DevToolsDownloader: @unchecked Sendable {
                                       progress: (@Sendable (DevDownloadProgress) -> Void)?) async throws {
         let part = destination.appendingPathExtension("part")
         let result = try await transport.getToFile(url: candidate.url, destination: part, timeout: 3600)
+        if Task.isCancelled {
+            try? FileManager.default.removeItem(at: part)
+            throw DevToolsError.cancelled
+        }
         guard (200..<300).contains(result.statusCode) else {
             try? FileManager.default.removeItem(at: part)
             throw DevToolsError.httpStatus(result.statusCode, candidate.url.absoluteString)
@@ -359,6 +382,7 @@ public final class DevToolsDownloader: @unchecked Sendable {
                                    total: Int64,
                                    destination: URL,
                                    progress: (@Sendable (DevDownloadProgress) -> Void)?) async throws {
+        if Task.isCancelled { throw DevToolsError.cancelled }
         let manager = FileManager.default
         let partsDirectory = destination.deletingLastPathComponent()
             .appendingPathComponent(".parts-\(UUID().uuidString)", isDirectory: true)
@@ -394,6 +418,7 @@ public final class DevToolsDownloader: @unchecked Sendable {
                             }
                             return (index, result.data)
                         } catch {
+                            if Task.isCancelled || error is CancellationError { throw DevToolsError.cancelled }
                             lastError = error
                             if attempt == 2 { break }
                         }
@@ -403,10 +428,12 @@ public final class DevToolsDownloader: @unchecked Sendable {
             }
 
             while nextIndex < chunkCount && nextIndex < maxInFlight {
+                if Task.isCancelled { throw DevToolsError.cancelled }
                 addChunk(nextIndex)
                 nextIndex += 1
             }
             while let (index, data) = try await group.next() {
+                if Task.isCancelled { throw DevToolsError.cancelled }
                 let partURL = partsDirectory.appendingPathComponent(String(format: "part-%06d", index))
                 try data.write(to: partURL, options: .atomic)
                 counter.add(bytes: Int64(data.count))
@@ -416,6 +443,7 @@ public final class DevToolsDownloader: @unchecked Sendable {
                 }
             }
         }
+        if Task.isCancelled { throw DevToolsError.cancelled }
 
         // 合并分块（顺序拼接）。
         let assembled = destination.appendingPathExtension("part")
@@ -424,6 +452,11 @@ public final class DevToolsDownloader: @unchecked Sendable {
         let writer = try FileHandle(forWritingTo: assembled)
         defer { try? writer.close() }
         for index in 0..<chunkCount {
+            if Task.isCancelled {
+                try? writer.close()
+                try? manager.removeItem(at: assembled)
+                throw DevToolsError.cancelled
+            }
             let partURL = partsDirectory.appendingPathComponent(String(format: "part-%06d", index))
             let reader = try FileHandle(forReadingFrom: partURL)
             while true {
@@ -434,6 +467,10 @@ public final class DevToolsDownloader: @unchecked Sendable {
             try? reader.close()
         }
         try writer.close()
+        if Task.isCancelled {
+            try? manager.removeItem(at: assembled)
+            throw DevToolsError.cancelled
+        }
         try? manager.removeItem(at: destination)
         try manager.moveItem(at: assembled, to: destination)
         counter.finish()

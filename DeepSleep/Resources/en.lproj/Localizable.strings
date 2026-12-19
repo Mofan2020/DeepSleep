@@ -5996,8 +5996,8 @@ Top 3: %@</string>
 	<string>Starting</string>
 	<key>停止中</key>
 	<string>Stopping</string>
-	<key>下载、安装并管理本地开发用的数据库、Web 服务器、运行时与内网穿透工具，不依赖 Homebrew。</key>
-	<string>Download, install and manage local development databases, web servers, runtimes and tunnels, without Homebrew.</string>
+	<key>下载、安装并管理本地开发用的 Web 服务器、内网穿透、编程语言、邮件、DNS 与数据库工具，不依赖 Homebrew。</key>
+	<string>Download, install and manage local development web servers, tunnels, programming languages, mail, DNS and database tools, without Homebrew.</string>
 	<key>设置</key>
 	<string>Settings</string>
 	<key>已安装软件包</key>
@@ -6184,16 +6184,8 @@ Top 3: %@</string>
 	<string>{0} is not a long-running service</string>
 	<key>数据库</key>
 	<string>Databases</string>
-	<key>Web 服务器与 PHP</key>
-	<string>Web Servers &amp; PHP</string>
-	<key>运行时</key>
-	<string>Runtimes</string>
 	<key>本地模型</key>
 	<string>Local Models</string>
-	<key>邮件测试</key>
-	<string>Mail Testing</string>
-	<key>隧道与内网穿透</key>
-	<string>Tunnels &amp; Port Forwarding</string>
 	<key>对象关系型数据库</key>
 	<string>Relational database</string>
 	<key>MySQL 数据库服务器</key>
@@ -7110,5 +7102,15 @@ Top 3: %@</string>
 	<string>LaunchAgent restored. Sign in again or restart for it to take effect.</string>
 	<key>证书中心、开发者工具配置里可能包含私钥；保存在 macOS 钥匙串里的 DDNS API 凭据不会随备份导出。导出的备份文件请妥善保管。</key>
 	<string>Certificate Center and Developer Tools configuration may contain private keys. DDNS API credentials stored in the macOS keychain are not exported with backups. Store exported backup files securely.</string>
+	<key>没有匹配的软件包。</key>
+	<string>No matching packages.</string>
+	<key>正在取消…</key>
+	<string>Cancelling…</string>
+	<key>停止当前下载或安装，并清理未完成的临时文件</key>
+	<string>Stop the current download or installation and clean up unfinished temporary files.</string>
+	<key>编程语言</key>
+	<string>Programming Languages</string>
+	<key>内网穿透</key>
+	<string>Tunneling</string>
 </dict>
 </plist>
