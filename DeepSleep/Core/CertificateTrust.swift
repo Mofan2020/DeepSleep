@@ -5,9 +5,11 @@
 //  证书信任设置：读取 / 写入 macOS Trust Settings。
 //  - 当前用户域（kSecTrustSettingsDomainUser）：直接通过 Security API 写入，
 //    不需要管理员授权，当前用户的 Mail / Safari / 命令行都会信任。
-//  - 系统级管理员域（kSecTrustSettingsDomainAdmin）：需要 root，经特权助手
-//    的 addTrustedCertificate / removeTrustedCertificate 命令写入，所有用户生效。
-//    助手不可用时由服务层自动退回用户域并在界面说明原因。
+//  - 系统级管理员域（kSecTrustSettingsDomainAdmin）：也必须由带图形界面的
+//    应用进程调用 Security API，由系统弹出管理员授权对话框后写入
+//    （authorization right com.apple.trust-settings.admin）。特权助手是后台进程，
+//    没有可交互的 UI 会话，在助手里调用只会得到 -60007。
+//  - 授权被取消或失败时由服务层退回用户域并在界面说明原因。
 //
 
 import Foundation
@@ -37,18 +39,10 @@ public final class CertificateTrustManager: CertificateTrustManaging {
         guard let certificate = Self.certificate(from: certificatePEM) else {
             throw CertificateError.invalidCertificate(L10n.t("找不到 PEM 证书内容"))
         }
-        switch domain {
-        case .user:
-            let status = SecTrustSettingsSetTrustSettings(certificate, .user, nil)
-            guard status == errSecSuccess else {
-                throw CertificateError.trustFailed(Self.message(status))
-            }
-        case .admin:
-            let der = SecCertificateCopyData(certificate) as Data
-            let response = try await sendHelper(command: .addTrustedCertificate, der: der)
-            guard response.success else {
-                throw CertificateError.trustFailed(response.message)
-            }
+        let secDomain: SecTrustSettingsDomain = domain == .user ? .user : .admin
+        let status = SecTrustSettingsSetTrustSettings(certificate, secDomain, nil)
+        guard status == errSecSuccess else {
+            throw CertificateError.trustFailed(Self.message(status))
         }
     }
 
@@ -56,18 +50,10 @@ public final class CertificateTrustManager: CertificateTrustManaging {
         guard let certificate = Self.certificate(from: certificatePEM) else {
             throw CertificateError.invalidCertificate(L10n.t("找不到 PEM 证书内容"))
         }
-        switch domain {
-        case .user:
-            let status = SecTrustSettingsRemoveTrustSettings(certificate, .user)
-            guard status == errSecSuccess || status == errSecItemNotFound else {
-                throw CertificateError.trustFailed(Self.message(status))
-            }
-        case .admin:
-            let der = SecCertificateCopyData(certificate) as Data
-            let response = try await sendHelper(command: .removeTrustedCertificate, der: der)
-            guard response.success else {
-                throw CertificateError.trustFailed(response.message)
-            }
+        let secDomain: SecTrustSettingsDomain = domain == .user ? .user : .admin
+        let status = SecTrustSettingsRemoveTrustSettings(certificate, secDomain)
+        guard status == errSecSuccess || status == errSecItemNotFound else {
+            throw CertificateError.trustFailed(Self.message(status))
         }
     }
 
@@ -78,19 +64,6 @@ public final class CertificateTrustManager: CertificateTrustManaging {
         let secDomain: SecTrustSettingsDomain = domain == .user ? .user : .admin
         let status = SecTrustSettingsCopyTrustSettings(certificate, secDomain, &settings)
         return status == errSecSuccess
-    }
-
-    private func sendHelper(command: HelperCommand, der: Data) async throws -> HelperResponse {
-        do {
-            return try await HelperClient.shared.send(
-                HelperRequest(command: command, arguments: [
-                    "certificate": der.base64EncodedString()
-                ]),
-                timeout: 12
-            )
-        } catch {
-            throw CertificateError.trustFailed(error.localizedDescription)
-        }
     }
 
     private static func certificate(from pem: String) -> SecCertificate? {

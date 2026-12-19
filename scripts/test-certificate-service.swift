@@ -479,6 +479,7 @@ struct CertificateServiceTests {
                                                                      keyAlgorithm: .rsa2048, validityDays: 365,
                                                                      renewBeforeDays: 30, autoRenew: true)
             try hMissingCAKey.keys.deleteKey(id: missingCA.id)
+            check("缺私钥的 CA 不可用于签发", missingService.signingUnavailableReason(for: missingCA) != nil)
             _ = try await missingService.issueCertificate(caID: missingCA.id, name: "Leaf",
                                                           purpose: .document,
                                                           subject: CertificateSubject(commonName: "Leaf"),
@@ -546,6 +547,23 @@ struct CertificateServiceTests {
                                                                  sanDNS: [], sanIP: [], sanEmails: [],
                                                                  validityDays: 5, renewBeforeDays: 1, autoRenew: true)
             hExpired.clock.advance(days: 11)
+            check("过期 CA 不可用于签发", expiredService.signingUnavailableReason(for: shortCA) != nil)
+            do {
+                _ = try await expiredService.issueCertificate(caID: shortCA.id, name: "Late Leaf",
+                                                               purpose: .document,
+                                                               subject: CertificateSubject(commonName: "Late Leaf"),
+                                                               sanDNS: [], sanIP: [], sanEmails: [],
+                                                               validityDays: 1, renewBeforeDays: 1, autoRenew: false)
+                check("用过期 CA 签发被拒绝", false)
+            } catch let error as CertificateError {
+                if case .validation(let issues) = error {
+                    check("用过期 CA 签发被拒绝", issues.contains { $0.contains("已过期") })
+                } else {
+                    check("用过期 CA 签发被拒绝", false, "\(error)")
+                }
+            } catch {
+                check("用过期 CA 签发被拒绝", false, "\(error)")
+            }
             let count = await expiredService.runRenewalCheck()
             checkEqual("CA 过期不续期叶子", 0, count)
             let failedLeaf = expiredService.certificates.first(where: { $0.id == leaf.id })

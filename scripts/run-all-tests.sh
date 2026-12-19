@@ -323,6 +323,8 @@ build_and_run "ddns" /tmp/t_ddns \
     DeepSleep/Core/DDNSModels.swift \
     DeepSleep/Core/DDNSHTTP.swift \
     DeepSleep/Core/DDNSProviders.swift \
+    DeepSleep/Core/DDNSProvidersExtraA.swift \
+    DeepSleep/Core/DDNSProvidersExtraB.swift \
     DeepSleep/Core/DDNSPublicIP.swift \
     DeepSleep/Core/DDNSCredentials.swift \
     DeepSleep/Core/DDNSPersistence.swift \
@@ -332,11 +334,29 @@ build_and_run "ddns-service" /tmp/t_ddns_service \
     DeepSleep/Core/DDNSModels.swift \
     DeepSleep/Core/DDNSHTTP.swift \
     DeepSleep/Core/DDNSProviders.swift \
+    DeepSleep/Core/DDNSProvidersExtraA.swift \
+    DeepSleep/Core/DDNSProvidersExtraB.swift \
     DeepSleep/Core/DDNSPublicIP.swift \
     DeepSleep/Core/DDNSCredentials.swift \
     DeepSleep/Core/DDNSPersistence.swift \
     DeepSleep/Core/DDNSService.swift \
     scripts/test-ddns-service.swift
+
+build_and_run "ddns-extra-a" /tmp/t_ddns_extra_a \
+    DeepSleep/Core/DDNSModels.swift \
+    DeepSleep/Core/DDNSHTTP.swift \
+    DeepSleep/Core/DDNSProviders.swift \
+    DeepSleep/Core/DDNSProvidersExtraA.swift \
+    DeepSleep/Core/DDNSProvidersExtraB.swift \
+    scripts/test-ddns-extra-a.swift
+
+build_and_run "ddns-extra-b" /tmp/t_ddns_extra_b \
+    DeepSleep/Core/DDNSModels.swift \
+    DeepSleep/Core/DDNSHTTP.swift \
+    DeepSleep/Core/DDNSProviders.swift \
+    DeepSleep/Core/DDNSProvidersExtraA.swift \
+    DeepSleep/Core/DDNSProvidersExtraB.swift \
+    scripts/test-ddns-extra-b.swift
 
 # ---------------------------------------------------------------- 网络工具
 # 命令构造与输出解析：Whois / DNS / Ping 的 executable + arguments 是纯逻辑。

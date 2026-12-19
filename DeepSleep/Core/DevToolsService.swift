@@ -14,6 +14,22 @@
 import Foundation
 import SwiftUI
 
+// MARK: - PHP 模块
+
+public struct PHPModuleStatus: Identifiable, Hashable, Sendable {
+    public var name: String
+    public var isBuiltIn: Bool
+    public var isEnabled: Bool
+
+    public var id: String { (isBuiltIn ? "builtin-" : "shared-") + name }
+
+    public init(name: String, isBuiltIn: Bool, isEnabled: Bool) {
+        self.name = name
+        self.isBuiltIn = isBuiltIn
+        self.isEnabled = isEnabled
+    }
+}
+
 // MARK: - DevToolsService
 
 @MainActor
@@ -184,7 +200,29 @@ public final class DevToolsService: ObservableObject {
 
     // MARK: 安装 / 卸载
 
-    public func install(kind: DevToolKind, version: String, method: DevInstallMethod) async {
+    /// 某版本某安装方式主归档的全部候选下载线路（按策略展开，未测速）。
+    public func downloadRoutes(kind: DevToolKind, version: String, method: DevInstallMethod) -> [DevRouteCandidate] {
+        guard method != .pythonVenv,
+              let option = catalog.option(kind: kind, version: version, method: method),
+              let part = option.parts.first else { return [] }
+        let candidateOption = DevInstallOption(method: .prebuilt, fileName: part.fileName,
+                                                archive: part.archive, sizeBytes: part.sizeBytes,
+                                                sha256: part.sha256, md5: part.md5,
+                                                urls: part.urls, stripRoot: part.stripRoot)
+        return DevToolsRoutePlanner.candidates(option: candidateOption,
+                                               policy: settings.downloadPolicy,
+                                               customProxyPrefix: settings.customGitHubProxyPrefix.isEmpty ? nil : settings.customGitHubProxyPrefix)
+    }
+
+    /// 并行测速排序后的线路列表，第一条是推荐线路。没有一条可达时保持原顺序。
+    public func rankedDownloadRoutes(kind: DevToolKind, version: String, method: DevInstallMethod) async -> [DevRouteCandidate] {
+        let candidates = downloadRoutes(kind: kind, version: version, method: method)
+        guard !candidates.isEmpty else { return [] }
+        return await downloader.routeSelector.rankedCandidates(candidates, probeLimit: 8)
+    }
+
+    public func install(kind: DevToolKind, version: String, method: DevInstallMethod,
+                        preferredRouteURL: URL? = nil) async {
         let key = installKey(kind, version)
         guard !installingKeys.contains(key) else { return }
         guard !isInstalled(kind: kind, version: version) else { return }
@@ -208,6 +246,7 @@ public final class DevToolsService: ObservableObject {
                 kind: kind, version: version, option: option,
                 policy: settings.downloadPolicy,
                 customProxyPrefix: settings.customGitHubProxyPrefix.isEmpty ? nil : settings.customGitHubProxyPrefix,
+                preferredRouteURL: preferredRouteURL,
                 pythonExecutable: pythonURL
             ) { [weak self] progress in
                 Task { @MainActor in
@@ -322,6 +361,55 @@ public final class DevToolsService: ObservableObject {
     }
 
     // MARK: 日志
+
+    /// 读取 PHP 安装里的模块：静态编译进二进制的模块（只读）+ 安装目录里可动态加载的 .so 扩展。
+    public func phpModules(for installation: DevInstallation) async -> [PHPModuleStatus] {
+        guard installation.kind == .php else { return [] }
+        let installDir = paths.installationDirectory(for: installation)
+        let candidates = ["bin/php", "php"].map { installDir.appendingPathComponent($0) }
+        guard let phpBinary = candidates.first(where: { FileManager.default.isExecutableFile(atPath: $0.path) }) else {
+            return []
+        }
+        let result = await DevToolsProcessRunner.run(executable: phpBinary, arguments: ["-n", "-m"], timeout: 10)
+        let builtIns = Self.parsePHPModuleOutput(result.output)
+        let shared = Self.discoverSharedPHPExtensions(in: installDir).filter { !builtIns.contains($0) }
+        let enabledList = (installation.config["phpEnabledExtensions"]?.stringValue ?? "")
+            .split(separator: ",")
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        let enabledSet = Set(enabledList)
+        var modules = builtIns.sorted().map { PHPModuleStatus(name: $0, isBuiltIn: true, isEnabled: true) }
+        modules += shared.sorted().map { PHPModuleStatus(name: $0, isBuiltIn: false, isEnabled: enabledSet.contains($0)) }
+        return modules
+    }
+
+    private static func parsePHPModuleOutput(_ output: String) -> Set<String> {
+        var modules = Set<String>()
+        var inList = false
+        for rawLine in output.split(whereSeparator: \.isNewline) {
+            let line = rawLine.trimmingCharacters(in: .whitespaces)
+            if line == "[PHP Modules]" { inList = true; continue }
+            if inList && line.hasPrefix("[") { break }
+            guard inList, !line.isEmpty else { continue }
+            modules.insert(line)
+        }
+        return modules
+    }
+
+    private static func discoverSharedPHPExtensions(in installDir: URL) -> [String] {
+        let manager = FileManager.default
+        var found = Set<String>()
+        for root in [installDir.appendingPathComponent("lib/php/extensions"),
+                     installDir.appendingPathComponent("lib/php/modules")] {
+            guard let enumerator = manager.enumerator(at: root, includingPropertiesForKeys: [.isRegularFileKey],
+                                                      options: [.skipsHiddenFiles], errorHandler: nil) else { continue }
+            for case let url as URL in enumerator where url.pathExtension == "so" {
+                let name = url.deletingPathExtension().lastPathComponent
+                if !name.isEmpty { found.insert(name) }
+            }
+        }
+        return Array(found)
+    }
 
     public func logFileURL(for id: UUID) -> URL? {
         guard let installation = installation(id) else { return nil }

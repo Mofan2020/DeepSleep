@@ -63,6 +63,17 @@ public enum DDNSProviders {
         case .aliyun:       return AliyunDDNSProvider()
         case .dnspod:       return DNSPodProvider()
         case .digitalOcean: return DigitalOceanDDNSProvider()
+        case .tencentCloud: return TencentCloudDDNSProvider()
+        case .porkbun:      return PorkbunDDNSProvider()
+        case .godaddy:      return GoDaddyDDNSProvider()
+        case .namesilo:     return NameSiloDDNSProvider()
+        case .desec:        return DeSECDDNSProvider()
+        case .dynv6:        return Dynv6DDNSProvider()
+        case .cloudns:      return ClouDNSDDNSProvider()
+        case .vercel:       return VercelDDNSProvider()
+        case .ns1:          return NS1DDNSProvider()
+        case .gcore:        return GcoreDDNSProvider()
+        case .spaceship:    return SpaceshipDDNSProvider()
         }
     }
 }

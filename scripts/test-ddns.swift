@@ -152,7 +152,7 @@ struct DDNSTests {
         // ------------------------------------------------------ 模型与校验
         print("== 模型与校验 ==")
 
-        checkEqual("服务商共 4 家", 4, DDNSProviderKind.allCases.count)
+        checkEqual("服务商共 15 家", 15, DDNSProviderKind.allCases.count)
         checkEqual("Cloudflare 只有一个 Token 字段",
                    1, DDNSProviderKind.cloudflare.credentialFields.count)
         checkEqual("阿里云有 AccessKey ID / Secret 两个字段",

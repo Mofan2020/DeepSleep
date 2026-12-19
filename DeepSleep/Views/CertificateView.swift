@@ -72,6 +72,14 @@ private func certificateDateText(_ date: Date) -> String {
     certificateDateFormatter.string(from: date)
 }
 
+/// CA 菜单项的标题：带上有效期；不可签发时把原因放在括号里。
+private func signingAuthorityMenuTitle(_ authority: CertificateAuthority, reason: String?) -> String {
+    let validity = L10n.f("有效期至 {0}", certificateDateText(authority.notAfter))
+    let base = "\(authority.displayName) · \(validity)"
+    if let reason { return "\(base)（\(reason)）" }
+    return base
+}
+
 private func sanitizedFileComponent(_ raw: String) -> String {
     let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
     let invalid = CharacterSet(charactersIn: "/\\:*?\"<>|")
@@ -176,7 +184,7 @@ struct CertificateView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                Text(L10n.t("私钥只保存在 macOS 钥匙串，不写入配置文件也不进日志。系统级信任经特权助手写入；助手不可用时自动使用当前用户信任并在上方提示。"))
+                Text(L10n.t("私钥只保存在 macOS 钥匙串，不写入配置文件也不进日志。系统级信任会弹出管理员授权；取消或失败时自动使用当前用户信任并在上方提示。"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -340,10 +348,13 @@ struct CertificateView: View {
             }
 
             HStack(spacing: DS.Space.sm) {
+                let signingReason = service.signingUnavailableReason(for: authority)
                 Button(L10n.t("签发证书")) {
                     startNewCertificate(caID: authority.id)
                 }
                 .controlSize(.small)
+                .disabled(signingReason != nil)
+                .help(signingReason ?? L10n.t("用这张 CA 签发新证书"))
 
                 Button(L10n.t("续期")) {
                     renewAuthority(authority)
@@ -441,15 +452,17 @@ struct CertificateView: View {
             accessory: AnyView(
                 Menu {
                     ForEach(service.authorities) { authority in
-                        Button(authority.displayName) {
+                        let reason = service.signingUnavailableReason(for: authority)
+                        Button(signingAuthorityMenuTitle(authority, reason: reason)) {
                             startNewCertificate(caID: authority.id)
                         }
+                        .disabled(reason != nil)
                     }
                 } label: {
                     Label(L10n.t("签发证书"), systemImage: "plus")
                         .font(.caption)
                 }
-                .disabled(service.authorities.isEmpty)
+                .disabled(!service.authorities.contains { service.signingUnavailableReason(for: $0) == nil })
                 .fixedSize()
             )
         ) {
@@ -1038,7 +1051,7 @@ struct CertificateAuthorityEditorView: View {
 
             Text(isEditing
                  ? L10n.t("续期时会用原来的私钥重新签发 CA 证书，已写入的信任设置会尽量一并更新。")
-                 : L10n.t("创建后会用这张 CA 的私钥立即自签。自动模式先尝试写入系统级信任（需要特权助手），失败时退回当前用户信任并提示原因。"))
+                 : L10n.t("创建后会用这张 CA 的私钥立即自签。自动模式先尝试写入系统级信任（会弹出管理员授权），失败时退回当前用户信任并提示原因。"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1174,6 +1187,34 @@ struct CertificateEditorView: View {
 
     private var isEditing: Bool { draft.editingID != nil }
 
+    private var validAuthorities: [CertificateAuthority] {
+        service.authorities.filter { service.signingUnavailableReason(for: $0) == nil }
+    }
+
+    private var pickerAuthorities: [CertificateAuthority] {
+        isEditing ? service.authorities : validAuthorities
+    }
+
+    private var selectedAuthority: CertificateAuthority? {
+        service.authorities.first { $0.id == caID }
+    }
+
+    private var selectedAuthorityReason: String? {
+        guard let selectedAuthority else { return L10n.t("请选择一张有效的 CA") }
+        return service.signingUnavailableReason(for: selectedAuthority)
+    }
+
+    private var caValidityDisplay: String? {
+        guard let ca = selectedAuthority else { return nil }
+        let now = Date()
+        if ca.notAfter <= now {
+            return L10n.f("已于 {0} 过期", certificateDateText(ca.notAfter))
+        }
+        return L10n.f("有效期至 {0}（剩余 {1} 天）",
+                      certificateDateText(ca.notAfter),
+                      max(0, ca.daysRemaining(now: now)))
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
             Text(isEditing ? L10n.t("编辑证书设置") : L10n.t("签发新证书"))
@@ -1186,17 +1227,43 @@ struct CertificateEditorView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
+            if !isEditing && validAuthorities.isEmpty {
+                Label(L10n.t("没有可用于签发的有效 CA：需要一张未过期、已生效且持有私钥的 CA。请先生成、续期 CA 或重新导入带私钥的 CA。"),
+                      systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption)
+                    .foregroundStyle(DS.Tone.critical)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             Grid(alignment: .leading, horizontalSpacing: DS.Space.md, verticalSpacing: DS.Space.sm) {
                 GridRow {
                     label(L10n.t("签发 CA"))
                     Picker("", selection: $caID) {
-                        ForEach(service.authorities) { authority in
+                        ForEach(pickerAuthorities) { authority in
                             Text(authority.displayName).tag(authority.id)
                         }
                     }
                     .labelsHidden()
                     .frame(width: 360)
-                    .disabled(isEditing || service.authorities.count < 2)
+                    .disabled(isEditing || pickerAuthorities.count < 2)
+                }
+                if let ca = selectedAuthority {
+                    GridRow {
+                        label(L10n.t("CA 有效期"))
+                        VStack(alignment: .leading, spacing: 2) {
+                            if let validity = caValidityDisplay {
+                                Text(validity)
+                                    .font(.caption)
+                                    .foregroundStyle(ca.notAfter <= Date() ? DS.Tone.critical : Color.secondary)
+                            }
+                            if let reason = selectedAuthorityReason {
+                                Text(reason)
+                                    .font(.caption)
+                                    .foregroundStyle(isEditing ? Color.secondary : DS.Tone.critical)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
                 }
                 if !isEditing {
                     GridRow {
@@ -1348,11 +1415,13 @@ struct CertificateEditorView: View {
                     .keyboardShortcut(.cancelAction)
                 Button(isWorking ? L10n.t("正在处理…") : (isEditing ? L10n.t("保存") : L10n.t("签发"))) { save() }
                     .keyboardShortcut(.defaultAction)
-                    .disabled(isWorking || service.authorities.isEmpty)
+                    .disabled(isWorking || (!isEditing && selectedAuthorityReason != nil))
             }
         }
         .padding(DS.Space.xl)
         .frame(minWidth: 680)
+        .onAppear { ensureSigningAuthoritySelected() }
+        .onChange(of: service.authorities.count) { _, _ in ensureSigningAuthoritySelected() }
     }
 
     private func label(_ text: String) -> some View {
@@ -1362,9 +1431,19 @@ struct CertificateEditorView: View {
             .frame(width: 120, alignment: .trailing)
     }
 
+    private func ensureSigningAuthoritySelected() {
+        guard !isEditing else { return }
+        if let current = selectedAuthority, service.signingUnavailableReason(for: current) == nil { return }
+        if let first = validAuthorities.first { caID = first.id }
+    }
+
     private func save() {
         guard !isWorking else { return }
         issues = []
+        if !isEditing, let reason = selectedAuthorityReason {
+            issues = [reason]
+            return
+        }
         let validityDays = Int(validityDaysText.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0
         let renewBeforeDays = Int(renewBeforeDaysText.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0
 

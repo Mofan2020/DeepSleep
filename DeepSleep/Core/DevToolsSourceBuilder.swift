@@ -28,6 +28,28 @@ public struct DevSourceDependency: Sendable {
     }
 }
 
+public struct DevSourceRequirement: Hashable, Sendable, Identifiable {
+    public var name: String
+    public var version: String?
+    public var detail: String
+    /// true 表示由安装器自动下载并编译，用户不需要自己准备。
+    public var automatic: Bool
+
+    public var id: String { name + (version ?? "") }
+
+    public init(name: String, version: String?, detail: String, automatic: Bool) {
+        self.name = name
+        self.version = version
+        self.detail = detail
+        self.automatic = automatic
+    }
+
+    public var title: String {
+        if let version, !version.isEmpty { return "\(name) \(version)" }
+        return name
+    }
+}
+
 public struct DevBuildCommand: Sendable {
     /// 可执行文件：绝对路径，或相对源码目录的路径（例如 `./configure`）。
     public var executable: String
@@ -86,6 +108,40 @@ public enum DevToolsSourceBuilder {
     private static func jobs() -> String {
         let cores = ProcessInfo.processInfo.activeProcessorCount
         return String(max(1, min(cores, 8)))
+    }
+
+    /// 源码编译的依赖说明：哪些要用户自己准备（系统工具链），哪些由安装器自动下载并编译。
+    /// 界面在「源码编译」入口旁逐条展示，让用户装之前就知道自己是否满足要求。
+    public static func sourceRequirements(for kind: DevToolKind) -> [DevSourceRequirement] {
+        let toolchain = DevSourceRequirement(
+            name: "Xcode 命令行工具",
+            version: nil,
+            detail: "提供 clang、make 与系统头文件；未安装时无法编译（可在终端运行 xcode-select --install）",
+            automatic: false
+        )
+        func auto(_ dep: DevSourceDependency) -> DevSourceRequirement {
+            DevSourceRequirement(name: dep.name,
+                                 version: versionIn(dep.fileName),
+                                 detail: "安装时自动下载源码并编译，无需手动准备",
+                                 automatic: true)
+        }
+        switch kind {
+        case .nginx:
+            return [toolchain, auto(pcre2), auto(zlib), auto(openssl)]
+        case .apache:
+            return [toolchain, auto(apr), auto(aprUtil), auto(pcre2), auto(openssl)]
+        case .redis, .dnsmasq:
+            return [toolchain]
+        default:
+            return []
+        }
+    }
+
+    private static func versionIn(_ fileName: String) -> String? {
+        guard let regex = try? NSRegularExpression(pattern: "[0-9]+(?:\\.[0-9]+)+") else { return nil }
+        let text = fileName as NSString
+        guard let match = regex.firstMatch(in: fileName, range: NSRange(location: 0, length: text.length)) else { return nil }
+        return text.substring(with: match.range)
     }
 
     /// 生成构建计划。`depsPrefix` 是依赖安装前缀，`installDir` 是主程序安装前缀，`sourceDir` 是主程序源码目录。

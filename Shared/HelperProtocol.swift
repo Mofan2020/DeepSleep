@@ -256,14 +256,6 @@ public enum HelperCommand: String, Codable, CaseIterable, Sendable {
     /// 删除上述 plist + sudoers 配置。
     case uninstallWeeklyRestart
 
-    /// 把一张 DER 证书加入管理员信任设置（system admin trust domain，所有用户生效）。
-    /// 参数 `certificate` = 证书 DER 的 base64。
-    /// 只接受自签 CA 证书（证书本身是公开信息，不涉及私钥）。
-    case addTrustedCertificate
-
-    /// 从管理员信任设置移除一张证书。参数同上。
-    case removeTrustedCertificate
-
     /// 设置 80/443 等低权限端口到高端口的 TCP 转发（供开发者工具里的 Web 服务器使用）。
     /// 参数 `rules` 形如 `80=8080,443=8443`；空字符串表示清除全部转发。
     /// 助手以 root 身份在 127.0.0.1 上监听外部端口并转发到内部端口。

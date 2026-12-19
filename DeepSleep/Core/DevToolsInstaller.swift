@@ -66,6 +66,7 @@ public final class DevToolsInstaller {
                         option: DevInstallOption,
                         policy: DevDownloadPolicy = .automatic,
                         customProxyPrefix: String? = nil,
+                        preferredRouteURL: URL? = nil,
                         pythonExecutable: URL? = nil,
                         progress: ProgressHandler? = nil) async throws -> DevInstallation {
         try paths.ensureDirectories()
@@ -79,10 +80,12 @@ public final class DevToolsInstaller {
         switch option.method {
         case .prebuilt:
             try await installPrebuilt(kind: kind, version: version, option: option, staging: staging,
-                                      policy: policy, customProxyPrefix: customProxyPrefix, progress: progress)
+                                      policy: policy, customProxyPrefix: customProxyPrefix,
+                                      preferredRouteURL: preferredRouteURL, progress: progress)
         case .sourceBuild:
             try await installFromSource(kind: kind, version: version, option: option, staging: staging,
-                                        policy: policy, customProxyPrefix: customProxyPrefix, progress: progress)
+                                        policy: policy, customProxyPrefix: customProxyPrefix,
+                                        preferredRouteURL: preferredRouteURL, progress: progress)
         case .pythonVenv:
             try await installPythonVenv(kind: kind, version: version, staging: staging,
                                         pythonExecutable: pythonExecutable, progress: progress)
@@ -133,6 +136,7 @@ public final class DevToolsInstaller {
                                  staging: URL,
                                  policy: DevDownloadPolicy,
                                  customProxyPrefix: String?,
+                                 preferredRouteURL: URL? = nil,
                                  progress: ProgressHandler?) async throws {
         let parts = option.parts
         let manager = FileManager.default
@@ -144,7 +148,8 @@ public final class DevToolsInstaller {
             let archive = try await downloadPart(part,
                                                  destination: paths.downloadsDirectory.appendingPathComponent(part.fileName),
                                                  policy: policy,
-                                                 customProxyPrefix: customProxyPrefix) { p in
+                                                 customProxyPrefix: customProxyPrefix,
+                                                 preferredRouteURL: preferredRouteURL) { p in
                 let base = weight * 0.8
                 let span = 0.8 / Double(max(1, parts.count))
                 progress?(DevInstallProgress(stage: .downloading,
@@ -189,6 +194,7 @@ public final class DevToolsInstaller {
                               destination: URL,
                               policy: DevDownloadPolicy,
                               customProxyPrefix: String?,
+                              preferredRouteURL: URL? = nil,
                               progress: (@Sendable (DevDownloadProgress) -> Void)? = nil) async throws -> URL {
         let manager = FileManager.default
         try manager.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -199,6 +205,7 @@ public final class DevToolsInstaller {
         return try await {
             _ = try await downloader.download(part: part, destination: destination,
                                               policy: policy, customProxyPrefix: customProxyPrefix,
+                                              preferredRouteURL: preferredRouteURL,
                                               progress: progress)
             return destination
         }()
@@ -226,6 +233,7 @@ public final class DevToolsInstaller {
                                    staging: URL,
                                    policy: DevDownloadPolicy,
                                    customProxyPrefix: String?,
+                                   preferredRouteURL: URL? = nil,
                                    progress: ProgressHandler?) async throws {
         guard FileManager.default.isExecutableFile(atPath: "/usr/bin/xcrun") else {
             throw DevToolsError.missingXcode
@@ -236,9 +244,21 @@ public final class DevToolsInstaller {
         guard clt.succeeded else { throw DevToolsError.missingXcode }
 
         let manager = FileManager.default
-        let buildRoot = paths.buildDirectory.appendingPathComponent("build-\(kind.rawValue)-\(DevToolPathSanitizer.safeComponent(version))-\(UUID().uuidString.prefix(8))", isDirectory: true)
+        // 源码构建全程在无空格的临时根目录里进行：nginx / apache / redis 的 Makefile
+        // 把构建目录与安装前缀原样写进规则，路径带空格会让 make 报
+        // 「objs/Makefile: *** missing separator. Stop.」（默认数据目录
+        // ~/Library/Application Support/DeepSleep 正好带空格）。编译安装完再把
+        // 产物搬进 staging。
+        let tempBase: URL = {
+            let tmp = FileManager.default.temporaryDirectory
+            if !tmp.path.contains(" ") { return tmp }
+            return URL(fileURLWithPath: "/tmp", isDirectory: true)
+        }()
+        let buildRoot = tempBase.appendingPathComponent("deepsleep-devtools-\(UUID().uuidString)", isDirectory: true)
         try manager.createDirectory(at: buildRoot, withIntermediateDirectories: true)
         defer { try? manager.removeItem(at: buildRoot) }
+        let installRoot = buildRoot.appendingPathComponent("install", isDirectory: true)
+        try manager.createDirectory(at: installRoot, withIntermediateDirectories: true)
         let logFile = paths.logsDirectory.appendingPathComponent("build-\(kind.rawValue)-\(DevToolPathSanitizer.safeComponent(version)).log")
         try manager.createDirectory(at: logFile.deletingLastPathComponent(), withIntermediateDirectories: true)
 
@@ -247,7 +267,8 @@ public final class DevToolsInstaller {
         progress?(DevInstallProgress(stage: .downloading, detail: L10n.f("下载源码 {0}", sourcePart.fileName), fraction: 0.05))
         let archive = try await downloadPart(sourcePart,
                                              destination: paths.downloadsDirectory.appendingPathComponent(sourcePart.fileName),
-                                             policy: policy, customProxyPrefix: customProxyPrefix) { p in
+                                             policy: policy, customProxyPrefix: customProxyPrefix,
+                                             preferredRouteURL: preferredRouteURL) { p in
             progress?(DevInstallProgress(stage: .downloading, detail: L10n.f("下载源码 {0}", p.routeLabel),
                                          fraction: 0.05 + (p.fraction ?? 0) * 0.2))
         }
@@ -260,7 +281,7 @@ public final class DevToolsInstaller {
         let depsPrefix = buildRoot.appendingPathComponent("deps", isDirectory: true)
         try manager.createDirectory(at: depsPrefix, withIntermediateDirectories: true)
 
-        let plan = try DevToolsSourceBuilder.plan(kind: kind, depsPrefix: depsPrefix, installDir: staging, sourceDir: sourceDir)
+        let plan = try DevToolsSourceBuilder.plan(kind: kind, depsPrefix: depsPrefix, installDir: installRoot, sourceDir: sourceDir)
 
         // 2. 依赖
         let depsAreSourcesOnly = (kind == .nginx)
@@ -310,6 +331,9 @@ public final class DevToolsInstaller {
                                          fraction: stepFraction()))
             try await runBuildCommand(command, workingDirectory: sourceDir, logFile: logFile, extraEnvironment: [:])
         }
+        // 把临时安装前缀里的产物搬进 staging（staging 位于用户的 Application Support，
+        // 允许带空格，但不再参与任何 make 规则）。
+        try mergeDirectory(installRoot, into: staging)
     }
 
     private func runBuildCommand(_ command: DevBuildCommand,

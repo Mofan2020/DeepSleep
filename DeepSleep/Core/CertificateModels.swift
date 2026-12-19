@@ -660,7 +660,9 @@ public enum CertificateValidator {
             // 允许保留已填内容，但不把 DNS SAN 塞进非 TLS 证书。
         }
         if let issuer {
-            if issuer.notAfter <= now {
+            if issuer.notBefore > now {
+                issues.append(L10n.t("签发证书的 CA 尚未生效"))
+            } else if issuer.notAfter <= now {
                 issues.append(L10n.t("签发证书的 CA 已过期，请先续期 CA"))
             } else {
                 let remaining = Int(floor(issuer.notAfter.timeIntervalSince(now) / 86_400))

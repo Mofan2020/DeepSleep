@@ -159,6 +159,7 @@ struct DevToolsPackagesView: View {
     @ObservedObject var service: DevToolsService
     @State private var query = ""
     @State private var expanded: Set<DevToolKind> = []
+    @State private var routeChoice: DownloadRouteChoice?
 
     init(service: DevToolsService = .shared) { self.service = service }
 
@@ -181,7 +182,7 @@ struct DevToolsPackagesView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L10n.t("软件包"))
                         .font(.title2.bold())
-                    Text(L10n.t("每个版本可选择预编译包、国内镜像或源码编译，下载线路由 Deep Sleep 自动选择。"))
+                    Text(L10n.t("每个版本可选择预编译包、国内镜像或源码编译；点安装后会先展示推荐线路与其他可选线路，由你决定用哪一条。"))
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
@@ -219,6 +220,11 @@ struct DevToolsPackagesView: View {
                 }
             }
             .padding(24)
+        }
+        .sheet(item: $routeChoice) { choice in
+            DownloadRouteSheet(service: service, kind: choice.kind, version: choice.version, method: choice.method) { url in
+                Task { await service.install(kind: choice.kind, version: choice.version, method: choice.method, preferredRouteURL: url) }
+            }
         }
     }
 
@@ -315,12 +321,15 @@ struct DevToolsPackagesView: View {
                             } else {
                                 ForEach(catalog.availableMethods(kind: kind, version: release.version)) { method in
                                     Button(method.title) {
-                                        Task { await service.install(kind: kind, version: release.version, method: method) }
+                                        beginInstall(kind: kind, version: release.version, method: method)
                                     }
                                     .help(method.detail)
                                     .disabled(isInstalling)
                                 }
                             }
+                        }
+                        if catalog.availableMethods(kind: kind, version: release.version).contains(.sourceBuild) {
+                            sourceRequirementsSummary(kind)
                         }
                         if let progress = service.installProgress[key] {
                             VStack(alignment: .leading, spacing: 4) {
@@ -350,6 +359,231 @@ struct DevToolsPackagesView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(devPanelBackground))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
+    }
+
+    private func beginInstall(kind: DevToolKind, version: String, method: DevInstallMethod) {
+        if method == .pythonVenv {
+            Task { await service.install(kind: kind, version: version, method: method) }
+        } else {
+            routeChoice = DownloadRouteChoice(kind: kind, version: version, method: method)
+        }
+    }
+
+    @ViewBuilder
+    private func sourceRequirementsSummary(_ kind: DevToolKind) -> some View {
+        let requirements = DevToolsSourceBuilder.sourceRequirements(for: kind)
+        if !requirements.isEmpty {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L10n.t("源码编译要求"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                ForEach(requirements) { requirement in
+                    Text("• \(requirementsLine(requirement))")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(.top, 2)
+        }
+    }
+
+    private func requirementsLine(_ requirement: DevSourceRequirement) -> String {
+        if requirement.automatic {
+            return "\(requirement.title)：\(L10n.t("自动下载并编译"))"
+        }
+        return "\(requirement.title)：\(L10n.t("需要自行安装"))"
+    }
+}
+
+/// 点安装后弹出的线路选择弹窗的上下文。
+struct DownloadRouteChoice: Identifiable {
+    let id = UUID()
+    let kind: DevToolKind
+    let version: String
+    let method: DevInstallMethod
+}
+
+struct DownloadRouteSheet: View {
+
+    @ObservedObject var service: DevToolsService
+    let kind: DevToolKind
+    let version: String
+    let method: DevInstallMethod
+    let onConfirm: (URL?) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var routes: [DevRouteCandidate] = []
+    @State private var selectedURL: URL?
+    @State private var loading = true
+    @State private var toolchainAvailable: Bool?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(L10n.f("选择下载线路 · {0} {1}", kind.displayName, version))
+                    .font(.headline)
+                Text(L10n.t("推荐线路按当前网络实测速度排序。你也可以改选其他线路；所选线路失败时会自动切换到下一条。"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            if loading {
+                HStack(spacing: 8) {
+                    ProgressView()
+                        .controlSize(.small)
+                    Text(L10n.t("正在测试各线路速度…"))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else if routes.isEmpty {
+                Text(L10n.t("没有可用的下载线路。"))
+                    .font(.callout)
+                    .foregroundStyle(.red)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 6) {
+                        ForEach(routes.indices, id: \.self) { index in
+                            routeRow(routes[index], index: index)
+                        }
+                    }
+                }
+                .frame(maxHeight: 260)
+            }
+
+            if method == .sourceBuild {
+                sourceRequirementsSection
+            }
+
+            HStack {
+                Spacer()
+                Button(L10n.t("取消")) { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button(L10n.t("开始安装")) {
+                    if let selectedURL { onConfirm(selectedURL) }
+                    dismiss()
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(loading || selectedURL == nil)
+            }
+        }
+        .padding(20)
+        .frame(minWidth: 580, maxWidth: 680)
+        .task { await loadRoutes() }
+    }
+
+    private func routeRow(_ candidate: DevRouteCandidate, index: Int) -> some View {
+        let isSelected = selectedURL == candidate.url
+        return Button {
+            selectedURL = candidate.url
+        } label: {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
+                    .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(candidate.channel.title)
+                            .font(.callout.weight(.medium))
+                        if index == 0, !loading {
+                            Text(L10n.t("推荐"))
+                                .font(.caption2)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 1)
+                                .background(Capsule().fill(Color.green.opacity(0.18)))
+                        }
+                        if candidate.label != candidate.channel.title {
+                            Text(candidate.label)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    Text(candidate.url.absoluteString)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(isSelected ? Color.accentColor.opacity(0.12) : Color.primary.opacity(0.04)))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var sourceRequirementsSection: some View {
+        let requirements = DevToolsSourceBuilder.sourceRequirements(for: kind)
+        return VStack(alignment: .leading, spacing: 6) {
+            Divider()
+            Text(L10n.t("源码编译要求"))
+                .font(.callout.weight(.medium))
+            ForEach(requirements) { requirement in
+                HStack(alignment: .top, spacing: 6) {
+                    Image(systemName: requirementSymbol(requirement))
+                        .foregroundStyle(requirementColor(requirement))
+                        .font(.caption)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(requirement.title)
+                            .font(.caption)
+                        Text(requirementDetail(requirement))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            if toolchainAvailable == false {
+                Text(L10n.t("未检测到 Xcode 命令行工具，源码编译无法进行。请先在终端运行 xcode-select --install。"))
+                    .font(.caption)
+                    .foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func requirementSymbol(_ requirement: DevSourceRequirement) -> String {
+        if requirement.automatic { return "shippingbox" }
+        switch toolchainAvailable {
+        case .some(true): return "checkmark.circle.fill"
+        case .some(false): return "exclamationmark.triangle.fill"
+        case .none: return "clock"
+        }
+    }
+
+    private func requirementColor(_ requirement: DevSourceRequirement) -> Color {
+        if requirement.automatic { return .secondary }
+        switch toolchainAvailable {
+        case .some(true): return .green
+        case .some(false): return .orange
+        case .none: return .secondary
+        }
+    }
+
+    private func requirementDetail(_ requirement: DevSourceRequirement) -> String {
+        if requirement.automatic { return requirement.detail }
+        switch toolchainAvailable {
+        case .some(true): return L10n.t("已检测到 Xcode 命令行工具")
+        case .some(false): return L10n.t("未检测到 Xcode 命令行工具")
+        case .none: return L10n.t("正在检测 Xcode 命令行工具…")
+        }
+    }
+
+    @MainActor
+    private func loadRoutes() async {
+        if method == .sourceBuild {
+            let result = await DevToolsProcessRunner.run(executable: URL(fileURLWithPath: "/usr/bin/xcode-select"),
+                                                         arguments: ["-p"], timeout: 5)
+            toolchainAvailable = result.succeeded
+        }
+        let ordered = await service.rankedDownloadRoutes(kind: kind, version: version, method: method)
+        routes = ordered
+        selectedURL = ordered.first?.url
+        loading = false
     }
 }
 
@@ -515,6 +749,8 @@ struct DevToolsConfigSheet: View {
     @State private var errorText: String?
     @State private var occupants: [String] = []
     @State private var saved = false
+    @State private var phpModules: [PHPModuleStatus] = []
+    @State private var phpModulesLoading = false
 
     private var installation: DevInstallation? { service.installation(installationID) }
 
@@ -554,6 +790,11 @@ struct DevToolsConfigSheet: View {
                         return false
                     }) {
                         EmptyView()
+                    }
+
+                    if installation?.kind == .php {
+                        Divider()
+                        phpModulesSection
                     }
 
                     if !configFiles.isEmpty {
@@ -627,7 +868,84 @@ struct DevToolsConfigSheet: View {
             rawOverrides = installation.rawOverrides
             selectedFile = configFiles.first?.relativePath ?? ""
             loadRawText(for: selectedFile)
+            if installation.kind == .php {
+                Task { await loadPHPModules() }
+            }
         }
+    }
+
+    private var phpModulesSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(L10n.t("PHP 模块"))
+                    .font(.headline)
+                Spacer()
+                if phpModulesLoading {
+                    ProgressView().controlSize(.small)
+                }
+                Button(L10n.t("刷新")) {
+                    Task { await loadPHPModules() }
+                }
+                .controlSize(.small)
+            }
+            Text(L10n.t("内置模块由当前 PHP 发行版静态编译，无法在运行时停用；安装目录里带 .so 的动态扩展可以在这里启用或停用，保存后重启 PHP 生效。"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if phpModules.isEmpty && !phpModulesLoading {
+                Text(L10n.t("没有读取到模块列表。"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(phpModules) { module in
+                if module.isBuiltIn {
+                    HStack(spacing: 6) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(.green)
+                            .font(.caption)
+                        Text(module.name)
+                            .font(.caption)
+                        Spacer()
+                        Text(L10n.t("内置"))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                } else {
+                    Toggle(isOn: Binding(
+                        get: { enabledExtensionNames.contains(module.name) },
+                        set: { setExtension(module.name, enabled: $0) })) {
+                        Text(module.name)
+                            .font(.caption)
+                    }
+                    .toggleStyle(.checkbox)
+                }
+            }
+        }
+    }
+
+    private var enabledExtensionNames: Set<String> {
+        let raw = values["phpEnabledExtensions"]?.stringValue ?? ""
+        return Set(raw.split(separator: ",").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty })
+    }
+
+    private func setExtension(_ name: String, enabled: Bool) {
+        var names = enabledExtensionNames
+        if enabled { names.insert(name) } else { names.remove(name) }
+        values["phpEnabledExtensions"] = .string(names.sorted().joined(separator: ","))
+    }
+
+    @MainActor
+    private func loadPHPModules() async {
+        guard let installation, installation.kind == .php else { return }
+        phpModulesLoading = true
+        let loaded = await service.phpModules(for: installation)
+        // 模块启用列表以编辑中的 values 为准，不用磁盘上的旧值覆盖正在改的开关。
+        phpModules = loaded.map { module in
+            if module.isBuiltIn { return module }
+            return PHPModuleStatus(name: module.name, isBuiltIn: false,
+                                   isEnabled: enabledExtensionNames.contains(module.name))
+        }
+        phpModulesLoading = false
     }
 
     private func loadRawText(for path: String) {

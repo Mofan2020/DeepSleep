@@ -210,10 +210,12 @@ public final class DevToolsDownloader: @unchecked Sendable {
                          destination: URL,
                          policy: DevDownloadPolicy = .automatic,
                          customProxyPrefix: String? = nil,
+                         preferredRouteURL: URL? = nil,
                          probeLimit: Int = 6,
                          progress: (@Sendable (DevDownloadProgress) -> Void)? = nil) async throws -> DevRouteCandidate {
         try await download(part: option.parts[0], destination: destination,
                            policy: policy, customProxyPrefix: customProxyPrefix,
+                           preferredRouteURL: preferredRouteURL,
                            probeLimit: probeLimit, progress: progress)
     }
 
@@ -223,6 +225,7 @@ public final class DevToolsDownloader: @unchecked Sendable {
                          destination: URL,
                          policy: DevDownloadPolicy = .automatic,
                          customProxyPrefix: String? = nil,
+                         preferredRouteURL: URL? = nil,
                          probeLimit: Int = 6,
                          progress: (@Sendable (DevDownloadProgress) -> Void)? = nil) async throws -> DevRouteCandidate {
         let candidateOption = DevInstallOption(method: .prebuilt, fileName: part.fileName,
@@ -235,7 +238,15 @@ public final class DevToolsDownloader: @unchecked Sendable {
         guard !candidates.isEmpty else {
             throw DevToolsError.downloadFailed(L10n.t("没有可用的下载地址"))
         }
-        let ordered = await selector.rankedCandidates(candidates, probeLimit: probeLimit)
+        let ranked = await selector.rankedCandidates(candidates, probeLimit: probeLimit)
+        // 用户在下载前选了线路：把它排在最前，失败后仍按测速顺序自动换下一条。
+        let ordered: [DevRouteCandidate]
+        if let preferredRouteURL,
+           let preferred = candidates.first(where: { $0.url == preferredRouteURL }) {
+            ordered = [preferred] + ranked.filter { $0.url != preferredRouteURL }
+        } else {
+            ordered = ranked
+        }
 
         var lastError: Error = DevToolsError.downloadFailed(L10n.t("所有线路都失败了"))
         for candidate in ordered {

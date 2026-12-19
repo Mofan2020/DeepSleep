@@ -85,18 +85,18 @@ public struct DevCatalogUpdateResult: Sendable {
 
 // MARK: - 刷新器
 
-public final class DevToolsCatalogUpdater {
+public final class DevToolsCatalogUpdater: @unchecked Sendable {
 
     private let fetcher: any DevCatalogHTTPFetching
     private let maxReleasesPerKind: Int
 
     public init(fetcher: any DevCatalogHTTPFetching = URLSessionCatalogFetcher(),
-                maxReleasesPerKind: Int = 6) {
+                maxReleasesPerKind: Int = 12) {
         self.fetcher = fetcher
         self.maxReleasesPerKind = maxReleasesPerKind
     }
 
-    /// 刷新整个目录（或指定工具）。失败的工具有错误信息，原目录内容保持不动。
+    /// 刷新整个目录（或指定工具）。各工具并行拉取，失败的工具有错误信息，原目录内容保持不动。
     public func refresh(current: DevToolsCatalogFile,
                         kinds: [DevToolKind]? = nil) async -> DevCatalogUpdateResult {
         var entries = current.entries
@@ -105,12 +105,35 @@ public final class DevToolsCatalogUpdater {
         var failures: [DevToolKind: String] = [:]
         var added: [String] = []
 
+        var existingByKind: [DevToolKind: DevToolCatalogEntry] = [:]
+        for entry in entries { existingByKind[entry.kind] = entry }
+
+        // 各工具相互独立：并行刷新，总耗时取决于最慢的那个工具，而不是 17 个相加。
+        var outcomes: [DevToolKind: Result<[DevToolRelease], Error>] = [:]
+        await withTaskGroup(of: (DevToolKind, Result<[DevToolRelease], Error>).self) { group in
+            for kind in targets {
+                guard let existing = existingByKind[kind] else { continue }
+                group.addTask { [self] in
+                    do {
+                        let fresh = try await refreshKind(kind, entry: existing)
+                        return (kind, .success(fresh ?? []))
+                    } catch {
+                        return (kind, .failure(error))
+                    }
+                }
+            }
+            for await (kind, result) in group {
+                outcomes[kind] = result
+            }
+        }
+
         for kind in targets {
-            guard let index = entries.firstIndex(where: { $0.kind == kind }) else { continue }
+            guard let index = entries.firstIndex(where: { $0.kind == kind }),
+                  let outcome = outcomes[kind] else { continue }
             let existing = entries[index]
             do {
-                let fresh = try await refreshKind(kind, entry: existing)
-                guard let fresh, !fresh.isEmpty else {
+                let fresh = try outcome.get()
+                guard !fresh.isEmpty else {
                     throw DevCatalogUpdateError.parse(L10n.t("没有识别到可用版本"))
                 }
                 for release in fresh where !existing.releases.contains(where: { $0.version == release.version }) {
@@ -138,6 +161,38 @@ public final class DevToolsCatalogUpdater {
                                       updatedKinds: updated,
                                       failedKinds: failures,
                                       addedReleases: added)
+    }
+
+    // MARK: - 并行小工具
+
+    /// 保序并行 map（不抛错）。
+    private func concurrently<T: Sendable, R: Sendable>(_ items: [T],
+                                                        _ operation: @escaping @Sendable (T) async -> R) async -> [R] {
+        await withTaskGroup(of: (Int, R).self) { group in
+            for (index, item) in items.enumerated() {
+                group.addTask { (index, await operation(item)) }
+            }
+            var results = [R?](repeating: nil, count: items.count)
+            for await (index, value) in group {
+                results[index] = value
+            }
+            return results.compactMap { $0 }
+        }
+    }
+
+    /// 保序并行 map（可抛错）。
+    private func concurrentlyThrowing<T: Sendable, R: Sendable>(_ items: [T],
+                                                                _ operation: @escaping @Sendable (T) async throws -> R) async throws -> [R] {
+        try await withThrowingTaskGroup(of: (Int, R).self) { group in
+            for (index, item) in items.enumerated() {
+                group.addTask { (index, try await operation(item)) }
+            }
+            var results = [R?](repeating: nil, count: items.count)
+            for try await (index, value) in group {
+                results[index] = value
+            }
+            return results.compactMap { $0 }
+        }
     }
 
     private func refreshKind(_ kind: DevToolKind, entry: DevToolCatalogEntry) async throws -> [DevToolRelease]? {
@@ -313,16 +368,15 @@ public final class DevToolsCatalogUpdater {
             chosen.append(latest.version)
         }
         for item in items where item.lts {
-            guard chosen.count < 3 else { break }
+            guard chosen.count < 6 else { break }
             let major = versionComponents(item.version).first ?? 0
             let hasMajor = chosen.contains { (versionComponents($0).first ?? 0) == major }
             if !hasMajor { chosen.append(item.version) }
         }
         guard !chosen.isEmpty else { return [] }
 
-        var releases: [DevToolRelease] = []
-        for version in chosen {
-            let sumsText = try await text("https://nodejs.org/dist/v\(version)/SHASUMS256.txt")
+        let built = try await concurrentlyThrowing(chosen) { version -> DevToolRelease? in
+            let sumsText = try await self.text("https://nodejs.org/dist/v\(version)/SHASUMS256.txt")
             var sums: [String: String] = [:]
             for line in sumsText.split(separator: "\n") {
                 let parts = line.split(separator: " ", omittingEmptySubsequences: true)
@@ -330,23 +384,22 @@ public final class DevToolsCatalogUpdater {
                 let name = parts[1].replacingOccurrences(of: "*", with: "")
                 sums[String(name)] = String(parts[0]).lowercased()
             }
-            var options: [DevInstallOption] = []
-            for option in template.options {
+            let options = try await self.concurrentlyThrowing(template.options) { option -> DevInstallOption in
                 let suffix = option.arch == .x86_64 ? "darwin-x64" : "darwin-arm64"
                 let fileName = "node-v\(version)-\(suffix).tar.gz"
                 let oldOfficial = option.urls.first(where: { $0.channel == .official })?.url ?? ""
-                let official = substituted(oldOfficial, old: template.version, new: version)
-                let urls = retargetURLs(option.urls, templateFileName: option.fileName,
-                                        templateVersion: template.version, newFileName: fileName,
-                                        newVersion: version, newOfficial: official)
-                let size = await headLength(official)
-                options.append(cloneOption(option, fileName: fileName, sizeBytes: .some(size),
-                                           sha256: .some(sums[fileName]), urls: urls))
+                let official = self.substituted(oldOfficial, old: template.version, new: version)
+                let urls = self.retargetURLs(option.urls, templateFileName: option.fileName,
+                                             templateVersion: template.version, newFileName: fileName,
+                                             newVersion: version, newOfficial: official)
+                let size = await self.headLength(official)
+                return self.cloneOption(option, fileName: fileName, sizeBytes: .some(size),
+                                        sha256: .some(sums[fileName]), urls: urls)
             }
-            guard !options.isEmpty else { continue }
-            releases.append(DevToolRelease(version: version, channelLabel: nil, options: options))
+            guard !options.isEmpty else { return nil }
+            return DevToolRelease(version: version, channelLabel: nil, options: options)
         }
-        return releases
+        return built.compactMap { $0 }
     }
 
     // MARK: - Go
@@ -357,11 +410,11 @@ public final class DevToolsCatalogUpdater {
             guard (raw["stable"] as? Bool) == true, let rawVersion = raw["version"] as? String else { return nil }
             return rawVersion.hasPrefix("go") ? String(rawVersion.dropFirst(2)) : rawVersion
         }
-        let selected = Set(latestPerMinorLine(stableVersions, limit: 3))
+        let selected = Set(latestPerMinorLine(stableVersions, limit: 5))
         var seen = Set<String>()
         var releases: [DevToolRelease] = []
         for raw in array {
-            guard releases.count < 3 else { break }
+            guard releases.count < 5 else { break }
             guard (raw["stable"] as? Bool) == true,
                   let rawVersion = raw["version"] as? String else { continue }
             let version = rawVersion.hasPrefix("go") ? String(rawVersion.dropFirst(2)) : rawVersion
@@ -449,7 +502,7 @@ public final class DevToolsCatalogUpdater {
             if let existing = latestPerMinor[minorKey], !isGreater(candidate.version, existing.version) { continue }
             latestPerMinor[minorKey] = candidate
         }
-        let ordered = latestPerMinor.values.sorted { isGreater($0.version, $1.version) }.prefix(3)
+        let ordered = latestPerMinor.values.sorted { isGreater($0.version, $1.version) }.prefix(5)
 
         var releases: [DevToolRelease] = []
         for candidate in ordered {
@@ -489,17 +542,17 @@ public final class DevToolsCatalogUpdater {
         let sortedChannels = channels.sorted {
             isGreater(($0["channel-version"] as? String) ?? "0", ($1["channel-version"] as? String) ?? "0")
         }
-        var releases: [DevToolRelease] = []
-        for channel in sortedChannels {
-            guard releases.count < 3 else { break }
-            if (channel["support-phase"] as? String) == "eol" { continue }
-            guard let releasesURL = channel["releases.json"] as? String else { continue }
-            let detail = try await json(releasesURL) as? [String: Any]
+        let activeChannels = Array(sortedChannels.filter {
+            ($0["support-phase"] as? String) != "eol"
+        }.prefix(5))
+        let built = try await concurrentlyThrowing(activeChannels) { channel -> DevToolRelease? in
+            guard let releasesURL = channel["releases.json"] as? String else { return nil }
+            let detail = try await self.json(releasesURL) as? [String: Any]
             let list = detail?["releases"] as? [[String: Any]] ?? []
             guard let first = list.first,
                   let sdk = first["sdk"] as? [String: Any],
                   let version = sdk["version"] as? String,
-                  let files = sdk["files"] as? [[String: Any]] else { continue }
+                  let files = sdk["files"] as? [[String: Any]] else { return nil }
             var options: [DevInstallOption] = []
             for option in template.options {
                 let rid = option.arch == .x86_64 ? "osx-x64" : "osx-arm64"
@@ -508,19 +561,19 @@ public final class DevToolsCatalogUpdater {
                 }) else { continue }
                 let fileName = file["name"] as? String ?? ""
                 let official = file["url"] as? String ?? ""
-                let urls = retargetURLs(option.urls, templateFileName: option.fileName,
-                                        templateVersion: template.version, newFileName: fileName,
-                                        newVersion: version, newOfficial: official)
+                let urls = self.retargetURLs(option.urls, templateFileName: option.fileName,
+                                             templateVersion: template.version, newFileName: fileName,
+                                             newVersion: version, newOfficial: official)
                 // 微软 CDN 对 URLSession 的 HEAD 返回的 Content-Length 不可信（实测 20 字节），
                 // 大小留空，由下载器按流式写入统计。
-                options.append(cloneOption(option, fileName: fileName, sizeBytes: .some(nil),
-                                           sha256: .some(nil), urls: urls))
+                options.append(self.cloneOption(option, fileName: fileName, sizeBytes: .some(nil),
+                                                sha256: .some(nil), urls: urls))
             }
-            guard !options.isEmpty else { continue }
+            guard !options.isEmpty else { return nil }
             let label = (channel["release-type"] as? String)?.uppercased()
-            releases.append(DevToolRelease(version: version, channelLabel: label, options: options))
+            return DevToolRelease(version: version, channelLabel: label, options: options)
         }
-        return releases
+        return built.compactMap { $0 }
     }
 
     // MARK: - PostgreSQL（EDB 二进制）
@@ -535,31 +588,29 @@ public final class DevToolsCatalogUpdater {
         }
         let ordered = sortedDesc(Array(versions))
         guard let option = template.options.first else { return [] }
-        var releases: [DevToolRelease] = []
-        for version in ordered {
-            guard releases.count < 3 else { break }
+        let built = await concurrently(Array(ordered.prefix(5))) { version -> DevToolRelease? in
             var found: (name: String, url: String, size: Int64?)? = nil
             // EDB 保留旧 build 的下载地址，必须从高到低探测，取最大的可用 build 序号。
             for build in stride(from: 8, through: 1, by: -1) {
                 let name = "postgresql-\(version)-\(build)-osx-binaries.zip"
                 let url = "https://get.enterprisedb.com/postgresql/\(name)"
-                let probe = await head(url)
+                let probe = await self.head(url)
                 if probe.status == 200 {
                     found = (name, url, probe.length)
                     break
                 }
             }
-            guard let found else { continue }
-            let urls = retargetURLs(option.urls, templateFileName: option.fileName,
-                                    templateVersion: template.version, newFileName: found.name,
-                                    newVersion: version, newOfficial: found.url)
+            guard let found else { return nil }
+            let urls = self.retargetURLs(option.urls, templateFileName: option.fileName,
+                                         templateVersion: template.version, newFileName: found.name,
+                                         newVersion: version, newOfficial: found.url)
             let sizeValue: Int64? = (found.size ?? 0) > 0 ? found.size : nil
-            let cloned = cloneOption(option, fileName: found.name,
-                                     sizeBytes: .some(sizeValue),
-                                     sha256: .some(nil), urls: urls)
-            releases.append(DevToolRelease(version: version, channelLabel: nil, options: [cloned]))
+            let cloned = self.cloneOption(option, fileName: found.name,
+                                          sizeBytes: .some(sizeValue),
+                                          sha256: .some(nil), urls: urls)
+            return DevToolRelease(version: version, channelLabel: nil, options: [cloned])
         }
-        return releases
+        return built.compactMap { $0 }
     }
 
     // MARK: - MySQL
@@ -580,28 +631,26 @@ public final class DevToolsCatalogUpdater {
         let platforms = [templatePlatform, "macos15", "macos16", "macos14"].reduce(into: [String]()) { list, value in
             if !value.isEmpty && !list.contains(value) { list.append(value) }
         }
-        var releases: [DevToolRelease] = []
-        for version in ordered {
-            guard releases.count < 3 else { break }
-            let parts = versionComponents(version)
-            guard parts.count >= 2 else { continue }
+        let built = await concurrently(Array(ordered.prefix(5))) { version -> DevToolRelease? in
+            let parts = self.versionComponents(version)
+            guard parts.count >= 2 else { return nil }
             let majorMinor = "\(parts[0]).\(parts[1])"
             for platform in platforms {
                 let name = "mysql-\(version)-\(platform)-arm64.tar.gz"
                 let url = "https://cdn.mysql.com/Downloads/MySQL-\(majorMinor)/\(name)"
-                let probe = await head(url)
+                let probe = await self.head(url)
                 guard probe.status == 200 else { continue }
-                let urls = retargetURLs(option.urls, templateFileName: option.fileName,
-                                        templateVersion: template.version, newFileName: name,
-                                        newVersion: version, newOfficial: url)
-                let cloned = cloneOption(option, fileName: name,
-                                         sizeBytes: .some(probe.length), sha256: .some(nil),
-                                         md5: .some(nil), urls: urls)
-                releases.append(DevToolRelease(version: version, channelLabel: nil, options: [cloned]))
-                break
+                let urls = self.retargetURLs(option.urls, templateFileName: option.fileName,
+                                             templateVersion: template.version, newFileName: name,
+                                             newVersion: version, newOfficial: url)
+                let cloned = self.cloneOption(option, fileName: name,
+                                              sizeBytes: .some(probe.length), sha256: .some(nil),
+                                              md5: .some(nil), urls: urls)
+                return DevToolRelease(version: version, channelLabel: nil, options: [cloned])
             }
+            return nil
         }
-        return releases
+        return built.compactMap { $0 }
     }
 
     // MARK: - GitHub Releases 模式
@@ -646,7 +695,7 @@ public final class DevToolsCatalogUpdater {
         let list = try await githubReleases(repo: repo)
         var result: [DevToolRelease] = []
         for release in list {
-            guard result.count < 3 else { break }
+            guard result.count < 5 else { break }
             if release.draft { continue }
             if release.prerelease && !allowPrerelease { continue }
             // 允许预发布的上游（llama.cpp 每个构建都标成 prerelease）依然跳过 rc/beta 这类候选名。
@@ -690,28 +739,28 @@ public final class DevToolsCatalogUpdater {
             available[version, default: []].insert(kind)
         }
         let allVersions = available.filter { $0.value.contains("cli") && $0.value.contains("fpm") }.map { $0.key }
-        let ordered = latestPerMinorLine(allVersions, limit: 3)
+        let ordered = latestPerMinorLine(allVersions, limit: 5)
         guard let option = template.options.first else { return [] }
-        var releases: [DevToolRelease] = []
-        for version in ordered {
+        let built = try await concurrentlyThrowing(ordered) { version -> DevToolRelease in
             let cliName = "php-\(version)-cli-macos-aarch64.tar.gz"
             let fpmName = "php-\(version)-fpm-macos-aarch64.tar.gz"
             let cliURL = "https://dl.static-php.dev/static-php-cli/common/\(cliName)"
             let fpmURL = "https://dl.static-php.dev/static-php-cli/common/\(fpmName)"
-            let cliSize = await headLength(cliURL)
-            let fpmSize = await headLength(fpmURL)
-            let urls = retargetURLs(option.urls, templateFileName: option.fileName,
-                                    templateVersion: template.version, newFileName: cliName,
-                                    newVersion: version, newOfficial: cliURL)
+            async let cliHead = self.headLength(cliURL)
+            async let fpmHead = self.headLength(fpmURL)
+            let (cliSize, fpmSize) = await (cliHead, fpmHead)
+            let urls = self.retargetURLs(option.urls, templateFileName: option.fileName,
+                                         templateVersion: template.version, newFileName: cliName,
+                                         newVersion: version, newOfficial: cliURL)
             let extra = [DevInstallPart(fileName: fpmName, archive: option.archive,
                                         sizeBytes: fpmSize, sha256: nil, md5: nil,
                                         urls: [DevDownloadURL(channel: .official, url: fpmURL)],
                                         stripRoot: true)]
-            let cloned = cloneOption(option, fileName: cliName, sizeBytes: .some(cliSize),
-                                     sha256: .some(nil), urls: urls, extraParts: extra)
-            releases.append(DevToolRelease(version: version, channelLabel: nil, options: [cloned]))
+            let cloned = self.cloneOption(option, fileName: cliName, sizeBytes: .some(cliSize),
+                                          sha256: .some(nil), urls: urls, extraParts: extra)
+            return DevToolRelease(version: version, channelLabel: nil, options: [cloned])
         }
-        return releases
+        return built
     }
 
     // MARK: - Nginx / Apache / Redis / dnsmasq（源码包）
@@ -725,31 +774,30 @@ public final class DevToolsCatalogUpdater {
             versions.insert(ns.substring(with: match.range(at: 1)))
         }
         // 稳定版是偶数次版本号（1.30.x），主线版是奇数（1.31.x）。
-        // 目录里保留：最新稳定版、最新主线版、上一个稳定版本线。
+        // 目录里保留最新主线版与各稳定版本线的最新版，版本更全。
         let all = Array(versions)
         let stable = all.filter { versionComponents($0).count >= 2 && versionComponents($0)[1] % 2 == 0 }
         let mainline = all.filter { versionComponents($0).count >= 2 && versionComponents($0)[1] % 2 == 1 }
-        let stableLines = latestPerMinorLine(stable, limit: 3)
+        let stableLines = latestPerMinorLine(stable, limit: 4)
         let mainlineLines = latestPerMinorLine(mainline, limit: 1)
         var chosen: [String] = []
         if let first = stableLines.first { chosen.append(first) }
         if let first = mainlineLines.first { chosen.append(first) }
-        if stableLines.count > 1 { chosen.append(stableLines[1]) }
+        for line in stableLines.dropFirst() where chosen.count < 6 { chosen.append(line) }
         guard let option = template.options.first else { return [] }
-        var releases: [DevToolRelease] = []
-        for version in chosen {
+        let built = try await concurrentlyThrowing(chosen) { version -> DevToolRelease in
             let name = "nginx-\(version).tar.gz"
             let url = "https://nginx.org/download/\(name)"
-            let size = await headLength(url)
-            let urls = retargetURLs(option.urls, templateFileName: option.fileName,
-                                    templateVersion: template.version, newFileName: name,
-                                    newVersion: version, newOfficial: url)
-            releases.append(DevToolRelease(version: version, channelLabel: nil,
-                                           options: [cloneOption(option, fileName: name,
-                                                                 sizeBytes: .some(size), sha256: .some(nil),
-                                                                 urls: urls)]))
+            let size = await self.headLength(url)
+            let urls = self.retargetURLs(option.urls, templateFileName: option.fileName,
+                                         templateVersion: template.version, newFileName: name,
+                                         newVersion: version, newOfficial: url)
+            return DevToolRelease(version: version, channelLabel: nil,
+                                  options: [self.cloneOption(option, fileName: name,
+                                                             sizeBytes: .some(size), sha256: .some(nil),
+                                                             urls: urls)])
         }
-        return releases
+        return built
     }
 
     private func refreshApache(template: DevToolRelease) async throws -> [DevToolRelease] {
@@ -761,25 +809,25 @@ public final class DevToolsCatalogUpdater {
             versions.insert(ns.substring(with: match.range(at: 1)))
         }
         guard let option = template.options.first else { return [] }
-        var releases: [DevToolRelease] = []
-        for version in sortedDesc(Array(versions)).prefix(3) {
+        let picked = Array(sortedDesc(Array(versions)).prefix(5))
+        let built = try await concurrentlyThrowing(picked) { version -> DevToolRelease in
             let name = "httpd-\(version).tar.bz2"
             let url = "https://dlcdn.apache.org/httpd/\(name)"
-            let size = await headLength(url)
+            let size = await self.headLength(url)
             var sha: String? = nil
-            if let sumText = try? await text("\(url).sha256") {
+            if let sumText = try? await self.text("\(url).sha256") {
                 let first = sumText.split(whereSeparator: { $0.isWhitespace }).first.map(String.init) ?? ""
                 if first.count == 64, first.allSatisfy({ $0.isHexDigit }) { sha = first.lowercased() }
             }
-            let urls = retargetURLs(option.urls, templateFileName: option.fileName,
-                                    templateVersion: template.version, newFileName: name,
-                                    newVersion: version, newOfficial: url)
-            releases.append(DevToolRelease(version: version, channelLabel: nil,
-                                           options: [cloneOption(option, fileName: name,
-                                                                 sizeBytes: .some(size), sha256: .some(sha),
-                                                                 urls: urls)]))
+            let urls = self.retargetURLs(option.urls, templateFileName: option.fileName,
+                                         templateVersion: template.version, newFileName: name,
+                                         newVersion: version, newOfficial: url)
+            return DevToolRelease(version: version, channelLabel: nil,
+                                  options: [self.cloneOption(option, fileName: name,
+                                                             sizeBytes: .some(size), sha256: .some(sha),
+                                                             urls: urls)])
         }
-        return releases
+        return built
     }
 
     private func refreshRedis(template: DevToolRelease) async throws -> [DevToolRelease] {
@@ -791,20 +839,20 @@ public final class DevToolsCatalogUpdater {
             versions.insert(ns.substring(with: match.range(at: 1)))
         }
         guard let option = template.options.first else { return [] }
-        var releases: [DevToolRelease] = []
-        for version in latestPerMinorLine(Array(versions), limit: 3) {
+        let picked = latestPerMinorLine(Array(versions), limit: 5)
+        let built = try await concurrentlyThrowing(picked) { version -> DevToolRelease in
             let name = "redis-\(version).tar.gz"
             let url = "https://download.redis.io/releases/\(name)"
-            let size = await headLength(url)
-            let urls = retargetURLs(option.urls, templateFileName: option.fileName,
-                                    templateVersion: template.version, newFileName: name,
-                                    newVersion: version, newOfficial: url)
-            releases.append(DevToolRelease(version: version, channelLabel: nil,
-                                           options: [cloneOption(option, fileName: name,
-                                                                 sizeBytes: .some(size), sha256: .some(nil),
-                                                                 urls: urls)]))
+            let size = await self.headLength(url)
+            let urls = self.retargetURLs(option.urls, templateFileName: option.fileName,
+                                         templateVersion: template.version, newFileName: name,
+                                         newVersion: version, newOfficial: url)
+            return DevToolRelease(version: version, channelLabel: nil,
+                                  options: [self.cloneOption(option, fileName: name,
+                                                             sizeBytes: .some(size), sha256: .some(nil),
+                                                             urls: urls)])
         }
-        return releases
+        return built
     }
 
     private func refreshDnsmasq(template: DevToolRelease) async throws -> [DevToolRelease] {
@@ -818,20 +866,20 @@ public final class DevToolsCatalogUpdater {
             versions.insert(version)
         }
         guard let option = template.options.first else { return [] }
-        var releases: [DevToolRelease] = []
-        for version in latestPerMinorLine(Array(versions), limit: 3) {
+        let picked = latestPerMinorLine(Array(versions), limit: 5)
+        let built = try await concurrentlyThrowing(picked) { version -> DevToolRelease in
             let name = "dnsmasq-\(version).tar.gz"
             let url = "https://thekelleys.org.uk/dnsmasq/\(name)"
-            let size = await headLength(url)
-            let urls = retargetURLs(option.urls, templateFileName: option.fileName,
-                                    templateVersion: template.version, newFileName: name,
-                                    newVersion: version, newOfficial: url)
-            releases.append(DevToolRelease(version: version, channelLabel: nil,
-                                           options: [cloneOption(option, fileName: name,
-                                                                 sizeBytes: .some(size), sha256: .some(nil),
-                                                                 urls: urls)]))
+            let size = await self.headLength(url)
+            let urls = self.retargetURLs(option.urls, templateFileName: option.fileName,
+                                         templateVersion: template.version, newFileName: name,
+                                         newVersion: version, newOfficial: url)
+            return DevToolRelease(version: version, channelLabel: nil,
+                                  options: [self.cloneOption(option, fileName: name,
+                                                             sizeBytes: .some(size), sha256: .some(nil),
+                                                             urls: urls)])
         }
-        return releases
+        return built
     }
 
     // MARK: - MLX（PyPI）

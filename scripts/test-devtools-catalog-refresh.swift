@@ -30,10 +30,13 @@ private final class StubFetcher: DevCatalogHTTPFetching, @unchecked Sendable {
     var getRoutes: [String: DevCatalogHTTPResponse] = [:]
     var headRoutes: [String: DevCatalogHTTPResponse] = [:]
     var requested: [String] = []
+    private let lock = NSLock()
 
     func fetch(_ url: URL, method: String, headers: [String: String]) async throws -> DevCatalogHTTPResponse {
         let key = url.absoluteString
+        lock.lock()
         requested.append("\(method) \(key)")
+        lock.unlock()
         if method == "HEAD" {
             return headRoutes[key] ?? DevCatalogHTTPResponse(statusCode: 404)
         }
@@ -80,7 +83,7 @@ struct CatalogRefreshTests {
                 ["version": "v31.0.0", "lts": false, "files": ["linux-x64-tar"]]
             ])
             for (version, armHash, x64Hash) in [
-                ("30.3.0", "a", "b"), ("28.2.0", "c", "d"), ("26.4.0", "e", "f")
+                ("30.3.0", "a", "b"), ("28.2.0", "c", "d"), ("26.4.0", "e", "f"), ("24.9.0", "g", "h")
             ] {
                 let armFile = "node-v\(version)-darwin-arm64.tar.gz"
                 let x64File = "node-v\(version)-darwin-x64.tar.gz"

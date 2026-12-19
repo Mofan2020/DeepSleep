@@ -122,18 +122,104 @@ public enum DevToolSpec {
                                defaultValue: .string("localhost"))
             ])
         case .php:
+            let pmOptions = [
+                DevConfigOption(value: "dynamic", title: L10n.t("动态（按负载伸缩）")),
+                DevConfigOption(value: "ondemand", title: L10n.t("按需（有请求才起进程）")),
+                DevConfigOption(value: "static", title: L10n.t("固定数量"))
+            ]
+            let errorReportingOptions = [
+                DevConfigOption(value: "E_ALL", title: "E_ALL"),
+                DevConfigOption(value: "E_ALL & ~E_DEPRECATED & ~E_STRICT", title: "E_ALL & ~E_DEPRECATED & ~E_STRICT"),
+                DevConfigOption(value: "E_ALL & ~E_NOTICE & ~E_DEPRECATED", title: "E_ALL & ~E_NOTICE & ~E_DEPRECATED"),
+                DevConfigOption(value: "E_ALL & ~E_NOTICE", title: "E_ALL & ~E_NOTICE"),
+                DevConfigOption(value: "0", title: L10n.t("关闭（0）"))
+            ]
             return DevConfigSchema(fields: [
+                // FPM 进程与监听
                 DevConfigField(key: "port", title: L10n.t("FPM 端口"), type: .port, defaultValue: .int(9000)),
                 DevConfigField(key: "bind", title: L10n.t("监听地址"), type: .select(
                     [DevConfigOption(value: "127.0.0.1", title: L10n.t("仅本机")),
                      DevConfigOption(value: "0.0.0.0", title: L10n.t("所有网卡"))]),
                     defaultValue: .string("127.0.0.1")),
-                DevConfigField(key: "pmMaxChildren", title: L10n.t("最大子进程数"), type: .integer(min: 1, max: 64),
+                DevConfigField(key: "pmMode", title: L10n.t("进程管理模式"), type: .select(pmOptions),
+                               defaultValue: .string("dynamic")),
+                DevConfigField(key: "pmMaxChildren", title: L10n.t("最大子进程数"), type: .integer(min: 1, max: 256),
                                defaultValue: .int(5)),
+                DevConfigField(key: "pmStartServers", title: L10n.t("启动时子进程数"),
+                               help: L10n.t("仅动态模式生效"), type: .integer(min: 1, max: 128),
+                               defaultValue: .int(2)),
+                DevConfigField(key: "pmMinSpareServers", title: L10n.t("最少空闲进程"),
+                               help: L10n.t("仅动态模式生效"), type: .integer(min: 1, max: 128),
+                               defaultValue: .int(1)),
+                DevConfigField(key: "pmMaxSpareServers", title: L10n.t("最多空闲进程"),
+                               help: L10n.t("仅动态模式生效"), type: .integer(min: 1, max: 128),
+                               defaultValue: .int(3)),
+                DevConfigField(key: "pmMaxRequests", title: L10n.t("进程最大请求数"),
+                               help: L10n.t("每个子进程处理多少个请求后重启，0 表示不限制"),
+                               type: .integer(min: 0, max: 100000), defaultValue: .int(0)),
+                DevConfigField(key: "requestTerminateTimeout", title: L10n.t("请求超时（秒）"),
+                               help: L10n.t("单个请求允许运行的最长时间，0 表示不限制"),
+                               type: .integer(min: 0, max: 3600), defaultValue: .int(60)),
+                // php.ini 运行参数
                 DevConfigField(key: "memoryLimit", title: L10n.t("内存上限"), type: .text,
                                defaultValue: .string("128M")),
+                DevConfigField(key: "uploadMaxFilesize", title: L10n.t("上传文件大小上限"), type: .text,
+                               defaultValue: .string("2M")),
+                DevConfigField(key: "postMaxSize", title: L10n.t("POST 数据上限"), type: .text,
+                               defaultValue: .string("8M")),
+                DevConfigField(key: "maxExecutionTime", title: L10n.t("脚本最长执行时间（秒）"),
+                               help: L10n.t("0 表示不限制"), type: .integer(min: 0, max: 3600),
+                               defaultValue: .int(30)),
+                DevConfigField(key: "maxInputTime", title: L10n.t("输入解析超时（秒）"),
+                               help: L10n.t("-1 表示不限制"), type: .integer(min: -1, max: 3600),
+                               defaultValue: .int(60)),
+                DevConfigField(key: "maxInputVars", title: L10n.t("最大输入变量数"),
+                               type: .integer(min: 100, max: 100000), defaultValue: .int(1000)),
+                DevConfigField(key: "dateTimezone", title: L10n.t("时区"), type: .text,
+                               defaultValue: .string("Asia/Shanghai")),
+                DevConfigField(key: "defaultCharset", title: L10n.t("默认字符集"), type: .text,
+                               defaultValue: .string("UTF-8")),
                 DevConfigField(key: "displayErrors", title: L10n.t("显示错误"), type: .toggle,
-                               defaultValue: .bool(true))
+                               defaultValue: .bool(true)),
+                DevConfigField(key: "displayStartupErrors", title: L10n.t("显示启动错误"), type: .toggle,
+                               defaultValue: .bool(false)),
+                DevConfigField(key: "logErrors", title: L10n.t("记录错误日志"), type: .toggle,
+                               defaultValue: .bool(true)),
+                DevConfigField(key: "errorReporting", title: L10n.t("错误报告级别"), type: .select(errorReportingOptions),
+                               defaultValue: .string("E_ALL")),
+                DevConfigField(key: "exposePhp", title: L10n.t("响应头暴露 PHP 版本"),
+                               help: L10n.t("在 X-Powered-By 响应头中显示 PHP 版本"), type: .toggle,
+                               defaultValue: .bool(false)),
+                DevConfigField(key: "allowUrlFopen", title: L10n.t("允许打开远程 URL"), type: .toggle,
+                               defaultValue: .bool(true)),
+                DevConfigField(key: "fileUploads", title: L10n.t("允许文件上传"), type: .toggle,
+                               defaultValue: .bool(true)),
+                // 会话
+                DevConfigField(key: "sessionGcMaxLifetime", title: L10n.t("会话有效时间（秒）"),
+                               type: .integer(min: 60, max: 864000), defaultValue: .int(1440)),
+                DevConfigField(key: "sessionCookieHttpOnly", title: L10n.t("会话 Cookie 仅 HTTP 可读"),
+                               type: .toggle, defaultValue: .bool(true)),
+                DevConfigField(key: "sessionCookieSecure", title: L10n.t("会话 Cookie 仅 HTTPS 发送"),
+                               type: .toggle, defaultValue: .bool(false)),
+                DevConfigField(key: "sessionSavePath", title: L10n.t("会话保存目录"),
+                               help: L10n.t("留空使用系统默认目录"), type: .text, defaultValue: .string("")),
+                // OPcache
+                DevConfigField(key: "opcacheEnable", title: L10n.t("启用 OPcache"), type: .toggle,
+                               defaultValue: .bool(true)),
+                DevConfigField(key: "opcacheMemory", title: L10n.t("OPcache 内存（MB）"),
+                               type: .integer(min: 8, max: 1024), defaultValue: .int(128)),
+                DevConfigField(key: "opcacheMaxFiles", title: L10n.t("OPcache 最大文件数"),
+                               type: .integer(min: 1000, max: 100000), defaultValue: .int(10000)),
+                // 其他
+                DevConfigField(key: "disableFunctions", title: L10n.t("禁用的函数"),
+                               help: L10n.t("逗号分隔，例如 exec,shell_exec"), type: .text,
+                               defaultValue: .string("")),
+                DevConfigField(key: "extraIni", title: L10n.t("额外 php.ini 设置"),
+                               help: L10n.t("每行一条，例如 extension=redis.so"), type: .textArea,
+                               defaultValue: .string("")),
+                DevConfigField(key: "phpEnabledExtensions", title: L10n.t("启用的动态扩展"),
+                               help: L10n.t("由 PHP 模块管理维护，逗号分隔的 .so 文件名"), type: .text,
+                               defaultValue: .string(""))
             ])
         case .cloudflared:
             return DevConfigSchema(fields: [

@@ -5658,8 +5658,6 @@ Top 3: %@</string>
 	<string>Create a self-signed CA first, then issue certificates from it.</string>
 	<key>写入钥匙串失败：{0}</key>
 	<string>Failed to write to the keychain: {0}</string>
-	<key>创建后会用这张 CA 的私钥立即自签。自动模式先尝试写入系统级信任（需要特权助手），失败时退回当前用户信任并提示原因。</key>
-	<string>The CA is self-signed immediately with its own private key. Automatic mode tries system-wide trust first (it needs the privileged helper) and falls back to current-user trust with a reason.</string>
 	<key>创建并添加信任</key>
 	<string>Create and trust</string>
 	<key>创建自签 CA</key>
@@ -5856,8 +5854,6 @@ Top 3: %@</string>
 	<string>Only RSA certificates are supported right now</string>
 	<key>私钥与证书公钥不匹配</key>
 	<string>The private key does not match the certificate public key</string>
-	<key>私钥只保存在 macOS 钥匙串，不写入配置文件也不进日志。系统级信任经特权助手写入；助手不可用时自动使用当前用户信任并在上方提示。</key>
-	<string>Private keys live only in the macOS keychain, never in config files or logs. System-wide trust is written through the privileged helper; when the helper is unavailable the tool falls back to current-user trust and says so above.</string>
 	<key>私钥无效：{0}</key>
 	<string>Invalid private key: {0}</string>
 	<key>移除当前用户信任</key>
@@ -6022,8 +6018,6 @@ Top 3: %@</string>
 	<string>Catalog</string>
 	<key>未安装特权助手：80/443 端口转发与 /etc/hosts 写入暂不可用，可在「完全控制」页安装。</key>
 	<string>Privileged helper is not installed: port 80/443 forwarding and /etc/hosts writing are unavailable. Install it on the Full Control page.</string>
-	<key>每个版本可选择预编译包、国内镜像或源码编译，下载线路由 Deep Sleep 自动选择。</key>
-	<string>Each version can be installed from a prebuilt package, a China mirror or built from source; Deep Sleep picks the fastest download route automatically.</string>
 	<key>搜索工具</key>
 	<string>Search tools</string>
 	<key>内置软件目录缺失，无法安装软件包。</key>
@@ -6714,5 +6708,191 @@ Top 3: %@</string>
 	<string>Refreshed {0} tools; {1} new versions found</string>
 	<key>已刷新 {0} 个工具，{1} 个失败：{2}</key>
 	<string>Refreshed {0} tools; {1} failed: {2}</string>
+	<key>有效期至 {0}</key>
+	<string>Valid until {0}</string>
+	<key>私钥只保存在 macOS 钥匙串，不写入配置文件也不进日志。系统级信任会弹出管理员授权；取消或失败时自动使用当前用户信任并在上方提示。</key>
+	<string>Private keys are stored only in the macOS Keychain, never in configuration files or logs. System-wide trust asks for administrator authorization; if it is cancelled or fails, trust falls back to the current user and a note is shown above.</string>
+	<key>用这张 CA 签发新证书</key>
+	<string>Issue a new certificate with this CA</string>
+	<key>创建后会用这张 CA 的私钥立即自签。自动模式先尝试写入系统级信任（会弹出管理员授权），失败时退回当前用户信任并提示原因。</key>
+	<string>The CA is self-signed right away with its private key. Automatic mode first tries to add system-wide trust (which asks for administrator authorization), then falls back to current-user trust with the reason shown.</string>
+	<key>请选择一张有效的 CA</key>
+	<string>Select a valid CA</string>
+	<key>没有可用于签发的有效 CA：需要一张未过期、已生效且持有私钥的 CA。请先生成、续期 CA 或重新导入带私钥的 CA。</key>
+	<string>No valid CA is available for signing: you need an unexpired, active CA whose private key is available. Create or renew a CA, or re-import one with its private key.</string>
+	<key>CA 有效期</key>
+	<string>CA validity</string>
+	<key>签发证书的 CA 尚未生效</key>
+	<string>The signing CA is not valid yet</string>
+	<key>找不到 CA 的私钥，无法签发</key>
+	<string>The CA private key could not be found, so it cannot sign certificates</string>
+	<key>每个版本可选择预编译包、国内镜像或源码编译；点安装后会先展示推荐线路与其他可选线路，由你决定用哪一条。</key>
+	<string>Each version offers prebuilt packages, China mirrors, or a source build. After you click Install, the recommended route and every other available route are shown so you can choose the one to use.</string>
+	<key>源码编译要求</key>
+	<string>Source build requirements</string>
+	<key>选择下载线路 · {0} {1}</key>
+	<string>Choose a download route · {0} {1}</string>
+	<key>推荐线路按当前网络实测速度排序。你也可以改选其他线路；所选线路失败时会自动切换到下一条。</key>
+	<string>Routes are ranked by measured speed on your current network. You can pick another route; if the chosen route fails, the next route is tried automatically.</string>
+	<key>正在测试各线路速度…</key>
+	<string>Testing route speeds…</string>
+	<key>没有可用的下载线路。</key>
+	<string>No download route is available.</string>
+	<key>开始安装</key>
+	<string>Start installation</string>
+	<key>推荐</key>
+	<string>Recommended</string>
+	<key>未检测到 Xcode 命令行工具，源码编译无法进行。请先在终端运行 xcode-select --install。</key>
+	<string>Xcode Command Line Tools were not found, so a source build cannot proceed. Run xcode-select --install in Terminal first.</string>
+	<key>已检测到 Xcode 命令行工具</key>
+	<string>Xcode Command Line Tools detected</string>
+	<key>未检测到 Xcode 命令行工具</key>
+	<string>Xcode Command Line Tools not detected</string>
+	<key>正在检测 Xcode 命令行工具…</key>
+	<string>Checking for Xcode Command Line Tools…</string>
+	<key>自动下载并编译</key>
+	<string>Downloaded and built automatically</string>
+	<key>需要自行安装</key>
+	<string>Must be installed by you</string>
+	<key>Xcode 命令行工具</key>
+	<string>Xcode Command Line Tools</string>
+	<key>提供 clang、make 与系统头文件；未安装时无法编译（可在终端运行 xcode-select --install）</key>
+	<string>Provides clang, make, and system headers; it must be installed before building (run xcode-select --install in Terminal)</string>
+	<key>安装时自动下载源码并编译，无需手动准备</key>
+	<string>Downloaded and built from source automatically during installation; no manual setup needed</string>
+	<key>PHP 模块</key>
+	<string>PHP modules</string>
+	<key>内置模块由当前 PHP 发行版静态编译，无法在运行时停用；安装目录里带 .so 的动态扩展可以在这里启用或停用，保存后重启 PHP 生效。</key>
+	<string>Built-in modules are statically compiled into this PHP distribution and cannot be disabled at runtime. Dynamic extensions shipped as .so files in the installation directory can be enabled or disabled here; save and restart PHP to apply.</string>
+	<key>没有读取到模块列表。</key>
+	<string>Could not read the module list.</string>
+	<key>腾讯云 DNSPod</key>
+	<string>Tencent Cloud DNSPod</string>
+	<key>腾讯云 API 密钥的 SecretId</key>
+	<string>SecretId of the Tencent Cloud API key</string>
+	<key>腾讯云 API 密钥的 SecretKey</key>
+	<string>SecretKey of the Tencent Cloud API key</string>
+	<key>个人访问令牌</key>
+	<string>Personal access token</string>
+	<key>GoDaddy v3 Personal Access Token（以 gd_ 开头）</key>
+	<string>GoDaddy v3 Personal Access Token (starts with gd_)</string>
+	<key>deSEC 账户的 API Token</key>
+	<string>API token of your deSEC account</string>
+	<key>dynv6 账户的 HTTP Token</key>
+	<string>HTTP token of your dynv6 account</string>
+	<key>ClouDNS Auth ID 或 Sub Auth ID</key>
+	<string>ClouDNS Auth ID or Sub Auth ID</string>
+	<key>Vercel 账户的 Access Token</key>
+	<string>Access token of your Vercel account</string>
+	<key>动态（按负载伸缩）</key>
+	<string>Dynamic (scales with load)</string>
+	<key>按需（有请求才起进程）</key>
+	<string>On demand (start workers on request)</string>
+	<key>固定数量</key>
+	<string>Static (fixed count)</string>
+	<key>关闭（0）</key>
+	<string>Off (0)</string>
+	<key>进程管理模式</key>
+	<string>Process manager mode</string>
+	<key>启动时子进程数</key>
+	<string>Workers at startup</string>
+	<key>仅动态模式生效</key>
+	<string>Only applies to dynamic mode</string>
+	<key>最少空闲进程</key>
+	<string>Minimum idle workers</string>
+	<key>最多空闲进程</key>
+	<string>Maximum idle workers</string>
+	<key>进程最大请求数</key>
+	<string>Max requests per worker</string>
+	<key>每个子进程处理多少个请求后重启，0 表示不限制</key>
+	<string>How many requests a worker handles before respawning; 0 means unlimited</string>
+	<key>请求超时（秒）</key>
+	<string>Request timeout (seconds)</string>
+	<key>单个请求允许运行的最长时间，0 表示不限制</key>
+	<string>Maximum time a request may run; 0 means unlimited</string>
+	<key>上传文件大小上限</key>
+	<string>Max upload file size</string>
+	<key>POST 数据上限</key>
+	<string>Max POST data size</string>
+	<key>脚本最长执行时间（秒）</key>
+	<string>Max script execution time (seconds)</string>
+	<key>输入解析超时（秒）</key>
+	<string>Max input parsing time (seconds)</string>
+	<key>-1 表示不限制</key>
+	<string>-1 means unlimited</string>
+	<key>最大输入变量数</key>
+	<string>Max input variables</string>
+	<key>默认字符集</key>
+	<string>Default charset</string>
+	<key>显示启动错误</key>
+	<string>Display startup errors</string>
+	<key>记录错误日志</key>
+	<string>Log errors</string>
+	<key>错误报告级别</key>
+	<string>Error reporting level</string>
+	<key>响应头暴露 PHP 版本</key>
+	<string>Expose PHP version in response headers</string>
+	<key>在 X-Powered-By 响应头中显示 PHP 版本</key>
+	<string>Show the PHP version in the X-Powered-By response header</string>
+	<key>允许打开远程 URL</key>
+	<string>Allow opening remote URLs</string>
+	<key>允许文件上传</key>
+	<string>Allow file uploads</string>
+	<key>会话有效时间（秒）</key>
+	<string>Session lifetime (seconds)</string>
+	<key>会话 Cookie 仅 HTTP 可读</key>
+	<string>Session cookie HTTP-only</string>
+	<key>会话 Cookie 仅 HTTPS 发送</key>
+	<string>Send session cookie only over HTTPS</string>
+	<key>会话保存目录</key>
+	<string>Session save path</string>
+	<key>留空使用系统默认目录</key>
+	<string>Leave empty to use the system default</string>
+	<key>启用 OPcache</key>
+	<string>Enable OPcache</string>
+	<key>OPcache 内存（MB）</key>
+	<string>OPcache memory (MB)</string>
+	<key>OPcache 最大文件数</key>
+	<string>OPcache max cached files</string>
+	<key>禁用的函数</key>
+	<string>Disabled functions</string>
+	<key>逗号分隔，例如 exec,shell_exec</key>
+	<string>Comma separated, e.g. exec,shell_exec</string>
+	<key>额外 php.ini 设置</key>
+	<string>Extra php.ini settings</string>
+	<key>每行一条，例如 extension=redis.so</key>
+	<string>One per line, e.g. extension=redis.so</string>
+	<key>启用的动态扩展</key>
+	<string>Enabled dynamic extensions</string>
+	<key>由 PHP 模块管理维护，逗号分隔的 .so 文件名</key>
+	<string>Maintained by PHP module management; comma-separated .so file names</string>
+	<key>Porkbun 请求地址不合法</key>
+	<string>Invalid Porkbun request URL</string>
+	<key>Porkbun 请求体编码失败</key>
+	<string>Failed to encode Porkbun request body</string>
+	<key>GoDaddy 请求地址不合法</key>
+	<string>Invalid GoDaddy request URL</string>
+	<key>NameSilo 请求地址不合法</key>
+	<string>Invalid NameSilo request URL</string>
+	<key>deSEC 请求地址不合法</key>
+	<string>Invalid deSEC request URL</string>
+	<key>dynv6 请求地址不合法</key>
+	<string>Invalid dynv6 request URL</string>
+	<key>Vercel 请求地址不合法</key>
+	<string>Invalid Vercel request URL</string>
+	<key>ClouDNS 请求地址不合法</key>
+	<string>Invalid ClouDNS request URL</string>
+	<key>NS1 请求地址不合法</key>
+	<string>Invalid NS1 request URL</string>
+	<key>Gcore 请求地址不合法</key>
+	<string>Invalid Gcore request URL</string>
+	<key>Spaceship 请求地址不合法</key>
+	<string>Invalid Spaceship request URL</string>
+	<key>腾讯云创建记录后没有返回记录 ID</key>
+	<string>Tencent Cloud did not return a record ID after creating the record</string>
+	<key>腾讯云请求地址不合法</key>
+	<string>Invalid Tencent Cloud request URL</string>
+	<key>腾讯云请求体编码失败</key>
+	<string>Failed to encode Tencent Cloud request body</string>
 </dict>
 </plist>

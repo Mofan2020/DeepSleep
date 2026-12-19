@@ -90,9 +90,9 @@
 | `cancelScheduledEvent` | 按条取消排定。参数 `date` + `kind`。刻意不做 `cancelall` —— 那会连别的程序排的唤醒一起取消 |
 | `scheduleRepeatWake` | 循环排定唤醒。参数 `weekdays`（`MTWRFSU` 子集）、`time`（`HH:mm:ss`） |
 | `cancelRepeatWake` | 取消全部循环排定（`pmset repeat cancel`） |
-| `addTrustedCertificate` | 把一张公开证书（payload `certificate` = DER 的 base64）写入**系统级**信任设置（`SecTrustSettingsSetTrustSettings` 的 admin 域）。只接受证书本身，**不涉及私钥**。用途：证书工具生成自签 CA 后，一键让系统所有用户信任它 |
-| `removeTrustedCertificate` | 移除上面写入的系统级信任设置（admin 域） |
 | `setPortForwards` | 设置低端口到高端口的本机 TCP 转发（参数 `rules` 形如 `80=8080,443=8443`，空字符串清除）。助手以 root 在 127.0.0.1 监听并原样转发，供开发者工具的 Web 服务器使用；TLS 由后端终结 |
+
+系统级信任设置（Admin trust domain）不在助手里做：后台 launchd 进程没有可交互会话，调用 `SecTrustSettingsSetTrustSettings` 只会得到 `-60007`。这一步由应用进程直接调用 Security API，由系统弹出管理员授权对话框。
 
 ## 二、权限模型：管理员密码只输一次
 

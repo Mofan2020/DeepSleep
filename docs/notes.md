@@ -1862,3 +1862,35 @@ TLS 证书到期日（输出非空、无 error）。
 - `python3 scripts/check-l10n.py`：源码 key 3272、译文 3341，缺译 / 占位符 / 已翻译 / 多余均为 0（新增 56 条）。
 - `xcodegen generate` + `xcodebuild ... Debug build CODE_SIGNING_ALLOWED=NO`：BUILD SUCCEEDED。
 - 未验证：redis / dnsmasq 源码编译；新助手 `setPortForwards` 真机转发；站点文件浏览弹窗、刷新按钮、控制台打开按钮没有人工点击验证；刷新后的 `catalog.json` 在真实 `.app` 启动时优先加载只做了代码路径检查。
+
+## 2026-12-19 证书中心、开发者工具与 DDNS 扩展
+
+### 证书中心
+
+- 系统级信任失败 `-60007`（`The authorization was denied since no user interaction was possible.`）：`SecTrustSettingsSetTrustSettings` 写管理员域需要 authorization right `com.apple.trust-settings.admin`，只有带图形会话的进程能弹出授权框；特权助手是无 UI 的后台进程，必然被拒。`CertificateTrust` 删除 `sendHelper`，系统级信任改由应用进程直接调用 Security API（系统弹出管理员授权），移除助手的 `addTrustedCertificate` / `removeTrustedCertificate` 命令与 `HelperProtocol` 枚举项；`remove` 改用 `SecTrustSettingsRemoveTrustSettings` 并把 `errSecItemNotFound` 视为成功。
+- 签发证书必须选一张有效 CA：`CertificateService.signingUnavailableReason(for:at:)` 统一返回原因（已过期 / 尚未生效 / 找不到私钥），`CertificateModels` 补「签发证书的 CA 尚未生效」校验；`CertificateView` 的 CA 卡片和列表菜单禁用不可用 CA，菜单标题显示 CA 有效期，弹窗新增「CA 有效期」字段、无可用 CA 提示和保存前校验；`signingKeyAvailable(id:)` 缓存钥匙串查询结果，`deleteAuthority` 时清缓存。
+- `scripts/test-certificate-service.swift` 增加「缺私钥的 CA 不可用于签发」与「过期 CA 不可用于签发」断言。
+
+### 开发者工具
+
+- 源码编译修复：`DevToolsInstaller` 把源码构建目录搬到包含空格的 `staging-…` 目录后，nginx 的 `objs/Makefile` 出现 `missing separator`；改为在系统临时目录（路径不含空格）下完成 configure / make，再把产物搬入安装目录。下载入口允许 `preferredRouteURL` 贯穿预编译与源码包下载。
+- 下载线路选择：`DevToolsService.downloadRoutes(kind:version:method:)` 展开候选线路，`rankedDownloadRoutes` 用 `routeSelector.rankedCandidates(probeLimit: 8)` 测速排序，第一条为推荐；`install(... preferredRouteURL:)` 把用户选择传入安装器。`DevToolsView` 的下载弹窗展示推荐线路与其他线路供选择；所选线路失败仍自动换下一条。
+- 版本目录刷新：`DevToolsCatalogUpdater.refresh(current:kinds:)` 并发刷新各工具（各工具结果合并写回一次），各上游解析覆盖多版本（含预发布、不同版本线、各平台下载页）；刷新结果写入 `DevToolsCatalog.userCatalogURL()`。
+- 编译依赖透明化：`DevToolsSourceBuilder.sourceRequirements(for:)` 统一列出「需用户自备」（Xcode 命令行工具，automatic=false，附 `xcode-select --install` 说明）与「安装时自动下载编译」（pcre2、zlib、openssl、apr、apr-util 等，带版本号）；`DevToolsView` 在源码编译选项下展示依赖列表与是否满足。
+- PHP 配置扩充：`DevToolsCatalog` / `DevToolsConfig` 的 PHP 配置项扩充到几十项（php.ini 错误报告、上传、会话、OPcache、禁用函数、额外 ini，php-fpm 进程管理模式、子进程数、超时、请求上限、错误日志等）；`DevToolsLaunchPlans` 的 php.ini / php-fpm.conf 生成逻辑读取这些字段。
+- PHP 模块管理：`DevToolsService.phpModules(for:)` 运行 `php -n -m` 读取内置模块（只读展示），并扫描安装目录 `lib/php/extensions`、`lib/php/modules` 下的 `.so` 动态扩展，开关写入配置键 `phpEnabledExtensions`（逗号分隔）。当前预编译 PHP 来自 static-php-cli，所有模块静态编译、发行包不含 `.so`，因此界面只能展示内置模块，无法停用或新增动态扩展；这是发行物本身的限制，不是界面遗漏。`DevToolsView` 配置弹窗新增「PHP 模块」区域与刷新按钮。
+
+### DDNS
+
+- 服务商从 4 家扩到 15 家，其中 14 家为 ddns-go 已支持的提供商（Cloudflare、阿里云 DNS、DNSPod、腾讯云 DNSPod、Porkbun、GoDaddy、NameSilo、deSEC、dynv6、ClouDNS、Vercel、NS1 Connect、Gcore、Spaceship），另有 DigitalOcean。新增 11 个适配器在 `DDNSProvidersExtraA.swift` 与 `DDNSProvidersExtraB.swift`：Porkbun、GoDaddy（v3 个人访问令牌）、NameSilo、deSEC、dynv6、Vercel、ClouDNS、NS1、Gcore、Spaceship、腾讯云 DNSPod（TC3-HMAC-SHA256 签名）。
+- 凭据字段全部由 `DDNSProviderKind.credentialFields` 生成（两字段与单字段混合），凭据仍只存钥匙串；新增文案已补中英译文。
+- 测试：新增 `scripts/test-ddns-extra-a.swift`（224 项断言）与 `scripts/test-ddns-extra-b.swift`（182 项断言），均使用假 HTTP 客户端断言请求方法、URL、鉴权头、请求体与响应解析，不访问真实网络。
+- 未验证：11 家新服务商均未用真实账号调用真实 API；GoDaddy 的 zone 列表接口与 Vercel / dynv6 / Spaceship 的域名列表端点按官方文档形状实现，需要真实凭据确认；DDNS 规则实际同步只在本地假 HTTP 上测试过。
+
+### 验证
+
+- `bash scripts/run-all-tests.sh`：4744 项通过，0 失败。
+- `python3 scripts/check-l10n.py`：缺译 / 占位符不匹配 / 空值 / 未真正翻译 / 多余旧 key 均为 0。
+- `python3 scripts/check-docs.py`：全部一致。
+- `xcodebuild ... Debug build CODE_SIGNING_ALLOWED=NO`：BUILD SUCCEEDED。
+- 未验证：系统级信任管理员授权弹窗（需真机点击授权）、证书签发新 CA 选择流程的界面点击、PHP 动态模块开关（当前发行包无 `.so` 可测）、11 家新 DDNS 服务商的真实 API。

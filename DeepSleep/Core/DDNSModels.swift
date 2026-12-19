@@ -28,15 +28,37 @@ public enum DDNSProviderKind: String, Codable, CaseIterable, Identifiable, Senda
     case aliyun
     case dnspod
     case digitalOcean
+    case tencentCloud
+    case porkbun
+    case godaddy
+    case namesilo
+    case desec
+    case dynv6
+    case cloudns
+    case vercel
+    case ns1
+    case gcore
+    case spaceship
 
     public var id: String { rawValue }
 
     public var displayName: String {
         switch self {
-        case .cloudflare:  return "Cloudflare"
-        case .aliyun:      return L10n.t("阿里云 DNS")
-        case .dnspod:      return "DNSPod"
+        case .cloudflare:   return "Cloudflare"
+        case .aliyun:       return L10n.t("阿里云 DNS")
+        case .dnspod:       return "DNSPod"
         case .digitalOcean: return "DigitalOcean"
+        case .tencentCloud: return L10n.t("腾讯云 DNSPod")
+        case .porkbun:      return "Porkbun"
+        case .godaddy:      return "GoDaddy"
+        case .namesilo:     return "NameSilo"
+        case .desec:        return "deSEC"
+        case .dynv6:        return "dynv6"
+        case .cloudns:      return "ClouDNS"
+        case .vercel:       return "Vercel"
+        case .ns1:          return "NS1 Connect"
+        case .gcore:        return "Gcore"
+        case .spaceship:    return "Spaceship"
         }
     }
 
@@ -49,16 +71,9 @@ public enum DDNSProviderKind: String, Codable, CaseIterable, Identifiable, Senda
                                         isSecret: true,
                                         placeholder: L10n.t("具有 DNS 编辑权限的 API Token"))]
         case .aliyun:
-            return [
-                DDNSCredentialField(slot: .primary,
-                                    label: "AccessKey ID",
-                                    isSecret: false,
-                                    placeholder: L10n.t("阿里云 AccessKey ID")),
-                DDNSCredentialField(slot: .secondary,
-                                    label: "AccessKey Secret",
-                                    isSecret: true,
-                                    placeholder: L10n.t("阿里云 AccessKey Secret")),
-            ]
+            return Self.idSecretFields(idLabel: "AccessKey ID", secretLabel: "AccessKey Secret",
+                                       idPlaceholder: L10n.t("阿里云 AccessKey ID"),
+                                       secretPlaceholder: L10n.t("阿里云 AccessKey Secret"))
         case .dnspod:
             return [
                 DDNSCredentialField(slot: .primary,
@@ -75,7 +90,82 @@ public enum DDNSProviderKind: String, Codable, CaseIterable, Identifiable, Senda
                                         label: L10n.t("API Token"),
                                         isSecret: true,
                                         placeholder: L10n.t("具有域名读写权限的 API Token"))]
+        case .tencentCloud:
+            return Self.idSecretFields(idLabel: "SecretId", secretLabel: "SecretKey",
+                                       idPlaceholder: L10n.t("腾讯云 API 密钥的 SecretId"),
+                                       secretPlaceholder: L10n.t("腾讯云 API 密钥的 SecretKey"))
+        case .porkbun:
+            return Self.idSecretFields(idLabel: "API Key", secretLabel: "Secret API Key",
+                                       idPlaceholder: L10n.t("Porkbun API Key"),
+                                       secretPlaceholder: L10n.t("Porkbun Secret API Key"))
+        case .godaddy:
+            return [DDNSCredentialField(slot: .primary,
+                                        label: L10n.t("个人访问令牌"),
+                                        isSecret: true,
+                                        placeholder: L10n.t("GoDaddy v3 Personal Access Token（以 gd_ 开头）"))]
+        case .namesilo:
+            return [DDNSCredentialField(slot: .primary,
+                                        label: "API Key",
+                                        isSecret: true,
+                                        placeholder: L10n.t("NameSilo API Key"))]
+        case .desec:
+            return [DDNSCredentialField(slot: .primary,
+                                        label: L10n.t("API Token"),
+                                        isSecret: true,
+                                        placeholder: L10n.t("deSEC 账户的 API Token"))]
+        case .dynv6:
+            return [DDNSCredentialField(slot: .primary,
+                                        label: L10n.t("HTTP Token"),
+                                        isSecret: true,
+                                        placeholder: L10n.t("dynv6 账户的 HTTP Token"))]
+        case .cloudns:
+            return [
+                DDNSCredentialField(slot: .primary,
+                                    label: L10n.t("Auth ID"),
+                                    isSecret: false,
+                                    placeholder: L10n.t("ClouDNS Auth ID 或 Sub Auth ID")),
+                DDNSCredentialField(slot: .secondary,
+                                    label: L10n.t("Auth Password"),
+                                    isSecret: true,
+                                    placeholder: L10n.t("ClouDNS Auth Password")),
+            ]
+        case .vercel:
+            return [DDNSCredentialField(slot: .primary,
+                                        label: L10n.t("Access Token"),
+                                        isSecret: true,
+                                        placeholder: L10n.t("Vercel 账户的 Access Token"))]
+        case .ns1:
+            return [DDNSCredentialField(slot: .primary,
+                                        label: L10n.t("API Key"),
+                                        isSecret: true,
+                                        placeholder: L10n.t("NS1 Connect API Key"))]
+        case .gcore:
+            return [DDNSCredentialField(slot: .primary,
+                                        label: L10n.t("API Token"),
+                                        isSecret: true,
+                                        placeholder: L10n.t("Gcore API Token"))]
+        case .spaceship:
+            return [
+                DDNSCredentialField(slot: .primary,
+                                    label: L10n.t("API Key"),
+                                    isSecret: false,
+                                    placeholder: L10n.t("Spaceship API Key")),
+                DDNSCredentialField(slot: .secondary,
+                                    label: L10n.t("API Secret"),
+                                    isSecret: true,
+                                    placeholder: L10n.t("Spaceship API Secret")),
+            ]
         }
+    }
+
+    private static func idSecretFields(idLabel: String,
+                                       secretLabel: String,
+                                       idPlaceholder: String,
+                                       secretPlaceholder: String) -> [DDNSCredentialField] {
+        [
+            DDNSCredentialField(slot: .primary, label: idLabel, isSecret: false, placeholder: idPlaceholder),
+            DDNSCredentialField(slot: .secondary, label: secretLabel, isSecret: true, placeholder: secretPlaceholder),
+        ]
     }
 
     public var needsSecondaryCredential: Bool {

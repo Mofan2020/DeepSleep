@@ -332,29 +332,86 @@ public enum DevToolsLaunchPlans {
         case .php:
             let port = reader.int("port", 9000)
             let bind = reader.string("bind", "127.0.0.1")
-            let ini = """
-            memory_limit = \(reader.string("memoryLimit", "128M"))
-            display_errors = \(reader.bool("displayErrors") ? "On" : "Off")
-            error_reporting = E_ALL
-            date.timezone = Asia/Shanghai
-            """
-            let fpm = """
-            [global]
-            pid = \(runtimeDir.path)/php-fpm.pid
-            error_log = \(logDir.path)/php-fpm-error.log
-            daemonize = no
+            let pmMode = reader.string("pmMode", "dynamic")
+            let maxRequests = reader.int("pmMaxRequests", 0)
+            let requestTimeout = reader.int("requestTerminateTimeout", 60)
+            var iniLines: [String] = [
+                "memory_limit = \(reader.string("memoryLimit", "128M"))",
+                "upload_max_filesize = \(reader.string("uploadMaxFilesize", "2M"))",
+                "post_max_size = \(reader.string("postMaxSize", "8M"))",
+                "max_execution_time = \(reader.int("maxExecutionTime", 30))",
+                "max_input_time = \(reader.int("maxInputTime", 60))",
+                "max_input_vars = \(reader.int("maxInputVars", 1000))",
+                "display_errors = \(reader.bool("displayErrors", true) ? "On" : "Off")",
+                "display_startup_errors = \(reader.bool("displayStartupErrors", false) ? "On" : "Off")",
+                "log_errors = \(reader.bool("logErrors", true) ? "On" : "Off")",
+                "error_reporting = \(reader.string("errorReporting", "E_ALL"))",
+                "date.timezone = \(reader.string("dateTimezone", "Asia/Shanghai"))",
+                "default_charset = \"\(reader.string("defaultCharset", "UTF-8"))\"",
+                "expose_php = \(reader.bool("exposePhp", false) ? "On" : "Off")",
+                "allow_url_fopen = \(reader.bool("allowUrlFopen", true) ? "On" : "Off")",
+                "file_uploads = \(reader.bool("fileUploads", true) ? "On" : "Off")",
+                "session.gc_maxlifetime = \(reader.int("sessionGcMaxLifetime", 1440))",
+                "session.cookie_httponly = \(reader.bool("sessionCookieHttpOnly", true) ? "1" : "0")",
+                "session.cookie_secure = \(reader.bool("sessionCookieSecure", false) ? "1" : "0")",
+                "opcache.enable = \(reader.bool("opcacheEnable", true) ? "1" : "0")",
+                "opcache.enable_cli = \(reader.bool("opcacheEnable", true) ? "1" : "0")",
+                "opcache.memory_consumption = \(reader.int("opcacheMemory", 128))",
+                "opcache.max_accelerated_files = \(reader.int("opcacheMaxFiles", 10000))"
+            ]
+            let sessionSavePath = reader.string("sessionSavePath", "").trimmingCharacters(in: .whitespacesAndNewlines)
+            if !sessionSavePath.isEmpty {
+                iniLines.append("session.save_path = \"\(sessionSavePath)\"")
+            }
+            let disabledFunctions = reader.string("disableFunctions", "").trimmingCharacters(in: .whitespacesAndNewlines)
+            if !disabledFunctions.isEmpty {
+                iniLines.append("disable_functions = \(disabledFunctions)")
+            }
+            // PHP 模块管理：只写嵌入发行版里的动态扩展（.so）；静态编译进二进制的模块无法在 ini 里开关。
+            let enabledExtensions = reader.string("phpEnabledExtensions", "")
+                .split(separator: ",")
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+            for ext in enabledExtensions {
+                iniLines.append("extension=\(ext)")
+            }
+            let extraIni = reader.string("extraIni", "")
+                .split(whereSeparator: \.isNewline)
+                .map { $0.trimmingCharacters(in: .whitespaces) }
+                .filter { !$0.isEmpty }
+            iniLines.append(contentsOf: extraIni)
 
-            [www]
-            listen = \(bind):\(port)
-            pm = dynamic
-            pm.max_children = \(reader.int("pmMaxChildren", 5))
-            pm.start_servers = 2
-            pm.min_spare_servers = 1
-            pm.max_spare_servers = 3
-            catch_workers_output = yes
-            clear_env = no
-            security.limit_extensions = .php
-            """
+            var fpmLines: [String] = [
+                "[global]",
+                "pid = \(runtimeDir.path)/php-fpm.pid",
+                "error_log = \(logDir.path)/php-fpm-error.log",
+                "daemonize = no",
+                "",
+                "[www]",
+                "listen = \(bind):\(port)",
+                "pm = \(["dynamic", "ondemand", "static"].contains(pmMode) ? pmMode : "dynamic")",
+                "pm.max_children = \(reader.int("pmMaxChildren", 5))"
+            ]
+            if pmMode == "dynamic" {
+                fpmLines.append("pm.start_servers = \(reader.int("pmStartServers", 2))")
+                fpmLines.append("pm.min_spare_servers = \(reader.int("pmMinSpareServers", 1))")
+                fpmLines.append("pm.max_spare_servers = \(reader.int("pmMaxSpareServers", 3))")
+            } else if pmMode == "ondemand" {
+                fpmLines.append("pm.process_idle_timeout = 10s")
+            }
+            if maxRequests > 0 {
+                fpmLines.append("pm.max_requests = \(maxRequests)")
+            }
+            if requestTimeout > 0 {
+                fpmLines.append("request_terminate_timeout = \(requestTimeout)s")
+            }
+            fpmLines.append(contentsOf: [
+                "catch_workers_output = yes",
+                "clear_env = no",
+                "security.limit_extensions = .php"
+            ])
+            let ini = iniLines.joined(separator: "\n") + "\n"
+            let fpm = fpmLines.joined(separator: "\n") + "\n"
             return DevLaunchPlan(
                 executable: executable,
                 arguments: ["--nodaemonize",

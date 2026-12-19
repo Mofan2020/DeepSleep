@@ -6,8 +6,8 @@
 //  信任设置、自定义有效期与续期时间、自动续期、导出与备份、导入自签 CA。
 //
 //  私钥：Keychain（CertificateKeychainStore），不进 JSON 存档；测试注入内存实现。
-//  信任：当前用户域直接写；系统级管理员域经特权助手；自动模式先尝试系统级，
-//  失败退回当前用户域并给出提示（界面显示信任范围与原因）。
+//  信任：当前用户域直接写；系统级管理员域由带界面的应用进程直接调用 Security API，
+//  系统弹出管理员授权；自动模式先尝试系统级，失败退回当前用户域并给出提示（界面显示信任范围与原因）。
 //
 
 import Foundation
@@ -82,6 +82,8 @@ public final class CertificateService: ObservableObject {
 
     private let engine: any CertificateEngineProtocol
     private let keyStore: any CertificateKeyStoring
+    /// UI 频繁重算 CA 是否可签发，钥匙串查询结果按 id 缓存，删除 CA 或恢复备份时清掉。
+    private var signingKeyAvailabilityCache: [UUID: Bool] = [:]
     private let trust: any CertificateTrustManaging
     private let store: any CertificateStoring
     private let now: @Sendable () -> Date
@@ -400,6 +402,7 @@ public final class CertificateService: ObservableObject {
         }
         authorities.remove(at: index)
         certificates.removeAll { $0.caID == id }
+        signingKeyAvailabilityCache.removeValue(forKey: id)
         do {
             try keyStore.deleteKey(id: id)
             for childID in childIDs { try keyStore.deleteKey(id: childID) }
@@ -420,6 +423,33 @@ public final class CertificateService: ObservableObject {
     }
 
     // MARK: - 签发证书
+
+    /// 这张 CA 现在能不能用来签发新证书；返回 nil 表示可以，否则是原因。
+    /// 判据：在有效期内（未过期、已生效）且钥匙串里还有它的私钥。
+    public func signingUnavailableReason(for authority: CertificateAuthority, at date: Date? = nil) -> String? {
+        let nowDate = date ?? now()
+        if authority.notAfter <= nowDate {
+            return L10n.t("签发证书的 CA 已过期，请先续期 CA")
+        }
+        if authority.notBefore > nowDate {
+            return L10n.t("签发证书的 CA 尚未生效")
+        }
+        if !signingKeyAvailable(id: authority.id) {
+            return L10n.t("找不到 CA 的私钥，无法签发")
+        }
+        return nil
+    }
+
+    private func signingKeyAvailable(id: UUID) -> Bool {
+        if let cached = signingKeyAvailabilityCache[id] { return cached }
+        let available = keyStore.loadKey(id: id) != nil
+        signingKeyAvailabilityCache[id] = available
+        return available
+    }
+
+    public func isSigningAvailable(_ authority: CertificateAuthority, at date: Date? = nil) -> Bool {
+        signingUnavailableReason(for: authority, at: date) == nil
+    }
 
     @discardableResult
     public func issueCertificate(caID: UUID,
@@ -963,16 +993,21 @@ public final class CertificateService: ObservableObject {
         do {
             for (record, keyData) in stagedAuthorities {
                 try keyStore.saveKey(keyData, id: record.id)
+                signingKeyAvailabilityCache[record.id] = true
                 savedIDs.append(record.id)
                 authorities.append(record)
             }
             for (record, keyData) in stagedCerts {
                 try keyStore.saveKey(keyData, id: record.id)
+                signingKeyAvailabilityCache[record.id] = true
                 savedIDs.append(record.id)
                 certificates.append(record)
             }
         } catch {
-            for id in savedIDs { try? keyStore.deleteKey(id: id) }
+            for id in savedIDs {
+                try? keyStore.deleteKey(id: id)
+                signingKeyAvailabilityCache.removeValue(forKey: id)
+            }
             authorities.removeAll { savedIDs.contains($0.id) }
             certificates.removeAll { savedIDs.contains($0.id) }
             report(error)

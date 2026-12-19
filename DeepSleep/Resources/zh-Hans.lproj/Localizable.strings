@@ -5304,8 +5304,6 @@ Top 3：%@</string>
 	<string>先生成一个自签 CA，再从它的「签发证书」开始。</string>
 	<key>写入钥匙串失败：{0}</key>
 	<string>写入钥匙串失败：{0}</string>
-	<key>创建后会用这张 CA 的私钥立即自签。自动模式先尝试写入系统级信任（需要特权助手），失败时退回当前用户信任并提示原因。</key>
-	<string>创建后会用这张 CA 的私钥立即自签。自动模式先尝试写入系统级信任（需要特权助手），失败时退回当前用户信任并提示原因。</string>
 	<key>创建并添加信任</key>
 	<string>创建并添加信任</string>
 	<key>创建自签 CA</key>
@@ -5500,8 +5498,6 @@ Top 3：%@</string>
 	<string>目前只支持 RSA 证书</string>
 	<key>私钥与证书公钥不匹配</key>
 	<string>私钥与证书公钥不匹配</string>
-	<key>私钥只保存在 macOS 钥匙串，不写入配置文件也不进日志。系统级信任经特权助手写入；助手不可用时自动使用当前用户信任并在上方提示。</key>
-	<string>私钥只保存在 macOS 钥匙串，不写入配置文件也不进日志。系统级信任经特权助手写入；助手不可用时自动使用当前用户信任并在上方提示。</string>
 	<key>私钥无效：{0}</key>
 	<string>私钥无效：{0}</string>
 	<key>移除当前用户信任</key>
@@ -5666,8 +5662,6 @@ Top 3：%@</string>
 	<string>软件目录</string>
 	<key>未安装特权助手：80/443 端口转发与 /etc/hosts 写入暂不可用，可在「完全控制」页安装。</key>
 	<string>未安装特权助手：80/443 端口转发与 /etc/hosts 写入暂不可用，可在「完全控制」页安装。</string>
-	<key>每个版本可选择预编译包、国内镜像或源码编译，下载线路由 Deep Sleep 自动选择。</key>
-	<string>每个版本可选择预编译包、国内镜像或源码编译，下载线路由 Deep Sleep 自动选择。</string>
 	<key>搜索工具</key>
 	<string>搜索工具</string>
 	<key>内置软件目录缺失，无法安装软件包。</key>
@@ -6356,5 +6350,191 @@ Top 3：%@</string>
 	<string>已刷新 {0} 个工具，新增 {1} 个版本</string>
 	<key>已刷新 {0} 个工具，{1} 个失败：{2}</key>
 	<string>已刷新 {0} 个工具，{1} 个失败：{2}</string>
+	<key>有效期至 {0}</key>
+	<string>有效期至 {0}</string>
+	<key>私钥只保存在 macOS 钥匙串，不写入配置文件也不进日志。系统级信任会弹出管理员授权；取消或失败时自动使用当前用户信任并在上方提示。</key>
+	<string>私钥只保存在 macOS 钥匙串，不写入配置文件也不进日志。系统级信任会弹出管理员授权；取消或失败时自动使用当前用户信任并在上方提示。</string>
+	<key>用这张 CA 签发新证书</key>
+	<string>用这张 CA 签发新证书</string>
+	<key>创建后会用这张 CA 的私钥立即自签。自动模式先尝试写入系统级信任（会弹出管理员授权），失败时退回当前用户信任并提示原因。</key>
+	<string>创建后会用这张 CA 的私钥立即自签。自动模式先尝试写入系统级信任（会弹出管理员授权），失败时退回当前用户信任并提示原因。</string>
+	<key>请选择一张有效的 CA</key>
+	<string>请选择一张有效的 CA</string>
+	<key>没有可用于签发的有效 CA：需要一张未过期、已生效且持有私钥的 CA。请先生成、续期 CA 或重新导入带私钥的 CA。</key>
+	<string>没有可用于签发的有效 CA：需要一张未过期、已生效且持有私钥的 CA。请先生成、续期 CA 或重新导入带私钥的 CA。</string>
+	<key>CA 有效期</key>
+	<string>CA 有效期</string>
+	<key>签发证书的 CA 尚未生效</key>
+	<string>签发证书的 CA 尚未生效</string>
+	<key>找不到 CA 的私钥，无法签发</key>
+	<string>找不到 CA 的私钥，无法签发</string>
+	<key>每个版本可选择预编译包、国内镜像或源码编译；点安装后会先展示推荐线路与其他可选线路，由你决定用哪一条。</key>
+	<string>每个版本可选择预编译包、国内镜像或源码编译；点安装后会先展示推荐线路与其他可选线路，由你决定用哪一条。</string>
+	<key>源码编译要求</key>
+	<string>源码编译要求</string>
+	<key>选择下载线路 · {0} {1}</key>
+	<string>选择下载线路 · {0} {1}</string>
+	<key>推荐线路按当前网络实测速度排序。你也可以改选其他线路；所选线路失败时会自动切换到下一条。</key>
+	<string>推荐线路按当前网络实测速度排序。你也可以改选其他线路；所选线路失败时会自动切换到下一条。</string>
+	<key>正在测试各线路速度…</key>
+	<string>正在测试各线路速度…</string>
+	<key>没有可用的下载线路。</key>
+	<string>没有可用的下载线路。</string>
+	<key>开始安装</key>
+	<string>开始安装</string>
+	<key>推荐</key>
+	<string>推荐</string>
+	<key>未检测到 Xcode 命令行工具，源码编译无法进行。请先在终端运行 xcode-select --install。</key>
+	<string>未检测到 Xcode 命令行工具，源码编译无法进行。请先在终端运行 xcode-select --install。</string>
+	<key>已检测到 Xcode 命令行工具</key>
+	<string>已检测到 Xcode 命令行工具</string>
+	<key>未检测到 Xcode 命令行工具</key>
+	<string>未检测到 Xcode 命令行工具</string>
+	<key>正在检测 Xcode 命令行工具…</key>
+	<string>正在检测 Xcode 命令行工具…</string>
+	<key>自动下载并编译</key>
+	<string>自动下载并编译</string>
+	<key>需要自行安装</key>
+	<string>需要自行安装</string>
+	<key>Xcode 命令行工具</key>
+	<string>Xcode 命令行工具</string>
+	<key>提供 clang、make 与系统头文件；未安装时无法编译（可在终端运行 xcode-select --install）</key>
+	<string>提供 clang、make 与系统头文件；未安装时无法编译（可在终端运行 xcode-select --install）</string>
+	<key>安装时自动下载源码并编译，无需手动准备</key>
+	<string>安装时自动下载源码并编译，无需手动准备</string>
+	<key>PHP 模块</key>
+	<string>PHP 模块</string>
+	<key>内置模块由当前 PHP 发行版静态编译，无法在运行时停用；安装目录里带 .so 的动态扩展可以在这里启用或停用，保存后重启 PHP 生效。</key>
+	<string>内置模块由当前 PHP 发行版静态编译，无法在运行时停用；安装目录里带 .so 的动态扩展可以在这里启用或停用，保存后重启 PHP 生效。</string>
+	<key>没有读取到模块列表。</key>
+	<string>没有读取到模块列表。</string>
+	<key>腾讯云 DNSPod</key>
+	<string>腾讯云 DNSPod</string>
+	<key>腾讯云 API 密钥的 SecretId</key>
+	<string>腾讯云 API 密钥的 SecretId</string>
+	<key>腾讯云 API 密钥的 SecretKey</key>
+	<string>腾讯云 API 密钥的 SecretKey</string>
+	<key>个人访问令牌</key>
+	<string>个人访问令牌</string>
+	<key>GoDaddy v3 Personal Access Token（以 gd_ 开头）</key>
+	<string>GoDaddy v3 Personal Access Token（以 gd_ 开头）</string>
+	<key>deSEC 账户的 API Token</key>
+	<string>deSEC 账户的 API Token</string>
+	<key>dynv6 账户的 HTTP Token</key>
+	<string>dynv6 账户的 HTTP Token</string>
+	<key>ClouDNS Auth ID 或 Sub Auth ID</key>
+	<string>ClouDNS Auth ID 或 Sub Auth ID</string>
+	<key>Vercel 账户的 Access Token</key>
+	<string>Vercel 账户的 Access Token</string>
+	<key>动态（按负载伸缩）</key>
+	<string>动态（按负载伸缩）</string>
+	<key>按需（有请求才起进程）</key>
+	<string>按需（有请求才起进程）</string>
+	<key>固定数量</key>
+	<string>固定数量</string>
+	<key>关闭（0）</key>
+	<string>关闭（0）</string>
+	<key>进程管理模式</key>
+	<string>进程管理模式</string>
+	<key>启动时子进程数</key>
+	<string>启动时子进程数</string>
+	<key>仅动态模式生效</key>
+	<string>仅动态模式生效</string>
+	<key>最少空闲进程</key>
+	<string>最少空闲进程</string>
+	<key>最多空闲进程</key>
+	<string>最多空闲进程</string>
+	<key>进程最大请求数</key>
+	<string>进程最大请求数</string>
+	<key>每个子进程处理多少个请求后重启，0 表示不限制</key>
+	<string>每个子进程处理多少个请求后重启，0 表示不限制</string>
+	<key>请求超时（秒）</key>
+	<string>请求超时（秒）</string>
+	<key>单个请求允许运行的最长时间，0 表示不限制</key>
+	<string>单个请求允许运行的最长时间，0 表示不限制</string>
+	<key>上传文件大小上限</key>
+	<string>上传文件大小上限</string>
+	<key>POST 数据上限</key>
+	<string>POST 数据上限</string>
+	<key>脚本最长执行时间（秒）</key>
+	<string>脚本最长执行时间（秒）</string>
+	<key>输入解析超时（秒）</key>
+	<string>输入解析超时（秒）</string>
+	<key>-1 表示不限制</key>
+	<string>-1 表示不限制</string>
+	<key>最大输入变量数</key>
+	<string>最大输入变量数</string>
+	<key>默认字符集</key>
+	<string>默认字符集</string>
+	<key>显示启动错误</key>
+	<string>显示启动错误</string>
+	<key>记录错误日志</key>
+	<string>记录错误日志</string>
+	<key>错误报告级别</key>
+	<string>错误报告级别</string>
+	<key>响应头暴露 PHP 版本</key>
+	<string>响应头暴露 PHP 版本</string>
+	<key>在 X-Powered-By 响应头中显示 PHP 版本</key>
+	<string>在 X-Powered-By 响应头中显示 PHP 版本</string>
+	<key>允许打开远程 URL</key>
+	<string>允许打开远程 URL</string>
+	<key>允许文件上传</key>
+	<string>允许文件上传</string>
+	<key>会话有效时间（秒）</key>
+	<string>会话有效时间（秒）</string>
+	<key>会话 Cookie 仅 HTTP 可读</key>
+	<string>会话 Cookie 仅 HTTP 可读</string>
+	<key>会话 Cookie 仅 HTTPS 发送</key>
+	<string>会话 Cookie 仅 HTTPS 发送</string>
+	<key>会话保存目录</key>
+	<string>会话保存目录</string>
+	<key>留空使用系统默认目录</key>
+	<string>留空使用系统默认目录</string>
+	<key>启用 OPcache</key>
+	<string>启用 OPcache</string>
+	<key>OPcache 内存（MB）</key>
+	<string>OPcache 内存（MB）</string>
+	<key>OPcache 最大文件数</key>
+	<string>OPcache 最大文件数</string>
+	<key>禁用的函数</key>
+	<string>禁用的函数</string>
+	<key>逗号分隔，例如 exec,shell_exec</key>
+	<string>逗号分隔，例如 exec,shell_exec</string>
+	<key>额外 php.ini 设置</key>
+	<string>额外 php.ini 设置</string>
+	<key>每行一条，例如 extension=redis.so</key>
+	<string>每行一条，例如 extension=redis.so</string>
+	<key>启用的动态扩展</key>
+	<string>启用的动态扩展</string>
+	<key>由 PHP 模块管理维护，逗号分隔的 .so 文件名</key>
+	<string>由 PHP 模块管理维护，逗号分隔的 .so 文件名</string>
+	<key>Porkbun 请求地址不合法</key>
+	<string>Porkbun 请求地址不合法</string>
+	<key>Porkbun 请求体编码失败</key>
+	<string>Porkbun 请求体编码失败</string>
+	<key>GoDaddy 请求地址不合法</key>
+	<string>GoDaddy 请求地址不合法</string>
+	<key>NameSilo 请求地址不合法</key>
+	<string>NameSilo 请求地址不合法</string>
+	<key>deSEC 请求地址不合法</key>
+	<string>deSEC 请求地址不合法</string>
+	<key>dynv6 请求地址不合法</key>
+	<string>dynv6 请求地址不合法</string>
+	<key>Vercel 请求地址不合法</key>
+	<string>Vercel 请求地址不合法</string>
+	<key>ClouDNS 请求地址不合法</key>
+	<string>ClouDNS 请求地址不合法</string>
+	<key>NS1 请求地址不合法</key>
+	<string>NS1 请求地址不合法</string>
+	<key>Gcore 请求地址不合法</key>
+	<string>Gcore 请求地址不合法</string>
+	<key>Spaceship 请求地址不合法</key>
+	<string>Spaceship 请求地址不合法</string>
+	<key>腾讯云创建记录后没有返回记录 ID</key>
+	<string>腾讯云创建记录后没有返回记录 ID</string>
+	<key>腾讯云请求地址不合法</key>
+	<string>腾讯云请求地址不合法</string>
+	<key>腾讯云请求体编码失败</key>
+	<string>腾讯云请求体编码失败</string>
 </dict>
 </plist>
