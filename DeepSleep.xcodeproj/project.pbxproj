@@ -42,6 +42,7 @@
 		2F8FA73C7AC34D0A8ED8A06B /* UpscaleQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05B4F9878373911DF9D3B4AD /* UpscaleQueue.swift */; };
 		30B151DC27ACB9ECBD8AFEA4 /* DiskUsage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2908A142A34184EE666FF94 /* DiskUsage.swift */; };
 		313486F9C714E8AC1436BE78 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 178D52B0BEF95859AB8B6D88 /* Components.swift */; };
+		318B0782085C8EE24B066D01 /* PrivilegedServerManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98652BA51BE078EA4D788E47 /* PrivilegedServerManager.swift */; };
 		343011F9BDF4FC1E86FF9C34 /* KeepAliveKeychainAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 007E841B65199B99BD017BA9 /* KeepAliveKeychainAccess.swift */; };
 		355B12850D9D59EF6A64EDD2 /* TerminationReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4977ACA618E906FAE14B97C0 /* TerminationReport.swift */; };
 		3657D5DF6AC5D265032C1E81 /* FanDisclaimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BA10B3137070A97BD3D9B30 /* FanDisclaimer.swift */; };
@@ -403,6 +404,7 @@
 		96ED86613A6A98B3C2D18307 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		97F9B8DB97EBAB1D7BF69631 /* ShellConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellConfigView.swift; sourceTree = "<group>"; };
 		9850DD4E59DE72351BBB7C5C /* CPUTemperatureAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CPUTemperatureAlert.swift; sourceTree = "<group>"; };
+		98652BA51BE078EA4D788E47 /* PrivilegedServerManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivilegedServerManager.swift; sourceTree = "<group>"; };
 		9984708438247E1D6DD0C2DF /* ServerModeController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerModeController.swift; sourceTree = "<group>"; };
 		9A765E484E4DB325FDDA6E62 /* WeeklyRestartManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyRestartManager.swift; sourceTree = "<group>"; };
 		9AEB234535D8CBD457F3A1D0 /* AudioControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioControlView.swift; sourceTree = "<group>"; };
@@ -520,6 +522,7 @@
 				5BA10B3137070A97BD3D9B30 /* FanDisclaimer.swift */,
 				96ED86613A6A98B3C2D18307 /* main.swift */,
 				6D6BBD6A24EFE6AC849A86B9 /* PortForwarder.swift */,
+				98652BA51BE078EA4D788E47 /* PrivilegedServerManager.swift */,
 				4D53595CDD09B7293B6CF8F1 /* SelfUpdate.swift */,
 				E963C2A473DB611F7AB01326 /* SMCFanControl.swift */,
 				950C18882A5E056E157F7741 /* SMCTemperature.swift */,
@@ -1163,6 +1166,7 @@
 				2544AA007CDDBFA9BC12C148 /* PlistDocument.swift in Sources */,
 				7012EB2193B5093BEC445EB5 /* PlistKnowledge.swift in Sources */,
 				2BDD5F814059F337FE213705 /* PortForwarder.swift in Sources */,
+				318B0782085C8EE24B066D01 /* PrivilegedServerManager.swift in Sources */,
 				E648F9B8460CA4DC6467A511 /* ProcessGuard.swift in Sources */,
 				FBE1B06A9F086A979060AEAD /* ProcessInventory.swift in Sources */,
 				034839185EA8864A606DF6EF /* ProcessPriority.swift in Sources */,

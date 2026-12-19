@@ -6518,8 +6518,6 @@ Top 3: %@</string>
 	<string>Allowed origins (one per line; use https://example.com or a bare domain example.com)</string>
 	<key>允许的请求头</key>
 	<string>Allowed request headers</string>
-	<key>匹配正则，例如 ^/old/(.*)$</key>
-	<string>Match pattern, e.g. ^/old/(.*)$</string>
 	<key>协议与端口</key>
 	<string>Protocol and ports</string>
 	<key>可选</key>
@@ -6542,8 +6540,6 @@ Top 3: %@</string>
 	<string>Open Adminer</string>
 	<key>暴露的响应头</key>
 	<string>Exposed headers</string>
-	<key>替换为，例如 /new/$1</key>
-	<string>Replacement, e.g. /new/$1</string>
 	<key>正在运行的数据库</key>
 	<string>Running databases</string>
 	<key>状态码</key>
@@ -6568,8 +6564,6 @@ Top 3: %@</string>
 	<string>Cross-origin (CORS)</string>
 	<key>还没有站点。点「新建站点」创建一个静态网站、PHP 网站、反向代理或重定向。</key>
 	<string>No sites yet. Click New Site to create a static site, PHP site, reverse proxy or redirect.</string>
-	<key>还没有规则。替换内容里可以用 $1、$2 引用正则捕获组。</key>
-	<string>No rules yet. Use $1, $2 in replacements to reference capture groups.</string>
 	<key>还没有运行中的数据库。到「软件包」安装 MySQL 或 PostgreSQL 并启动后，可以在这里一键登录管理。</key>
 	<string>No database is running. Install MySQL or PostgreSQL from Packages, start it, then log in here.</string>
 	<key>选择证书</key>
@@ -6896,37 +6890,75 @@ Top 3: %@</string>
 	<string>Automatically pick an available CA</string>
 	<key>保存时自动为这个域名签发一张 TLS 证书（通过证书中心），可使用上面指定的 CA；可在证书中心查看与导出。</key>
 	<string>Automatically issue a TLS certificate for this domain on save through the Certificate Center, using the CA selected above if any; you can inspect or export it from the Certificate Center.</string>
-	<key>添加常见规则</key>
-	<string>Add common rule</string>
-	<key>去除末尾斜杠</key>
-	<string>Remove trailing slash</string>
-	<key>去除 index.html</key>
-	<string>Remove index.html</string>
-	<key>合并重复斜杠</key>
-	<string>Collapse repeated slashes</string>
-	<key>旧路径 /old 迁到 /new</key>
-	<string>Move /old paths to /new</string>
-	<key>旧博客 /blog 迁到 /articles</key>
-	<string>Move /blog to /articles</string>
-	<key>旧文章 /post 迁到 /posts</key>
-	<string>Move /post to /posts</string>
-	<key>API 前缀 /api 改写到 /v1</key>
-	<string>Rewrite API prefix /api to /v1</string>
-	<key>媒体目录 /uploads 迁到 /media</key>
-	<string>Move /uploads to /media</string>
-	<key>去掉静态资源版本前缀</key>
-	<string>Strip static asset version prefix</string>
-	<key>短链接 /s 改写到 /share</key>
-	<string>Rewrite /s short links to /share</string>
-	<key>RSS 订阅 /feed 改写到 /rss.xml</key>
-	<string>Rewrite /feed to /rss.xml</string>
-	<key>登录路径 /login 跳到 /signin</key>
-	<string>Redirect /login to /signin</string>
-	<key>下载路径 /download 迁到 /files</key>
-	<string>Move /download to /files</string>
 	<key>找不到可用的内部转发端口</key>
 	<string>No free internal forwarding port found</string>
 	<key>找不到所选的 CA，请重新选择</key>
 	<string>The selected CA was not found; choose another one</string>
+	<key>重写规则文件</key>
+	<string>Rewrite rule file</string>
+	<key>不使用重写规则文件</key>
+	<string>No rewrite rule file</string>
+	<key>规则文件包含 {0} 条规则，保存时会自动写入站点配置。</key>
+	<string>This rule file contains {0} rules and will be written to the site configuration on save.</string>
+	<key>此站点保留了旧版的 {0} 条自定义规则；选择规则文件会替换这些规则。</key>
+	<string>This site still has {0} legacy custom rules; selecting a rule file will replace them.</string>
+	<key>选择一个规则文件（如默认 PHP、WordPress、Discuz!），规则由文件提供，不需要逐条编辑。</key>
+	<string>Pick a rule file (such as Default PHP, WordPress, or Discuz!); rules come from the file, no per-rule editing needed.</string>
+	<key>默认 PHP（default-php）</key>
+	<string>Default PHP (default-php)</string>
+	<key>PHP 站点默认规则：去掉 URL 中的 index.php，其余路径交给 index.php 前端控制器。</key>
+	<string>Default PHP rules: drop index.php from URLs and let the remaining paths go to the index.php front controller.</string>
+	<key>WordPress 固定链接与后台入口规则，配合 PHP 站点 index.php 前端控制器。</key>
+	<string>WordPress permalink and admin entry rules, used with the PHP site's index.php front controller.</string>
+	<key>Discuz! 论坛伪静态规则：帖子、版块、空间、门户与群组。</key>
+	<string>Discuz! forum rewrite rules: threads, forums, spaces, portal and groups.</string>
+	<key>ThinkPHP pathinfo 模式：不存在的路径交给 index.php 前端控制器。</key>
+	<string>ThinkPHP pathinfo mode: let non-existent paths go to the index.php front controller.</string>
+	<key>Laravel 入口规则：使用 public/index.php 前端控制器，去掉重复的 index.php。</key>
+	<string>Laravel entry rules: use the public/index.php front controller and drop duplicate index.php.</string>
+	<key>Typecho 伪静态与订阅规则。</key>
+	<string>Typecho rewrite and feed rules.</string>
+	<key>DedeCMS（织梦）</key>
+	<string>DedeCMS</string>
+	<key>DedeCMS 列表与文档伪静态规则。</key>
+	<string>DedeCMS list and article rewrite rules.</string>
+	<key>Z-BlogPHP 文章与分类伪静态规则。</key>
+	<string>Z-BlogPHP post and category rewrite rules.</string>
+	<key>EmpireCMS（帝国CMS）</key>
+	<string>EmpireCMS</string>
+	<key>帝国 CMS 列表页与内容页伪静态规则。</key>
+	<string>EmpireCMS list and content page rewrite rules.</string>
+	<key>PHPCMS 栏目列表与内容页伪静态规则。</key>
+	<string>PHPCMS category list and content page rewrite rules.</string>
+	<key>ECShop 商品与分类伪静态规则。</key>
+	<string>ECShop product and category rewrite rules.</string>
+	<key>Joomla SEF 规则：使用 index.php 前端控制器并去掉重复入口。</key>
+	<string>Joomla SEF rules: use the index.php front controller and drop the duplicate entry.</string>
+	<key>Drupal 节点与简洁链接规则。</key>
+	<string>Drupal node and clean URL rules.</string>
+	<key>OpenCart SEO URL 规则。</key>
+	<string>OpenCart SEO URL rules.</string>
+	<key>PbootCMS 列表与内容详情伪静态规则。</key>
+	<string>PbootCMS list and detail rewrite rules.</string>
+	<key>直接监听 80/443 需要先安装特权助手；请在「完全控制」里安装助手，或改回助手转发</key>
+	<string>Listening directly on 80/443 requires the privileged helper; install it in Full Control or switch back to helper forwarding.</string>
+	<key>找不到所选的重写规则文件，请重新选择</key>
+	<string>The selected rewrite rule file was not found; choose another one.</string>
+	<key>端口监听方式</key>
+	<string>Port listening mode</string>
+	<key>助手转发：nginx 监听高位端口，由助手监听 80/443 再转发过去。直接监听：由特权助手以 root 启动 nginx，直接绑定 80/443，不经过转发。</key>
+	<string>Helper forwarding: nginx listens on a high port and the helper listens on 80/443 and forwards to it. Direct listening: the privileged helper starts nginx as root so it binds 80/443 directly without forwarding.</string>
+	<key>助手转发（推荐）</key>
+	<string>Helper forwarding (recommended)</string>
+	<key>直接监听 80/443（需要特权助手）</key>
+	<string>Listen directly on 80/443 (requires privileged helper)</string>
+	<key>无法编码启动参数</key>
+	<string>Could not encode launch arguments</string>
+	<key>特权助手启动失败</key>
+	<string>Privileged helper failed to start the process</string>
+	<key>没有这个进程</key>
+	<string>No such process</string>
+	<key>特权助手不可用，无法直接监听 80/443</key>
+	<string>The privileged helper is unavailable; cannot listen directly on 80/443</string>
 </dict>
 </plist>

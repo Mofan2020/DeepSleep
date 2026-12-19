@@ -514,8 +514,60 @@ private final class CommandHandler {
             logLine("setPortForwards \(rules)")
             return .ok("端口转发已更新", payload: ["count": "\(PortForwarder.shared.listenerCount)"])
 
+        case .startPrivilegedServer:
+            guard let id = request.arguments["id"], !id.isEmpty,
+                  let executable = request.arguments["executable"],
+                  let argumentsJSON = request.arguments["arguments"],
+                  let argumentsData = argumentsJSON.data(using: .utf8),
+                  let arguments = try? JSONDecoder().decode([String].self, from: argumentsData),
+                  let workingDirectory = request.arguments["workingDirectory"],
+                  let logFile = request.arguments["logFile"] else {
+                return .failure("缺少启动参数")
+            }
+            let uid = request.callerUID ?? 0
+            switch PrivilegedServerManager.shared.start(id: id,
+                                                         executablePath: executable,
+                                                         arguments: arguments,
+                                                         workingDirectory: workingDirectory,
+                                                         logFile: logFile,
+                                                         callerUID: uid) {
+            case .failure(let error):
+                return .failure(error.message)
+            case .success(let info):
+                logLine("startPrivilegedServer \(id) pid=\(info.pid) \(info.label)")
+                return .ok("已启动", payload: ["pid": "\(info.pid)", "label": info.label])
+            }
+
+        case .stopPrivilegedServer:
+            guard let id = request.arguments["id"], !id.isEmpty else {
+                return .failure("缺少进程 id")
+            }
+            let grace = TimeInterval(request.arguments["grace"] ?? "") ?? 5
+            switch PrivilegedServerManager.shared.stop(id: id, grace: grace) {
+            case .failure(let error):
+                return .failure(error.message)
+            case .success:
+                logLine("stopPrivilegedServer \(id)")
+                return .ok("已停止")
+            }
+
+        case .queryPrivilegedServer:
+            guard let id = request.arguments["id"], !id.isEmpty else {
+                return .failure("缺少进程 id")
+            }
+            switch PrivilegedServerManager.shared.status(id: id) {
+            case .failure(let error):
+                return .failure(error.message)
+            case .success(let status):
+                var payload: [String: String] = ["running": status.running ? "1" : "0"]
+                if let pid = status.pid { payload["pid"] = "\(pid)" }
+                if let code = status.exitCode { payload["exitCode"] = "\(code)" }
+                return .ok("查询完成", payload: payload)
+            }
+
         case .uninstall:
             logLine("uninstall requested")
+            PrivilegedServerManager.shared.stopAll()
             uninstallSelf()
             return .ok("助手已开始卸载")
         }

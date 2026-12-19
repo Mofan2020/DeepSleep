@@ -48,6 +48,8 @@ public struct DevSpecContext: Sendable {
     /// 旧的单值覆盖字段（保留兼容，等价于 portMap 的特例）。
     public var httpPortOverride: Int?
     public var httpsPortOverride: Int?
+    /// nginx 直接监听低端口（由特权助手以 root 启动，不需要助手转发）。
+    public var directListen: Bool
 
     public init(sites: [DevSite] = [],
                 siteCertificates: [UUID: DevSiteCertificateFiles] = [:],
@@ -56,7 +58,8 @@ public struct DevSpecContext: Sendable {
                 sitesRoot: URL,
                 portMap: [Int: Int] = [:],
                 httpPortOverride: Int? = nil,
-                httpsPortOverride: Int? = nil) {
+                httpsPortOverride: Int? = nil,
+                directListen: Bool = false) {
         self.sites = sites
         self.siteCertificates = siteCertificates
         self.phpFPMEndpoint = phpFPMEndpoint
@@ -65,6 +68,7 @@ public struct DevSpecContext: Sendable {
         self.portMap = portMap
         self.httpPortOverride = httpPortOverride
         self.httpsPortOverride = httpsPortOverride
+        self.directListen = directListen
     }
 
     /// 某个外部端口在服务器配置里实际监听的端口。
@@ -553,22 +557,28 @@ public enum DevToolsLaunchPlans {
                                            content: content))
         }
 
+        let mimeInclude = FileManager.default.fileExists(atPath: mimeTypes.path) ? mimeTypes.path : "/etc/nginx/mime.types"
+        let accessLogPath = logDir.appendingPathComponent("nginx-access.log").path
+        let errorLogPath = logDir.appendingPathComponent("nginx-error.log").path
+        let pidPath = runtimeDir.appendingPathComponent("nginx.pid").path
+        let sitesInclude = configDir.appendingPathComponent("sites/*.conf").path
+        let nginxUserLine = context.directListen ? "user \(NSUserName()) staff;\n" : ""
         let main = """
-        daemon off;
+        \(nginxUserLine)daemon off;
         worker_processes auto;
-        error_log \(logDir.path)/nginx-error.log warn;
-        pid \(runtimeDir.path)/nginx.pid;
+        error_log \(nginxQuote(errorLogPath)) warn;
+        pid \(nginxQuote(pidPath));
         events {
             worker_connections 1024;
         }
         http {
-            include \(FileManager.default.fileExists(atPath: mimeTypes.path) ? mimeTypes.path : "/etc/nginx/mime.types");
+            include \(nginxQuote(mimeInclude));
             default_type application/octet-stream;
-            access_log \(logDir.path)/nginx-access.log;
+            access_log \(nginxQuote(accessLogPath));
             client_max_body_size 64m;
             sendfile on;
             keepalive_timeout 65;
-        \(nginxCORSMapBlocks(sites: context.sites))    include \(configDir.path)/sites/*.conf;
+        \(nginxCORSMapBlocks(sites: context.sites))    include \(nginxQuote(sitesInclude));
         }
         """
         return DevLaunchPlan(
@@ -918,7 +928,7 @@ public enum DevToolsLaunchPlans {
                 lines.append("        fastcgi_pass \(endpoint);")
                 lines.append("        fastcgi_index index.php;")
                 if let fastcgiParams, FileManager.default.fileExists(atPath: fastcgiParams.path) {
-                    lines.append("        include \(fastcgiParams.path);")
+                    lines.append("        include \(nginxQuote(fastcgiParams.path));")
                 } else {
                     lines.append("        fastcgi_param REQUEST_METHOD $request_method;")
                     lines.append("        fastcgi_param QUERY_STRING $query_string;")

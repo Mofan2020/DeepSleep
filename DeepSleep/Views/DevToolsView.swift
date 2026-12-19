@@ -1249,6 +1249,7 @@ struct DevSiteEditorSheet: View {
     @State private var upstreamURL = ""
     @State private var redirectTarget = ""
     @State private var redirectStatus = 301
+    @State private var rewriteRuleFileID: String?
     @State private var rewriteRules: [DevRewriteRule] = []
     @State private var corsMode: DevCORSMode = .off
     @State private var corsOriginsText = ""
@@ -1512,55 +1513,39 @@ struct DevSiteEditorSheet: View {
     private var rewriteSection: some View {
         GroupBox(L10n.t("重写规则（Rewrite）")) {
             VStack(alignment: .leading, spacing: 8) {
-                if rewriteRules.isEmpty {
-                    Text(L10n.t("还没有规则。替换内容里可以用 $1、$2 引用正则捕获组。"))
+                Picker(L10n.t("重写规则文件"), selection: $rewriteRuleFileID) {
+                    Text(L10n.t("不使用重写规则文件")).tag(Optional<String>.none)
+                    ForEach(DevRewriteRuleFiles.builtIn) { file in
+                        Text(file.title).tag(Optional(file.id))
+                    }
+                }
+                if let fileID = rewriteRuleFileID,
+                   let file = DevRewriteRuleFiles.builtIn.first(where: { $0.id == fileID }) {
+                    Text(file.detail)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Text(L10n.f("规则文件包含 {0} 条规则，保存时会自动写入站点配置。", file.rules.count))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else if !rewriteRules.isEmpty {
+                    Text(L10n.f("此站点保留了旧版的 {0} 条自定义规则；选择规则文件会替换这些规则。", rewriteRules.count))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text(L10n.t("选择一个规则文件（如默认 PHP、WordPress、Discuz!），规则由文件提供，不需要逐条编辑。"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                ForEach($rewriteRules) { $rule in
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: 6) {
-                            TextField(L10n.t("匹配正则，例如 ^/old/(.*)$"), text: $rule.pattern)
-                                .textFieldStyle(.roundedBorder)
-                            TextField(L10n.t("替换为，例如 /new/$1"), text: $rule.replacement)
-                                .textFieldStyle(.roundedBorder)
-                        }
-                        HStack(spacing: 8) {
-                            Picker("", selection: $rule.action) {
-                                ForEach(DevRewriteAction.allCases) { action in
-                                    Text(action.title).tag(action)
-                                }
-                            }
-                            .labelsHidden()
-                            .frame(width: 150)
-                            Toggle(L10n.t("启用"), isOn: $rule.enabled)
-                            Spacer()
-                            Button(L10n.t("删除")) {
-                                rewriteRules.removeAll { $0.id == rule.id }
-                            }
-                        }
-                    }
-                    .padding(8)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(devPanelBackground))
-                }
-                HStack(spacing: 8) {
-                    Button {
-                        rewriteRules.append(DevRewriteRule())
-                    } label: {
-                        Label(L10n.t("添加规则"), systemImage: "plus")
-                    }
-                    Menu {
-                        ForEach(DevRewritePresets.common) { preset in
-                            Button(preset.title) {
-                                rewriteRules.append(preset.makeRule())
-                            }
-                        }
-                    } label: {
-                        Label(L10n.t("添加常见规则"), systemImage: "list.bullet")
-                    }
-                }
             }
             .padding(6)
+            .onChange(of: rewriteRuleFileID) { _, newValue in
+                if let newValue,
+                   let file = DevRewriteRuleFiles.builtIn.first(where: { $0.id == newValue }) {
+                    rewriteRules = file.makeRules()
+                } else {
+                    rewriteRules = []
+                }
+            }
         }
     }
 
@@ -1628,6 +1613,7 @@ struct DevSiteEditorSheet: View {
             upstreamURL = existing.upstreamURL ?? ""
             redirectTarget = existing.redirectTarget ?? ""
             redirectStatus = existing.redirectStatus
+            rewriteRuleFileID = existing.rewriteRuleFileID
             rewriteRules = existing.rewriteRules
             corsMode = existing.cors.mode
             corsOriginsText = existing.cors.origins.joined(separator: "\n")
@@ -1699,6 +1685,7 @@ struct DevSiteEditorSheet: View {
                        upstreamURL: upstreamURL.isEmpty ? nil : upstreamURL,
                        redirectTarget: redirectTarget.isEmpty ? nil : redirectTarget,
                        redirectStatus: redirectStatus,
+                       rewriteRuleFileID: rewriteRuleFileID,
                        rewriteRules: rewriteRules,
                        cors: cors,
                        manualConfig: manualConfig,

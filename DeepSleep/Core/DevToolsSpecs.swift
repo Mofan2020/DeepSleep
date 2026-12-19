@@ -114,7 +114,21 @@ public enum DevToolSpec {
                      DevConfigOption(value: "0.0.0.0", title: L10n.t("所有网卡"))]),
                     defaultValue: .string("127.0.0.1"))
             ])
-        case .nginx, .caddy, .apache:
+        case .nginx:
+            return DevConfigSchema(fields: [
+                DevConfigField(key: "httpPort", title: L10n.t("HTTP 端口"), type: .port, defaultValue: .int(80)),
+                DevConfigField(key: "httpsPort", title: L10n.t("HTTPS 端口"), type: .port, defaultValue: .int(443)),
+                DevConfigField(key: "listenMode", title: L10n.t("端口监听方式"),
+                               help: L10n.t("助手转发：nginx 监听高位端口，由助手监听 80/443 再转发过去。直接监听：由特权助手以 root 启动 nginx，直接绑定 80/443，不经过转发。"),
+                               type: .select([
+                                   DevConfigOption(value: "helperForward", title: L10n.t("助手转发（推荐）")),
+                                   DevConfigOption(value: "direct", title: L10n.t("直接监听 80/443（需要特权助手）"))
+                               ]),
+                               defaultValue: .string("helperForward")),
+                DevConfigField(key: "serverName", title: L10n.t("服务器名"), type: .text,
+                               defaultValue: .string("localhost"))
+            ])
+        case .caddy, .apache:
             return DevConfigSchema(fields: [
                 DevConfigField(key: "httpPort", title: L10n.t("HTTP 端口"), type: .port, defaultValue: .int(80)),
                 DevConfigField(key: "httpsPort", title: L10n.t("HTTPS 端口"), type: .port, defaultValue: .int(443)),

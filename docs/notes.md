@@ -1900,12 +1900,14 @@ TLS 证书到期日（输出非空、无 error）。
 
 - nginx 配置 80/443 时启动被 8080 占用挡住：80 会映射到 80+8000=8080 交给助手转发，`planForwarding` 原来只检查候选端口是否在本次或其它转发规则里，不检查系统里已被占用的端口；本机 `xerj` 正监听 127.0.0.1:8080，于是启动前端口检查报 8080 被占用。新增 `DevToolsPortPlanner.internalPort` 并把 `planForwarding` 改为异步：候选端口被其它程序或其它运行中的 Web 服务器内部端口占用时顺延到下一个空闲端口（80 会落到 8081 等），不再因为 8080 被占而阻止 80 启动；`test-devtools-sites.swift` 补 7 条分配断言。
 - 站点自动签发证书可选择 CA：`DevSite.certificateCAID`（nil 表示自动选择第一张可用 CA）持久化到存档；`devtools-sites` 编辑弹窗在「自动签发自签名证书」下新增「签发 CA」下拉框（只列有效期内的 CA）；保存时校验所选 CA 存在且可签发，切换 CA 或域名时重新签发；`ensureTLSCertificate(domain:caID:)` 按指定 CA 签发，找不到可用 CA 时才创建默认本地开发 CA。
-- 重写规则新增 13 个常见模板（`DevRewritePresets.common`：去除末尾斜杠、去除 index.html、合并重复斜杠、旧路径/博客/文章迁移、API 前缀、上传目录、静态资源版本前缀、短链接、RSS、登录跳转、下载路径等），站点编辑弹窗「重写规则」新增「添加常见规则」菜单，点击追加可继续修改的规则。
-- 测试：`devtools-sites` 增至 64 项（新增端口分配、CA 持久化、模板正则与 id 独立性断言）；全量 4768 项通过。
+- 重写规则改成选择内置规则文件（`DevRewriteRuleFiles.builtIn`，`DevSite.rewriteRuleFileID`，共 15 个：default-php、wordpress、discuz、thinkphp、laravel、typecho、dedecms、zblogphp、empirecms、phpcms、ecshop、joomla、drupal、opencart、pbootcms），站点编辑弹窗「重写规则（Rewrite）」是下拉选择，保存时按规则文件展开到 `rewriteRules`；旧站点的自定义 `rewriteRules` 保留兼容，选中规则文件后替换。
+- nginx 端口监听方式可在配置里选择 `helperForward`（默认，助手转发 80/443）或 `direct`（直接监听）：直接模式给 nginx 配置加 `user <当前用户> staff;`，端口映射为恒等（80→80、443→443），低端口由特权助手以 root 启动 nginx 绑定；助手新增 `startPrivilegedServer` / `stopPrivilegedServer` / `queryPrivilegedServer`，只允许启动调用方 DevTools 目录内的 nginx/httpd/caddy，参数路径也必须位于该目录；应用侧 `DevToolsSupervisor` 通过注入的 privileged 闭包管理远程进程并每秒查询状态，意外退出走原有回调；`DevToolsService` 记录 `directWebPorts` 防止与其它直接监听或助手转发端口冲突。直接监听的实际 root 启动尚未实机验证（需要管理员安装或更新助手）；已验证配置生成、端口映射与监督器的注入假助手路径。
+- nginx 主配置里的路径没有统一加引号：`error_log`、`pid`、`access_log`、`include` 与 PHP 站点的 `fastcgi_params` include 直接拼路径，而 macOS 默认路径 `~/Library/Application Support/DeepSleep/DevTools/...` 带空格，nginx 会把一个路径拆成两个参数直接启动失败；改用现有 `nginxQuote` 加引号。用真实 nginx 1.30.9 对生成的直接监听配置跑 `nginx -t`：语法通过，普通用户绑定 80 报 `Permission denied`（说明 root 助手直接监听路径成立）；另用 `PrivilegedServerManager` 探针验证：拒绝目录外可执行文件与参数路径，启动 18081 端口的 nginx 成功、`status` 返回运行中、`stop` 后优雅退出码 0。
+- 测试：`devtools-sites` 增至 76 项（新增端口分配、直接监听站点端口、带空格路径的 nginx 主配置与 include、CA 持久化、规则文件与正则断言），`devtools-runtime` 增至 48 项（注入假助手验证特权进程启动、停止与意外退出）；全量 4789 项通过。
 
 ### 验证
 
-- `bash scripts/run-all-tests.sh`：4768 项通过，0 失败（含证书导出 ZIP、端口分配与常见重写规则断言）。
+- `bash scripts/run-all-tests.sh`：4789 项通过，0 失败（含证书导出 ZIP、端口分配、规则文件、直接监听配置、带空格路径与特权进程管理断言）。
 - `python3 scripts/check-l10n.py`：缺译 / 占位符不匹配 / 空值 / 未真正翻译 / 多余旧 key 均为 0。
 - `python3 scripts/check-docs.py`：全部一致。
 - `xcodebuild ... Debug build CODE_SIGNING_ALLOWED=NO`：BUILD SUCCEEDED。

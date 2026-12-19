@@ -91,6 +91,9 @@
 | `scheduleRepeatWake` | 循环排定唤醒。参数 `weekdays`（`MTWRFSU` 子集）、`time`（`HH:mm:ss`） |
 | `cancelRepeatWake` | 取消全部循环排定（`pmset repeat cancel`） |
 | `setPortForwards` | 设置低端口到高端口的本机 TCP 转发（参数 `rules` 形如 `80=8080,443=8443`，空字符串清除）。助手以 root 在 127.0.0.1 监听并原样转发，供开发者工具的 Web 服务器使用；TLS 由后端终结 |
+| `startPrivilegedServer` | 以 root 直接启动调用方 DevTools 目录下的 nginx/httpd/caddy（参数 `id`、`executable`、`arguments` JSON 数组、`workingDirectory`、`logFile`）；用于 nginx 直接监听 80/443，可执行文件与所有绝对路径参数必须位于调用方的 DevTools 目录内 |
+| `stopPrivilegedServer` | 停止上述特权进程（参数 `id`、`grace`）；SIGTERM 后等待 grace 秒再 SIGKILL |
+| `queryPrivilegedServer` | 查询上述特权进程（参数 `id`）；payload `running` 为 `1`/`0`，运行中含 `pid`，退出后含 `exitCode` |
 
 系统级信任设置（Admin trust domain）不在助手里做：后台 launchd 进程没有可交互会话，调用 `SecTrustSettingsSetTrustSettings` 只会得到 `-60007`。这一步由应用进程直接调用 Security API，由系统弹出管理员授权对话框。
 

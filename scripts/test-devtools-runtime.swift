@@ -210,6 +210,57 @@ struct DevToolsRuntimeTests {
         check("stopAll 停掉全部服务", !stopper.isRunning(stopID))
         checkEqual("stopAll 后没有残留运行项", 0, stopper.runningIDs.count)
 
+        // MARK: 特权助手直接监听（注入假助手）
+        let remoteSupervisor = DevToolsSupervisor()
+        let remoteID = UUID()
+        var startedRemoteID: UUID?
+        var stoppedRemoteID: UUID?
+        var queryRunning = true
+        remoteSupervisor.privilegedStart = { id, _ in
+            startedRemoteID = id
+            return 4242
+        }
+        remoteSupervisor.privilegedStop = { id, _ in
+            stoppedRemoteID = id
+        }
+        remoteSupervisor.privilegedQuery = { _ in
+            (queryRunning, nil)
+        }
+        let remotePID = try await remoteSupervisor.start(
+            id: remoteID,
+            label: "特权测试服务",
+            launch: DevProcessLaunch(executable: URL(fileURLWithPath: "/bin/sleep"),
+                                     arguments: ["30"],
+                                     workingDirectory: root,
+                                     logFile: root.appendingPathComponent("remote.log"),
+                                     requiresPrivilegedServer: true))
+        checkEqual("特权服务返回助手 PID", 4242, remotePID)
+        check("特权服务启动请求 id 正确", startedRemoteID == remoteID)
+        check("特权服务标记为运行中", remoteSupervisor.isRunning(remoteID))
+        checkEqual("特权服务 PID 可查询", 4242, remoteSupervisor.pid(for: remoteID))
+        check("特权服务日志路径可查询", remoteSupervisor.logFile(for: remoteID) == root.appendingPathComponent("remote.log"))
+        await remoteSupervisor.stop(id: remoteID, grace: 1.0)
+        check("特权服务停止请求 id 正确", stoppedRemoteID == remoteID)
+        check("特权服务停止后不再运行", !remoteSupervisor.isRunning(remoteID))
+
+        // 特权服务意外退出会触发回调
+        var remoteUnexpected = false
+        queryRunning = false
+        remoteSupervisor.onUnexpectedExit = { _, _ in remoteUnexpected = true }
+        let remoteExitID = UUID()
+        _ = try await remoteSupervisor.start(
+            id: remoteExitID,
+            label: "特权短命服务",
+            launch: DevProcessLaunch(executable: URL(fileURLWithPath: "/bin/sleep"),
+                                     arguments: ["1"],
+                                     workingDirectory: root,
+                                     logFile: root.appendingPathComponent("remote-exit.log"),
+                                     readiness: .immediate,
+                                     requiresPrivilegedServer: true))
+        try? await Task.sleep(nanoseconds: 1_500_000_000)
+        check("特权服务退出后不再运行", !remoteSupervisor.isRunning(remoteExitID))
+        check("特权服务意外退出触发回调", remoteUnexpected)
+
         print("—— 通过 \(passed)，失败 \(failed) ——")
         if failed > 0 { exit(1) }
     }

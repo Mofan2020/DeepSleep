@@ -260,6 +260,20 @@ public enum HelperCommand: String, Codable, CaseIterable, Sendable {
     /// 参数 `rules` 形如 `80=8080,443=8443`；空字符串表示清除全部转发。
     /// 助手以 root 身份在 127.0.0.1 上监听外部端口并转发到内部端口。
     case setPortForwards
+
+    /// 以 root 身份直接启动一个开发者工具 Web 服务器（nginx 直接监听 80/443）。
+    /// 参数 `id`（UUID 字符串）、`executable`、`arguments`（JSON 字符串数组）、
+    /// `workingDirectory`、`logFile`。只能启动位于调用方 DevTools 目录下的
+    /// nginx/httpd/caddy 可执行文件，参数里的绝对路径也必须位于该目录下。
+    case startPrivilegedServer
+
+    /// 停止由 `startPrivilegedServer` 启动的进程。
+    /// 参数 `id`、可选 `grace`（秒，默认 5）。
+    case stopPrivilegedServer
+
+    /// 查询由 `startPrivilegedServer` 启动的进程是否还在运行。
+    /// 参数 `id`；payload 含 `running`（0/1）、`pid`，退出后含 `exitCode`。
+    case queryPrivilegedServer
 }
 
 // MARK: - 请求

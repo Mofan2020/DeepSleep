@@ -789,35 +789,131 @@ public struct DevRewriteRule: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
-/// 站点编辑器里的常见重写规则模板，点击即可追加一条可继续修改的规则。
-public struct DevRewritePreset: Identifiable, Sendable {
-    public var title: String
+/// 规则文件里的一条重写规则模板（还未分配 id）。
+public struct DevRewriteRuleTemplate: Hashable, Sendable {
     public var pattern: String
     public var replacement: String
     public var action: DevRewriteAction
-    public var id: String { title + "|" + pattern }
+
+    public init(pattern: String, replacement: String, action: DevRewriteAction = .rewrite) {
+        self.pattern = pattern
+        self.replacement = replacement
+        self.action = action
+    }
 
     public func makeRule() -> DevRewriteRule {
         DevRewriteRule(pattern: pattern, replacement: replacement, action: action)
     }
 }
 
-public enum DevRewritePresets {
-    public static var common: [DevRewritePreset] {
+/// 内置的重写规则文件。用户在站点编辑器里选择一个文件，而不是逐条添加规则。
+public struct DevRewriteRuleFile: Identifiable, Sendable {
+    public var id: String
+    public var title: String
+    public var detail: String
+    public var rules: [DevRewriteRuleTemplate]
+
+    public func makeRules() -> [DevRewriteRule] {
+        rules.map { $0.makeRule() }
+    }
+}
+
+public enum DevRewriteRuleFiles {
+    public static var builtIn: [DevRewriteRuleFile] {
         [
-            DevRewritePreset(title: L10n.t("去除末尾斜杠"), pattern: "^(.+)/$", replacement: "$1", action: .redirect301),
-            DevRewritePreset(title: L10n.t("去除 index.html"), pattern: "^(.*)/index\\.html$", replacement: "$1/", action: .redirect301),
-            DevRewritePreset(title: L10n.t("合并重复斜杠"), pattern: "^/(.*)/+(.*)$", replacement: "/$1/$2", action: .redirect301),
-            DevRewritePreset(title: L10n.t("旧路径 /old 迁到 /new"), pattern: "^/old/(.*)$", replacement: "/new/$1", action: .rewrite),
-            DevRewritePreset(title: L10n.t("旧博客 /blog 迁到 /articles"), pattern: "^/blog/(.*)$", replacement: "/articles/$1", action: .rewrite),
-            DevRewritePreset(title: L10n.t("旧文章 /post 迁到 /posts"), pattern: "^/post/(.*)$", replacement: "/posts/$1", action: .redirect301),
-            DevRewritePreset(title: L10n.t("API 前缀 /api 改写到 /v1"), pattern: "^/api/(.*)$", replacement: "/v1/$1", action: .rewrite),
-            DevRewritePreset(title: L10n.t("媒体目录 /uploads 迁到 /media"), pattern: "^/uploads/(.*)$", replacement: "/media/$1", action: .rewrite),
-            DevRewritePreset(title: L10n.t("去掉静态资源版本前缀"), pattern: "^/static/v[0-9]+/(.*)$", replacement: "/static/$1", action: .rewrite),
-            DevRewritePreset(title: L10n.t("短链接 /s 改写到 /share"), pattern: "^/s/([A-Za-z0-9_-]+)$", replacement: "/share/$1", action: .rewrite),
-            DevRewritePreset(title: L10n.t("RSS 订阅 /feed 改写到 /rss.xml"), pattern: "^/feed/?$", replacement: "/rss.xml", action: .rewrite),
-            DevRewritePreset(title: L10n.t("登录路径 /login 跳到 /signin"), pattern: "^/login$", replacement: "/signin", action: .redirect302),
-            DevRewritePreset(title: L10n.t("下载路径 /download 迁到 /files"), pattern: "^/download/(.*)$", replacement: "/files/$1", action: .redirect301),
+            DevRewriteRuleFile(id: "default-php", title: L10n.t("默认 PHP（default-php）"),
+                               detail: L10n.t("PHP 站点默认规则：去掉 URL 中的 index.php，其余路径交给 index.php 前端控制器。"),
+                               rules: [
+                                   DevRewriteRuleTemplate(pattern: #"^/index\.php$"#, replacement: "/", action: .redirect301)
+                               ]),
+            DevRewriteRuleFile(id: "wordpress", title: L10n.t("WordPress"),
+                               detail: L10n.t("WordPress 固定链接与后台入口规则，配合 PHP 站点 index.php 前端控制器。"),
+                               rules: [
+                                   DevRewriteRuleTemplate(pattern: #"^/wp-admin$"#, replacement: "/wp-admin/", action: .redirect301),
+                                   DevRewriteRuleTemplate(pattern: #"^/feed/?$"#, replacement: "/index.php?feed=rss2", action: .rewrite)
+                               ]),
+            DevRewriteRuleFile(id: "discuz", title: L10n.t("Discuz!（dz）"),
+                               detail: L10n.t("Discuz! 论坛伪静态规则：帖子、版块、空间、门户与群组。"),
+                               rules: [
+                                   DevRewriteRuleTemplate(pattern: #"^/forum-([0-9]+)-([0-9]+)\.html$"#, replacement: "/forum.php?mod=viewthread&tid=$1&page=$2"),
+                                   DevRewriteRuleTemplate(pattern: #"^/thread-([0-9]+)-([0-9]+)-([0-9]+)\.html$"#, replacement: "/forum.php?mod=viewthread&tid=$1&page=$2&extra=page%3D$3"),
+                                   DevRewriteRuleTemplate(pattern: #"^/space-uid-([0-9]+)\.html$"#, replacement: "/home.php?mod=space&uid=$1"),
+                                   DevRewriteRuleTemplate(pattern: #"^/space-username-(.+)\.html$"#, replacement: "/home.php?mod=space&username=$1"),
+                                   DevRewriteRuleTemplate(pattern: #"^/group-([0-9]+)-([0-9]+)\.html$"#, replacement: "/forum.php?mod=group&fid=$1&page=$2"),
+                                   DevRewriteRuleTemplate(pattern: #"^/article-([0-9]+)-([0-9]+)\.html$"#, replacement: "/portal.php?mod=view&aid=$1&page=$2"),
+                                   DevRewriteRuleTemplate(pattern: #"^/portal-list-([0-9]+)-([0-9]+)\.html$"#, replacement: "/portal.php?mod=list&catid=$1&page=$2")
+                               ]),
+            DevRewriteRuleFile(id: "thinkphp", title: L10n.t("ThinkPHP"),
+                               detail: L10n.t("ThinkPHP pathinfo 模式：不存在的路径交给 index.php 前端控制器。"),
+                               rules: [
+                                   DevRewriteRuleTemplate(pattern: #"^/index\.php$"#, replacement: "/", action: .redirect301)
+                               ]),
+            DevRewriteRuleFile(id: "laravel", title: L10n.t("Laravel"),
+                               detail: L10n.t("Laravel 入口规则：使用 public/index.php 前端控制器，去掉重复的 index.php。"),
+                               rules: [
+                                   DevRewriteRuleTemplate(pattern: #"^/index\.php$"#, replacement: "/", action: .redirect301)
+                               ]),
+            DevRewriteRuleFile(id: "typecho", title: L10n.t("Typecho"),
+                               detail: L10n.t("Typecho 伪静态与订阅规则。"),
+                               rules: [
+                                   DevRewriteRuleTemplate(pattern: #"^/archives/([0-9]+)/?$"#, replacement: "/index.php/archives/$1/"),
+                                   DevRewriteRuleTemplate(pattern: #"^/feed/?$"#, replacement: "/index.php/feed/"),
+                                   DevRewriteRuleTemplate(pattern: #"^/index\.php$"#, replacement: "/", action: .redirect301)
+                               ]),
+            DevRewriteRuleFile(id: "dedecms", title: L10n.t("DedeCMS（织梦）"),
+                               detail: L10n.t("DedeCMS 列表与文档伪静态规则。"),
+                               rules: [
+                                   DevRewriteRuleTemplate(pattern: #"^/plus/list-([0-9]+)\.html$"#, replacement: "/plus/list.php?tid=$1"),
+                                   DevRewriteRuleTemplate(pattern: #"^/plus/list-([0-9]+)-([0-9]+)\.html$"#, replacement: "/plus/list.php?tid=$1&PageNo=$2"),
+                                   DevRewriteRuleTemplate(pattern: #"^/plus/view-([0-9]+)-([0-9]+)\.html$"#, replacement: "/plus/view.php?aid=$1&pageno=$2")
+                               ]),
+            DevRewriteRuleFile(id: "zblogphp", title: L10n.t("Z-BlogPHP"),
+                               detail: L10n.t("Z-BlogPHP 文章与分类伪静态规则。"),
+                               rules: [
+                                   DevRewriteRuleTemplate(pattern: #"^/post/([0-9]+)\.html$"#, replacement: "/index.php?p=$1"),
+                                   DevRewriteRuleTemplate(pattern: #"^/category-([0-9]+)\.html$"#, replacement: "/index.php?cate=$1")
+                               ]),
+            DevRewriteRuleFile(id: "empirecms", title: L10n.t("EmpireCMS（帝国CMS）"),
+                               detail: L10n.t("帝国 CMS 列表页与内容页伪静态规则。"),
+                               rules: [
+                                   DevRewriteRuleTemplate(pattern: #"^/list-([0-9]+)-([0-9]+)\.html$"#, replacement: "/e/action/ListInfo.php?classid=$1&page=$2"),
+                                   DevRewriteRuleTemplate(pattern: #"^/show-([0-9]+)-([0-9]+)\.html$"#, replacement: "/e/action/ShowInfo.php?classid=$1&id=$2")
+                               ]),
+            DevRewriteRuleFile(id: "phpcms", title: L10n.t("PHPCMS"),
+                               detail: L10n.t("PHPCMS 栏目列表与内容页伪静态规则。"),
+                               rules: [
+                                   DevRewriteRuleTemplate(pattern: #"^/list-([0-9]+)-([0-9]+)\.html$"#, replacement: "/index.php?m=content&c=index&a=lists&catid=$1&page=$2"),
+                                   DevRewriteRuleTemplate(pattern: #"^/show-([0-9]+)-([0-9]+)-([0-9]+)\.html$"#, replacement: "/index.php?m=content&c=index&a=show&catid=$1&id=$2&page=$3")
+                               ]),
+            DevRewriteRuleFile(id: "ecshop", title: L10n.t("ECShop"),
+                               detail: L10n.t("ECShop 商品与分类伪静态规则。"),
+                               rules: [
+                                   DevRewriteRuleTemplate(pattern: #"^/goods-([0-9]+)\.html$"#, replacement: "/goods.php?id=$1"),
+                                   DevRewriteRuleTemplate(pattern: #"^/category-([0-9]+)-([A-Za-z0-9_]+)-([0-9]+)\.html$"#, replacement: "/category.php?id=$1&brand=$2&page=$3")
+                               ]),
+            DevRewriteRuleFile(id: "joomla", title: L10n.t("Joomla"),
+                               detail: L10n.t("Joomla SEF 规则：使用 index.php 前端控制器并去掉重复入口。"),
+                               rules: [
+                                   DevRewriteRuleTemplate(pattern: #"^/index\.php$"#, replacement: "/", action: .redirect301)
+                               ]),
+            DevRewriteRuleFile(id: "drupal", title: L10n.t("Drupal"),
+                               detail: L10n.t("Drupal 节点与简洁链接规则。"),
+                               rules: [
+                                   DevRewriteRuleTemplate(pattern: #"^/node/([0-9]+)/?$"#, replacement: "/index.php?q=node/$1"),
+                                   DevRewriteRuleTemplate(pattern: #"^/index\.php$"#, replacement: "/", action: .redirect301)
+                               ]),
+            DevRewriteRuleFile(id: "opencart", title: L10n.t("OpenCart"),
+                               detail: L10n.t("OpenCart SEO URL 规则。"),
+                               rules: [
+                                   DevRewriteRuleTemplate(pattern: #"^/product/([0-9]+)$"#, replacement: "/index.php?route=product/product&product_id=$1"),
+                                   DevRewriteRuleTemplate(pattern: #"^/category/([0-9]+)$"#, replacement: "/index.php?route=product/category&path=$1")
+                               ]),
+            DevRewriteRuleFile(id: "pbootcms", title: L10n.t("PbootCMS"),
+                               detail: L10n.t("PbootCMS 列表与内容详情伪静态规则。"),
+                               rules: [
+                                   DevRewriteRuleTemplate(pattern: #"^/content/([0-9]+)\.html$"#, replacement: "/index.php?p=/content/$1"),
+                                   DevRewriteRuleTemplate(pattern: #"^/about/([0-9]+)\.html$"#, replacement: "/index.php?p=/about/$1")
+                               ])
         ]
     }
 }
@@ -844,6 +940,8 @@ public struct DevSite: Codable, Identifiable, Hashable, Sendable {
     public var upstreamURL: String?
     public var redirectTarget: String?
     public var redirectStatus: Int
+    /// 选择的内置重写规则文件 id；nil 表示没有选择文件（旧站点可能保留自定义 rewriteRules）。
+    public var rewriteRuleFileID: String?
     public var rewriteRules: [DevRewriteRule]
     public var cors: DevCORSConfig
     /// 手动配置模式：直接使用 `rawConfig` 作为该站点的配置文件内容。
@@ -868,6 +966,7 @@ public struct DevSite: Codable, Identifiable, Hashable, Sendable {
                 upstreamURL: String? = nil,
                 redirectTarget: String? = nil,
                 redirectStatus: Int = 301,
+                rewriteRuleFileID: String? = nil,
                 rewriteRules: [DevRewriteRule] = [],
                 cors: DevCORSConfig = DevCORSConfig(),
                 manualConfig: Bool = false,
@@ -890,6 +989,7 @@ public struct DevSite: Codable, Identifiable, Hashable, Sendable {
         self.upstreamURL = upstreamURL
         self.redirectTarget = redirectTarget
         self.redirectStatus = redirectStatus
+        self.rewriteRuleFileID = rewriteRuleFileID
         self.rewriteRules = rewriteRules
         self.cors = cors
         self.manualConfig = manualConfig
@@ -902,7 +1002,7 @@ public struct DevSite: Codable, Identifiable, Hashable, Sendable {
         case id, name, domain, documentRoot, serverInstallationID, phpInstallationID
         case httpsEnabled, protocolMode, siteType, httpPort, httpsPort
         case certificateMode, certificateCAID, certificateID, upstreamURL, redirectTarget, redirectStatus
-        case rewriteRules, cors, manualConfig, rawConfig, extraConfig, createdAt
+        case rewriteRuleFileID, rewriteRules, cors, manualConfig, rawConfig, extraConfig, createdAt
     }
 
     public init(from decoder: Decoder) throws {
@@ -928,6 +1028,7 @@ public struct DevSite: Codable, Identifiable, Hashable, Sendable {
         upstreamURL = try c.decodeIfPresent(String.self, forKey: .upstreamURL)
         redirectTarget = try c.decodeIfPresent(String.self, forKey: .redirectTarget)
         redirectStatus = try c.decodeIfPresent(Int.self, forKey: .redirectStatus) ?? 301
+        rewriteRuleFileID = try c.decodeIfPresent(String.self, forKey: .rewriteRuleFileID)
         rewriteRules = try c.decodeIfPresent([DevRewriteRule].self, forKey: .rewriteRules) ?? []
         cors = try c.decodeIfPresent(DevCORSConfig.self, forKey: .cors) ?? DevCORSConfig()
         manualConfig = try c.decodeIfPresent(Bool.self, forKey: .manualConfig) ?? false
@@ -954,6 +1055,7 @@ public struct DevSite: Codable, Identifiable, Hashable, Sendable {
         try c.encodeIfPresent(upstreamURL, forKey: .upstreamURL)
         try c.encodeIfPresent(redirectTarget, forKey: .redirectTarget)
         try c.encode(redirectStatus, forKey: .redirectStatus)
+        try c.encodeIfPresent(rewriteRuleFileID, forKey: .rewriteRuleFileID)
         try c.encode(rewriteRules, forKey: .rewriteRules)
         try c.encode(cors, forKey: .cors)
         try c.encode(manualConfig, forKey: .manualConfig)

@@ -78,6 +78,17 @@ struct DevToolsSitesTests {
         check("nginx CORS map 名取站点 id 前八位", nginx.contains("$deepsleep_cors_" + siteID.uuidString.prefix(8).lowercased()))
         check("nginx CORS 处理 OPTIONS 预检", nginx.contains("if ($request_method = OPTIONS)"))
 
+        // nginx 直接监听：portMap 为恒等映射时站点直接绑定 80/443
+        var directContext = context
+        directContext.portMap = [80: 80, 443: 443]
+        directContext.directListen = true
+        let directNginx = (try? DevToolsLaunchPlans.renderSiteFile(for: site, serverKind: .nginx,
+                                                                   defaultHTTPPort: 80, defaultHTTPSPort: 443,
+                                                                   context: directContext)) ?? ""
+        check("nginx 直接监听 HTTP 端口 80", directNginx.contains("listen 127.0.0.1:80;"))
+        check("nginx 直接监听 HTTPS 端口 443", directNginx.contains("listen 127.0.0.1:443 ssl;"))
+        check("nginx 直接监听不再出现转发后的 8080/8443", !directNginx.contains("listen 127.0.0.1:8080;") && !directNginx.contains("listen 127.0.0.1:8443"))
+
         // Nginx PHP 站点
         var phpSite = DevSite(name: "PHP", domain: "php.test", documentRoot: "/tmp/site-php",
                               serverInstallationID: serverID, phpInstallationID: phpID,
@@ -217,16 +228,30 @@ struct DevToolsSitesTests {
         checkEqual("旧设置缺少 adminerPort 时用默认 8090", 8090, legacySettings?.adminerPort)
         checkEqual("旧设置默认确认退出", true, legacySettings?.confirmQuitWithServices)
 
-        // 常见重写规则模板
-        let presets = DevRewritePresets.common
-        check("内置至少 10 个常见重写规则", presets.count >= 10)
-        checkEqual("常见规则标题不重复", presets.count, Set(presets.map(\.title)).count)
-        check("常见规则正则全部有效", presets.allSatisfy { (try? NSRegularExpression(pattern: $0.pattern)) != nil })
-        check("常见规则替换内容非空", presets.allSatisfy { !$0.replacement.trimmingCharacters(in: .whitespaces).isEmpty })
-        let firstRuleA = presets[0].makeRule()
-        let firstRuleB = presets[0].makeRule()
-        check("每次追加的常见规则 id 独立", firstRuleA.id != firstRuleB.id)
-        checkEqual("常见规则保留动作", presets.first?.action, firstRuleA.action)
+        // 内置重写规则文件
+        let ruleFiles = DevRewriteRuleFiles.builtIn
+        check("内置至少 10 个重写规则文件", ruleFiles.count >= 10)
+        checkEqual("规则文件标题不重复", ruleFiles.count, Set(ruleFiles.map(\.title)).count)
+        checkEqual("规则文件 id 不重复", ruleFiles.count, Set(ruleFiles.map(\.id)).count)
+        check("规则文件包含 default-php、wordpress、discuz", ["default-php", "wordpress", "discuz"].allSatisfy { id in ruleFiles.contains { $0.id == id } })
+        let allTemplates = ruleFiles.flatMap { $0.rules }
+        check("规则文件至少包含一条规则", allTemplates.count >= ruleFiles.count / 2)
+        check("规则文件正则全部有效", allTemplates.allSatisfy { (try? NSRegularExpression(pattern: $0.pattern)) != nil })
+        check("规则文件替换内容非空", allTemplates.allSatisfy { !$0.replacement.trimmingCharacters(in: .whitespaces).isEmpty })
+        if let discuz = ruleFiles.first(where: { $0.id == "discuz" }) {
+            check("Discuz 规则文件包含多条伪静态规则", discuz.rules.count >= 5)
+            let rulesA = discuz.makeRules()
+            let rulesB = discuz.makeRules()
+            checkEqual("规则文件生成规则数量一致", rulesA.count, discuz.rules.count)
+            check("每次应用规则文件生成的规则 id 独立", zip(rulesA, rulesB).allSatisfy { $0.id != $1.id })
+        }
+
+        // rewriteRuleFileID 持久化
+        let siteWithRuleFile = DevSite(name: "WP", domain: "wp.test", documentRoot: "/tmp/wp",
+                                       serverInstallationID: serverID, rewriteRuleFileID: "wordpress")
+        let ruleFileData = try? JSONEncoder().encode(siteWithRuleFile)
+        let ruleFileDecoded = ruleFileData.flatMap { try? JSONDecoder().decode(DevSite.self, from: $0) }
+        checkEqual("站点重写规则文件 id 可以保存与读取", "wordpress", ruleFileDecoded?.rewriteRuleFileID)
 
         // certificateCAID 持久化
         let presetCA = UUID()
@@ -241,6 +266,43 @@ struct DevToolsSitesTests {
         checkEqual("CORS 空来源永不匹配", "^$", DevToolsLaunchPlans.corsOriginPattern([]))
         checkEqual("CORS 裸域名允许 http/https", "^(?:https?://example\\.org|https://a\\.example\\.com)$",
                    DevToolsLaunchPlans.corsOriginPattern(["example.org", "https://a.example.com"]))
+
+        // nginx 主配置与 include 路径带空格时也要加引号（真实 macOS 路径含 Application Support）
+        let fm = FileManager.default
+        let spaceRoot = fm.temporaryDirectory.appendingPathComponent("DeepSleep DevTools \(UUID().uuidString)", isDirectory: true)
+        defer { try? fm.removeItem(at: spaceRoot) }
+        let spacePaths = DevToolsPaths(root: spaceRoot)
+        let spaceInstall = spacePaths.packageDirectory(kind: .nginx, version: "1.30.9")
+        try? fm.createDirectory(at: spaceInstall.appendingPathComponent("sbin"), withIntermediateDirectories: true)
+        try? fm.createDirectory(at: spaceInstall.appendingPathComponent("conf"), withIntermediateDirectories: true)
+        let fakeBinary = spaceInstall.appendingPathComponent("sbin/nginx")
+        fm.createFile(atPath: fakeBinary.path, contents: Data())
+        try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: fakeBinary.path)
+        fm.createFile(atPath: spaceInstall.appendingPathComponent("conf/mime.types").path, contents: Data())
+        fm.createFile(atPath: spaceInstall.appendingPathComponent("conf/fastcgi_params").path, contents: Data())
+        let spacePHPID = UUID()
+        let spaceSiteID = UUID()
+        let spaceSite = DevSite(id: spaceSiteID, name: "Space", domain: "space.test",
+                                documentRoot: "/tmp/space-site",
+                                serverInstallationID: UUID(), phpInstallationID: spacePHPID,
+                                protocolMode: .http, siteType: .php)
+        var spaceContext = DevSpecContext(sites: [spaceSite], sitesRoot: spacePaths.sitesDirectory,
+                                          portMap: [80: 80], directListen: true)
+        spaceContext.phpEndpointBySite[spaceSiteID] = "127.0.0.1:9000"
+        let spaceNginx = DevInstallation(kind: .nginx, version: "1.30.9", method: .prebuilt,
+                                         relativePath: "packages/nginx/1.30.9",
+                                         config: ["httpPort": .int(80), "httpsPort": .int(443),
+                                                  "listenMode": .string("direct"), "serverName": .string("localhost")])
+        var directSite = spaceSite
+        directSite.serverInstallationID = spaceNginx.id
+        spaceContext.sites = [directSite]
+        let spacePlan = (try? DevToolsLaunchPlans.plan(for: spaceNginx, paths: spacePaths, context: spaceContext))
+        let spaceMain = spacePlan?.configFiles.first(where: { $0.relativePath == "nginx.conf" })?.content ?? ""
+        let spaceSiteContent = spacePlan?.configFiles.first(where: { $0.relativePath.hasPrefix("sites/") })?.content ?? ""
+        check("nginx 主配置路径含空格时加引号", spaceMain.contains("pid \"") && spaceMain.contains("error_log \"") && spaceMain.contains("access_log \"") && spaceMain.contains("include \""))
+        check("nginx 主配置直接监听带 user 指令", spaceMain.contains("user \(NSUserName()) staff;"))
+        check("nginx 直接监听站点绑定 80", spaceSiteContent.contains("listen 127.0.0.1:80;"))
+        check("nginx PHP 站点的 fastcgi_params include 加引号", spaceSiteContent.contains("include \"\(spaceInstall.appendingPathComponent("conf/fastcgi_params").path)\";"))
 
         print("—— 通过 \(passed)，失败 \(failed) ——")
         exit(failed > 0 ? 1 : 0)

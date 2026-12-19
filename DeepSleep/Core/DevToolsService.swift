@@ -69,6 +69,8 @@ public final class DevToolsService: ObservableObject {
     private var installer: DevToolsInstaller
 
     private var portForwards: [UUID: [(external: Int, internal: Int)]] = [:]
+    /// 直接监听（不经过助手转发）的 Web 服务器及其外部端口。
+    private var directWebPorts: [UUID: Set<Int>] = [:]
     private var zshrcURL: URL { URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".zshrc") }
 
     // MARK: 初始化
@@ -99,6 +101,48 @@ public final class DevToolsService: ObservableObject {
             }
             self.states[id] = DevServiceState(status: .stopped, lastError: message)
             self.clearPortForwards(for: id)
+        }
+        supervisor.privilegedStart = { id, launch in
+            guard HelperInstaller.isInstalled else {
+                throw DevToolsError.launchFailed(L10n.t("直接监听 80/443 需要先安装特权助手；请在「完全控制」里安装助手，或改回助手转发"))
+            }
+            guard let data = try? JSONEncoder().encode(launch.arguments),
+                  let json = String(data: data, encoding: .utf8) else {
+                throw DevToolsError.launchFailed(L10n.t("无法编码启动参数"))
+            }
+            let request = HelperRequest(command: .startPrivilegedServer, arguments: [
+                "id": id.uuidString,
+                "executable": launch.executable.path,
+                "arguments": json,
+                "workingDirectory": launch.workingDirectory.path,
+                "logFile": launch.logFile.path
+            ])
+            let response = try await HelperClient.shared.send(request)
+            guard response.success,
+                  let pidText = response.payload["pid"],
+                  let pid = Int32(pidText) else {
+                throw DevToolsError.launchFailed(response.message.isEmpty ? L10n.t("特权助手启动失败") : response.message)
+            }
+            return pid
+        }
+        supervisor.privilegedStop = { id, grace in
+            let request = HelperRequest(command: .stopPrivilegedServer,
+                                        arguments: ["id": id.uuidString, "grace": "\(grace)"])
+            _ = try? await HelperClient.shared.send(request)
+        }
+        supervisor.privilegedQuery = { id in
+            do {
+                let response = try await HelperClient.shared.send(
+                    HelperRequest(command: .queryPrivilegedServer, arguments: ["id": id.uuidString]))
+                if response.success {
+                    return (response.payload["running"] == "1",
+                            Int32(response.payload["exitCode"] ?? ""))
+                }
+                if response.message.contains("没有这个进程") { return (false, -1) }
+                return nil
+            } catch {
+                return nil
+            }
         }
     }
 
@@ -546,10 +590,14 @@ public final class DevToolsService: ObservableObject {
                                           environment: plan.environment,
                                           workingDirectory: plan.workingDirectory,
                                           logFile: plan.logFile,
-                                          readiness: plan.readiness)
+                                          readiness: plan.readiness,
+                                          requiresPrivilegedServer: forwarding.requiresRoot)
             let pid = try await supervisor.start(id: id, label: updated.displayName, launch: launch)
             states[id] = DevServiceState(status: .running, pid: pid, startedAt: Date())
 
+            if forwarding.directListen {
+                directWebPorts[id] = Set(forwarding.portMap.values)
+            }
             if !forwarding.rules.isEmpty {
                 portForwards[id] = forwarding.rules
                 try await applyPortForwards()
@@ -567,6 +615,7 @@ public final class DevToolsService: ObservableObject {
         }
         await supervisor.stop(id: id)
         states[id] = DevServiceState(status: .stopped)
+        directWebPorts.removeValue(forKey: id)
         if portForwards.removeValue(forKey: id) != nil {
             try? await applyPortForwards()
         }
@@ -582,10 +631,12 @@ public final class DevToolsService: ObservableObject {
         for id in states.keys { states[id] = DevServiceState(status: .stopped) }
         adminerState = DevServiceState(status: .stopped)
         portForwards.removeAll()
+        directWebPorts.removeAll()
         try? await applyPortForwards()
     }
 
     private func clearPortForwards(for id: UUID) {
+        directWebPorts.removeValue(forKey: id)
         if portForwards.removeValue(forKey: id) != nil {
             Task { try? await self.applyPortForwards() }
         }
@@ -596,6 +647,8 @@ public final class DevToolsService: ObservableObject {
     private struct ForwardingPlan {
         var rules: [(external: Int, internal: Int)]
         var portMap: [Int: Int]
+        var directListen: Bool = false
+        var requiresRoot: Bool = false
     }
 
     private func isWebServer(_ kind: DevToolKind) -> Bool {
@@ -622,6 +675,31 @@ public final class DevToolsService: ObservableObject {
         }
         for port in externals where !DevToolPathSanitizer.isValidPort(port) {
             throw DevToolsError.validation([L10n.f("端口 {0} 不在 1–65535 范围内", port)])
+        }
+
+        // nginx 直接监听：不经过助手转发，低端口由特权助手以 root 启动 nginx 绑定。
+        let directMode = installation.kind == .nginx && reader.string("listenMode", "helperForward") == "direct"
+        if directMode {
+            guard HelperInstaller.isInstalled else {
+                throw DevToolsError.unsupported(L10n.t("直接监听 80/443 需要先安装特权助手；请在「完全控制」里安装助手，或改回助手转发"))
+            }
+            for (otherID, otherRules) in portForwards where otherID != installation.id {
+                if let rule = otherRules.first(where: { externals.contains($0.external) }) {
+                    let otherName = self.installation(otherID)?.displayName ?? L10n.t("另一个 Web 服务器")
+                    throw DevToolsError.portInUse(port: rule.external, details: otherName)
+                }
+            }
+            for (otherID, ports) in directWebPorts where otherID != installation.id {
+                if let conflict = ports.intersection(externals).sorted().first {
+                    let otherName = self.installation(otherID)?.displayName ?? L10n.t("另一个 Web 服务器")
+                    throw DevToolsError.portInUse(port: conflict, details: otherName)
+                }
+            }
+            var directMap: [Int: Int] = [:]
+            for port in externals { directMap[port] = port }
+            return ForwardingPlan(rules: [], portMap: directMap,
+                                  directListen: true,
+                                  requiresRoot: externals.contains { $0 < 1024 })
         }
 
         var portMap: [Int: Int] = [:]
@@ -673,6 +751,12 @@ public final class DevToolsService: ObservableObject {
                 throw DevToolsError.portInUse(port: rule.external, details: otherName)
             }
         }
+        for (otherID, ports) in directWebPorts where otherID != installation.id {
+            if let rule = rules.first(where: { ports.contains($0.external) }) {
+                let otherName = self.installation(otherID)?.displayName ?? L10n.t("另一个 Web 服务器")
+                throw DevToolsError.portInUse(port: rule.external, details: otherName)
+            }
+        }
         return ForwardingPlan(rules: rules, portMap: portMap)
     }
 
@@ -702,7 +786,8 @@ public final class DevToolsService: ObservableObject {
                                  forwarding: ForwardingPlan) async throws -> DevSpecContext {
         var context = DevSpecContext(sites: [], siteCertificates: [:], phpFPMEndpoint: nil,
                                      phpEndpointBySite: [:], sitesRoot: paths.sitesDirectory,
-                                     portMap: forwarding.portMap)
+                                     portMap: forwarding.portMap,
+                                     directListen: forwarding.directListen)
         guard isWebServer(installation.kind) else { return context }
 
         let mySites = sites.filter { $0.serverInstallationID == installation.id }
@@ -858,7 +943,14 @@ public final class DevToolsService: ObservableObject {
             site.documentRoot = ""
         }
 
-        // rewrite 规则
+        // rewrite 规则：选了规则文件时由文件提供规则，旧站点保留自定义规则
+        if let fileID = site.rewriteRuleFileID {
+            if let file = DevRewriteRuleFiles.builtIn.first(where: { $0.id == fileID }) {
+                site.rewriteRules = file.makeRules()
+            } else {
+                issues.append(L10n.t("找不到所选的重写规则文件，请重新选择"))
+            }
+        }
         for (index, rule) in site.rewriteRules.enumerated() {
             let pattern = rule.pattern.trimmingCharacters(in: .whitespacesAndNewlines)
             if rule.enabled && pattern.isEmpty {
