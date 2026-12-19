@@ -214,8 +214,12 @@ final class PrivilegedServerManager {
     private func validateExistingPath(_ path: String, root: URL) -> URL? {
         guard path.hasPrefix("/"), !path.contains("\0"), !path.contains("..") else { return nil }
         let url = URL(fileURLWithPath: path).standardizedFileURL
-        let rootPath = root.path.hasSuffix("/") ? root.path : root.path + "/"
-        guard url.path.hasPrefix(rootPath) else { return nil }
-        return url
+        // 解析符号链接后再检查根目录，防止有人在 DevTools 目录内放一个指向 /bin/sh 的符号链接骗助手以 root 执行。
+        let rootResolved = root.standardizedFileURL.resolvingSymlinksInPath().path
+        let rootPath = rootResolved.hasSuffix("/") ? rootResolved : rootResolved + "/"
+        let resolved = url.resolvingSymlinksInPath()
+        guard url.path.hasPrefix(rootPath) || resolved.path.hasPrefix(rootPath) else { return nil }
+        guard resolved.path.hasPrefix(rootPath) else { return nil }
+        return resolved
     }
 }
