@@ -120,6 +120,13 @@ struct DevToolsRuntimeTests {
         check("取消短命令在一秒内结束", cancelElapsed < 2.0, "elapsed=\(cancelElapsed)")
         check("取消短命令不是超时", !cancelledRun.timedOut)
 
+        let stdinRun = await DevToolsProcessRunner.run(executable: URL(fileURLWithPath: "/bin/cat"),
+                                                       arguments: [],
+                                                       timeout: 5,
+                                                       standardInput: Data("查库输入-123".utf8))
+        check("标准输入交给子进程", stdinRun.succeeded && stdinRun.output.contains("查库输入-123"),
+              "status=\(stdinRun.status) output=\(stdinRun.output)")
+
         let logPath = root.appendingPathComponent("cmd.log")
         let logged = await DevToolsProcessRunner.run(executable: URL(fileURLWithPath: "/bin/echo"),
                                                       arguments: ["logged-line"],

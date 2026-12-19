@@ -57,6 +57,8 @@ public final class DevToolsService: ObservableObject {
     @Published public private(set) var refreshingCatalog = false
     @Published public private(set) var catalogRefreshSummary: String?
     @Published public private(set) var catalogLastRefreshedAt: Date?
+    /// 数据库账号或密码变化后递增，让数据库页重新读取「空密码 / 已设置密码」。
+    @Published public private(set) var databaseAccountsRevision = 0
 
     private let adminerServiceID = UUID(uuidString: "DEEF0000-0000-4000-8000-00000000AD01")!
     private var adminerManager: DevAdminerManager { DevAdminerManager(paths: paths) }
@@ -68,6 +70,7 @@ public final class DevToolsService: ObservableObject {
     private let supervisor = DevToolsSupervisor()
     private let downloader: DevToolsDownloader
     private var installer: DevToolsInstaller
+    private let databaseAccounts: DevDatabaseAccountManager
 
     private var portForwards: [UUID: [(external: Int, internal: Int)]] = [:]
     private var installTasks: [String: Task<Void, Never>] = [:]
@@ -80,12 +83,20 @@ public final class DevToolsService: ObservableObject {
     public init(paths: DevToolsPaths = .default(),
                 store: DevToolsArchiveStoring? = nil,
                 catalog: DevToolsCatalog = .shared,
-                downloader: DevToolsDownloader = DevToolsDownloader()) {
+                downloader: DevToolsDownloader = DevToolsDownloader(),
+                databaseCredentialStore: DevDatabaseCredentialStoring = DevDatabaseKeychainStore(),
+                databaseAuthorizer: DevDatabaseAuthorizer? = nil) {
         self.paths = paths
         self.store = store ?? DevToolsPersistence(directory: paths.root)
         self.catalog = catalog
         self.downloader = downloader
         self.installer = DevToolsInstaller(paths: paths, downloader: downloader, catalog: catalog)
+        let authorize: DevDatabaseAuthorizer = databaseAuthorizer ?? { reason in
+            await BiometricAuth.authenticate(reason: reason)
+        }
+        self.databaseAccounts = DevDatabaseAccountManager(paths: paths,
+                                                         credentialStore: databaseCredentialStore,
+                                                         authorizer: authorize)
         let archive = self.store.load()
         self.installations = archive.installations
         self.sites = archive.sites
@@ -846,7 +857,9 @@ public final class DevToolsService: ObservableObject {
         var context = DevSpecContext(sites: [], siteCertificates: [:], phpFPMEndpoint: nil,
                                      phpEndpointBySite: [:], sitesRoot: paths.sitesDirectory,
                                      portMap: forwarding.portMap,
-                                     directListen: forwarding.directListen)
+                                     directListen: forwarding.directListen,
+                                     postgresPasswordRequired: installation.kind == .postgres
+                                         && databaseAccounts.hasRootPassword(for: installation.id))
         guard isWebServer(installation.kind) else { return context }
 
         let mySites = sites.filter { $0.serverInstallationID == installation.id }
@@ -1180,7 +1193,7 @@ public final class DevToolsService: ObservableObject {
                                            port: port,
                                            driver: inst.kind == .mysql ? "mysql" : "pgsql",
                                            username: inst.kind == .mysql ? "root" : "postgres",
-                                           passwordIsEmpty: true)
+                                           passwordIsEmpty: !databaseAccounts.hasRootPassword(for: inst.id))
             }
     }
 
@@ -1191,6 +1204,84 @@ public final class DevToolsService: ObservableObject {
     public func adminerLoginURL(for db: DevDatabaseEndpoint) -> URL {
         adminerManager.loginURL(port: settings.adminerPort,
                                 driver: db.driver, host: db.host, port: db.port)
+    }
+
+    // MARK: 数据库密码与账号
+
+    public func hasDatabasePassword(for id: UUID) -> Bool {
+        databaseAccounts.hasRootPassword(for: id)
+    }
+
+    public func databasePort(for id: UUID) -> Int? {
+        guard let inst = installation(id), inst.kind == .mysql || inst.kind == .postgres else { return nil }
+        let reader = DevConfigReader(resolvedConfig(for: inst))
+        return reader.int("port", inst.kind == .mysql ? 3306 : 5432)
+    }
+
+    /// 查看 root / postgres 密码；服务层会先要求 Touch ID（或系统登录密码）确认。
+    public func revealDatabasePassword(for id: UUID) async throws -> String {
+        guard let inst = installation(id), inst.kind == .mysql || inst.kind == .postgres else {
+            throw DevDatabaseAccountError(L10n.t("该数据库类型不支持密码管理"))
+        }
+        return try await databaseAccounts.revealRootPassword(
+            for: inst.id, reason: L10n.t("验证身份以查看数据库密码"))
+    }
+
+    /// 修改 root / postgres 密码；服务层会先要求 Touch ID（或系统登录密码）确认。
+    public func changeDatabasePassword(for id: UUID, newPassword: String) async throws {
+        guard let inst = installation(id), inst.kind == .mysql || inst.kind == .postgres,
+              let port = databasePort(for: id) else {
+            throw DevDatabaseAccountError(L10n.t("该数据库类型不支持密码管理"))
+        }
+        guard isRunning(id) else {
+            throw DevDatabaseAccountError(L10n.t("请先启动数据库服务"))
+        }
+        try await databaseAccounts.changeRootPassword(
+            installation: inst, port: port, newPassword: newPassword,
+            reason: L10n.t("验证身份以修改数据库密码"))
+        databaseAccountsRevision += 1
+    }
+
+    private func requireRunningMySQL(_ id: UUID) throws -> DevInstallation {
+        guard let inst = installation(id), inst.kind == .mysql else {
+            throw DevDatabaseAccountError(L10n.t("只有 MySQL 支持用户与权限管理"))
+        }
+        guard isRunning(id) else {
+            throw DevDatabaseAccountError(L10n.t("请先启动数据库服务"))
+        }
+        return inst
+    }
+
+    public func mysqlUsers(for id: UUID) async throws -> [DevMySQLUser] {
+        let inst = try requireRunningMySQL(id)
+        return try await databaseAccounts.mysqlUsers(
+            installation: inst, reason: L10n.t("验证身份以管理 MySQL 用户与权限"))
+    }
+
+    public func createMySQLUser(for id: UUID, user: String, host: String, password: String,
+                                database: String, privileges: Set<DevMySQLPrivilege>) async throws -> [DevMySQLUser] {
+        let inst = try requireRunningMySQL(id)
+        return try await databaseAccounts.createMySQLUser(
+            installation: inst, user: user, host: host, password: password,
+            database: database, privileges: privileges,
+            reason: L10n.t("验证身份以管理 MySQL 用户与权限"))
+    }
+
+    public func updateMySQLUserPrivileges(for id: UUID, user: String, host: String,
+                                          database: String,
+                                          privileges: Set<DevMySQLPrivilege>) async throws -> [DevMySQLUser] {
+        let inst = try requireRunningMySQL(id)
+        return try await databaseAccounts.updateMySQLUserPrivileges(
+            installation: inst, user: user, host: host, database: database,
+            privileges: privileges,
+            reason: L10n.t("验证身份以管理 MySQL 用户与权限"))
+    }
+
+    public func deleteMySQLUser(for id: UUID, user: String, host: String) async throws -> [DevMySQLUser] {
+        let inst = try requireRunningMySQL(id)
+        return try await databaseAccounts.deleteMySQLUser(
+            installation: inst, user: user, host: host,
+            reason: L10n.t("验证身份以管理 MySQL 用户与权限"))
     }
 
     public func adminerPHPExecutable() -> URL? {

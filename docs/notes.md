@@ -1941,3 +1941,27 @@ TLS 证书到期日（输出非空、无 error）。
 - 取消传递：`DevToolsInstaller` 在预编译、源码构建、Python venv 的下载/解压/编译/安装前后调用 `checkCancelled()`，并检查 `DevToolsCommandResult.cancelled`；`DevToolsProcessRunner.run` 取消时先 terminate、1 秒内 SIGKILL，返回 `cancelled=true` 且不算成功（等待退出用 `usleep`，避免取消状态的 `Task.sleep` 空转）；`DevToolsArchiveExtractor` 与 `DevToolsDownloader` 在阶段边界检查取消，单流删除 `.part` 与目标文件，分段下载删除 `.parts-*` 临时目录及未完成目标。
 - 测试：`devtools-download` 47 项（单流/分段取消抛 `cancelled`、2 秒内返回、不留目标与临时文件、不再换线路），`devtools-runtime` 52 项（取消 `/bin/sleep` 10 秒的标记、耗时与非超时断言），`devtools-catalog` 59 项（分类顺序、每个工具恰好归入一类、PHP 归编程语言）；全量 4967 项通过，0 失败。`check-l10n.py` 缺译 / 占位符不匹配 / 空值 / 未真正翻译 / 多余旧 key 为 0。
 - 未验证：真实网络下载/安装中途点取消的进程终止、临时文件清理与界面按钮交互；本地模型分类为原有分类保留项。
+
+## 2026-12-19 · 数据库密码与 MySQL 用户管理、Mini Uptime 重启恢复（未改版本号、未发布）
+
+发布冻结中：v2 升级确认结束前不打 tag、不发任何 release（含 prerelease）。
+
+### 数据库密码与 MySQL 用户
+
+- 凭据存储：`DevDatabaseCredentialStoring` 接口，正式实现 `DevDatabaseKeychainStore` 用 `kSecClassGenericPassword` 独立 service `com.skyc8266.deepsleep.database-credential`，account 是安装 id；密码不写 devtools.json、日志与错误信息（错误输出对密码脱敏）。测试用内存实现。
+- 服务层：`DevDatabaseAccountManager` 负责所有操作，先经注入的 `DevDatabaseAuthorizer`（默认 `BiometricAuth.authenticate`，即 Touch ID / 系统登录密码）再执行：查看 root / postgres 密码、修改 root / postgres 密码、读取 MySQL 用户与授权、创建用户、更新权限、删除用户。每个入口都要求指纹，拒绝对话不执行任何数据库命令。
+- 修改 PostgreSQL 密码：`psql -X -q -w -v ON_ERROR_STOP=1` 连 `127.0.0.1:<port>`，用旧密码或 trust 执行 `ALTER ROLE "postgres" WITH PASSWORD ...`，新密码存入钥匙串，写 `pg_hba.conf`（`postgresHBA(requirePassword: true)` 全部 scram-sha-256）并执行 `SELECT pg_reload_conf();`。`DevToolsLaunchPlans` 的 PostgreSQL 计划按 `postgresPasswordRequired` 选择 hba 内容；`DevToolsService` 用 `hasDatabasePassword(for:)` 传入。
+- 修改 MySQL 密码：`mysql --no-defaults --protocol=SOCKET --socket=<runtime>/mysql.sock --user=root --batch --skip-column-names`，旧密码经 `MYSQL_PWD` 传给子进程，查询 `root` 主机并逐个 `ALTER USER`，缺 `127.0.0.1` 时补建并授权；新密码写入钥匙串。
+- MySQL 用户与权限：`SHOW GRANTS` 解析列表；`CREATE USER ... IDENTIFIED BY ...` + `GRANT`（所选权限、空数据库表示 `*.*`）；更新采用先 `REVOKE ALL PRIVILEGES, GRANT OPTION` 再按新集合授予；`DROP USER`；root 与 `mysql.sys/session/infoschema/debian-sys-maint` 不可通过用户管理修改。SQL 构造集中在 `DevDatabaseSQLBuilder`（字符串、账号、库名转义），不拼接未转义的输入。
+- `DevToolsProcessRunner.run` 新增可选 `standardInput`（Pipe 写入并关闭）；`devtools-runtime` 新增 `/bin/cat` 标准输入回显断言。
+- 界面（`DevToolsView` 数据库页）：运行中数据库卡片显示「空密码 / 密码已设置」，提供查看 / 隐藏密码、修改密码、MySQL「用户与权限」；查看后显示可选中复制；修改密码弹窗（新密码、确认、错误与成功反馈）；MySQL 用户弹窗（用户列表与授权、新建用户 + 权限勾选 + 数据库范围、逐用户管理权限、删除用户），所有错误落在弹窗/卡片上。新增 54 条中英文案。
+- 测试：`devtools-adminer` 56 项（原 18 + 新增 38），涵盖授权拒绝不执行命令、查看/修改密码、MySQL 主机查询与 ALTER/CREATE、用户列表/创建/更新/删除、保护 root、PostgreSQL ALTER + hba + reload、密码脱敏与失败不覆盖原密码；`devtools-runtime` 53 项，`devtools-adminer` 编译清单加入 `DevDatabaseAccounts.swift`。
+- 未验证：真实 Touch ID 弹窗与真实 MySQL / PostgreSQL 的改密码链路（本机无运行中数据库时只跑假命令单测；真实链路需安装 MySQL 查询、PostgreSQL psql 连接与钥匙串授权确认）；真实钥匙串读写（单测用内存实现，未在本机写入真实条目）；MySQL 用户弹窗的界面点击。
+
+### Mini Uptime 重启后保持监控状态
+
+- 根因：监控循环只在 `MiniUptimeView` 页面出现/操作时 `start()`，`MiniUptimeArchive` 没有记录循环是否在跑，应用重启后没人启动循环，必须重新进入工具页。
+- `MiniUptimeArchive` 版本升到 3，新增 `monitoringWasRunning` 与 `monitoringPaused`：`start()` / `stop()` / `pause()` / `resume()` 在状态变化时写入；`start()` 写 running=true，`stop()` 写 running=false。旧版存档缺字段时解码为 false（不自动开启）。
+- `MiniUptimeService.restoreAfterLaunch()`：`AppDelegate.applicationDidFinishLaunching` 中与证书、开发者工具服务一起调用；若存档 `monitoringWasRunning == true` 就调用 `start()`，暂停状态原样保留（重启前暂停则恢复循环但仍不探测，直到用户继续）。
+- 测试：`mini-uptime-service` 111 项（原 102 + 新增 9），覆盖存档保留运行/暂停字段、旧档缺字段默认关闭、从未运行不自动开启、运行中重启自动恢复探测、暂停状态重启后仍暂停且不探测、手动继续后恢复探测；全量 5015 项通过。
+- 未验证：真实退出重开 DeepSleep 后 Mini Uptime 持续监控（单元测试验证存档与恢复逻辑；需本机重启应用实测）。

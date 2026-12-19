@@ -631,6 +631,7 @@ public final class MiniUptimeService: ObservableObject {
     private var lastProbeAt: [UUID: Date] = [:]
     private var lastSavedAt: Date?
     private var didLoad = false
+    private var restoredWasRunning = false
 
     public init(probe: MiniUptimeProbeHandler? = nil,
                 sleeper: @escaping MiniUptimeSleeper = { seconds in
@@ -651,6 +652,14 @@ public final class MiniUptimeService: ObservableObject {
 
     // MARK: 生命周期
 
+    /// 应用启动时调用：上次监控循环开着就自动恢复，不用先打开 Mini Uptime 页面。
+    /// 上次暂停过的恢复后保持暂停；从未启动过则什么都不做。
+    public func restoreAfterLaunch() {
+        loadIfNeeded()
+        guard restoredWasRunning else { return }
+        start()
+    }
+
     /// 幂等启动：已经在跑就什么都不做。
     ///
     /// 页面挂载时调用。**取消只由 `stop()` 或用户暂停触发**，视图消失不停止 ——
@@ -659,6 +668,7 @@ public final class MiniUptimeService: ObservableObject {
         loadIfNeeded()
         guard loopTask == nil else { return }
         isRunning = true
+        persist(force: true)
         loopTask = Task { [weak self] in
             while !Task.isCancelled {
                 guard let self else { return }
@@ -681,11 +691,13 @@ public final class MiniUptimeService: ObservableObject {
     public func pause() {
         guard !isPaused else { return }
         isPaused = true
+        persist(force: true)
     }
 
     public func resume() {
         guard isPaused else { return }
         isPaused = false
+        persist(force: true)
     }
 
     // MARK: 监控管理
@@ -874,6 +886,8 @@ public final class MiniUptimeService: ObservableObject {
         didLoad = true
         guard let store, let archive = store.load() else { return }
         maintenanceEvents = archive.maintenanceEvents
+        isPaused = archive.monitoringPaused
+        restoredWasRunning = archive.monitoringWasRunning
         monitors = archive.monitors.map { monitor in
             var copy = monitor
             // 存档里的容量可能来自旧版本，按当前上限重建。
@@ -895,7 +909,9 @@ public final class MiniUptimeService: ObservableObject {
         }
         let archive = MiniUptimeArchive(savedAt: moment,
                                         monitors: monitors,
-                                        maintenanceEvents: maintenanceEvents)
+                                        maintenanceEvents: maintenanceEvents,
+                                        monitoringWasRunning: isRunning,
+                                        monitoringPaused: isPaused)
         if store.save(archive) {
             lastSavedAt = moment
             lastError = nil

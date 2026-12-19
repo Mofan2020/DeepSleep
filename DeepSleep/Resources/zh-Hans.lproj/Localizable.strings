@@ -6754,5 +6754,113 @@ Top 3：%@</string>
 	<string>编程语言</string>
 	<key>内网穿透</key>
 	<string>内网穿透</string>
+	<key>MySQL 命令失败：{0}</key>
+	<string>MySQL 命令失败：{0}</string>
+	<key>MySQL 命令执行超时</key>
+	<string>MySQL 命令执行超时</string>
+	<key>MySQL 用户与权限</key>
+	<string>MySQL 用户与权限</string>
+	<key>PostgreSQL 命令失败：{0}</key>
+	<string>PostgreSQL 命令失败：{0}</string>
+	<key>PostgreSQL 命令执行超时</key>
+	<string>PostgreSQL 命令执行超时</string>
+	<key>不能通过用户管理修改 root 或系统账号</key>
+	<string>不能通过用户管理修改 root 或系统账号</string>
+	<key>两次输入的密码不一致</key>
+	<string>两次输入的密码不一致</string>
+	<key>主机不能为空</key>
+	<string>主机不能为空</string>
+	<key>主机名过长</key>
+	<string>主机名过长</string>
+	<key>主机（% 表示任意主机）</key>
+	<string>主机（% 表示任意主机）</string>
+	<key>保存数据库密码失败：{0}</key>
+	<string>保存数据库密码失败：{0}</string>
+	<key>保存时会先撤销该用户现有全部权限，再按下面设置的数据库范围和权限重新授予。</key>
+	<string>保存时会先撤销该用户现有全部权限，再按下面设置的数据库范围和权限重新授予。</string>
+	<key>保存权限</key>
+	<string>保存权限</string>
+	<key>修改密码</key>
+	<string>修改密码</string>
+	<key>修改数据库密码</key>
+	<string>修改数据库密码</string>
+	<key>创建用户</key>
+	<string>创建用户</string>
+	<key>删除用户</key>
+	<string>删除用户</string>
+	<key>只有 MySQL 支持用户与权限管理</key>
+	<string>只有 MySQL 支持用户与权限管理</string>
+	<key>密码不能为空</key>
+	<string>密码不能为空</string>
+	<key>密码已修改</key>
+	<string>密码已修改</string>
+	<key>将修改 {0} 的 {1} 密码。修改前需要指纹验证；密码只保存在 macOS 钥匙串，不会写入配置文件。</key>
+	<string>将修改 {0} 的 {1} 密码。修改前需要指纹验证；密码只保存在 macOS 钥匙串，不会写入配置文件。</string>
+	<key>已有用户</key>
+	<string>已有用户</string>
+	<key>当前为空密码</key>
+	<string>当前为空密码</string>
+	<key>打开列表、创建用户、修改权限和删除用户前都会要求指纹验证。</key>
+	<string>打开列表、创建用户、修改权限和删除用户前都会要求指纹验证。</string>
+	<key>找不到 MySQL 命令行工具，请确认软件包完整</key>
+	<string>找不到 MySQL 命令行工具，请确认软件包完整</string>
+	<key>找不到 PostgreSQL 命令行工具，请确认软件包完整</key>
+	<string>找不到 PostgreSQL 命令行工具，请确认软件包完整</string>
+	<key>指纹验证未通过</key>
+	<string>指纹验证未通过</string>
+	<key>操作已取消</key>
+	<string>操作已取消</string>
+	<key>收起</key>
+	<string>收起</string>
+	<key>数据库名包含无效字符</key>
+	<string>数据库名包含无效字符</string>
+	<key>数据库名过长</key>
+	<string>数据库名过长</string>
+	<key>数据库密码从钥匙串删除失败（状态 {0}）</key>
+	<string>数据库密码从钥匙串删除失败（状态 {0}）</string>
+	<key>数据库密码写入钥匙串失败（状态 {0}）</key>
+	<string>数据库密码写入钥匙串失败（状态 {0}）</string>
+	<key>数据库（留空表示所有数据库）</key>
+	<string>数据库（留空表示所有数据库）</string>
+	<key>新密码</key>
+	<string>新密码</string>
+	<key>新密码不能为空</key>
+	<string>新密码不能为空</string>
+	<key>新建用户</key>
+	<string>新建用户</string>
+	<key>查看密码</key>
+	<string>查看密码</string>
+	<key>正在读取用户…</key>
+	<string>正在读取用户…</string>
+	<key>用户与权限</key>
+	<string>用户与权限</string>
+	<key>用户名不能为空</key>
+	<string>用户名不能为空</string>
+	<key>用户名或主机包含无效字符</key>
+	<string>用户名或主机包含无效字符</string>
+	<key>用户名过长</key>
+	<string>用户名过长</string>
+	<key>确认新密码</key>
+	<string>确认新密码</string>
+	<key>管理权限</key>
+	<string>管理权限</string>
+	<key>该数据库类型不支持密码管理</key>
+	<string>该数据库类型不支持密码管理</string>
+	<key>请先启动数据库服务</key>
+	<string>请先启动数据库服务</string>
+	<key>还没有可管理的 MySQL 用户。</key>
+	<string>还没有可管理的 MySQL 用户。</string>
+	<key>退出码 {0}</key>
+	<string>退出码 {0}</string>
+	<key>隐藏密码</key>
+	<string>隐藏密码</string>
+	<key>验证身份以修改数据库密码</key>
+	<string>验证身份以修改数据库密码</string>
+	<key>验证身份以查看数据库密码</key>
+	<string>验证身份以查看数据库密码</string>
+	<key>验证身份以管理 MySQL 用户与权限</key>
+	<string>验证身份以管理 MySQL 用户与权限</string>
+	<key>（没有授权信息）</key>
+	<string>（没有授权信息）</string>
 </dict>
 </plist>

@@ -7112,5 +7112,113 @@ Top 3: %@</string>
 	<string>Programming Languages</string>
 	<key>内网穿透</key>
 	<string>Tunneling</string>
+	<key>MySQL 命令失败：{0}</key>
+	<string>MySQL command failed: {0}</string>
+	<key>MySQL 命令执行超时</key>
+	<string>MySQL command timed out</string>
+	<key>MySQL 用户与权限</key>
+	<string>MySQL Users and Privileges</string>
+	<key>PostgreSQL 命令失败：{0}</key>
+	<string>PostgreSQL command failed: {0}</string>
+	<key>PostgreSQL 命令执行超时</key>
+	<string>PostgreSQL command timed out</string>
+	<key>不能通过用户管理修改 root 或系统账号</key>
+	<string>Root and system accounts cannot be changed from user management</string>
+	<key>两次输入的密码不一致</key>
+	<string>The two passwords do not match</string>
+	<key>主机不能为空</key>
+	<string>Host cannot be empty</string>
+	<key>主机名过长</key>
+	<string>Host name is too long</string>
+	<key>主机（% 表示任意主机）</key>
+	<string>Host (% for any host)</string>
+	<key>保存数据库密码失败：{0}</key>
+	<string>Failed to save the database password: {0}</string>
+	<key>保存时会先撤销该用户现有全部权限，再按下面设置的数据库范围和权限重新授予。</key>
+	<string>Saving revokes all existing privileges for this user, then grants the database scope and privileges selected below.</string>
+	<key>保存权限</key>
+	<string>Save Privileges</string>
+	<key>修改密码</key>
+	<string>Change Password</string>
+	<key>修改数据库密码</key>
+	<string>Change Database Password</string>
+	<key>创建用户</key>
+	<string>Create User</string>
+	<key>删除用户</key>
+	<string>Delete User</string>
+	<key>只有 MySQL 支持用户与权限管理</key>
+	<string>Only MySQL supports user and privilege management</string>
+	<key>密码不能为空</key>
+	<string>Password cannot be empty</string>
+	<key>密码已修改</key>
+	<string>Password changed</string>
+	<key>将修改 {0} 的 {1} 密码。修改前需要指纹验证；密码只保存在 macOS 钥匙串，不会写入配置文件。</key>
+	<string>This changes the {1} password for {0}. Fingerprint verification is required first; the password is stored only in the macOS Keychain and never written to configuration files.</string>
+	<key>已有用户</key>
+	<string>Existing Users</string>
+	<key>当前为空密码</key>
+	<string>Password is empty</string>
+	<key>打开列表、创建用户、修改权限和删除用户前都会要求指纹验证。</key>
+	<string>Opening the list, creating users, changing privileges and deleting users all require fingerprint verification.</string>
+	<key>找不到 MySQL 命令行工具，请确认软件包完整</key>
+	<string>MySQL command-line tool not found; verify the package is complete</string>
+	<key>找不到 PostgreSQL 命令行工具，请确认软件包完整</key>
+	<string>PostgreSQL command-line tool not found; verify the package is complete</string>
+	<key>指纹验证未通过</key>
+	<string>Fingerprint verification failed</string>
+	<key>操作已取消</key>
+	<string>Operation cancelled</string>
+	<key>收起</key>
+	<string>Collapse</string>
+	<key>数据库名包含无效字符</key>
+	<string>Database name contains invalid characters</string>
+	<key>数据库名过长</key>
+	<string>Database name is too long</string>
+	<key>数据库密码从钥匙串删除失败（状态 {0}）</key>
+	<string>Failed to delete the database password from the Keychain (status {0})</string>
+	<key>数据库密码写入钥匙串失败（状态 {0}）</key>
+	<string>Failed to write the database password to the Keychain (status {0})</string>
+	<key>数据库（留空表示所有数据库）</key>
+	<string>Database (blank for all databases)</string>
+	<key>新密码</key>
+	<string>New Password</string>
+	<key>新密码不能为空</key>
+	<string>New password cannot be empty</string>
+	<key>新建用户</key>
+	<string>New User</string>
+	<key>查看密码</key>
+	<string>Show Password</string>
+	<key>正在读取用户…</key>
+	<string>Loading users…</string>
+	<key>用户与权限</key>
+	<string>Users &amp; Privileges</string>
+	<key>用户名不能为空</key>
+	<string>Username cannot be empty</string>
+	<key>用户名或主机包含无效字符</key>
+	<string>Username or host contains invalid characters</string>
+	<key>用户名过长</key>
+	<string>Username is too long</string>
+	<key>确认新密码</key>
+	<string>Confirm New Password</string>
+	<key>管理权限</key>
+	<string>Manage Privileges</string>
+	<key>该数据库类型不支持密码管理</key>
+	<string>This database type does not support password management</string>
+	<key>请先启动数据库服务</key>
+	<string>Start the database service first</string>
+	<key>还没有可管理的 MySQL 用户。</key>
+	<string>There are no MySQL users to manage yet.</string>
+	<key>退出码 {0}</key>
+	<string>exit code {0}</string>
+	<key>隐藏密码</key>
+	<string>Hide Password</string>
+	<key>验证身份以修改数据库密码</key>
+	<string>Verify your identity to change the database password</string>
+	<key>验证身份以查看数据库密码</key>
+	<string>Verify your identity to view the database password</string>
+	<key>验证身份以管理 MySQL 用户与权限</key>
+	<string>Verify your identity to manage MySQL users and privileges</string>
+	<key>（没有授权信息）</key>
+	<string>(No grant information)</string>
 </dict>
 </plist>

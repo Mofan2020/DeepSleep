@@ -503,6 +503,74 @@ struct MiniUptimeServiceTests {
         try? await Task.sleep(nanoseconds: 200_000_000)
         checkEqual("停止后不再启动新探测", loopScript.callCount, afterStop)
 
+        // MARK: - 服务：重启恢复运行状态
+
+        print("\n== 服务：重启恢复运行状态 ==")
+
+        let stateArchiveData = try? JSONEncoder().encode(
+            MiniUptimeArchive(monitors: [], monitoringWasRunning: true, monitoringPaused: true))
+        let stateArchiveDecoded = stateArchiveData.flatMap {
+            try? JSONDecoder().decode(MiniUptimeArchive.self, from: $0)
+        }
+        check("存档保留运行与暂停状态",
+              stateArchiveDecoded?.monitoringWasRunning == true
+                && stateArchiveDecoded?.monitoringPaused == true)
+        let oldStateArchive = try? JSONDecoder().decode(
+            MiniUptimeArchive.self, from: Data("{\"monitors\":[]}".utf8))
+        check("旧存档缺运行状态时默认关闭",
+              oldStateArchive?.monitoringWasRunning == false
+                && oldStateArchive?.monitoringPaused == false)
+
+        let neverScript = ScriptedProbe([])
+        let neverService = MiniUptimeService(
+            probe: { neverScript.next($0) },
+            sleeper: { _ in },
+            store: MiniUptimeMemoryStore())
+        neverService.restoreAfterLaunch()
+        check("从未启动过的监控重启后保持关闭", !neverService.isRunning)
+
+        let restoreSeedScript = ScriptedProbe(Array(repeating: true, count: 10))
+        let restoreSeedStore = MiniUptimeMemoryStore()
+        let restoreSeed = MiniUptimeService(
+            probe: { restoreSeedScript.next($0) },
+            sleeper: { _ in try? await Task.sleep(nanoseconds: 2_000_000_000) },
+            store: restoreSeedStore)
+        _ = restoreSeed.addMonitor(MiniUptimeMonitorConfig(
+            name: "恢复运行", kind: .http, target: "127.0.0.1", port: 8080, intervalSeconds: 5))
+        restoreSeed.start()
+        let savedRunningArchive = restoreSeedStore.archive
+        check("启动后存档记为运行中", savedRunningArchive?.monitoringWasRunning == true)
+        restoreSeed.stop()
+
+        let restoredScript = ScriptedProbe(Array(repeating: true, count: 10))
+        let restoredService = MiniUptimeService(
+            probe: { restoredScript.next($0) },
+            sleeper: { _ in try? await Task.sleep(nanoseconds: 2_000_000_000) },
+            store: MiniUptimeMemoryStore(archive: savedRunningArchive))
+        restoredService.restoreAfterLaunch()
+        check("上次运行中的监控重启后自动开始", restoredService.isRunning)
+        let resumedProbe = await waitUntil { restoredScript.callCount >= 1 }
+        check("恢复后无需打开页面就开始探测", resumedProbe)
+        restoredService.stop()
+
+        let pausedArchive = MiniUptimeArchive(monitors: savedRunningArchive?.monitors ?? [],
+                                              monitoringWasRunning: true,
+                                              monitoringPaused: true)
+        let pausedScript = ScriptedProbe(Array(repeating: true, count: 5))
+        let restoredPaused = MiniUptimeService(
+            probe: { pausedScript.next($0) },
+            sleeper: { _ in try? await Task.sleep(nanoseconds: 2_000_000_000) },
+            store: MiniUptimeMemoryStore(archive: pausedArchive))
+        restoredPaused.restoreAfterLaunch()
+        check("上次暂停的监控重启后仍暂停",
+              restoredPaused.isRunning && restoredPaused.isPaused)
+        await restoredPaused.tickDue()
+        checkEqual("恢复的暂停状态不会探测", pausedScript.callCount, 0)
+        restoredPaused.resume()
+        await restoredPaused.tickDue()
+        check("手动继续后恢复探测", pausedScript.callCount >= 1)
+        restoredPaused.stop()
+
         // MARK: - 服务：历史上限
 
         print("\n== 服务：历史上限 ==")

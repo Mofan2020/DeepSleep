@@ -30,7 +30,8 @@ public enum DevToolsProcessRunner {
                            environment: [String: String]? = nil,
                            timeout: TimeInterval = 600,
                            logFile: URL? = nil,
-                           appendLog: Bool = true) async -> DevToolsCommandResult {
+                           appendLog: Bool = true,
+                           standardInput: Data? = nil) async -> DevToolsCommandResult {
         let manager = FileManager.default
         let captureURL: URL
         let temporary: Bool
@@ -66,16 +67,26 @@ public enum DevToolsProcessRunner {
             for (key, value) in environment { merged[key] = value }
             process.environment = merged
         }
-        process.standardInput = FileHandle.nullDevice
+        let inputPipe: Pipe? = standardInput == nil ? nil : Pipe()
+        process.standardInput = inputPipe ?? FileHandle.nullDevice
         process.standardOutput = outputHandle ?? FileHandle.nullDevice
         process.standardError = outputHandle ?? FileHandle.nullDevice
 
         do {
             try process.run()
         } catch {
+            try? inputPipe?.fileHandleForWriting.close()
             try? outputHandle?.close()
             if temporary { try? manager.removeItem(at: captureURL) }
             return DevToolsCommandResult(status: -1, output: error.localizedDescription, timedOut: false)
+        }
+        if let inputPipe, let standardInput {
+            do {
+                try inputPipe.fileHandleForWriting.write(contentsOf: standardInput)
+            } catch {
+                // 子进程提前退出时写入会失败，退出状态照常从 process 读。
+            }
+            try? inputPipe.fileHandleForWriting.close()
         }
 
         let deadline = Date().addingTimeInterval(timeout)

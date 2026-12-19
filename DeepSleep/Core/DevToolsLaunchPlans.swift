@@ -50,6 +50,8 @@ public struct DevSpecContext: Sendable {
     public var httpsPortOverride: Int?
     /// nginx 直接监听低端口（由特权助手以 root 启动，不需要助手转发）。
     public var directListen: Bool
+    /// PostgreSQL 是否已经设置密码；设置后 pg_hba.conf 改为 scram-sha-256，不再 trust。
+    public var postgresPasswordRequired: Bool
 
     public init(sites: [DevSite] = [],
                 siteCertificates: [UUID: DevSiteCertificateFiles] = [:],
@@ -59,7 +61,8 @@ public struct DevSpecContext: Sendable {
                 portMap: [Int: Int] = [:],
                 httpPortOverride: Int? = nil,
                 httpsPortOverride: Int? = nil,
-                directListen: Bool = false) {
+                directListen: Bool = false,
+                postgresPasswordRequired: Bool = false) {
         self.sites = sites
         self.siteCertificates = siteCertificates
         self.phpFPMEndpoint = phpFPMEndpoint
@@ -69,6 +72,7 @@ public struct DevSpecContext: Sendable {
         self.httpPortOverride = httpPortOverride
         self.httpsPortOverride = httpsPortOverride
         self.directListen = directListen
+        self.postgresPasswordRequired = postgresPasswordRequired
     }
 
     /// 某个外部端口在服务器配置里实际监听的端口。
@@ -109,6 +113,16 @@ public struct DevLaunchPlan: Sendable {
 
 public enum DevToolsLaunchPlans {
 
+    /// PostgreSQL 的认证方式：设置密码前保持本机免密，设置密码后本机与回环都要求 scram-sha-256。
+    public static func postgresHBA(requirePassword: Bool) -> String {
+        let method = requirePassword ? "scram-sha-256" : "trust"
+        return """
+        local   all   all                  \(method)
+        host    all   all   127.0.0.1/32    \(method)
+        host    all   all   ::1/128         \(method)
+        """
+    }
+
     public static func plan(for installation: DevInstallation,
                             paths: DevToolsPaths,
                             context: DevSpecContext) throws -> DevLaunchPlan {
@@ -140,11 +154,7 @@ public enum DevToolsLaunchPlans {
             log_destination = 'stderr'
             log_min_messages = warning
             """
-            let hba = """
-            local   all   all                  trust
-            host    all   all   127.0.0.1/32    trust
-            host    all   all   ::1/128         trust
-            """
+            let hba = postgresHBA(requirePassword: context.postgresPasswordRequired)
             return DevLaunchPlan(
                 executable: executable,
                 arguments: ["-D", dataDir.path,

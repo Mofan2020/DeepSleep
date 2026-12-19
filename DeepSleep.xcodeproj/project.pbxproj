@@ -166,6 +166,7 @@
 		AA3760396BCFD7ADE4DDED15 /* LsofService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B115A0DDB6BDEF6504E291C /* LsofService.swift */; };
 		AB4841348E06FD7F94084AAC /* MiniUptimeWebServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B5EFF66E6FA0C446DF9DB7C /* MiniUptimeWebServer.swift */; };
 		AB60111CE18B96059E1F1E2D /* ProcessSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 214A9E90F394CC9723FD747F /* ProcessSnapshot.swift */; };
+		AF71B314434A48AF44E79CEF /* DevDatabaseAccounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEBF1BAB40C4B84E2DABFD26 /* DevDatabaseAccounts.swift */; };
 		B002F5EA08EA9BA7EFB0A0D3 /* DDNSService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8424B92F2BEE6E946526EEDF /* DDNSService.swift */; };
 		B241E8443F1AAB49F8BDDEBE /* KeepAliveKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C1DA8B6AFFE67CFA6EAD1A2 /* KeepAliveKeychain.swift */; };
 		B32D4ACC51051A4F733AC6EE /* FanWriteFailureTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB9386B873800E6F1ADCEFDB /* FanWriteFailureTracker.swift */; };
@@ -481,6 +482,7 @@
 		E963C2A473DB611F7AB01326 /* SMCFanControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SMCFanControl.swift; sourceTree = "<group>"; };
 		ED60BFA7B2D37DD4613795ED /* ProcessStatsProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessStatsProvider.swift; sourceTree = "<group>"; };
 		EE29964E7F239AC43FECBDCF /* ThermalMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThermalMonitor.swift; sourceTree = "<group>"; };
+		EEBF1BAB40C4B84E2DABFD26 /* DevDatabaseAccounts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevDatabaseAccounts.swift; sourceTree = "<group>"; };
 		F0125802CEED9987CE6BE99B /* FanModeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanModeStore.swift; sourceTree = "<group>"; };
 		F06EA4DBBBFC1FF8CA6C6DF4 /* HostsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostsService.swift; sourceTree = "<group>"; };
 		F0FDB6D94B99D41064B2B505 /* UpscaleMethod.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpscaleMethod.swift; sourceTree = "<group>"; };
@@ -577,6 +579,7 @@
 				5A52F0CB5DC8132717BC81B6 /* DDNSProvidersExtraB.swift */,
 				B7179BB96CF60A2F3D7C870C /* DDNSPublicIP.swift */,
 				8424B92F2BEE6E946526EEDF /* DDNSService.swift */,
+				EEBF1BAB40C4B84E2DABFD26 /* DevDatabaseAccounts.swift */,
 				37EFA717B50E8CBF1D6993F8 /* DeviceDiagnostics.swift */,
 				8640A9666309E6A7FA02D828 /* DevSiteFileBrowser.swift */,
 				A6A669F5D2D0A932A84219B2 /* DevToolsAdminer.swift */,
@@ -1012,6 +1015,7 @@
 				BB3A3C58E54678870163A762 /* DeepSleepAppShortcuts.swift in Sources */,
 				9551EFBCD9BC4F0B0C324544 /* DeepSleepIntents.swift in Sources */,
 				CFB897161D498FDF81E386EA /* DesignSystem.swift in Sources */,
+				AF71B314434A48AF44E79CEF /* DevDatabaseAccounts.swift in Sources */,
 				D59A1C00D4B4255B4733A263 /* DevSiteFileBrowser.swift in Sources */,
 				AA2399A14E89BA49F0FB083B /* DevSiteFileBrowserView.swift in Sources */,
 				C621440C1191D319D0DF23F2 /* DevToolsAdminer.swift in Sources */,

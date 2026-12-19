@@ -478,6 +478,7 @@ build_and_run "devtools-adminer" /tmp/t_devtools_adminer \
     DeepSleep/Core/DevToolsSpecs.swift \
     DeepSleep/Core/DevToolsLaunchPlans.swift \
     DeepSleep/Core/DevToolsAdminer.swift \
+    DeepSleep/Core/DevDatabaseAccounts.swift \
     scripts/test-devtools-adminer.swift
 
 # 站点目录文件浏览：列目录、读写文本、新建、重命名、导入、删除与越界拦截（临时目录）。

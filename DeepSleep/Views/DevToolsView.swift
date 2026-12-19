@@ -1829,6 +1829,11 @@ struct DevToolsDatabaseView: View {
     @ObservedObject var service: DevToolsService
     @State private var portText = ""
     @State private var savedPort = false
+    @State private var revealedPasswords: [UUID: String] = [:]
+    @State private var busyDatabaseIDs: Set<UUID> = []
+    @State private var databaseErrors: [UUID: String] = [:]
+    @State private var passwordChangeTarget: DevToolsService.DevDatabaseEndpoint?
+    @State private var mysqlUsersTarget: DevToolsService.DevDatabaseEndpoint?
 
     init(service: DevToolsService = .shared) { self.service = service }
 
@@ -1853,6 +1858,12 @@ struct DevToolsDatabaseView: View {
             .padding(24)
         }
         .onAppear { portText = String(service.settings.adminerPort) }
+        .sheet(item: $passwordChangeTarget) { db in
+            DevDatabasePasswordSheet(service: service, db: db)
+        }
+        .sheet(item: $mysqlUsersTarget) { db in
+            DevDatabaseUsersSheet(service: service, db: db)
+        }
     }
 
     private var adminerCard: some View {
@@ -1958,28 +1969,420 @@ struct DevToolsDatabaseView: View {
                 }
             } else {
                 ForEach(databases) { db in
-                    devCard {
-                        HStack(spacing: 10) {
-                            Image(systemName: db.kind.symbol)
-                                .frame(width: 22)
-                                .foregroundStyle(.secondary)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(db.displayName)
-                                    .font(.headline)
-                                Text("\(db.host):\(db.port) · \(db.username) · \(L10n.t("空密码"))")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                    databaseCard(db)
+                }
+            }
+        }
+    }
+
+    private func databaseCard(_ db: DevToolsService.DevDatabaseEndpoint) -> some View {
+        let busy = busyDatabaseIDs.contains(db.id)
+        let revealed = revealedPasswords[db.id]
+        return devCard {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 10) {
+                    Image(systemName: db.kind.symbol)
+                        .frame(width: 22)
+                        .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(db.displayName)
+                            .font(.headline)
+                        Text("\(db.host):\(db.port) · \(db.username) · \(db.passwordIsEmpty ? L10n.t("空密码") : L10n.t("密码已设置"))")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button(revealed == nil ? L10n.t("查看密码") : L10n.t("隐藏密码")) {
+                        if revealed != nil {
+                            revealedPasswords[db.id] = nil
+                        } else {
+                            revealPassword(for: db)
+                        }
+                    }
+                    .disabled(busy)
+                    Button(L10n.t("修改密码")) {
+                        passwordChangeTarget = db
+                    }
+                    .disabled(busy)
+                    if db.kind == .mysql {
+                        Button(L10n.t("用户与权限")) {
+                            mysqlUsersTarget = db
+                        }
+                        .disabled(busy)
+                    }
+                    Button(L10n.t("在 Adminer 中登录")) {
+                        Task {
+                            if !adminerRunning { await service.startAdminer() }
+                            NSWorkspace.shared.open(service.adminerLoginURL(for: db))
+                        }
+                    }
+                    .disabled(busy)
+                }
+
+                if let revealed {
+                    HStack(spacing: 8) {
+                        Text(revealed.isEmpty ? L10n.t("当前为空密码") : "\(L10n.t("当前密码"))：\(revealed)")
+                            .font(.callout.monospaced())
+                            .textSelection(.enabled)
+                        if !revealed.isEmpty {
+                            Button(L10n.t("复制")) {
+                                NSPasteboard.general.clearContents()
+                                NSPasteboard.general.setString(revealed, forType: .string)
                             }
-                            Spacer()
-                            Button(L10n.t("在 Adminer 中登录")) {
-                                Task {
-                                    if !adminerRunning { await service.startAdminer() }
-                                    NSWorkspace.shared.open(service.adminerLoginURL(for: db))
-                                }
-                            }
+                            .controlSize(.small)
+                        }
+                    }
+                    .padding(8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 8).fill(Color.secondary.opacity(0.08)))
+                }
+
+                if let error = databaseErrors[db.id] {
+                    Text(error)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    private func revealPassword(for db: DevToolsService.DevDatabaseEndpoint) {
+        guard !busyDatabaseIDs.contains(db.id) else { return }
+        busyDatabaseIDs.insert(db.id)
+        databaseErrors[db.id] = nil
+        Task { @MainActor in
+            defer { busyDatabaseIDs.remove(db.id) }
+            do {
+                revealedPasswords[db.id] = try await service.revealDatabasePassword(for: db.id)
+            } catch {
+                databaseErrors[db.id] = error.localizedDescription
+            }
+        }
+    }
+}
+
+struct DevDatabasePasswordSheet: View {
+
+    @ObservedObject var service: DevToolsService
+    let db: DevToolsService.DevDatabaseEndpoint
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var newPassword = ""
+    @State private var confirmPassword = ""
+    @State private var errorMessage: String?
+    @State private var isSaving = false
+    @State private var succeeded = false
+
+    private var accountName: String { db.kind == .mysql ? "root" : "postgres" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(L10n.t("修改数据库密码"))
+                .font(.title3.bold())
+            Text(L10n.f("将修改 {0} 的 {1} 密码。修改前需要指纹验证；密码只保存在 macOS 钥匙串，不会写入配置文件。",
+                        db.displayName, accountName))
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            SecureField(L10n.t("新密码"), text: $newPassword)
+                .textFieldStyle(.roundedBorder)
+            SecureField(L10n.t("确认新密码"), text: $confirmPassword)
+                .textFieldStyle(.roundedBorder)
+
+            if let errorMessage {
+                Text(errorMessage)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if succeeded {
+                Label(L10n.t("密码已修改"), systemImage: "checkmark.circle.fill")
+                    .font(.callout)
+                    .foregroundStyle(.green)
+            }
+
+            HStack {
+                Spacer()
+                Button(L10n.t("取消")) { dismiss() }
+                    .disabled(isSaving)
+                Button(isSaving ? L10n.t("正在更新…") : L10n.t("修改密码")) { submit() }
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(isSaving || newPassword.isEmpty || confirmPassword.isEmpty || succeeded)
+            }
+        }
+        .padding(20)
+        .frame(width: 440)
+    }
+
+    private func submit() {
+        guard newPassword == confirmPassword else {
+            errorMessage = L10n.t("两次输入的密码不一致")
+            return
+        }
+        guard !newPassword.isEmpty else {
+            errorMessage = L10n.t("新密码不能为空")
+            return
+        }
+        guard !isSaving else { return }
+        isSaving = true
+        errorMessage = nil
+        Task { @MainActor in
+            do {
+                try await service.changeDatabasePassword(for: db.id, newPassword: newPassword)
+                succeeded = true
+                isSaving = false
+                try? await Task.sleep(nanoseconds: 700_000_000)
+                dismiss()
+            } catch {
+                isSaving = false
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+}
+
+struct DevDatabaseUsersSheet: View {
+
+    @ObservedObject var service: DevToolsService
+    let db: DevToolsService.DevDatabaseEndpoint
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var users: [DevMySQLUser] = []
+    @State private var isLoading = true
+    @State private var isWorking = false
+    @State private var errorMessage: String?
+    @State private var newUser = ""
+    @State private var newHost = "%"
+    @State private var newPassword = ""
+    @State private var newDatabase = ""
+    @State private var newPrivileges: Set<DevMySQLPrivilege> = [.select]
+    @State private var editingUserID: String?
+    @State private var editDatabase = ""
+    @State private var editPrivileges: Set<DevMySQLPrivilege> = []
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L10n.t("MySQL 用户与权限"))
+                        .font(.title3.bold())
+                    Text(L10n.t("打开列表、创建用户、修改权限和删除用户前都会要求指纹验证。"))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                if isWorking { ProgressView().controlSize(.small) }
+                Button(L10n.t("关闭")) { dismiss() }
+            }
+
+            if let errorMessage {
+                Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption)
+                    .foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    createUserCard
+
+                    Divider()
+
+                    Text(L10n.t("已有用户"))
+                        .font(.headline)
+                    if isLoading {
+                        ProgressView(L10n.t("正在读取用户…"))
+                            .controlSize(.small)
+                    } else if users.isEmpty {
+                        Text(L10n.t("还没有可管理的 MySQL 用户。"))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ForEach(users) { user in
+                            userCard(user)
                         }
                     }
                 }
+                .padding(.bottom, 8)
+            }
+        }
+        .padding(20)
+        .frame(width: 780, height: 600)
+        .task { await reloadUsers() }
+    }
+
+    private var createUserCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(L10n.t("新建用户"))
+                .font(.headline)
+            HStack(spacing: 8) {
+                TextField(L10n.t("用户名"), text: $newUser)
+                    .textFieldStyle(.roundedBorder)
+                TextField(L10n.t("主机（% 表示任意主机）"), text: $newHost)
+                    .textFieldStyle(.roundedBorder)
+                SecureField(L10n.t("密码"), text: $newPassword)
+                    .textFieldStyle(.roundedBorder)
+            }
+            TextField(L10n.t("数据库（留空表示所有数据库）"), text: $newDatabase)
+                .textFieldStyle(.roundedBorder)
+            Text(L10n.t("权限"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            privilegeGrid($newPrivileges)
+            HStack {
+                Spacer()
+                Button(L10n.t("创建用户")) { createUser() }
+                    .disabled(isWorking || newUser.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                              || newHost.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                              || newPassword.isEmpty)
+            }
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 10).fill(Color.secondary.opacity(0.06)))
+    }
+
+    private func userCard(_ user: DevMySQLUser) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 8) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(user.accountText)
+                        .font(.callout.monospaced())
+                    if user.grants.isEmpty {
+                        Text(L10n.t("（没有授权信息）"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text(user.grants)
+                            .font(.caption.monospaced())
+                            .foregroundStyle(.secondary)
+                            .textSelection(.enabled)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Spacer()
+                Button(editingUserID == user.id ? L10n.t("收起") : L10n.t("管理权限")) {
+                    if editingUserID == user.id {
+                        editingUserID = nil
+                    } else {
+                        editingUserID = user.id
+                        editDatabase = ""
+                        editPrivileges = []
+                    }
+                }
+                .disabled(isWorking)
+                Button(L10n.t("删除用户"), role: .destructive) {
+                    deleteUser(user)
+                }
+                .disabled(isWorking)
+            }
+
+            if editingUserID == user.id {
+                Divider()
+                Text(L10n.t("保存时会先撤销该用户现有全部权限，再按下面设置的数据库范围和权限重新授予。"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                TextField(L10n.t("数据库（留空表示所有数据库）"), text: $editDatabase)
+                    .textFieldStyle(.roundedBorder)
+                privilegeGrid($editPrivileges)
+                HStack {
+                    Spacer()
+                    Button(L10n.t("保存权限")) { updatePrivileges(user) }
+                        .disabled(isWorking)
+                }
+            }
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 10).fill(Color.secondary.opacity(0.06)))
+    }
+
+    private func privilegeGrid(_ selection: Binding<Set<DevMySQLPrivilege>>) -> some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 145), spacing: 8, alignment: .leading)],
+                  alignment: .leading, spacing: 6) {
+            ForEach(DevMySQLPrivilege.allCases) { privilege in
+                Toggle(privilege.rawValue, isOn: Binding(
+                    get: { selection.wrappedValue.contains(privilege) },
+                    set: { enabled in
+                        var values = selection.wrappedValue
+                        if enabled { values.insert(privilege) } else { values.remove(privilege) }
+                        selection.wrappedValue = values
+                    }))
+                    .toggleStyle(.checkbox)
+                    .font(.caption.monospaced())
+            }
+        }
+    }
+
+    @MainActor
+    private func reloadUsers() async {
+        isLoading = true
+        errorMessage = nil
+        do {
+            users = try await service.mysqlUsers(for: db.id)
+            isLoading = false
+        } catch {
+            isLoading = false
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func createUser() {
+        guard !isWorking else { return }
+        isWorking = true
+        errorMessage = nil
+        let user = newUser
+        let host = newHost
+        let password = newPassword
+        let database = newDatabase
+        let privileges = newPrivileges
+        Task { @MainActor in
+            defer { isWorking = false }
+            do {
+                users = try await service.createMySQLUser(for: db.id, user: user, host: host,
+                                                          password: password, database: database,
+                                                          privileges: privileges)
+                newUser = ""
+                newPassword = ""
+                newDatabase = ""
+                newPrivileges = [.select]
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    private func updatePrivileges(_ user: DevMySQLUser) {
+        guard !isWorking else { return }
+        isWorking = true
+        errorMessage = nil
+        let database = editDatabase
+        let privileges = editPrivileges
+        Task { @MainActor in
+            defer { isWorking = false }
+            do {
+                users = try await service.updateMySQLUserPrivileges(for: db.id, user: user.user,
+                                                                    host: user.host, database: database,
+                                                                    privileges: privileges)
+                editingUserID = nil
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    private func deleteUser(_ user: DevMySQLUser) {
+        guard !isWorking else { return }
+        isWorking = true
+        errorMessage = nil
+        Task { @MainActor in
+            defer { isWorking = false }
+            do {
+                users = try await service.deleteMySQLUser(for: db.id, user: user.user, host: user.host)
+                if editingUserID == user.id { editingUserID = nil }
+            } catch {
+                errorMessage = error.localizedDescription
             }
         }
     }

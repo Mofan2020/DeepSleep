@@ -51,6 +51,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             DDNSService.shared.start()
             // 证书自动续期：同样在应用启动就开始周期检查。
             CertificateService.shared.start()
+            // Mini Uptime：上次开着的监控在启动后自动恢复，不用先打开页面；暂停状态原样保留。
+            MiniUptimeService.shared.restoreAfterLaunch()
             // 恢复上次的运行状态（风扇 / 保持 / 服务器模式 / 音量）。
             // 放在这里而不是更早：需要等助手 socket、风扇引擎与音频设备都就位，
             // 恢复流程自己也会再等一小会儿助手。

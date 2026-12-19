@@ -33,21 +33,29 @@ public struct MiniUptimeArchive: Codable, Equatable, Sendable {
     public var savedAt: Date
     public var monitors: [MiniUptimeMonitor]
     public var maintenanceEvents: [MiniUptimeMaintenanceEvent]
+    /// 退出前监控循环是否开着；应用启动时按它恢复，避免不打开页面就停掉。
+    public var monitoringWasRunning: Bool
+    /// 退出前用户是否按了「暂停监控」；恢复时保持暂停，不会自己重新开始探测。
+    public var monitoringPaused: Bool
 
     public init(version: Int = MiniUptimeArchive.currentVersion,
                 savedAt: Date = Date(),
                 monitors: [MiniUptimeMonitor] = [],
-                maintenanceEvents: [MiniUptimeMaintenanceEvent] = []) {
+                maintenanceEvents: [MiniUptimeMaintenanceEvent] = [],
+                monitoringWasRunning: Bool = false,
+                monitoringPaused: Bool = false) {
         self.version = version
         self.savedAt = savedAt
         self.monitors = monitors
         self.maintenanceEvents = maintenanceEvents
+        self.monitoringWasRunning = monitoringWasRunning
+        self.monitoringPaused = monitoringPaused
     }
 
-    public static let currentVersion = 2
+    public static let currentVersion = 3
 
     private enum CodingKeys: String, CodingKey {
-        case version, savedAt, monitors, maintenanceEvents
+        case version, savedAt, monitors, maintenanceEvents, monitoringWasRunning, monitoringPaused
     }
 
     public init(from decoder: Decoder) throws {
@@ -57,6 +65,8 @@ public struct MiniUptimeArchive: Codable, Equatable, Sendable {
         monitors = try container.decodeIfPresent([MiniUptimeMonitor].self, forKey: .monitors) ?? []
         maintenanceEvents = try container.decodeIfPresent(
             [MiniUptimeMaintenanceEvent].self, forKey: .maintenanceEvents) ?? []
+        monitoringWasRunning = try container.decodeIfPresent(Bool.self, forKey: .monitoringWasRunning) ?? false
+        monitoringPaused = try container.decodeIfPresent(Bool.self, forKey: .monitoringPaused) ?? false
     }
 }
 
