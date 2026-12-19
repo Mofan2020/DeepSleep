@@ -152,8 +152,9 @@ git push origin v1.2.2
 
 **CI 的签名证书来自仓库 Secrets。** `DEEPSLEEP_CODESIGN_P12_BASE64` 是含
 `Skyc8266` 代码签名证书、私钥和签发 CA 的 p12（base64），
-`DEEPSLEEP_CODESIGN_P12_PASSWORD` 是 p12 密码。构建前 workflow 把 p12 导入临时钥匙串、
-给 CA 与叶子证书写入临时信任，然后由 `scripts/sign-app.sh` 给内嵌助手与应用本体签名；
+`DEEPSLEEP_CODESIGN_P12_PASSWORD` 是 p12 密码。构建前 workflow 把 p12 导入临时钥匙串并加入搜索列表、
+用 `sudo security add-trusted-cert -d` 给 CA 与叶子证书写入系统域信任（runner 无 GUI 授权会话，
+不能写用户域），然后由 `scripts/sign-app.sh` 给内嵌助手与应用本体签名；
 缺少任一 secret 或找不到 `Skyc8266` 身份会直接失败，不再允许 ad-hoc 退回。
 证书续期后要重新导出 p12 并更新这两个 secret（CA 不变时 designated requirement 不变）。
 
