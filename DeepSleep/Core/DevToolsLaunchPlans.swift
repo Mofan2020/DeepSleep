@@ -543,8 +543,12 @@ public enum DevToolsLaunchPlans {
         let defaultHTTP = reader.int("httpPort", 80)
         let defaultHTTPS = reader.int("httpsPort", 443)
         let modulesDir = installDir.appendingPathComponent("modules")
-        let sharedModules = ["ssl", "proxy", "proxy_http", "proxy_fcgi", "rewrite", "socache_shmcb",
-                             "http2", "deflate", "headers", "setenvif"]
+        // 顺序有依赖：proxy_http / proxy_fcgi 需要先加载 proxy；
+        // ssl 需要先加载 socache_shmcb。MPM 在编译时静态指定（prefork），不在这里加载。
+        let sharedModules = ["unixd", "authz_core", "authz_host", "dir", "mime", "log_config",
+                             "alias", "env", "autoindex", "rewrite", "headers", "setenvif",
+                             "deflate", "proxy", "proxy_http", "proxy_fcgi", "socache_shmcb",
+                             "ssl", "http2"]
         var moduleLines: [String] = []
         for name in sharedModules {
             let path = modulesDir.appendingPathComponent("mod_\(name).so")
@@ -587,7 +591,6 @@ public enum DevToolsLaunchPlans {
             "PidFile \"\(runtimeDir.path)/httpd.pid\"",
             "ErrorLog \"\(logDir.path)/apache-error.log\"",
             "CustomLog \"\(logDir.path)/apache-access.log\" common",
-            "LoadModule mpm_event_module \(modulesDir.path)/mod_mpm_event.so",
             "User \(currentUser)",
             "Group staff",
             "DocumentRoot \"\(context.sitesRoot.path)/default\"",

@@ -1825,3 +1825,40 @@ TLS 证书到期日（输出非空、无 error）。
 - 真机（临时目录）验证 Nginx 1.31.11（借用 ServBay 的二进制，独立 prefix 与高端口）：`nginx -t` 通过；同样六项 curl 全部通过，错误日志无 uninitialized 变量告警。
 - 真机（临时目录）验证 Adminer：`DevAdminerManager.install` 从 GitHub 下载 6.3.3 并通过大小 / SHA-256 校验；用 ServBay 的 PHP 8.6 CLI 内置服务器启动，`GET /` 200（Adminer 登录页），`?server=127.0.0.1:3306` 200 且服务器栏预填，带 `username` 的 URL 为 403（Adminer 的设计）。
 - 未验证：Apache 配置只用单元测试的字符串断言，没有用 httpd 实跑；80/443 特权转发仍停在代码层，未在已装新助手的条件下实测；站点编辑表单没有人工点击验证。
+
+## 2026-12-19 · 开发者工具：安装流程实测、Apache 修复、站点文件浏览、版本目录刷新（未改版本号、未发布）
+
+### 源码编译安装实测
+
+- nginx 1.30.9（sourceBuild）在临时根目录下 93 秒装完，产物 6,791,038 字节，`sbin/nginx -v` 输出 `nginx version: nginx/1.30.9`；`otool -L` 无构建目录 dylib 引用。
+- Apache 2.4.72（sourceBuild）在临时根目录下 236 秒装完，产物 45,892,744 字节。首次实测暴露三类只有真机才看得见的问题，均已修：
+  - APR / APR-UTIL / PCRE2 之前用 `--disable-shared --enable-static` 编，Apache 的构建通过 `apr-config` 指向的 APR 自带 libtool 生成共享模块，该 libtool 在 APR 静态构建下只产出 `.a`，导致 `modules/` 里 116 个模块全变成 `mod_*.a` 没有可加载的 `.so`；`httpd -l` 只剩 core/so/http_core/prefork。改为 APR / APR-UTIL 保持默认动态构建，PCRE2 保持静态；装完后由 `DevToolsSourceBuilder.apacheRelocationCommands` 把 `libapr-1.0.dylib`、`libaprutil-1.0.dylib` 复制到安装目录 `lib/`，用 `install_name_tool` 把 httpd 与 apr-util 的依赖改成 `@loader_path`，再对这两个 dylib 与 httpd 做 ad-hoc 签名（改 Mach-O 会让原签名失效，arm64 上不重签就起不来）。
+  - OpenSSL 依赖的 `./Configure` 默认仍产出 `libssl.3.dylib` / `libcrypto.3.dylib`，`mod_ssl.so` 会带着 build/deps 绝对路径去链接它们。加上 `no-shared` 后 mod_ssl 静态嵌入 OpenSSL，`otool -L` 只剩系统库。nginx 走 `--with-openssl=<源码目录>`，自身同样不含 dylib 依赖。
+  - Apache 2.4.72 的 MPM 在 `--with-mpm=prefork` 下是编译进 httpd 的静态 prefork，没有 `mod_mpm_event.so`；主配置去掉硬编码的 `LoadModule mpm_event_module`。模块加载表补上 `unixd`、`authz_core`、`authz_host`、`dir`、`mime`、`log_config`、`alias`、`env`、`autoindex`，并按依赖顺序排成 `proxy` 在 `proxy_http` / `proxy_fcgi` 之前、`socache_shmcb` 在 `ssl` 之前。`mod_deflate` 与 `mod_http2` 因缺 zlib / nghttp2 依赖没有编出，生成器按文件是否存在跳过。`DevToolSpec.exposedBinaries` 补了 `bin/httpd`（Apache 二进制在 `bin/` 不在 `sbin/`）。
+- 真机起 Apache：把生成器同一份模块清单与静态站点配置写入临时目录，`httpd -t` 输出 `Syntax OK` 且 19 个模块全部加载；`httpd -DFOREGROUND` 启动后 `GET /` 返回 `hello apache`（200）、不存在的路径 404、SIGTERM 优雅退出（错误日志有 `caught SIGTERM, shutting down`）。
+- 源码依赖仍缺 redis / dnsmasq 的实机编译验证。
+
+### 特权助手
+
+- 通过旧助手（digest `2f3b1ecf…`）的 socket 发送 `updateSelf`，助手日志记录 `self-update scheduled` 并退出，launchd 拉起新进程，ping 回复表明更新流程能跑通。
+- 当前本机 DeepSleep 主程序仍在运行，它会检测到助手摘要与自身内置的旧助手不一致并把助手换回旧版；因此新助手里的 `setPortForwards` 尚未在真机上实测，需要先退出正在运行的 DeepSleep 再更新助手。测试期间没有改端口转发规则。
+
+### 站点目录文件浏览
+
+- `DevSiteFileBrowser`：列表（文件夹优先、本地化名称排序）、读取/写入文本（2 MB 上限、NUL 判二进制）、新建文件/文件夹、重命名、`trashItem` 删除（不可用时退回删除）、导入外部文件；`resolve` 拒绝绝对路径与 `..`，已存在的路径再做 `resolvingSymlinksInPath` 并检查仍在根目录之内，列表隐藏指向外部的符号链接。
+- 界面 `DevSiteFileBrowserSheet`：静态/PHP 站点行新增「文件」按钮；左侧目录列表（单击文件夹进入、点击文件在右侧编辑、右键重命名/删除），工具栏含上一级、刷新、新建文件夹、新建文件、导入文件、在 Finder 中显示；未保存时切换文件或关闭弹窗会询问。`scripts/test-devtools-files.swift` 47 项断言通过。
+- 日志弹窗新增「在控制台打开」：用 `NSWorkspace.open([logURL], withApplicationAt: /System/Applications/Utilities/Console.app)` 交给系统控制台；Console.app 的 Info.plist 声明支持 `.log` 文件。文件不存在时先建空文件，打开失败退回打开日志所在目录。
+
+### 版本目录刷新
+
+- `DevToolsCatalogUpdater`：17 个工具各自的上游来源：Node（nodejs.org/dist/index.json + SHASUMS256.txt）、Go（go.dev/dl JSON）、Python（python-build-standalone GitHub Releases，同版本取日期最大的构建）、.NET（release-metadata releases-index.json + releases.json）、PostgreSQL（EDB 下载页版本表 + 从 build 序号 8 往下探测 `-osx-binaries.zip`，取第一个 200）、MySQL（dev.mysql.com 版本下拉框 + CDN HEAD）、Mailpit/llama.cpp/Caddy/cloudflared/frp（GitHub Releases API，资产名按模板替换版本）；PHP/nginx/Apache/Redis/dnsmasq（官方下载目录列表 + HEAD 大小，Apache 另取 `.sha256`）；MLX（PyPI JSON）。
+- 刷新策略：以现有最新版为模板改写文件名与各条镜像地址，填入上游给的大小与 SHA-256；合并结果保留旧版本并按工具限制为最多 6 个；单个工具失败只记入 `failedKinds`，不动该工具原有内容。结果写到 `paths.root/catalog.json`，`DevToolsCatalog.loadBundled` 只在 `.app` 内优先读取它（测试二进制不在 .app 里，不会读到本机用户数据）。
+- 真网络探针跑通全部 17 个工具（约 35 秒）。实测中修掉的问题：mailpit tag 带 `v` 导致版本号与代理地址出现 `vv1.35.x`（stripV 改为 true）；llama.cpp 上游把每个构建都标成 prerelease 导致整批被跳过（该工具允许 prerelease，仍过滤 alpha/beta/rc）；PostgreSQL 之前从 build 1 往上取，拿到旧 build，改为从 8 往下取最大可用值；Python 同一版本多天构建原先取最后一次遇到的日期，改为取最大日期并同步替换镜像 URL 里的日期；.NET 的 HEAD 返回 `Content-Length: 20` 不可信，大小留空；Go/PHP/Redis 改为每个次版本线取最新；nginx 取最新稳定版 + 最新主线版 + 上一个稳定版本线。
+- 界面：软件包页搜索框旁新增「刷新版本目录」按钮与结果摘要（刷新中显示进度）；`DevToolsService` 持有可变目录并在刷新后重建安装器。`scripts/test-devtools-catalog-refresh.swift` 47 项断言通过。
+
+### 验证
+
+- `bash scripts/run-all-tests.sh`：4335 项通过，0 失败（含新增 devtools-files 47、devtools-catalog-refresh 47）。
+- `python3 scripts/check-l10n.py`：源码 key 3272、译文 3341，缺译 / 占位符 / 已翻译 / 多余均为 0（新增 56 条）。
+- `xcodegen generate` + `xcodebuild ... Debug build CODE_SIGNING_ALLOWED=NO`：BUILD SUCCEEDED。
+- 未验证：redis / dnsmasq 源码编译；新助手 `setPortForwards` 真机转发；站点文件浏览弹窗、刷新按钮、控制台打开按钮没有人工点击验证；刷新后的 `catalog.json` 在真实 `.app` 启动时优先加载只做了代码路径检查。

@@ -447,6 +447,19 @@ build_and_run "devtools-adminer" /tmp/t_devtools_adminer \
     DeepSleep/Core/DevToolsAdminer.swift \
     scripts/test-devtools-adminer.swift
 
+# 站点目录文件浏览：列目录、读写文本、新建、重命名、导入、删除与越界拦截（临时目录）。
+build_and_run "devtools-files" /tmp/t_devtools_files \
+    DeepSleep/Core/DevSiteFileBrowser.swift \
+    scripts/test-devtools-files.swift
+
+# 版本目录刷新：上游 JSON / GitHub Releases / 列表页解析、模板替换、失败隔离（假 HTTP）。
+build_and_run "devtools-catalog-refresh" /tmp/t_devtools_catalog_refresh \
+    DeepSleep/Core/DevToolsModels.swift \
+    DeepSleep/Core/DevToolsPaths.swift \
+    DeepSleep/Core/DevToolsCatalog.swift \
+    DeepSleep/Core/DevToolsCatalogUpdater.swift \
+    scripts/test-devtools-catalog-refresh.swift
+
 echo
 echo "=== 结果 ==="
 echo "  断言通过: $PASS"

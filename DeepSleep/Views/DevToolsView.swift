@@ -162,7 +162,7 @@ struct DevToolsPackagesView: View {
 
     init(service: DevToolsService = .shared) { self.service = service }
 
-    private let catalog = DevToolsCatalog.shared
+    private var catalog: DevToolsCatalog { service.catalog }
 
     private var kinds: [DevToolKind] {
         let all = DevToolKind.allCases
@@ -186,8 +186,28 @@ struct DevToolsPackagesView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                TextField(L10n.t("搜索工具"), text: $query)
-                    .textFieldStyle(.roundedBorder)
+                HStack(spacing: 8) {
+                    TextField(L10n.t("搜索工具"), text: $query)
+                        .textFieldStyle(.roundedBorder)
+                    Button {
+                        Task { await service.refreshCatalog() }
+                    } label: {
+                        if service.refreshingCatalog {
+                            ProgressView()
+                                .controlSize(.small)
+                        } else {
+                            Label(L10n.t("刷新版本目录"), systemImage: "arrow.clockwise")
+                        }
+                    }
+                    .disabled(service.refreshingCatalog)
+                    .help(L10n.t("从 GitHub、官方网站与下载页重新发现每个工具的最新版本"))
+                }
+                if let summary = service.catalogRefreshSummary {
+                    Text(summary)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
 
                 if catalog.entries.isEmpty {
                     Text(L10n.t("内置软件目录缺失，无法安装软件包。"))
@@ -702,6 +722,10 @@ struct DevToolsLogSheet: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
+                Button(L10n.t("在控制台打开")) {
+                    if let url = service.logFileURL(for: installation.id) { openInConsole(url) }
+                }
+                .help(L10n.t("用系统自带的「控制台」应用打开这个日志文件并实时刷新"))
                 Button(L10n.t("刷新")) { refresh() }
                 Button(L10n.t("关闭")) { dismiss() }
             }
@@ -727,6 +751,22 @@ struct DevToolsLogSheet: View {
     private func refresh() {
         text = service.readLog(for: installation.id)
     }
+
+    /// 用系统「控制台」打开日志文件；文件还没生成时先建一个空文件。
+    private func openInConsole(_ url: URL) {
+        let fm = FileManager.default
+        if !fm.fileExists(atPath: url.path) {
+            fm.createFile(atPath: url.path, contents: Data())
+        }
+        let console = URL(fileURLWithPath: "/System/Applications/Utilities/Console.app")
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.activates = true
+        NSWorkspace.shared.open([url], withApplicationAt: console, configuration: configuration) { _, error in
+            if error != nil {
+                NSWorkspace.shared.open(url.deletingLastPathComponent())
+            }
+        }
+    }
 }
 
 // MARK: - 网站
@@ -737,6 +777,7 @@ struct DevToolsSitesView: View {
     @State private var editing: DevSite?
     @State private var showNew = false
     @State private var errorText: String?
+    @State private var browsingSite: DevSite?
 
     init(service: DevToolsService = .shared) { self.service = service }
 
@@ -793,6 +834,10 @@ struct DevToolsSitesView: View {
             DevSiteEditorSheet(service: service, existing: site)
                 .frame(minWidth: 640, minHeight: 640)
         }
+        .sheet(item: $browsingSite) { site in
+            DevSiteFileBrowserSheet(site: site)
+                .frame(minWidth: 860, minHeight: 580)
+        }
     }
 
     private func siteURL(_ site: DevSite) -> URL? {
@@ -818,6 +863,10 @@ struct DevToolsSitesView: View {
                         tag(L10n.t("手动配置"), color: .orange)
                     }
                     Spacer()
+                    if site.siteType == .staticSite || site.siteType == .php {
+                        Button(L10n.t("文件")) { browsingSite = site }
+                            .help(L10n.t("浏览并管理站点目录里的文件和文件夹"))
+                    }
                     Button(L10n.t("打开")) {
                         if let url = siteURL(site) { NSWorkspace.shared.open(url) }
                     }

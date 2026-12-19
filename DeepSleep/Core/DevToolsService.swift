@@ -36,6 +36,10 @@ public final class DevToolsService: ObservableObject {
     @Published public private(set) var adminerVersion: String?
     @Published public private(set) var adminerError: String?
     @Published public private(set) var adminerInstalling = false
+    @Published public private(set) var catalog: DevToolsCatalog
+    @Published public private(set) var refreshingCatalog = false
+    @Published public private(set) var catalogRefreshSummary: String?
+    @Published public private(set) var catalogLastRefreshedAt: Date?
 
     private let adminerServiceID = UUID(uuidString: "DEEF0000-0000-4000-8000-00000000AD01")!
     private var adminerManager: DevAdminerManager { DevAdminerManager(paths: paths) }
@@ -44,10 +48,9 @@ public final class DevToolsService: ObservableObject {
 
     private let paths: DevToolsPaths
     private let store: DevToolsArchiveStoring
-    private let catalog: DevToolsCatalog
     private let supervisor = DevToolsSupervisor()
     private let downloader: DevToolsDownloader
-    private let installer: DevToolsInstaller
+    private var installer: DevToolsInstaller
 
     private var portForwards: [UUID: [(external: Int, internal: Int)]] = [:]
     private var zshrcURL: URL { URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".zshrc") }
@@ -99,6 +102,44 @@ public final class DevToolsService: ObservableObject {
         installations = archive.installations
         sites = archive.sites
         settings = archive.settings
+    }
+
+    // MARK: 版本目录刷新
+
+    /// 从上游（GitHub Releases、官方索引、下载页）重新发现每个工具的最新版本，
+    /// 更新内存里的目录、重建安装器，并把刷新结果写到 catalog.json。
+    public func refreshCatalog() async {
+        guard !refreshingCatalog else { return }
+        refreshingCatalog = true
+        defer { refreshingCatalog = false }
+        let updater = DevToolsCatalogUpdater()
+        let result = await updater.refresh(current: catalog.fileRepresentation)
+        let newCatalog = DevToolsCatalog(entries: result.catalogFile.entries,
+                                         sourceDescription: L10n.t("已从上游刷新"))
+        catalog = newCatalog
+        installer = DevToolsInstaller(paths: paths, downloader: downloader, catalog: newCatalog)
+        catalogLastRefreshedAt = result.refreshedAt
+        do {
+            let directory = paths.root
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+            let data = try encoder.encode(result.catalogFile)
+            try data.write(to: DevToolsCatalog.userCatalogURL(paths: paths), options: .atomic)
+        } catch {
+            lastError = L10n.f("刷新结果保存失败：{0}", error.localizedDescription)
+        }
+        if result.failedKinds.isEmpty {
+            if result.addedReleases.isEmpty {
+                catalogRefreshSummary = L10n.f("已刷新 {0} 个工具，版本已是最新", result.updatedKinds.count)
+            } else {
+                catalogRefreshSummary = L10n.f("已刷新 {0} 个工具，新增 {1} 个版本", result.updatedKinds.count, result.addedReleases.count)
+            }
+        } else {
+            let failedNames = result.failedKinds.keys.map { $0.displayName }.sorted().joined(separator: "、")
+            catalogRefreshSummary = L10n.f("已刷新 {0} 个工具，{1} 个失败：{2}",
+                                           result.updatedKinds.count, result.failedKinds.count, failedNames)
+        }
     }
 
     // MARK: 查询

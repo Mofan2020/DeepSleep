@@ -41,12 +41,21 @@ public final class DevToolsCatalog: @unchecked Sendable {
         return DevToolsCatalog(entries: file.entries, sourceDescription: url.path)
     }
 
-    /// 依次尝试：环境变量 DEEPSLEEP_DEVTOOLS_CATALOG → 应用包资源 → 源码树相对路径（测试用）。
+    /// 依次尝试：环境变量 DEEPSLEEP_DEVTOOLS_CATALOG → 用户刷新过的目录（仅 .app 里）
+    /// → 应用包资源 → 源码树相对路径（测试用）。
     public static func loadBundled() -> DevToolsCatalog {
         if let override = ProcessInfo.processInfo.environment["DEEPSLEEP_DEVTOOLS_CATALOG"],
            !override.isEmpty,
            let catalog = try? load(from: URL(fileURLWithPath: override)) {
             return catalog
+        }
+        // 刷新过的目录只对真正的 .app 生效；测试二进制（不在 .app 里）不该读到本机用户数据。
+        if Bundle.main.bundleURL.pathExtension == "app" {
+            let userURL = userCatalogURL()
+            if FileManager.default.fileExists(atPath: userURL.path),
+               let catalog = try? load(from: userURL) {
+                return catalog
+            }
         }
         if let url = Bundle.main.url(forResource: bundledResourceName, withExtension: "json"),
            let catalog = try? load(from: url) {
@@ -65,6 +74,16 @@ public final class DevToolsCatalog: @unchecked Sendable {
     }
 
     public static let shared: DevToolsCatalog = DevToolsCatalog.loadBundled()
+
+    /// 用户刷新目录后的保存位置。
+    public static func userCatalogURL(paths: DevToolsPaths = .default()) -> URL {
+        paths.root.appendingPathComponent("catalog.json")
+    }
+
+    /// 编码回 JSON 文件结构（用于写入 catalog.json 与再次刷新）。
+    public var fileRepresentation: DevToolsCatalogFile {
+        DevToolsCatalogFile(entries: entries)
+    }
 
     public func entry(for kind: DevToolKind) -> DevToolCatalogEntry? {
         entries.first { $0.kind == kind }

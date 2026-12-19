@@ -6246,5 +6246,115 @@ Top 3：%@</string>
 	<string>预检缓存秒数必须是整数</string>
 	<key>预检缓存（秒）</key>
 	<string>预检缓存（秒）</string>
+	<key>站点文件 · {0}</key>
+	<string>站点文件 · {0}</string>
+	<key>重试</key>
+	<string>重试</string>
+	<key>在 Finder 中显示</key>
+	<string>在 Finder 中显示</string>
+	<key>新建文件夹</key>
+	<string>新建文件夹</string>
+	<key>文件夹名称</key>
+	<string>文件夹名称</string>
+	<key>创建</key>
+	<string>创建</string>
+	<key>新建文件</key>
+	<string>新建文件</string>
+	<key>文件名</key>
+	<string>文件名</string>
+	<key>重命名</key>
+	<string>重命名</string>
+	<key>新名称</key>
+	<string>新名称</string>
+	<key>确定</key>
+	<string>确定</string>
+	<key>删除文件或文件夹？</key>
+	<string>删除文件或文件夹？</string>
+	<key>「{0}」会被移到废纸篓，可以从废纸篓恢复。</key>
+	<string>「{0}」会被移到废纸篓，可以从废纸篓恢复。</string>
+	<key>有未保存的修改</key>
+	<string>有未保存的修改</string>
+	<key>保存并继续</key>
+	<string>保存并继续</string>
+	<key>放弃修改</key>
+	<string>放弃修改</string>
+	<key>「{0}」还没保存，要先保存吗？</key>
+	<string>「{0}」还没保存，要先保存吗？</string>
+	<key>保存并关闭</key>
+	<string>保存并关闭</string>
+	<key>关闭前要先保存修改吗？</key>
+	<string>关闭前要先保存修改吗？</string>
+	<key>上一级</key>
+	<string>上一级</string>
+	<key>导入文件</key>
+	<string>导入文件</string>
+	<key>站点根目录</key>
+	<string>站点根目录</string>
+	<key>这个文件夹是空的。</key>
+	<string>这个文件夹是空的。</string>
+	<key>文件夹</key>
+	<string>文件夹</string>
+	<key>未保存</key>
+	<string>未保存</string>
+	<key>从左侧选择文件查看和编辑</key>
+	<string>从左侧选择文件查看和编辑</string>
+	<key>单击文件夹进入；右键文件或文件夹可以重命名、删除。</key>
+	<string>单击文件夹进入；右键文件或文件夹可以重命名、删除。</string>
+	<key>站点根目录不存在或不是文件夹：{0}</key>
+	<string>站点根目录不存在或不是文件夹：{0}</string>
+	<key>已保存：{0}</key>
+	<string>已保存：{0}</string>
+	<key>已新建文件夹：{0}</key>
+	<string>已新建文件夹：{0}</string>
+	<key>已新建文件：{0}</key>
+	<string>已新建文件：{0}</string>
+	<key>已导入：{0}</key>
+	<string>已导入：{0}</string>
+	<key>已重命名：{0}</key>
+	<string>已重命名：{0}</string>
+	<key>已移到废纸篓：{0}</key>
+	<string>已移到废纸篓：{0}</string>
+	<key>名称里不能包含斜杠，也不能是 . 或 ..</key>
+	<string>名称里不能包含斜杠，也不能是 . 或 ..</string>
+	<key>刷新版本目录</key>
+	<string>刷新版本目录</string>
+	<key>从 GitHub、官方网站与下载页重新发现每个工具的最新版本</key>
+	<string>从 GitHub、官方网站与下载页重新发现每个工具的最新版本</string>
+	<key>在控制台打开</key>
+	<string>在控制台打开</string>
+	<key>用系统自带的「控制台」应用打开这个日志文件并实时刷新</key>
+	<string>用系统自带的「控制台」应用打开这个日志文件并实时刷新</string>
+	<key>浏览并管理站点目录里的文件和文件夹</key>
+	<string>浏览并管理站点目录里的文件和文件夹</string>
+	<key>路径不合法</key>
+	<string>路径不合法</string>
+	<key>不能访问站点目录以外的路径</key>
+	<string>不能访问站点目录以外的路径</string>
+	<key>找不到文件或文件夹：{0}</key>
+	<string>找不到文件或文件夹：{0}</string>
+	<key>已经存在同名文件或文件夹：{0}</key>
+	<string>已经存在同名文件或文件夹：{0}</string>
+	<key>不是文件夹：{0}</key>
+	<string>不是文件夹：{0}</string>
+	<key>目标是文件夹，不能这样操作：{0}</key>
+	<string>目标是文件夹，不能这样操作：{0}</string>
+	<key>文件太大，无法在界面里编辑（上限 {1} 字节）：{0}</key>
+	<string>文件太大，无法在界面里编辑（上限 {1} 字节）：{0}</string>
+	<key>这是二进制文件，无法按文本编辑：{0}</key>
+	<string>这是二进制文件，无法按文本编辑：{0}</string>
+	<key>无法解析上游数据：{0}</key>
+	<string>无法解析上游数据：{0}</string>
+	<key>没有识别到可用版本</key>
+	<string>没有识别到可用版本</string>
+	<key>已从上游刷新</key>
+	<string>已从上游刷新</string>
+	<key>刷新结果保存失败：{0}</key>
+	<string>刷新结果保存失败：{0}</string>
+	<key>已刷新 {0} 个工具，版本已是最新</key>
+	<string>已刷新 {0} 个工具，版本已是最新</string>
+	<key>已刷新 {0} 个工具，新增 {1} 个版本</key>
+	<string>已刷新 {0} 个工具，新增 {1} 个版本</string>
+	<key>已刷新 {0} 个工具，{1} 个失败：{2}</key>
+	<string>已刷新 {0} 个工具，{1} 个失败：{2}</string>
 </dict>
 </plist>

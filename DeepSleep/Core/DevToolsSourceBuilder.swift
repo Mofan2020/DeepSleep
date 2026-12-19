@@ -68,7 +68,8 @@ public enum DevToolsSourceBuilder {
     private static let openssl = DevSourceDependency(
         name: "openssl", fileName: "openssl-3.5.10.tar.gz", archive: .tarGz,
         urls: [DevDownloadURL(channel: .official,
-                              url: "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz")])
+                              url: "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz")],
+        sha256: "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03")
 
     private static let apr = DevSourceDependency(
         name: "apr", fileName: "apr-1.7.6.tar.bz2", archive: .tarBz2,
@@ -95,15 +96,21 @@ public enum DevToolsSourceBuilder {
         let j = jobs()
         switch kind {
         case .redis:
+            // Redis 没有 configure 脚本：直接 make，MALLOC=libc 走系统分配器。
+            // Redis 8 的顶层 make 默认连 Redis Stack 模块一起构建，需要较新的 GNU Make；
+            // 这里只构建核心（build redis / install redis），MALLOC=libc 走系统分配器。
+            let redisEnv = ["MALLOC": "libc"]
             return DevSourceBuildPlan(
                 dependencies: [],
                 dependencyCommands: [],
                 commands: [
-                    DevBuildCommand(executable: "./configure", arguments: ["--prefix=\(installDir.path)", "--without-tls"]),
-                    DevBuildCommand(executable: "/usr/bin/make", arguments: ["-j", j, "MALLOC=libc"])
+                    DevBuildCommand(executable: "/usr/bin/make", arguments: ["-j", j, "build", "redis"],
+                                    environment: redisEnv)
                 ],
                 installCommands: [
-                    DevBuildCommand(executable: "/usr/bin/make", arguments: ["install"])
+                    DevBuildCommand(executable: "/usr/bin/make",
+                                    arguments: ["install", "redis", "PREFIX=\(installDir.path)"],
+                                    environment: redisEnv)
                 ])
         case .dnsmasq:
             return DevSourceBuildPlan(
@@ -166,19 +173,51 @@ public enum DevToolsSourceBuilder {
                 ],
                 installCommands: [
                     DevBuildCommand(executable: "/usr/bin/make", arguments: ["install"])
-                ])
+                ] + apacheRelocationCommands(installDir: installDir, depsPrefix: depsPrefix))
         default:
             throw DevToolsError.unsupported(L10n.f("{0} 不支持源码编译", kind.displayName))
         }
+    }
+
+    /// Apache 安装后把 APR / APR-UTIL 的动态库搬进安装目录的 lib/ 并改写依赖路径。
+    /// 构建目录（build/deps）装完即删，不搬走的话 httpd 会因为找不到 dylib 起不来。
+    public static func apacheRelocationCommands(installDir: URL, depsPrefix: URL) -> [DevBuildCommand] {
+        let installLib = installDir.appendingPathComponent("lib").path
+        let httpd = installDir.appendingPathComponent("bin/httpd").path
+        let aprDylib = "\(installLib)/libapr-1.0.dylib"
+        let aprUtilDylib = "\(installLib)/libaprutil-1.0.dylib"
+        let aprSource = "\(depsPrefix.path)/apr/lib/libapr-1.0.dylib"
+        let aprUtilSource = "\(depsPrefix.path)/apr-util/lib/libaprutil-1.0.dylib"
+        return [
+            DevBuildCommand(executable: "/bin/mkdir", arguments: ["-p", installLib]),
+            DevBuildCommand(executable: "/bin/cp", arguments: [aprSource, aprDylib]),
+            DevBuildCommand(executable: "/bin/cp", arguments: [aprUtilSource, aprUtilDylib]),
+            DevBuildCommand(executable: "/usr/bin/install_name_tool",
+                            arguments: ["-id", "@loader_path/libapr-1.0.dylib", aprDylib]),
+            DevBuildCommand(executable: "/usr/bin/install_name_tool",
+                            arguments: ["-id", "@loader_path/libaprutil-1.0.dylib", aprUtilDylib]),
+            DevBuildCommand(executable: "/usr/bin/install_name_tool",
+                            arguments: ["-change", aprSource, "@loader_path/libapr-1.0.dylib", aprUtilDylib]),
+            DevBuildCommand(executable: "/usr/bin/install_name_tool",
+                            arguments: ["-change", aprSource, "@loader_path/../lib/libapr-1.0.dylib", httpd]),
+            DevBuildCommand(executable: "/usr/bin/install_name_tool",
+                            arguments: ["-change", aprUtilSource, "@loader_path/../lib/libaprutil-1.0.dylib", httpd]),
+            // install_name_tool 会破坏原来的 ad-hoc 签名，arm64 上必须补签后才能运行。
+            DevBuildCommand(executable: "/usr/bin/codesign", arguments: ["--force", "-s", "-", aprDylib]),
+            DevBuildCommand(executable: "/usr/bin/codesign", arguments: ["--force", "-s", "-", aprUtilDylib]),
+            DevBuildCommand(executable: "/usr/bin/codesign", arguments: ["--force", "-s", "-", httpd])
+        ]
     }
 
     /// 依赖的 autotools 配置命令（除 OpenSSL 外都是 ./configure && make install）。
     public static func dependencyCommands(for dependency: DevSourceDependency, prefix: URL) -> [DevBuildCommand] {
         let j = jobs()
         if dependency.name == "openssl" {
+            // 只构建静态库：Apache 的 mod_ssl 要把它链接进 .so，动态库会带着
+            // build/deps 的临时路径，安装目录搬走后就加载不到了。
             return [
                 DevBuildCommand(executable: "./Configure",
-                                arguments: ["darwin64-arm64-cc", "shared", "no-tests",
+                                arguments: ["darwin64-arm64-cc", "no-shared", "no-tests",
                                             "--prefix=\(prefix.path)",
                                             "--openssldir=\(prefix.path)/ssl"]),
                 DevBuildCommand(executable: "/usr/bin/make", arguments: ["-j", j]),
@@ -186,6 +225,14 @@ public enum DevToolsSourceBuilder {
             ]
         }
         var configureArgs = ["--prefix=\(prefix.path)"]
+        // pcre2 静态编译（链接进 httpd，不留 dylib 依赖）。
+        // apr / apr-util 必须保持动态库构建：Apache 的构建用 APR 自己的 libtool
+        // 生成共享模块，APR 用 --disable-shared 编时那个 libtool 只会产出静态 .a，
+        // 结果所有 mod_*.so 都变成 .a 文件。它们的 dylib 在安装后复制进 lib/ 并改 rpath。
+        if dependency.name == "pcre2" {
+            configureArgs.append("--disable-shared")
+            configureArgs.append("--enable-static")
+        }
         if dependency.name == "apr-util" {
             let aprConfig = prefix.deletingLastPathComponent().appendingPathComponent("apr/bin/apr-1-config").path
             configureArgs.append("--with-apr=\(aprConfig)")

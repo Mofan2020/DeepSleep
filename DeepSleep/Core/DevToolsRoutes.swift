@@ -36,18 +36,10 @@ public enum DevToolsRoutePlanner {
     ///
     /// 单独集中在这里，方便后续增删；用户在设置里填写的自定义前缀会排在最前。
     public static let builtInGitHubProxyPrefixes: [String] = [
-        "https://ghfast.top/",
         "https://gh-proxy.com/",
-        "https://ghproxy.net/",
-        "https://github.moeyy.xyz/",
-        "https://gh.llkk.cc/",
-        "https://ghproxy.cc/",
-        "https://gh.ddlc.top/",
-        "https://hub.gitmirror.com/",
-        "https://ghproxy.imciel.com/",
-        "https://gh.6github.com/",
-        "https://mirror.ghproxy.com/",
-        "https://ghp.ci/"
+        "https://hk.gh-proxy.com/",
+        "https://ghproxy.xyz/",
+        "https://ghproxy.net/"
     ]
 
     /// 运行时可以用测试替换。

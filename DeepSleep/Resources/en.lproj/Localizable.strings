@@ -6602,5 +6602,117 @@ Top 3: %@</string>
 	<string>Preflight cache seconds must be an integer</string>
 	<key>预检缓存（秒）</key>
 	<string>Preflight cache (seconds)</string>
+	<key>站点文件 · {0}</key>
+	<string>Site Files · {0}</string>
+	<key>重试</key>
+	<string>Retry</string>
+	<key>在 Finder 中显示</key>
+	<string>Show in Finder</string>
+	<key>新建文件夹</key>
+	<string>New Folder</string>
+	<key>文件夹名称</key>
+	<string>Folder name</string>
+	<key>创建</key>
+	<string>Create</string>
+	<key>新建文件</key>
+	<string>New File</string>
+	<key>文件名</key>
+	<string>File name</string>
+	<key>重命名</key>
+	<string>Rename</string>
+	<key>新名称</key>
+	<string>New name</string>
+	<key>确定</key>
+	<string>OK</string>
+	<key>删除文件或文件夹？</key>
+	<string>Delete File or Folder?</string>
+	<key>「{0}」会被移到废纸篓，可以从废纸篓恢复。</key>
+	<string>"{0}" will be moved to the Trash and can be restored from there.</string>
+	<key>有未保存的修改</key>
+	<string>Unsaved Changes</string>
+	<key>保存并继续</key>
+	<string>Save and Continue</string>
+	<key>放弃修改</key>
+	<string>Discard Changes</string>
+	<key>「{0}」还没保存，要先保存吗？</key>
+	<string>"{0}" has unsaved changes. Save before continuing?</string>
+	<key>保存并关闭</key>
+	<string>Save and Close</string>
+	<key>关闭前要先保存修改吗？</key>
+	<string>Do you want to save your changes before closing?</string>
+	<key>上一级</key>
+	<string>Up</string>
+	<key>导入文件</key>
+	<string>Import File</string>
+	<key>站点根目录</key>
+	<string>Site root</string>
+	<key>这个文件夹是空的。</key>
+	<string>This folder is empty.</string>
+	<key>文件夹</key>
+	<string>Folder</string>
+	<key>文件</key>
+	<string>File</string>
+	<key>未保存</key>
+	<string>Unsaved</string>
+	<key>从左侧选择文件查看和编辑</key>
+	<string>Select a file on the left to view and edit</string>
+	<key>单击文件夹进入；右键文件或文件夹可以重命名、删除。</key>
+	<string>Click a folder to open it; right-click a file or folder to rename or delete it.</string>
+	<key>站点根目录不存在或不是文件夹：{0}</key>
+	<string>The site root does not exist or is not a folder: {0}</string>
+	<key>已保存：{0}</key>
+	<string>Saved: {0}</string>
+	<key>已新建文件夹：{0}</key>
+	<string>Created folder: {0}</string>
+	<key>已新建文件：{0}</key>
+	<string>Created file: {0}</string>
+	<key>已导入：{0}</key>
+	<string>Imported: {0}</string>
+	<key>已重命名：{0}</key>
+	<string>Renamed to: {0}</string>
+	<key>已移到废纸篓：{0}</key>
+	<string>Moved to the Trash: {0}</string>
+	<key>名称里不能包含斜杠，也不能是 . 或 ..</key>
+	<string>The name cannot contain a slash or be . or ..</string>
+	<key>刷新版本目录</key>
+	<string>Refresh Catalog</string>
+	<key>从 GitHub、官方网站与下载页重新发现每个工具的最新版本</key>
+	<string>Rediscover the latest versions of every tool from GitHub, official sites, and download pages</string>
+	<key>在控制台打开</key>
+	<string>Open in Console</string>
+	<key>用系统自带的「控制台」应用打开这个日志文件并实时刷新</key>
+	<string>Open this log file in the system Console app with live updates</string>
+	<key>浏览并管理站点目录里的文件和文件夹</key>
+	<string>Browse and manage files and folders in the site directory</string>
+	<key>路径不合法</key>
+	<string>Invalid path</string>
+	<key>不能访问站点目录以外的路径</key>
+	<string>Cannot access paths outside the site directory</string>
+	<key>找不到文件或文件夹：{0}</key>
+	<string>File or folder not found: {0}</string>
+	<key>已经存在同名文件或文件夹：{0}</key>
+	<string>A file or folder with that name already exists: {0}</string>
+	<key>不是文件夹：{0}</key>
+	<string>Not a folder: {0}</string>
+	<key>目标是文件夹，不能这样操作：{0}</key>
+	<string>The target is a folder and cannot be used this way: {0}</string>
+	<key>文件太大，无法在界面里编辑（上限 {1} 字节）：{0}</key>
+	<string>The file is too large to edit here (limit {1} bytes): {0}</string>
+	<key>这是二进制文件，无法按文本编辑：{0}</key>
+	<string>This is a binary file and cannot be edited as text: {0}</string>
+	<key>无法解析上游数据：{0}</key>
+	<string>Could not parse upstream data: {0}</string>
+	<key>没有识别到可用版本</key>
+	<string>No usable version was found</string>
+	<key>已从上游刷新</key>
+	<string>Refreshed from upstream</string>
+	<key>刷新结果保存失败：{0}</key>
+	<string>Could not save the refreshed catalog: {0}</string>
+	<key>已刷新 {0} 个工具，版本已是最新</key>
+	<string>Refreshed {0} tools; all versions are up to date</string>
+	<key>已刷新 {0} 个工具，新增 {1} 个版本</key>
+	<string>Refreshed {0} tools; {1} new versions found</string>
+	<key>已刷新 {0} 个工具，{1} 个失败：{2}</key>
+	<string>Refreshed {0} tools; {1} failed: {2}</string>
 </dict>
 </plist>

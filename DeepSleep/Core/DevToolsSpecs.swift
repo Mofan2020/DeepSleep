@@ -224,7 +224,7 @@ public enum DevToolSpec {
         case .llamaCpp:    return ["bin/llama-server", "build/bin/llama-server"]
         case .caddy:       return ["bin/caddy"]
         case .nginx:       return ["sbin/nginx"]
-        case .apache:      return ["sbin/httpd"]
+        case .apache:      return ["sbin/httpd", "bin/httpd", "httpd"]
         case .cloudflared: return ["bin/cloudflared"]
         case .mlx:         return []
         }
