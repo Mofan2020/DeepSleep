@@ -367,7 +367,7 @@ struct ContentView: View {
                 }
                 detailContent
             }
-            .pageLayout(maxWidth: contentWidth)
+            .pageLayout()
         }
         .navigationTitle(selection.title)
         .frame(minWidth: 620)
@@ -384,17 +384,6 @@ struct ContentView: View {
                     .help("返回工具箱")
                 }
             }
-        }
-    }
-
-    /// 工具箱页排 3 列卡片，需要更宽；证书页行内操作与详情多，也给足宽度；其余页面 760 刚好。
-    private var contentWidth: CGFloat {
-        switch selection {
-        case .toolbox: return 980
-        case .certificates: return 980
-        case .devOverview, .devPackages, .devServices, .devSites, .devDatabases: return 900
-        case .backup: return 900
-        default: return 760
         }
     }
 

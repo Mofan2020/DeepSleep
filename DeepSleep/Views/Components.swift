@@ -336,14 +336,13 @@ extension View {
 // MARK: - 页面布局
 
 extension View {
-    /// 页面统一的内边距与最大宽度。
+    /// 页面统一的内边距。
     ///
-    /// `maxWidth` 默认 760 —— 与从前一致，其他页面调用点零改动。
-    /// 工具箱页要排 3 列卡片，需要更宽的内容区（980）。
-    func pageLayout(maxWidth: CGFloat = 760) -> some View {
+    /// 不再把内容钉死在一个固定最大宽度上：宽窗口 / 全屏时内容跟着可用宽度铺满，
+    /// 各页面内部的网格与分栏自己按宽度伸展，不会只占屏幕左侧一半。
+    func pageLayout() -> some View {
         self
             .padding(DS.Space.xl)
-            .frame(maxWidth: maxWidth, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 }

@@ -60,6 +60,8 @@ func load(_ relativePath: String) -> String {
 
 let dashboard = load("DeepSleep/Views/DashboardView.swift")
 let designSystem = load("DeepSleep/Views/DesignSystem.swift")
+let components = load("DeepSleep/Views/Components.swift")
+let contentView = load("DeepSleep/Views/ContentView.swift")
 
 @main
 struct DashboardLayoutTest {
@@ -152,9 +154,35 @@ struct DashboardLayoutTest {
         Counters.check(literalSpacing.isEmpty,
               "仪表盘里没有字面量间距/圆角（发现 \(literalSpacing.count) 处：\(literalSpacing.prefix(3).joined(separator: " | "))）")
 
-        // 仪表的直径也应该是令牌，不是写死在页面里的数字。
+        // 仪表盘的直径也应该是令牌，不是写死在页面里的数字。
         Counters.checkContains(designSystem, "gaugeDiameter", "仪表直径是设计系统里的令牌")
         Counters.checkContains(dashboard, "DS.Metric.gaugeDiameter", "页面用的是令牌而不是字面量直径")
+
+        // 页面宽度自适应：全屏 / 宽窗口时内容要铺满，不能钉死 760 只占左边。
+        Counters.check(!components.contains("frame(maxWidth: maxWidth"),
+                       "pageLayout 不再用固定最大宽度")
+        Counters.checkContains(components, "frame(maxWidth: .infinity, alignment: .topLeading)",
+                               "pageLayout 让内容随窗口宽度铺满")
+        Counters.check(!contentView.contains("pageLayout(maxWidth:"),
+                       "详情列不再按页面类型限制固定最大宽度")
+        var cappedPages: [String] = []
+        let viewsURL = repoRoot().appendingPathComponent("DeepSleep/Views")
+        if let enumerator = FileManager.default.enumerator(at: viewsURL,
+                                                            includingPropertiesForKeys: nil) {
+            for case let url as URL in enumerator where url.pathExtension == "swift" {
+                if let text = try? String(contentsOf: url, encoding: .utf8),
+                   text.contains("pageLayout(maxWidth:") {
+                    cappedPages.append(url.lastPathComponent)
+                }
+            }
+        }
+        Counters.check(cappedPages.isEmpty,
+                       "没有页面再用 pageLayout(maxWidth:) 固定宽度（发现 \(cappedPages)）")
+        Counters.checkContains(dashboard, "availableWidth >= 1100 ? 4 : 2",
+                               "宽屏时保持项网格从两列变四列")
+        Counters.checkContains(load("DeepSleep/Views/DashboardSystemCards.swift"),
+                               "availableWidth >= 1000 ? 4 : 2",
+                               "宽屏时系统指标从 2×2 变一行四列")
 
         // MARK: - 五、状态不许只靠颜色
 

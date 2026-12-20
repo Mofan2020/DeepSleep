@@ -44,6 +44,9 @@ struct DashboardSystemCards: View {
 
     // MARK: - 主体
 
+    /// 实测卡片宽度：宽屏 / 全屏时四项指标排成一行，普通窗口保持 2×2。
+    @State private var availableWidth: CGFloat = 760
+
     var body: some View {
         SectionCard(
             title: L10n.t("系统监控"),
@@ -65,10 +68,7 @@ struct DashboardSystemCards: View {
 
                 let snapshot = SystemMonitor.shared.liveSnapshot()
                 LazyVGrid(
-                    columns: [
-                        GridItem(.flexible(), spacing: DS.Space.md),
-                        GridItem(.flexible(), spacing: DS.Space.md)
-                    ],
+                    columns: metricColumns,
                     spacing: DS.Space.md
                 ) {
                     cpuTile(snapshot)
@@ -78,6 +78,11 @@ struct DashboardSystemCards: View {
                 }
             }
         }
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { width in
+            availableWidth = width
+        }
         .onAppear {
             // 叫醒本机采样器：不叫的话内存明细 / 卷 / 网络速率全是空的。
             //
@@ -86,6 +91,12 @@ struct DashboardSystemCards: View {
             // 采集器，切页的瞬间可能把对方的数据源停掉。
             SystemMetricsCollector.shared.start()
         }
+    }
+
+    /// 指标列数：卡片够宽时四项排一行，否则 2×2。
+    private var metricColumns: [GridItem] {
+        let count = availableWidth >= 1000 ? 4 : 2
+        return Array(repeating: GridItem(.flexible(), spacing: DS.Space.md), count: count)
     }
 
     // MARK: - 指标块

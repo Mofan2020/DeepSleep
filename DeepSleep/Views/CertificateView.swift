@@ -109,7 +109,7 @@ struct CertificateView: View {
             certificatesCard
             Spacer(minLength: 0)
         }
-        .pageLayout(maxWidth: 920)
+        .pageLayout()
         .task {
             service.start()
             service.refreshTrustStatuses()

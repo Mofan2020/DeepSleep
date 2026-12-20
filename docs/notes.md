@@ -1974,3 +1974,11 @@ TLS 证书到期日（输出非空、无 error）。
 - `AppDelegate.applicationDidFinishLaunching` 在 `RunStateRestorer.restoreIfNeeded()` 之后用单独 `Task { @MainActor }` 调用 `DevToolsService.shared.restoreServicesAfterLaunch()`，不阻塞 URL 命令处理。
 - 测试：`devtools-archive` 34 项（新增 4 条：存档读回运行服务列表与 Adminer 状态、旧存档缺字段兼容、恢复计划只含退出前运行且有服务的已安装项）；全量 5019 项通过，0 失败。
 - 未验证：真实退出重开 DeepSleep 后 Mailpit、MySQL / PostgreSQL、PHP、Web 服务器、Adminer 等逐个自动恢复（本次只跑存档/筛选单测与 Debug 构建，需真机重启应用实测）；启动恢复过程与助手冷启动竞争时的等待只在代码层处理。
+
+### 全屏 / 宽窗口页面宽度自适应（未改版本号、未发布）
+
+- 症状：窗口全屏或拉宽后，页面内容只占左侧一块，右侧空白。根因有两层：`pageLayout` 先按默认 `maxWidth: 760` 限宽再用 `.topLeading` 左对齐；`ContentView` 又按页面类型传 760 / 900 / 920 / 980 的固定 `contentWidth`，`AudioControlView`、`DDNSView`、`CertificateView` 也各自传了固定最大宽度，所以全屏时内容一直停在上限宽度上。
+- 改动：`Components.swift` 的 `pageLayout()` 去掉 `maxWidth` 参数，只保留统一内边距并 `.frame(maxWidth: .infinity, alignment: .topLeading)`；删除 `ContentView.contentWidth`，详情列直接 `.pageLayout()`；`AudioControlView`、`DDNSView`、`CertificateView` 的 `pageLayout(maxWidth:)` 全部改成 `pageLayout()`。宽窗口下内容随可用宽度铺满，不再锁死左侧。
+- 仪表盘自适应：`DashboardView` 用 `onGeometryChange` 测宽，`availableWidth >= 1100` 时保持项网格 4 列（否则 2 列）；`DashboardSystemCards` 卡片宽度 `>= 1000` 时 CPU / 内存 / 磁盘 / 网络四项排一行 4 列（否则 2×2），避免宽屏把单张卡拉成超宽条。其它页面的弹性分栏与自适应网格随宽度伸展。
+- 测试：`dashboard-layout` 45 项（新增 6 条：pageLayout 不含固定 maxWidth、使用 infinity 铺满、ContentView 不按页类型限宽、所有 Views 里没有 `pageLayout(maxWidth:)`、仪表盘宽屏 4 列阈值、系统指标宽屏 4 列阈值）；全量 5025 项通过，0 失败。
+- 未验证：真机全屏下逐页的视觉观感（本次通过源码结构与单测验证，未打开窗口）。

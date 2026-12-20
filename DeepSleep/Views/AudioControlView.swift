@@ -51,7 +51,7 @@ struct AudioControlView: View {
                 // 底部说明
                 footerSection
             }
-            .pageLayout(maxWidth: 760)
+            .pageLayout()
         }
         .navigationTitle("音频控制")
         .onAppear {

@@ -36,6 +36,8 @@ struct DashboardView: View {
     /// 工具箱里置顶的工具。用户随时能改置顶，所以每次仪表盘出现时
     /// 重新读一次布局，不缓存。
     @State private var pinnedTools: [ToolboxTool] = DashboardView.loadPinnedTools()
+    /// 可用宽度：宽屏 / 全屏时把保持项与系统指标排成更多列，不把卡片拉成超宽条。
+    @State private var availableWidth: CGFloat = 760
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
@@ -54,6 +56,11 @@ struct DashboardView: View {
             DashboardSystemCards()
 
             bottomRow
+        }
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { width in
+            availableWidth = width
         }
         .onAppear {
             // 从工具箱页改过置顶后回到仪表盘，这里读到最新布局。
@@ -78,10 +85,7 @@ struct DashboardView: View {
             symbol: "moon.zzz.fill"
         ) {
             LazyVGrid(
-                columns: [
-                    GridItem(.flexible(), spacing: DS.Space.md),
-                    GridItem(.flexible(), spacing: DS.Space.md)
-                ],
+                columns: assertionColumns,
                 spacing: DS.Space.md
             ) {
                 ForEach(AssertionKind.allCases) { kind in
@@ -90,6 +94,12 @@ struct DashboardView: View {
                 }
             }
         }
+    }
+
+    /// 保持项列数：普通窗口两列，宽窗口 / 全屏四列并排，每张卡不被拉得过宽。
+    private var assertionColumns: [GridItem] {
+        let count = availableWidth >= 1100 ? 4 : 2
+        return Array(repeating: GridItem(.flexible(), spacing: DS.Space.md), count: count)
     }
 
     // MARK: - 底部两栏

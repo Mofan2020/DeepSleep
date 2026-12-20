@@ -47,7 +47,7 @@ struct DDNSView: View {
             rulesCard
             Spacer(minLength: 0)
         }
-        .pageLayout(maxWidth: 980)
+        .pageLayout()
         .task {
             service.start()
             if service.accounts.isEmpty || !service.records.isEmpty { return }
