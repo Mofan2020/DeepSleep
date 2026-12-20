@@ -34,6 +34,7 @@
 		212B8EA0B805F4E1C699950D /* PlistExplorer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A18E8CA33600C322966BE468 /* PlistExplorer.swift */; };
 		2544AA007CDDBFA9BC12C148 /* PlistDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 678CE04E14B034A9FE71C752 /* PlistDocument.swift */; };
 		293AAE69A3F01595AF98272F /* ScheduledCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE95755CD1A5144551AD6774 /* ScheduledCommand.swift */; };
+		299ED4F66AE4153C3334E10A /* DevPortTermination.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6444CB463B23CD9DFABCC51C /* DevPortTermination.swift */; };
 		2AE48EFAA78B6751A54F99DF /* DashboardLayoutEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92917EE6E80D0933EE77281D /* DashboardLayoutEditor.swift */; };
 		2BDD5F814059F337FE213705 /* PortForwarder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D6BBD6A24EFE6AC849A86B9 /* PortForwarder.swift */; };
 		2CF3383D939893655F3DD14A /* QuickQuitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69AD70CC1E39560226333763 /* QuickQuitView.swift */; };
@@ -171,6 +172,7 @@
 		AB60111CE18B96059E1F1E2D /* ProcessSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 214A9E90F394CC9723FD747F /* ProcessSnapshot.swift */; };
 		AF71B314434A48AF44E79CEF /* DevDatabaseAccounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEBF1BAB40C4B84E2DABFD26 /* DevDatabaseAccounts.swift */; };
 		B002F5EA08EA9BA7EFB0A0D3 /* DDNSService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8424B92F2BEE6E946526EEDF /* DDNSService.swift */; };
+		B1915743DB7BB0294C22F097 /* DevPortTerminationLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1EA767333F683CDEB6AC41B /* DevPortTerminationLive.swift */; };
 		B241E8443F1AAB49F8BDDEBE /* KeepAliveKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C1DA8B6AFFE67CFA6EAD1A2 /* KeepAliveKeychain.swift */; };
 		B32D4ACC51051A4F733AC6EE /* FanWriteFailureTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB9386B873800E6F1ADCEFDB /* FanWriteFailureTracker.swift */; };
 		B375FF39CCDF2A267D7E2192 /* DiskUsage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2908A142A34184EE666FF94 /* DiskUsage.swift */; };
@@ -210,6 +212,7 @@
 		D50B72FD4279D758A75E2B7B /* IdleTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFD43F8F82DD114B7424CF91 /* IdleTime.swift */; };
 		D578413F8CDB698652A7CA7A /* ThermalMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE29964E7F239AC43FECBDCF /* ThermalMonitor.swift */; };
 		D59A1C00D4B4255B4733A263 /* DevSiteFileBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8640A9666309E6A7FA02D828 /* DevSiteFileBrowser.swift */; };
+		D680B1525740ABBB7059CB4A /* DevPortConflictViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C1C764DBF3978EC3F7814D2 /* DevPortConflictViews.swift */; };
 		D7D5C9CDE8D010EFEE73813F /* HangDetectionConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A800BD799143A7C30442FF0 /* HangDetectionConfig.swift */; };
 		D80B335272CC3428C158C587 /* HangDetectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3130E8550A6C4DAEC39000B0 /* HangDetectionView.swift */; };
 		D9D2D9D844BE3193F3F15B18 /* KeepAliveHTTP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E81D0012D0B46AA593CB7E5 /* KeepAliveHTTP.swift */; };
@@ -323,6 +326,7 @@
 		397AFF18E2E49FCA4EF4C9B6 /* NicePageSize.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NicePageSize.swift; sourceTree = "<group>"; };
 		3A800BD799143A7C30442FF0 /* HangDetectionConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HangDetectionConfig.swift; sourceTree = "<group>"; };
 		3B7F7E2E1870943BE9EC7824 /* ProcessScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessScheduler.swift; sourceTree = "<group>"; };
+		3C1C764DBF3978EC3F7814D2 /* DevPortConflictViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevPortConflictViews.swift; sourceTree = "<group>"; };
 		3E1D45DC75AB25D3BC5214F5 /* HelperVersionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperVersionManager.swift; sourceTree = "<group>"; };
 		3E81D0012D0B46AA593CB7E5 /* KeepAliveHTTP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepAliveHTTP.swift; sourceTree = "<group>"; };
 		3F135C3A75CFEA2A9867579F /* AlertRule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertRule.swift; sourceTree = "<group>"; };
@@ -367,6 +371,7 @@
 		6012695D8816727E333287FF /* FanController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanController.swift; sourceTree = "<group>"; };
 		6013B2584A0B48A24569FD7E /* RunStateRestorer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunStateRestorer.swift; sourceTree = "<group>"; };
 		6283C4FEA303C15ECBB9521B /* ProcessSchedulingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessSchedulingView.swift; sourceTree = "<group>"; };
+		6444CB463B23CD9DFABCC51C /* DevPortTermination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevPortTermination.swift; sourceTree = "<group>"; };
 		64616A36648F8689F841514E /* DiagnosticFocus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticFocus.swift; sourceTree = "<group>"; };
 		648D9852A8A5B392E44AA159 /* CodeSignService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeSignService.swift; sourceTree = "<group>"; };
 		64A44533D85F54CB2BC70D48 /* HelperInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperInstaller.swift; sourceTree = "<group>"; };
@@ -454,6 +459,7 @@
 		C0322343BBDEB6A664F907E5 /* AssertionKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssertionKind.swift; sourceTree = "<group>"; };
 		C1172EC3205A31EB61DE59AE /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
 		C18BBFBDC3F900E09E0FE4CC /* ExternalCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalCommand.swift; sourceTree = "<group>"; };
+		C1EA767333F683CDEB6AC41B /* DevPortTerminationLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevPortTerminationLive.swift; sourceTree = "<group>"; };
 		C4357ED9709A5548477BE6FE /* ToolboxLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolboxLayout.swift; sourceTree = "<group>"; };
 		C5E62C0007249862FA0CCB8C /* PlistKnowledge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlistKnowledge.swift; sourceTree = "<group>"; };
 		C5F8260BC0B7845A55AE5DE9 /* MiniUptimeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniUptimeView.swift; sourceTree = "<group>"; };
@@ -587,6 +593,8 @@
 				8424B92F2BEE6E946526EEDF /* DDNSService.swift */,
 				EEBF1BAB40C4B84E2DABFD26 /* DevDatabaseAccounts.swift */,
 				37EFA717B50E8CBF1D6993F8 /* DeviceDiagnostics.swift */,
+				6444CB463B23CD9DFABCC51C /* DevPortTermination.swift */,
+				C1EA767333F683CDEB6AC41B /* DevPortTerminationLive.swift */,
 				8640A9666309E6A7FA02D828 /* DevSiteFileBrowser.swift */,
 				A6A669F5D2D0A932A84219B2 /* DevToolsAdminer.swift */,
 				432693ACF8FF44D1486C02EE /* DevToolsArchive.swift */,
@@ -809,6 +817,7 @@
 				571B5897312541D688A35CB1 /* DashboardView.swift */,
 				7A253E7AE938ADDC76D8E014 /* DDNSView.swift */,
 				C1172EC3205A31EB61DE59AE /* DesignSystem.swift */,
+				3C1C764DBF3978EC3F7814D2 /* DevPortConflictViews.swift */,
 				FADFA76E709EA80725858E17 /* DevSiteFileBrowserView.swift */,
 				C6023D6305E4174299DBB893 /* DevToolsView.swift */,
 				B1455596C8E8AD1DC865EFA1 /* DiagnosticsView.swift */,
@@ -1028,6 +1037,9 @@
 				9551EFBCD9BC4F0B0C324544 /* DeepSleepIntents.swift in Sources */,
 				CFB897161D498FDF81E386EA /* DesignSystem.swift in Sources */,
 				AF71B314434A48AF44E79CEF /* DevDatabaseAccounts.swift in Sources */,
+				D680B1525740ABBB7059CB4A /* DevPortConflictViews.swift in Sources */,
+				299ED4F66AE4153C3334E10A /* DevPortTermination.swift in Sources */,
+				B1915743DB7BB0294C22F097 /* DevPortTerminationLive.swift in Sources */,
 				D59A1C00D4B4255B4733A263 /* DevSiteFileBrowser.swift in Sources */,
 				AA2399A14E89BA49F0FB083B /* DevSiteFileBrowserView.swift in Sources */,
 				C621440C1191D319D0DF23F2 /* DevToolsAdminer.swift in Sources */,

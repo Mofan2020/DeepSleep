@@ -180,6 +180,9 @@ build_and_run "code-sign-identity"  /tmp/t_sigid   scripts/test-code-sign-identi
 # 说明见 scripts/test-keychain-auth-behavior.swift 顶部。
 # build_and_run "keychain-auth-behavior" /tmp/t_kcauth scripts/test-keychain-auth-behavior.swift
 build_and_run "lsof-service"         /tmp/t_lsof    DeepSleep/Core/ExternalCommand.swift DeepSleep/Core/LsofService.swift scripts/test-lsof-service.swift
+# 端口占用强制退出：5 秒普通退出窗口、到期 SIGKILL、部分退出 / 被拒绝 / 进度护栏。
+build_and_run "devtools-port-termination" /tmp/t_portkill \
+    DeepSleep/Core/DevPortTermination.swift scripts/test-devtools-port-termination.swift
 build_and_run "toolbox-layout"       /tmp/t_tblay    DeepSleep/Views/ToolboxLayout.swift scripts/test-toolbox-layout.swift
 build_and_run "toolbox-gate"         /tmp/t_tbgate   DeepSleep/Views/ToolboxLayout.swift DeepSleep/AIKeepAlive/KeepAliveModels.swift DeepSleep/AIKeepAlive/KeepAliveError.swift DeepSleep/AIKeepAlive/KeepAliveStore.swift DeepSleep/AIKeepAlive/KeepAliveKeychain.swift DeepSleep/AIKeepAlive/KeepAliveKeychainAccess.swift scripts/test-toolbox-gate.swift
 build_and_run "keepalive-schedule"   /tmp/t_kasch    scripts/test-support/KeepAliveTestStubs.swift DeepSleep/AIKeepAlive/KeepAliveModels.swift DeepSleep/AIKeepAlive/KeepAliveError.swift DeepSleep/AIKeepAlive/KeepAliveStore.swift DeepSleep/AIKeepAlive/KeepAliveKeychainAccess.swift DeepSleep/AIKeepAlive/KeepAliveClient.swift DeepSleep/AIKeepAlive/KeepAliveEngine.swift scripts/test-keepalive-schedule.swift
@@ -407,6 +410,7 @@ build_and_run "certificate-service" /tmp/t_certificate_service \
 build_and_run "devtools-download" /tmp/t_devtools_download \
     DeepSleep/Core/ExternalCommand.swift \
     DeepSleep/Core/DevToolsModels.swift \
+    DeepSleep/Core/DevPortTermination.swift \
     DeepSleep/Core/DevToolsRoutes.swift \
     DeepSleep/Core/DevToolsDownloader.swift \
     scripts/test-devtools-download.swift
@@ -415,6 +419,7 @@ build_and_run "devtools-download" /tmp/t_devtools_download \
 build_and_run "devtools-archive" /tmp/t_devtools_archive \
     DeepSleep/Core/ExternalCommand.swift \
     DeepSleep/Core/DevToolsModels.swift \
+    DeepSleep/Core/DevPortTermination.swift \
     DeepSleep/Core/DevToolsPaths.swift \
     DeepSleep/Core/DevToolsPersistence.swift \
     DeepSleep/Core/DevToolsArchive.swift \
@@ -437,6 +442,7 @@ build_and_run "backup-service" /tmp/t_backup_service \
 build_and_run "devtools-runtime" /tmp/t_devtools_runtime \
     DeepSleep/Core/ExternalCommand.swift \
     DeepSleep/Core/DevToolsModels.swift \
+    DeepSleep/Core/DevPortTermination.swift \
     DeepSleep/Core/DevToolsPaths.swift \
     DeepSleep/Core/DevToolsConfig.swift \
     DeepSleep/Core/DevToolsProcess.swift \
@@ -446,6 +452,7 @@ build_and_run "devtools-runtime" /tmp/t_devtools_runtime \
 # 内置软件目录完整性、默认端口、hosts / zsh 托管区块、PEM 拆分。
 build_and_run "devtools-catalog" /tmp/t_devtools_catalog \
     DeepSleep/Core/DevToolsModels.swift \
+    DeepSleep/Core/DevPortTermination.swift \
     DeepSleep/Core/DevToolsCatalog.swift \
     DeepSleep/Core/DevToolsSpecs.swift \
     DeepSleep/Core/DevToolsConfig.swift \
@@ -458,6 +465,7 @@ build_and_run "devtools-catalog" /tmp/t_devtools_catalog \
 build_and_run "devtools-sites" /tmp/t_devtools_sites \
     DeepSleep/Core/ExternalCommand.swift \
     DeepSleep/Core/DevToolsModels.swift \
+    DeepSleep/Core/DevPortTermination.swift \
     DeepSleep/Core/DevToolsConfig.swift \
     DeepSleep/Core/DevToolsPaths.swift \
     DeepSleep/Core/DevToolsSpecs.swift \
@@ -470,6 +478,7 @@ build_and_run "devtools-sites" /tmp/t_devtools_sites \
 build_and_run "devtools-adminer" /tmp/t_devtools_adminer \
     DeepSleep/Core/ExternalCommand.swift \
     DeepSleep/Core/DevToolsModels.swift \
+    DeepSleep/Core/DevPortTermination.swift \
     DeepSleep/Core/DevToolsRoutes.swift \
     DeepSleep/Core/DevToolsDownloader.swift \
     DeepSleep/Core/DevToolsPaths.swift \
@@ -491,6 +500,7 @@ build_and_run "devtools-files" /tmp/t_devtools_files \
 # 版本目录刷新：上游 JSON / GitHub Releases / 列表页解析、模板替换、失败隔离（假 HTTP）。
 build_and_run "devtools-catalog-refresh" /tmp/t_devtools_catalog_refresh \
     DeepSleep/Core/DevToolsModels.swift \
+    DeepSleep/Core/DevPortTermination.swift \
     DeepSleep/Core/DevToolsPaths.swift \
     DeepSleep/Core/DevToolsCatalog.swift \
     DeepSleep/Core/DevToolsCatalogUpdater.swift \

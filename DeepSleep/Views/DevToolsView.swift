@@ -81,7 +81,8 @@ struct DevToolsOverviewView: View {
                     noticeRow(warning, systemImage: "exclamationmark.triangle")
                 }
                 if let error = service.lastError {
-                    noticeRow(error, systemImage: "xmark.octagon")
+                    noticeRow(error, systemImage: "xmark.octagon",
+                              conflict: service.lastPortConflict)
                 }
 
                 if !service.installations.isEmpty {
@@ -138,14 +139,19 @@ struct DevToolsOverviewView: View {
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(devPanelBackground))
     }
 
-    private func noticeRow(_ text: String, systemImage: String) -> some View {
+    private func noticeRow(_ text: String,
+                           systemImage: String,
+                           conflict: DevPortConflict? = nil) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: systemImage)
                 .foregroundStyle(.orange)
             Text(text)
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer()
+            if let conflict {
+                DevPortConflictActionButton(conflict: conflict, service: service)
+            }
+            Spacer(minLength: 0)
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 10).fill(Color.orange.opacity(0.08)))
@@ -779,10 +785,15 @@ struct DevToolsServicesView: View {
                 }
 
                 if let error = state.lastError {
-                    Text(error)
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(alignment: .top, spacing: 8) {
+                        Text(error)
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let conflict = state.portConflict {
+                            DevPortConflictActionButton(conflict: conflict, service: service)
+                        }
+                    }
                 }
 
                 let reader = DevConfigReader(service.resolvedConfig(for: item))
@@ -1947,10 +1958,15 @@ struct DevToolsDatabaseView: View {
                 }
 
                 if let error = service.adminerError ?? service.adminerState.lastError {
-                    Text(error)
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(alignment: .top, spacing: 8) {
+                        Text(error)
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let conflict = service.adminerState.portConflict {
+                            DevPortConflictActionButton(conflict: conflict, service: service)
+                        }
+                    }
                 }
             }
         }

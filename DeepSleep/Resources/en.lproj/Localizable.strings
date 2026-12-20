@@ -7326,5 +7326,43 @@ Top 3: %@</string>
 	<string>Edit Layout</string>
 	<key>还没有置顶工具，在工具箱里置顶后会显示在这里。</key>
 	<string>No pinned tools yet. Pin tools in the Toolbox to show them here.</string>
+	<key>正在请求正常退出</key>
+	<string>Requesting normal exit</string>
+	<key>正在强制退出</key>
+	<string>Force quitting</string>
+	<key>进程已退出</key>
+	<string>Process exited</string>
+	<key>部分进程未能退出</key>
+	<string>Some processes could not exit</string>
+	<key>已发送正常退出请求，正在等待进程结束；{0} 秒后仍未退出将强制结束。</key>
+	<string>Sent a normal quit request and waiting for the process to exit; if it is still running after {0} seconds, it will be force-quit.</string>
+	<key>5 秒内没有退出，正在发送 SIGKILL 强制结束进程。</key>
+	<string>Still running after 5 seconds; sending SIGKILL to force-quit the process.</string>
+	<key>进程已强制退出。</key>
+	<string>The process was force-quit.</string>
+	<key>进程已正常退出。</key>
+	<string>The process exited normally.</string>
+	<key>有进程未能退出，端口可能仍被占用。</key>
+	<string>Some processes could not exit; the port may still be in use.</string>
+	<key>退出占用端口的进程</key>
+	<string>Exit Process Using Port</string>
+	<key>端口 {0}</key>
+	<string>Port {0}</string>
+	<key>还剩 {0} 秒</key>
+	<string>{0}s remaining</string>
+	<key>请等待退出流程完成</key>
+	<string>Please wait for the exit process to finish</string>
+	<key>退出占用该端口的进程</key>
+	<string>Exit the process using this port</string>
+	<key>强制退出占用端口的进程？</key>
+	<string>Force Quit the Process Using This Port?</string>
+	<key>端口 {0} 正被 {1} 占用。会先请求正常退出，5 秒后仍未退出将强制结束进程，未保存的数据可能丢失。</key>
+	<string>Port {0} is in use by {1}. A normal quit will be requested first; if the process is still running after 5 seconds, it will be force-quit. Unsaved data may be lost.</string>
+	<key>{0} 等 {1} 个进程</key>
+	<string>{0} etc. ({1} processes total)</string>
+	<key>发送 SIGKILL 后进程仍在运行</key>
+	<string>Process is still running after SIGKILL</string>
+	<key>需要特权助手才能强制退出该进程</key>
+	<string>The privileged helper is required to force-quit this process</string>
 </dict>
 </plist>

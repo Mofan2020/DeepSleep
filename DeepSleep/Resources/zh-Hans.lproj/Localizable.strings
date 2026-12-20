@@ -6968,5 +6968,43 @@ Top 3：%@</string>
 	<string>编辑布局</string>
 	<key>还没有置顶工具，在工具箱里置顶后会显示在这里。</key>
 	<string>还没有置顶工具，在工具箱里置顶后会显示在这里。</string>
+	<key>正在请求正常退出</key>
+	<string>正在请求正常退出</string>
+	<key>正在强制退出</key>
+	<string>正在强制退出</string>
+	<key>进程已退出</key>
+	<string>进程已退出</string>
+	<key>部分进程未能退出</key>
+	<string>部分进程未能退出</string>
+	<key>已发送正常退出请求，正在等待进程结束；{0} 秒后仍未退出将强制结束。</key>
+	<string>已发送正常退出请求，正在等待进程结束；{0} 秒后仍未退出将强制结束。</string>
+	<key>5 秒内没有退出，正在发送 SIGKILL 强制结束进程。</key>
+	<string>5 秒内没有退出，正在发送 SIGKILL 强制结束进程。</string>
+	<key>进程已强制退出。</key>
+	<string>进程已强制退出。</string>
+	<key>进程已正常退出。</key>
+	<string>进程已正常退出。</string>
+	<key>有进程未能退出，端口可能仍被占用。</key>
+	<string>有进程未能退出，端口可能仍被占用。</string>
+	<key>退出占用端口的进程</key>
+	<string>退出占用端口的进程</string>
+	<key>端口 {0}</key>
+	<string>端口 {0}</string>
+	<key>还剩 {0} 秒</key>
+	<string>还剩 {0} 秒</string>
+	<key>请等待退出流程完成</key>
+	<string>请等待退出流程完成</string>
+	<key>退出占用该端口的进程</key>
+	<string>退出占用该端口的进程</string>
+	<key>强制退出占用端口的进程？</key>
+	<string>强制退出占用端口的进程？</string>
+	<key>端口 {0} 正被 {1} 占用。会先请求正常退出，5 秒后仍未退出将强制结束进程，未保存的数据可能丢失。</key>
+	<string>端口 {0} 正被 {1} 占用。会先请求正常退出，5 秒后仍未退出将强制结束进程，未保存的数据可能丢失。</string>
+	<key>{0} 等 {1} 个进程</key>
+	<string>{0} 等 {1} 个进程</string>
+	<key>发送 SIGKILL 后进程仍在运行</key>
+	<string>发送 SIGKILL 后进程仍在运行</string>
+	<key>需要特权助手才能强制退出该进程</key>
+	<string>需要特权助手才能强制退出该进程</string>
 </dict>
 </plist>

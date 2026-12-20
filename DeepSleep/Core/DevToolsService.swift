@@ -48,7 +48,15 @@ public final class DevToolsService: ObservableObject {
     @Published public private(set) var installingKeys: Set<String> = []
     @Published public private(set) var cancellingKeys: Set<String> = []
     @Published public private(set) var hostsWarning: String?
-    @Published public var lastError: String?
+    @Published public var lastError: String? {
+        didSet {
+            if lastError != oldValue, lastPortConflict != nil {
+                lastPortConflict = nil
+            }
+        }
+    }
+    /// 最近一次端口占用错误的结构化占用者，供概览页在错误旁给出强制退出入口。
+    @Published public private(set) var lastPortConflict: DevPortConflict?
     @Published public private(set) var adminerState: DevServiceState = DevServiceState(status: .stopped)
     @Published public private(set) var adminerVersion: String?
     @Published public private(set) var adminerError: String?
@@ -181,6 +189,7 @@ public final class DevToolsService: ObservableObject {
             try store.save(archive)
         } catch {
             lastError = error.localizedDescription
+            lastPortConflict = nil
         }
     }
 
@@ -217,6 +226,7 @@ public final class DevToolsService: ObservableObject {
             try data.write(to: DevToolsCatalog.userCatalogURL(paths: paths), options: .atomic)
         } catch {
             lastError = L10n.f("刷新结果保存失败：{0}", error.localizedDescription)
+            lastPortConflict = nil
         }
         if result.failedKinds.isEmpty {
             if result.addedReleases.isEmpty {
@@ -444,6 +454,7 @@ public final class DevToolsService: ObservableObject {
                 try updated.write(to: zshrcURL, atomically: true, encoding: .utf8)
             } catch {
                 lastError = L10n.f("无法写入 ~/.zshrc：{0}", error.localizedDescription)
+                lastPortConflict = nil
             }
         }
     }
@@ -555,18 +566,59 @@ public final class DevToolsService: ObservableObject {
 
     // MARK: 端口占用
 
-    public func occupyingProcesses(port: Int) async -> [String] {
+    /// 端口占用者（带 PID 的结构化版本）。同一 PID 在 IPv4 / IPv6 或 UDP / TCP
+    /// 上有多个套接字时只保留一条。LsofService.port 已只返回本地监听端点。
+    public func occupyingOccupants(port: Int) async -> [DevPortOccupant] {
         do {
             let entries = try await LsofService.port(port)
-            var seen = Set<String>()
-            var result: [String] = []
+            var seen = Set<Int32>()
+            var result: [DevPortOccupant] = []
             for entry in entries {
-                let desc = "\(entry.command) (PID \(entry.pid), \(entry.user))"
-                if seen.insert(desc).inserted { result.append(desc) }
+                let pid = Int32(entry.pid)
+                guard seen.insert(pid).inserted else { continue }
+                result.append(DevPortOccupant(pid: pid,
+                                              name: entry.command,
+                                              user: entry.user,
+                                              port: port))
             }
             return result
         } catch {
             return []
+        }
+    }
+
+    public func occupyingProcesses(port: Int) async -> [String] {
+        await occupyingOccupants(port: port).map(\.summary)
+    }
+
+    /// 从启动错误里取出端口占用信息（只有端口冲突才有占用者）。
+    private func portConflict(from error: Error) -> DevPortConflict? {
+        guard case let DevToolsError.portInUse(port, _, occupants) = error,
+              !occupants.isEmpty else { return nil }
+        return DevPortConflict(port: port, occupants: occupants)
+    }
+
+    /// 用户通过「强制退出」结束了占用者：清掉对应服务 / Adminer / 概览上的
+    /// 端口占用错误，避免端口已经空出来还一直显示旧报错和旧按钮。
+    public func resolvePortConflict(_ conflict: DevPortConflict) {
+        if lastPortConflict == conflict {
+            lastPortConflict = nil
+            lastError = nil
+        }
+        for (id, state) in states where state.portConflict == conflict {
+            states[id] = DevServiceState(status: state.status,
+                                         pid: state.pid,
+                                         startedAt: state.startedAt,
+                                         lastError: nil,
+                                         portConflict: nil)
+        }
+        if adminerState.portConflict == conflict {
+            adminerState = DevServiceState(status: adminerState.status,
+                                            pid: adminerState.pid,
+                                            startedAt: adminerState.startedAt,
+                                            lastError: nil,
+                                            portConflict: nil)
+            if adminerError != nil { adminerError = nil }
         }
     }
 
@@ -576,9 +628,12 @@ public final class DevToolsService: ObservableObject {
         guard let installation = installation(id) else { return }
         guard installation.kind.hasService else {
             lastError = L10n.f("{0} 是运行时，没有可以启动的服务", installation.kind.displayName)
+            lastPortConflict = nil
             return
         }
         guard state(for: id).status != .running, state(for: id).status != .starting else { return }
+        lastError = nil
+        lastPortConflict = nil
         states[id] = DevServiceState(status: .starting)
         desiredRunningServiceIDs.insert(id)
         persist()
@@ -623,8 +678,12 @@ public final class DevToolsService: ObservableObject {
                 }
             }
             for port in ports {
-                if let occupant = await occupyingProcesses(port: port).first {
-                    throw DevToolsError.portInUse(port: port, details: occupant)
+                let occupants = await occupyingOccupants(port: port)
+                if !occupants.isEmpty {
+                    let conflict = DevPortConflict(port: port, occupants: occupants)
+                    throw DevToolsError.portInUse(port: port,
+                                                  details: conflict.details,
+                                                  occupants: occupants)
                 }
             }
 
@@ -691,10 +750,14 @@ public final class DevToolsService: ObservableObject {
                 try await applyPortForwards()
             }
         } catch {
-            states[id] = DevServiceState(status: .stopped, lastError: error.localizedDescription)
+            let conflict = portConflict(from: error)
+            states[id] = DevServiceState(status: .stopped,
+                                         lastError: error.localizedDescription,
+                                         portConflict: conflict)
             desiredRunningServiceIDs.remove(id)
             persist()
             lastError = error.localizedDescription
+            lastPortConflict = conflict
         }
     }
 
@@ -859,7 +922,7 @@ public final class DevToolsService: ObservableObject {
                                                                     occupied: occupiedInternal) else {
                     throw DevToolsError.portInUse(port: port, details: L10n.t("找不到可用的内部转发端口"))
                 }
-                if await occupyingProcesses(port: next).isEmpty {
+                if await occupyingOccupants(port: next).isEmpty {
                     candidate = next
                     break
                 }
@@ -905,6 +968,7 @@ public final class DevToolsService: ObservableObject {
         } catch {
             // 助手没装/断开时，端口转发不可用；服务本身仍可能跑在高端口。
             lastError = L10n.f("端口转发设置失败：{0}", error.localizedDescription)
+            lastPortConflict = nil
         }
     }
 
@@ -1385,8 +1449,12 @@ public final class DevToolsService: ObservableObject {
         adminerState = DevServiceState(status: .starting)
         updateAdminerDesiredRunning(true)
         do {
-            if let occupant = await occupyingProcesses(port: port).first {
-                throw DevToolsError.portInUse(port: port, details: occupant)
+            let occupants = await occupyingOccupants(port: port)
+            if !occupants.isEmpty {
+                let conflict = DevPortConflict(port: port, occupants: occupants)
+                throw DevToolsError.portInUse(port: port,
+                                              details: conflict.details,
+                                              occupants: occupants)
             }
             let plan = try adminerManager.launchPlan(phpExecutable: php, port: port)
             let launch = DevProcessLaunch(executable: plan.executable,
@@ -1398,7 +1466,10 @@ public final class DevToolsService: ObservableObject {
             let pid = try await supervisor.start(id: adminerServiceID, label: "Adminer", launch: launch)
             adminerState = DevServiceState(status: .running, pid: pid, startedAt: Date())
         } catch {
-            adminerState = DevServiceState(status: .stopped, lastError: error.localizedDescription)
+            let conflict = portConflict(from: error)
+            adminerState = DevServiceState(status: .stopped,
+                                           lastError: error.localizedDescription,
+                                           portConflict: conflict)
             adminerError = error.localizedDescription
             updateAdminerDesiredRunning(false)
         }

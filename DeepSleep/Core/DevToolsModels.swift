@@ -591,15 +591,20 @@ public struct DevServiceState: Equatable, Sendable {
     public var pid: Int32?
     public var startedAt: Date?
     public var lastError: String?
+    /// 启动失败的根因是端口占用时，保留结构化占用者信息，
+    /// 让界面能在错误旁边直接给出「强制退出」入口。
+    public var portConflict: DevPortConflict?
 
     public init(status: DevServiceStatus = .stopped,
                 pid: Int32? = nil,
                 startedAt: Date? = nil,
-                lastError: String? = nil) {
+                lastError: String? = nil,
+                portConflict: DevPortConflict? = nil) {
         self.status = status
         self.pid = pid
         self.startedAt = startedAt
         self.lastError = lastError
+        self.portConflict = portConflict
     }
 }
 
@@ -1196,7 +1201,7 @@ public enum DevToolsError: LocalizedError, Equatable {
     case serviceNotRunning(String)
     case unsupported(String)
     case storageFailed(String)
-    case portInUse(port: Int, details: String)
+    case portInUse(port: Int, details: String, occupants: [DevPortOccupant] = [])
 
     public var errorDescription: String? {
         switch self {
@@ -1232,7 +1237,7 @@ public enum DevToolsError: LocalizedError, Equatable {
             return L10n.f("暂不支持：{0}", reason)
         case .storageFailed(let reason):
             return L10n.f("写入失败：{0}", reason)
-        case .portInUse(let port, let details):
+        case .portInUse(let port, let details, _):
             return L10n.f("端口 {0} 已被占用：{1}", port, details)
         }
     }
