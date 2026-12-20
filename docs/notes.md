@@ -1991,3 +1991,11 @@ TLS 证书到期日（输出非空、无 error）。
 - 界面：总览工具栏有「编辑布局」与「恢复默认布局」（默认布局时按钮置灰）。`DashboardLayoutEditor` 用 `List` 展示「显示中 / 已隐藏」两段，显示中一段支持 `.onMove` 拖动排序、上下箭头与显示开关，底部「恢复默认布局」一键设回默认。改动经 `DashboardView.onChange(of: layout)` 与弹窗 `onDismiss` 落盘。
 - 测试：新增 `dashboard-card-layout` 46 项（默认顺序、显隐互斥、上移 / 下移、拖动 `.onMove` 语义、归一化与旧存档补齐、独立 UserDefaults suite 持久化、损坏存档回退；不写真实用户配置）；`dashboard-layout` 增至 68 项（总览独立入口、布局持久化 / 编辑弹窗 / 恢复默认、六张新卡片存在、环境与最近事件已拆分）；全量 5094 项通过，0 失败；中英文案新增 53 条，`check-l10n.py` 全零；`check-docs.py` 全部一致。
 - 未验证：真机上拖动排序、开关显隐、打开卡片跳转与全屏下的视觉观感（未打开窗口，靠源码结构与单测验证）。
+
+### 端口占用误报（未改版本号、未发布）
+
+- 症状：启动 nginx 时提示「端口 80 已被占用：WeChat （PID 27442, mofan）」，但微信并未监听 80。
+- 根因：`LsofService.port(_:)` 用 `lsof -nP -iTCP:80 -iUDP:80` 查询，lsof 的 `-i:port` 会同时匹配本地端口和远端端口，微信连到外网 80 的出站连接（本地临时端口 -> 远端 80）也在结果里，并且排在真正监听 80 的 nginx 之前；`DevToolsService.occupyingProcesses` 取第一条当成占用者。
+- 改动：`LsofService.portQueryArguments(_:)` 查询参数加入 `-sTCP:LISTEN`（TCP 只留监听套接字），查询结果再经 `localEndpointEntries(_:port:)` 过滤本地端点：新增 `localPort(of:)` 解析 lsof NAME，带 `->` 时只取箭头前的本地端点，并丢掉 `(LISTEN)` 等空格后缀；`isLocalEndpoint(_:port:)` 只在本地端口等于目标端口时算占用。Lsof 工具的按端口查询和 `DevToolsService` 的启动端口检查共用这个入口，UDP 客户端连到远端目标端口同样被过滤。
+- 测试：`test-lsof-service` 新增 13 条（微信出站 80 + nginx 本地 80 + UDP 客户端混合样本过滤后只剩 nginx、IPv4/IPv6/*/带 LISTEN 后缀的本地端口解析、出站连接不算占用、查询参数带 `-sTCP:LISTEN`）；本机实测 `LsofService.port(80)` 返回 8 条 nginx 监听记录，`hasWeChat=false`；全量测试通过。
+- 本机实测时 nginx 自身已在 127.0.0.1:80 监听；未重启 nginx 去验证启动流程提示消失，接口结果由实际 `lsof` 查询确认。

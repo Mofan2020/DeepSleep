@@ -223,6 +223,64 @@ struct LsofServiceTests {
         checkEqual("parse 自动识别表格格式", LsofService.parse(tableSample).count, 2)
         checkEqual("parse 自动识别机器格式", LsofService.parse(fieldSample).count, 2)
 
+        // MARK: - 端口占用只认本地监听 / 绑定
+
+        print("\n== 端口占用：排除连到远端端口的客户端 ==")
+
+        // 真实场景：微信连外网 80（本地临时端口 59299 -> 远端 80），nginx 才监听本地 80。
+        // lsof -iTCP:80 会把微信也列出来，早期实现把第一条当占用者，于是报
+        // 「端口 80 已被占用：WeChat (PID 27442, mofan)」。
+        let mixedPortSample = """
+        p27442
+        cWeChat
+        u501
+        Lmofan
+        f54
+        tIPv4
+        PTCP
+        n192.0.2.1:59299->112.53.55.211:80
+        p79653
+        cnginx
+        u501
+        Lmofan
+        f6
+        tIPv4
+        PTCP
+        n127.0.0.1:80
+        p1200
+        cMyUdpClient
+        u501
+        Lmofan
+        f8
+        tIPv4
+        PUDP
+        n192.168.1.5:5353->192.168.1.1:80
+        """
+        let mixedPortEntries = LsofService.parseFieldOutput(mixedPortSample)
+        checkEqual("样本解析出 3 条端点", mixedPortEntries.count, 3)
+        let local80 = LsofService.localEndpointEntries(mixedPortEntries, port: 80)
+        checkEqual("本地端口 80 只剩真正监听的 nginx", 1, local80.count)
+        checkEqual("占用者是 nginx 而不是微信", "nginx", local80.first?.command ?? "")
+        check("微信的远端端口 80 连接不在占用结果里",
+              !local80.contains { $0.command == "WeChat" })
+
+        checkEqual("NAME 127.0.0.1:80 的本地端口", 80, LsofService.localPort(of: "127.0.0.1:80") ?? -1)
+        checkEqual("NAME *:80 的本地端口", 80, LsofService.localPort(of: "*:80") ?? -1)
+        checkEqual("NAME [::1]:80 的本地端口", 80, LsofService.localPort(of: "[::1]:80") ?? -1)
+        checkEqual("NAME 带 (LISTEN) 后缀仍取到 80",
+                   80, LsofService.localPort(of: "127.0.0.1:80 (LISTEN)") ?? -1)
+        checkEqual("出站连接取本地临时端口 59299",
+                   59299,
+                   LsofService.localPort(of: "192.0.2.1:59299->112.53.55.211:80") ?? -1)
+        check("出站连接不被当成占用 80",
+              !LsofService.isLocalEndpoint("192.0.2.1:59299->112.53.55.211:80", port: 80))
+        check("入站连接本地端口 80 算本地端点",
+              LsofService.isLocalEndpoint("127.0.0.1:80->127.0.0.1:55555", port: 80))
+        check("没有冒号的 NAME 不猜端口", LsofService.localPort(of: "localhost") == nil)
+        checkEqual("端口查询参数带 TCP LISTEN 过滤",
+                   ["-nP", "-iTCP:80", "-sTCP:LISTEN", "-iUDP:80", "-F", LsofService.fieldSpec],
+                   LsofService.portQueryArguments(80))
+
         // MARK: - 端口校验
 
         print("\n== 端口校验 ==")

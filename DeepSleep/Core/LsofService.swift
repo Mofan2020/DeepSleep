@@ -130,10 +130,50 @@ enum LsofService {
         try await query(["-nP", "-iTCP", "-sTCP:LISTEN", "-F", fieldSpec])
     }
 
-    /// 按端口查占用情况（TCP 与 UDP 都查）。
+    /// 按端口查「占用」情况：只查本地绑定 / 监听这个端口的进程（TCP LISTEN + 本地 UDP 绑定）。
+    ///
+    /// 不能直接用 `lsof -iTCP:80` 或 `-iUDP:80` 后把结果当成占用者：
+    /// lsof 的 `-i:port` 同时匹配**本地端口**和**远端端口**，任何应用连到外网 80
+    /// （例如微信的 `192.0.2.1:59299->112.53.55.211:80`）都会出现在结果里，
+    /// 导致「端口 80 已被占用：WeChat」这种误报。TCP 先让 lsof 只留 LISTEN，
+    /// 再对全部结果按本地端点端口过滤一遍；UDP 没有 LISTEN 状态，靠同一过滤兜底。
     static func port(_ port: Int) async throws -> [LsofEntry] {
         guard isValidPort(port) else { throw LsofError.invalidPort(port) }
-        return try await query(["-nP", "-iTCP:\(port)", "-iUDP:\(port)", "-F", fieldSpec])
+        let entries = try await query(portQueryArguments(port))
+        return localEndpointEntries(entries, port: port)
+    }
+
+    /// 查询某端口占用情况时传给 lsof 的参数。单独抽出来便于用单测锁住
+    /// `-sTCP:LISTEN`：少了它，连到远端该端口的普通客户端会被当成占用者。
+    static func portQueryArguments(_ port: Int) -> [String] {
+        ["-nP", "-iTCP:\(port)", "-sTCP:LISTEN", "-iUDP:\(port)", "-F", fieldSpec]
+    }
+
+    /// 从 lsof 的 NAME 里取本地端口。
+    ///
+    /// NAME 可能是 `*:80`、`127.0.0.1:80`、`[::1]:80`、`127.0.0.1:80 (LISTEN)`、
+    /// `192.0.2.1:59299->112.53.55.211:80`。带 `->` 时**冒号前那半段**才是本地端点，
+    /// 取后半段会把远端端口当成占用端口。
+    static func localPort(of name: String) -> Int? {
+        var local = name
+        if let arrow = local.range(of: "->") {
+            local = String(local[..<arrow.lowerBound])
+        }
+        if let space = local.firstIndex(of: " ") {
+            local = String(local[..<space])
+        }
+        guard let colon = local.lastIndex(of: ":") else { return nil }
+        return Int(local[local.index(after: colon)...])
+    }
+
+    /// 这个 NAME 是否是绑定在本地 `port` 上的端点。
+    static func isLocalEndpoint(_ name: String, port: Int) -> Bool {
+        localPort(of: name) == port
+    }
+
+    /// 只保留本地端点端口等于 `port` 的条目（去掉连到远端该端口的客户端连接）。
+    static func localEndpointEntries(_ entries: [LsofEntry], port: Int) -> [LsofEntry] {
+        entries.filter { isLocalEndpoint($0.name, port: port) }
     }
 
     /// 按 PID 查该进程打开的文件。
