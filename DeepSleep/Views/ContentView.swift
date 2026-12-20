@@ -251,13 +251,17 @@ struct SidebarGroup: Identifiable {
 
 extension ContentView {
 
+    /// 不归入任何分组的入口。总览是应用首页，直接放在侧边栏最上方，
+    /// 不挂在「保持清醒」之类的分组标题下面。
+    static let standaloneItems: [SidebarItem] = [.dashboard]
+
     /// 侧边栏的分组与顺序。**导航的唯一来源。**
     ///
     /// 分组按「用户想做什么」排，不按「功能属于哪一层」排：
     /// 「保持清醒」是这台 App 的主用途，占第一组；「散热」是第二用途；
     /// 「维护」和「工具」放最后。
     static let sidebarGroups: [SidebarGroup] = [
-        SidebarGroup(id: "awake", title: L10n.t("保持清醒"), items: [.dashboard, .control, .power]),
+        SidebarGroup(id: "awake", title: L10n.t("保持清醒"), items: [.control, .power]),
         SidebarGroup(id: "schedule", title: L10n.t("计划"), items: [.schedule, .automation, .serverMode]),
         SidebarGroup(id: "thermal", title: L10n.t("散热"), items: [.thermal, .fan, .alertRules]),
         SidebarGroup(id: "system", title: L10n.t("系统"), items: [.systemMonitor, .hangDetection, .external, .quickQuit]),
@@ -319,6 +323,9 @@ struct ContentView: View {
             SidebarSearchField(text: $searchText)
 
             List(selection: $selection) {
+                ForEach(filteredStandaloneItems) { item in
+                    Label(item.title, systemImage: item.symbol).tag(item)
+                }
                 ForEach(filteredGroups) { group in
                     Section(group.title) {
                         ForEach(group.items) { item in
@@ -334,6 +341,16 @@ struct ContentView: View {
             }
         }
         .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 260)
+    }
+
+    /// 独立入口（总览）按搜索词过滤。
+    private var filteredStandaloneItems: [SidebarItem] {
+        let keyword = searchText.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !keyword.isEmpty else { return Self.standaloneItems }
+        return Self.standaloneItems.filter { item in
+            item.title.lowercased().contains(keyword)
+                || item.searchKeywords.lowercased().contains(keyword)
+        }
     }
 
     /// 按搜索词过滤分组。
@@ -403,7 +420,10 @@ struct ContentView: View {
     @ViewBuilder
     private var detailContent: some View {
         switch selection {
-        case .dashboard:      DashboardView(onOpenTool: { tool in selection = tool.sidebarItem })
+        case .dashboard:      DashboardView(
+            onOpenTool: { tool in selection = tool.sidebarItem },
+            onOpenPage: { item in selection = item }
+        )
         case .control:        ControlView()
         case .power:          PowerSettingsView()
         case .automation:     AutomationView()

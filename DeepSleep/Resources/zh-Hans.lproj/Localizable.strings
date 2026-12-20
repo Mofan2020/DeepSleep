@@ -6862,5 +6862,111 @@ Top 3：%@</string>
 	<string>验证身份以管理 MySQL 用户与权限</string>
 	<key>（没有授权信息）</key>
 	<string>（没有授权信息）</string>
+	<key>睡眠倒计时</key>
+	<string>睡眠倒计时</string>
+	<key>未设置</key>
+	<string>未设置</string>
+	<key>保持时长</key>
+	<string>保持时长</string>
+	<key>保持中</key>
+	<string>保持中</string>
+	<key>预定唤醒</key>
+	<string>预定唤醒</string>
+	<key>已安排</key>
+	<string>已安排</string>
+	<key>空闲后关屏</key>
+	<string>空闲后关屏</string>
+	<key>还没有启用的规则</key>
+	<string>还没有启用的规则</string>
+	<key>已启用规则</key>
+	<string>已启用规则</string>
+	<key>已触发规则</key>
+	<string>已触发规则</string>
+	<key>条件满足中</key>
+	<string>条件满足中</string>
+	<key>引擎状态</key>
+	<string>引擎状态</string>
+	<key>自动求值</key>
+	<string>自动求值</string>
+	<key>未读取到风扇</key>
+	<string>未读取到风扇</string>
+	<key>温度与风扇</key>
+	<string>温度与风扇</string>
+	<key>实时</key>
+	<string>实时</string>
+	<key>等待数据</key>
+	<string>等待数据</string>
+	<key>紧急散热</key>
+	<string>紧急散热</string>
+	<key>{0} 个风扇</key>
+	<string>{0} 个风扇</string>
+	<key>风扇转速</key>
+	<string>风扇转速</string>
+	<key>开发者服务</key>
+	<string>开发者服务</string>
+	<key>{0} 个</key>
+	<string>{0} 个</string>
+	<key>未运行任何服务</key>
+	<string>未运行任何服务</string>
+	<key>已配置站点</key>
+	<string>已配置站点</string>
+	<key>监测中</key>
+	<string>监测中</string>
+	<key>监控项</key>
+	<string>监控项</string>
+	<key>已启用监控</key>
+	<string>已启用监控</string>
+	<key>另有 {0} 项已暂停</key>
+	<string>另有 {0} 项已暂停</string>
+	<key>需要检查</key>
+	<string>需要检查</string>
+	<key>工具箱里置顶的工具</key>
+	<string>工具箱里置顶的工具</string>
+	<key>四项保持能力的开关</key>
+	<string>四项保持能力的开关</string>
+	<key>CPU、内存、磁盘与网络</key>
+	<string>CPU、内存、磁盘与网络</string>
+	<key>睡眠倒计时、保持时长与预定唤醒</key>
+	<string>睡眠倒计时、保持时长与预定唤醒</string>
+	<key>永不睡眠与自动锁屏状态</key>
+	<string>永不睡眠与自动锁屏状态</string>
+	<key>规则数量与触发情况</key>
+	<string>规则数量与触发情况</string>
+	<key>当前最高温与风扇转速</key>
+	<string>当前最高温与风扇转速</string>
+	<key>运行中的本地开发者服务</key>
+	<string>运行中的本地开发者服务</string>
+	<key>监控项在线状态</key>
+	<string>监控项在线状态</string>
+	<key>电源、自动化与完全控制</key>
+	<string>电源、自动化与完全控制</string>
+	<key>最近几条运行记录</key>
+	<string>最近几条运行记录</string>
+	<key>自定义总览布局</key>
+	<string>自定义总览布局</string>
+	<key>默认布局</key>
+	<string>默认布局</string>
+	<key>拖动排序，或用上下箭头调整顺序；关闭开关可隐藏卡片。</key>
+	<string>拖动排序，或用上下箭头调整顺序；关闭开关可隐藏卡片。</string>
+	<key>显示中</key>
+	<string>显示中</string>
+	<key>已隐藏</key>
+	<string>已隐藏</string>
+	<key>没有隐藏的卡片。</key>
+	<string>没有隐藏的卡片。</string>
+	<key>恢复默认布局</key>
+	<string>恢复默认布局</string>
+	<key>拖动排序</key>
+	<string>拖动排序</string>
+	<key>上移</key>
+	<string>上移</string>
+	<key>下移</key>
+	<string>下移</string>
+	<key>显示这张卡片</key>
+	<string>显示这张卡片</string>
+	<key>编辑布局</key>
+	<string>编辑布局</string>
+	<key>还没有置顶工具，在工具箱里置顶后会显示在这里。</key>
+	<string>还没有置顶工具，在工具箱里置顶后会显示在这里。</string>
 </dict>
 </plist>

@@ -33,29 +33,26 @@ struct DashboardView: View {
     /// 默认 nil —— 不传就只有入口没有跳转，向后兼容。
     var onOpenTool: ((ToolboxTool) -> Void)? = nil
 
+    /// 点特色卡片标题栏上的「打开」。调用方负责跳到对应页面。
+    var onOpenPage: ((SidebarItem) -> Void)? = nil
+
     /// 工具箱里置顶的工具。用户随时能改置顶，所以每次仪表盘出现时
     /// 重新读一次布局，不缓存。
     @State private var pinnedTools: [ToolboxTool] = DashboardView.loadPinnedTools()
     /// 可用宽度：宽屏 / 全屏时把保持项与系统指标排成更多列，不把卡片拉成超宽条。
     @State private var availableWidth: CGFloat = 760
+    /// 用户排好的卡片顺序与显隐。默认全显示、按 DashboardCardKind.allCases 顺序。
+    @State private var layout: DashboardLayout = DashboardLayoutStore.load()
+    @State private var showingLayoutEditor = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
             StatusHeroCard()
                 .environmentObject(controller)
 
-            // 没有置顶工具就不占位置，也不放空态占位。
-            if !pinnedTools.isEmpty {
-                DashboardQuickAccess(tools: pinnedTools) { tool in
-                    onOpenTool?(tool)
-                }
+            ForEach(layout.visibleCards) { card in
+                dashboardCard(card)
             }
-
-            assertionGrid
-
-            DashboardSystemCards()
-
-            bottomRow
         }
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.size.width
@@ -65,6 +62,93 @@ struct DashboardView: View {
         .onAppear {
             // 从工具箱页改过置顶后回到仪表盘，这里读到最新布局。
             pinnedTools = DashboardView.loadPinnedTools()
+        }
+        .onChange(of: layout) { _, newLayout in
+            DashboardLayoutStore.save(newLayout)
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button {
+                    showingLayoutEditor = true
+                } label: {
+                    Label(L10n.t("编辑布局"), systemImage: "rectangle.3.group")
+                        .labelStyle(.titleAndIcon)
+                }
+                .help(L10n.t("编辑布局"))
+
+                Button {
+                    layout = .default
+                    DashboardLayoutStore.save(layout)
+                } label: {
+                    Label(L10n.t("恢复默认布局"), systemImage: "arrow.counterclockwise")
+                        .labelStyle(.titleAndIcon)
+                }
+                .disabled(layout.isDefault)
+                .help(L10n.t("恢复默认布局"))
+            }
+        }
+        .sheet(isPresented: $showingLayoutEditor, onDismiss: {
+            // 兜底：编辑器里改了顺序 / 显隐，关闭弹窗时再落盘一次。
+            DashboardLayoutStore.save(layout)
+        }) {
+            DashboardLayoutEditor(layout: $layout)
+        }
+    }
+
+    // MARK: - 卡片装配
+
+    @ViewBuilder
+    private func dashboardCard(_ card: DashboardCardKind) -> some View {
+        switch card {
+        case .quickAccess:
+            if pinnedTools.isEmpty {
+                quickAccessEmptyCard
+            } else {
+                DashboardQuickAccess(tools: pinnedTools) { tool in
+                    onOpenTool?(tool)
+                }
+            }
+        case .assertions:
+            assertionGrid
+        case .system:
+            DashboardSystemCards()
+        case .schedule:
+            DashboardScheduleCard { onOpenPage?(.schedule) }
+        case .serverMode:
+            DashboardServerModeCard { onOpenPage?(.serverMode) }
+        case .automation:
+            DashboardAutomationCard(automation: controller.automation) {
+                onOpenPage?(.automation)
+            }
+        case .thermal:
+            DashboardThermalCard { onOpenPage?(.thermal) }
+        case .devServices:
+            DashboardDevServicesCard { onOpenPage?(.devServices) }
+        case .miniUptime:
+            DashboardMiniUptimeCard { onOpenPage?(.miniUptime) }
+        case .environment:
+            environmentCard
+        case .recentEvents:
+            recentEventsCard
+        }
+    }
+
+    /// 没有置顶工具时的快速访问占位：告诉用户在哪里置顶，并给一个入口。
+    private var quickAccessEmptyCard: some View {
+        SectionCard(
+            title: L10n.t("快速访问"),
+            symbol: "pin.fill",
+            accent: DS.Tone.info,
+            accessory: AnyView(
+                DashboardOpenButton(title: L10n.t("工具箱")) {
+                    onOpenPage?(.toolbox)
+                }
+            )
+        ) {
+            Text(L10n.t("还没有置顶工具，在工具箱里置顶后会显示在这里。"))
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -102,83 +186,82 @@ struct DashboardView: View {
         return Array(repeating: GridItem(.flexible(), spacing: DS.Space.md), count: count)
     }
 
-    // MARK: - 底部两栏
+    // MARK: - 环境与最近事件
 
-    /// 环境状态与最近事件并排。
-    ///
-    /// 原来这两块各占一整行，纵向要滚三屏才到头。���排之后整页一屏装得下。
-    private var bottomRow: some View {
-        HStack(alignment: .top, spacing: DS.Space.lg) {
-            SectionCard(
-                title: L10n.t("环境"),
-                symbol: "info.circle"
-            ) {
-                HStack(alignment: .top, spacing: DS.Space.lg) {
-                    envItem(
-                        title: L10n.t("电源"),
-                        value: controller.batteryIsOnAC ? L10n.t("已接入") : L10n.t("电池"),
-                        detail: controller.batteryIsOnAC ? L10n.t("外接供电") : L10n.t("使用电池"),
-                        tint: controller.batteryIsOnAC ? DS.Tone.good : DS.Tone.caution,
-                        symbol: controller.batteryIsOnAC ? "powerplug.fill" : "battery.50"
-                    )
+    /// 环境状态卡片。与「最近事件」拆成两张独立卡片，用户可以分别排布或隐藏。
+    private var environmentCard: some View {
+        SectionCard(
+            title: L10n.t("环境"),
+            symbol: "info.circle"
+        ) {
+            HStack(alignment: .top, spacing: DS.Space.lg) {
+                envItem(
+                    title: L10n.t("电源"),
+                    value: controller.batteryIsOnAC ? L10n.t("已接入") : L10n.t("电池"),
+                    detail: controller.batteryIsOnAC ? L10n.t("外接供电") : L10n.t("使用电池"),
+                    tint: controller.batteryIsOnAC ? DS.Tone.good : DS.Tone.caution,
+                    symbol: controller.batteryIsOnAC ? "powerplug.fill" : "battery.50"
+                )
 
-                    Divider().frame(height: DS.Space.xxl)
+                Divider().frame(height: DS.Space.xxl)
 
-                    envItem(
-                        title: L10n.t("自动化"),
-                        value: L10n.f("{0} 条生效", controller.automation.satisfiedRuleIDs.count),
-                        detail: controller.automation.isRunning ? L10n.t("运行中") : L10n.t("未运行"),
-                        tint: controller.automation.isRunning ? DS.Tone.info : DS.Tone.idle,
-                        symbol: "gearshape.2"
-                    )
+                envItem(
+                    title: L10n.t("自动化"),
+                    value: L10n.f("{0} 条生效", controller.automation.satisfiedRuleIDs.count),
+                    detail: controller.automation.isRunning ? L10n.t("运行中") : L10n.t("未运行"),
+                    tint: controller.automation.isRunning ? DS.Tone.info : DS.Tone.idle,
+                    symbol: "gearshape.2"
+                )
 
-                    Divider().frame(height: DS.Space.xxl)
+                Divider().frame(height: DS.Space.xxl)
 
-                    envItem(
-                        title: L10n.t("完全控制"),
-                        value: controller.helperState.isReady ? L10n.t("已启用") : L10n.t("未启用"),
-                        detail: controller.helperState.title,
-                        tint: controller.helperState.isReady ? DS.Tone.good : DS.Tone.caution,
-                        symbol: controller.helperState.isReady ? "lock.shield.fill" : "lock.shield"
-                    )
-                }
+                envItem(
+                    title: L10n.t("完全控制"),
+                    value: controller.helperState.isReady ? L10n.t("已启用") : L10n.t("未启用"),
+                    detail: controller.helperState.title,
+                    tint: controller.helperState.isReady ? DS.Tone.good : DS.Tone.caution,
+                    symbol: controller.helperState.isReady ? "lock.shield.fill" : "lock.shield"
+                )
             }
-            .frame(maxWidth: .infinity)
+        }
+        .frame(maxWidth: .infinity)
+    }
 
-            SectionCard(
-                title: L10n.t("最近事件"),
-                symbol: "clock.arrow.circlepath"
-            ) {
-                if controller.log.isEmpty {
-                    Text("暂无记录")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, DS.Space.sm)
-                } else {
-                    VStack(spacing: 0) {
-                        ForEach(Array(controller.log.suffix(3).reversed())) { entry in
-                            HStack(alignment: .top, spacing: DS.Space.sm) {
-                                Circle()
-                                    .fill(entry.isError ? DS.Tone.critical : Color.secondary.opacity(0.5))
-                                    .frame(width: 6, height: 6)
-                                    .padding(.top, 5)
-                                Text(entry.text)
-                                    .font(.callout)
-                                    .lineLimit(1)
-                                    .truncationMode(.tail)
-                                Spacer(minLength: DS.Space.sm)
-                                Text(entry.date, style: .time)
-                                    .font(.caption2)
-                                    .foregroundStyle(.tertiary)
-                            }
-                            .padding(.vertical, DS.Space.xs)
+    /// 最近事件卡片。独立成卡后可以和其它卡片自由换顺序。
+    private var recentEventsCard: some View {
+        SectionCard(
+            title: L10n.t("最近事件"),
+            symbol: "clock.arrow.circlepath"
+        ) {
+            if controller.log.isEmpty {
+                Text("暂无记录")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, DS.Space.sm)
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(Array(controller.log.suffix(3).reversed())) { entry in
+                        HStack(alignment: .top, spacing: DS.Space.sm) {
+                            Circle()
+                                .fill(entry.isError ? DS.Tone.critical : Color.secondary.opacity(0.5))
+                                .frame(width: 6, height: 6)
+                                .padding(.top, 5)
+                            Text(entry.text)
+                                .font(.callout)
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+                            Spacer(minLength: DS.Space.sm)
+                            Text(entry.date, style: .time)
+                                .font(.caption2)
+                                .foregroundStyle(.tertiary)
                         }
+                        .padding(.vertical, DS.Space.xs)
                     }
                 }
             }
-            .frame(maxWidth: .infinity)
         }
+        .frame(maxWidth: .infinity)
     }
 
     /// 环境状态里的一项。颜色 + 文字双编码：颜色在图标上，文字在内容里。

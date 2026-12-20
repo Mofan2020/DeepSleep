@@ -1982,3 +1982,12 @@ TLS 证书到期日（输出非空、无 error）。
 - 仪表盘自适应：`DashboardView` 用 `onGeometryChange` 测宽，`availableWidth >= 1100` 时保持项网格 4 列（否则 2 列）；`DashboardSystemCards` 卡片宽度 `>= 1000` 时 CPU / 内存 / 磁盘 / 网络四项排一行 4 列（否则 2×2），避免宽屏把单张卡拉成超宽条。其它页面的弹性分栏与自适应网格随宽度伸展。
 - 测试：`dashboard-layout` 45 项（新增 6 条：pageLayout 不含固定 maxWidth、使用 infinity 铺满、ContentView 不按页类型限宽、所有 Views 里没有 `pageLayout(maxWidth:)`、仪表盘宽屏 4 列阈值、系统指标宽屏 4 列阈值）；全量 5025 项通过，0 失败。
 - 未验证：真机全屏下逐页的视觉观感（本次通过源码结构与单测验证，未打开窗口）。
+
+### 总览卡片自定义布局与更多功能卡片（未改版本号、未发布）
+
+- 侧边栏：「总览」从「保持清醒」分组移出，作为 `ContentView.standaloneItems` 单独渲染在侧边栏最上方，不带分组标题；搜索时仍按 `title` / `searchKeywords` 过滤独立入口。「保持清醒」组只剩完全控制与电源设置。
+- 布局模型：新增 `DeepSleep/Views/DashboardLayout.swift`。`DashboardCardKind` 共 11 种卡片，`allCases` 顺序即默认布局；`DashboardLayout` 保存 `visible`（用户顺序）与 `hidden`（隐藏列表），`hiding` / `showing` 维护互斥，`movingVisible(fromOffsets:toOffset:)` 对齐 SwiftUI `.onMove` 语义，`movingVisible(_:by:)` 给上下箭头使用。构造时归一化：丢掉未知与重复 ID，旧存档缺少的新卡片按默认顺序补进显示列表。`DashboardLayoutStore` 用 `com.skyc8266.deepsleep.dashboardLayout.v1` 以 `.sortedKeys` 写 UserDefaults，损坏存档退回默认布局。
+- 卡片：原有快速访问（无置顶工具时显示占位与「工具箱」入口）、保持清醒、系统监控、环境、最近事件；新增定时与唤醒（睡眠倒计时 / 保持时长 / 预定唤醒）、服务器模式（阶段 / 空闲后关屏）、自动化（启用与触发数量 / 引擎状态）、温度与风扇（最高温 / 风扇控制 / 转速）、开发者服务（运行中服务 / Adminer / 站点数）、Mini Uptime（监控项 / 正常 / 故障）。新卡片标题栏右侧有「打开」按钮，经 `DashboardView.onOpenPage` 由 `ContentView` 切页。环境与最近事件从原来的底部并排拆成两张独立卡片，可分别排布。
+- 界面：总览工具栏有「编辑布局」与「恢复默认布局」（默认布局时按钮置灰）。`DashboardLayoutEditor` 用 `List` 展示「显示中 / 已隐藏」两段，显示中一段支持 `.onMove` 拖动排序、上下箭头与显示开关，底部「恢复默认布局」一键设回默认。改动经 `DashboardView.onChange(of: layout)` 与弹窗 `onDismiss` 落盘。
+- 测试：新增 `dashboard-card-layout` 46 项（默认顺序、显隐互斥、上移 / 下移、拖动 `.onMove` 语义、归一化与旧存档补齐、独立 UserDefaults suite 持久化、损坏存档回退；不写真实用户配置）；`dashboard-layout` 增至 68 项（总览独立入口、布局持久化 / 编辑弹窗 / 恢复默认、六张新卡片存在、环境与最近事件已拆分）；全量 5094 项通过，0 失败；中英文案新增 53 条，`check-l10n.py` 全零；`check-docs.py` 全部一致。
+- 未验证：真机上拖动排序、开关显隐、打开卡片跳转与全屏下的视觉观感（未打开窗口，靠源码结构与单测验证）。

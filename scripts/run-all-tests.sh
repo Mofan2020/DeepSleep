@@ -227,6 +227,8 @@ build_and_run "wol-neighbor-table"  /tmp/t_wolneighbor Shared/HelperProtocol.swi
 build_and_run "hang-config"         /tmp/t_hangcfg DeepSleep/Core/HangDetectionConfig.swift scripts/test-hang-config.swift
 # 仪表盘的结构护栏：环形仪表 + 卡片网格 + 令牌合规，改坏了不能发版。
 build_and_run "dashboard-layout"    /tmp/t_dashlayout scripts/test-dashboard-layout.swift
+# 总览卡片排布：默认顺序、显隐、拖动 / 上下移动、旧存档补齐、恢复默认与持久化。
+build_and_run "dashboard-card-layout" /tmp/t_dashcards DeepSleep/Views/DashboardLayout.swift scripts/test-dashboard-card-layout.swift
 # 界面清理的护栏：说明卡不许回来 + 删除类操作必须带二次确认。
 build_and_run "ui-cleanup"          /tmp/t_uicleanup  scripts/test-ui-cleanup.swift
 # 未响应判据本身：符号可用性 + 正常应用不许被误报。

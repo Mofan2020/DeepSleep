@@ -7220,5 +7220,111 @@ Top 3: %@</string>
 	<string>Verify your identity to manage MySQL users and privileges</string>
 	<key>（没有授权信息）</key>
 	<string>(No grant information)</string>
+	<key>睡眠倒计时</key>
+	<string>Sleep countdown</string>
+	<key>未设置</key>
+	<string>Not set</string>
+	<key>保持时长</key>
+	<string>Hold duration</string>
+	<key>保持中</key>
+	<string>Holding</string>
+	<key>预定唤醒</key>
+	<string>Scheduled wake</string>
+	<key>已安排</key>
+	<string>Scheduled</string>
+	<key>空闲后关屏</key>
+	<string>Display off after idle</string>
+	<key>还没有启用的规则</key>
+	<string>No enabled rules yet</string>
+	<key>已启用规则</key>
+	<string>Enabled rules</string>
+	<key>已触发规则</key>
+	<string>Triggered rules</string>
+	<key>条件满足中</key>
+	<string>Conditions met</string>
+	<key>引擎状态</key>
+	<string>Engine status</string>
+	<key>自动求值</key>
+	<string>Auto-evaluating</string>
+	<key>未读取到风扇</key>
+	<string>No fans detected</string>
+	<key>温度与风扇</key>
+	<string>Temperature and Fans</string>
+	<key>实时</key>
+	<string>Live</string>
+	<key>等待数据</key>
+	<string>Waiting for data</string>
+	<key>紧急散热</key>
+	<string>Emergency cooling</string>
+	<key>{0} 个风扇</key>
+	<string>{0} fans</string>
+	<key>风扇转速</key>
+	<string>Fan speed</string>
+	<key>开发者服务</key>
+	<string>Developer Services</string>
+	<key>{0} 个</key>
+	<string>{0}</string>
+	<key>未运行任何服务</key>
+	<string>No services running</string>
+	<key>已配置站点</key>
+	<string>Configured sites</string>
+	<key>监测中</key>
+	<string>Monitoring</string>
+	<key>监控项</key>
+	<string>Monitors</string>
+	<key>已启用监控</key>
+	<string>Enabled monitors</string>
+	<key>另有 {0} 项已暂停</key>
+	<string>{0} more paused</string>
+	<key>需要检查</key>
+	<string>Needs attention</string>
+	<key>工具箱里置顶的工具</key>
+	<string>Tools pinned in the Toolbox</string>
+	<key>四项保持能力的开关</key>
+	<string>Switches for the four keep-awake options</string>
+	<key>CPU、内存、磁盘与网络</key>
+	<string>CPU, memory, disk, and network</string>
+	<key>睡眠倒计时、保持时长与预定唤醒</key>
+	<string>Sleep countdown, hold duration, and scheduled wake</string>
+	<key>永不睡眠与自动锁屏状态</key>
+	<string>Never sleep and auto-lock status</string>
+	<key>规则数量与触发情况</key>
+	<string>Rule count and triggers</string>
+	<key>当前最高温与风扇转速</key>
+	<string>Current peak temperature and fan speed</string>
+	<key>运行中的本地开发者服务</key>
+	<string>Running local developer services</string>
+	<key>监控项在线状态</key>
+	<string>Monitor status</string>
+	<key>电源、自动化与完全控制</key>
+	<string>Power, automation, and full control</string>
+	<key>最近几条运行记录</key>
+	<string>Recent log entries</string>
+	<key>自定义总览布局</key>
+	<string>Customize Overview Layout</string>
+	<key>默认布局</key>
+	<string>Default layout</string>
+	<key>拖动排序，或用上下箭头调整顺序；关闭开关可隐藏卡片。</key>
+	<string>Drag to reorder, or use the up and down arrows; turn a switch off to hide a card.</string>
+	<key>显示中</key>
+	<string>Shown</string>
+	<key>已隐藏</key>
+	<string>Hidden</string>
+	<key>没有隐藏的卡片。</key>
+	<string>No hidden cards.</string>
+	<key>恢复默认布局</key>
+	<string>Restore Default Layout</string>
+	<key>拖动排序</key>
+	<string>Drag to reorder</string>
+	<key>上移</key>
+	<string>Move Up</string>
+	<key>下移</key>
+	<string>Move Down</string>
+	<key>显示这张卡片</key>
+	<string>Show this card</string>
+	<key>编辑布局</key>
+	<string>Edit Layout</string>
+	<key>还没有置顶工具，在工具箱里置顶后会显示在这里。</key>
+	<string>No pinned tools yet. Pin tools in the Toolbox to show them here.</string>
 </dict>
 </plist>

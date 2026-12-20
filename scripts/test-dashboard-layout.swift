@@ -107,27 +107,73 @@ struct DashboardLayoutTest {
         // 卡片必须自己带状态词（开着 / 没开着）。
         Counters.checkContains(dashboard, "生效中", "卡片有「生效中 / 未启用」状态词")
 
-        // MARK: - 三、底部两栏
+        // MARK: - 三、环境与最近事件已拆成独立卡片
 
-        Counters.checkContains(dashboard, "bottomRow", "有底部并排区")
-        Counters.checkContains(dashboard, "电源", "底部包含电源")
-        Counters.checkContains(dashboard, "自动化", "底部包含自动化")
-        Counters.checkContains(dashboard, "完全控制", "底部包含完全控制")
+        Counters.checkContains(dashboard, "environmentCard", "环境是独立卡片")
+        Counters.checkContains(dashboard, "recentEventsCard", "最近事件是独立卡片")
+        Counters.check(!dashboard.contains("private var bottomRow"),
+                       "不再固定并排成底部两栏（卡片可以单独排布）")
+        Counters.checkContains(dashboard, "电源", "环境卡片包含电源")
+        Counters.checkContains(dashboard, "自动化", "环境卡片包含自动化")
+        Counters.checkContains(dashboard, "完全控制", "环境卡片包含完全控制")
 
         // 环境项用统一的组件，别在三个地方各写一遍。
         Counters.checkContains(dashboard, "envItem(", "环境状态用统一的 envItem 组件")
 
-        // 环境状态与最近事件必须**并排**。
-        // 为什么锁这条：原来这两块各占一整行，纵向要滚三屏才到头。
-        // 「一屏览全局」是这一版的要求，并排是它的直接后果。
-        let bottomSection = dashboard
-            .components(separatedBy: "private var bottomRow")
-            .last?
-            .components(separatedBy: "// MARK: - 顶部状态卡")
-            .first ?? ""
-        Counters.checkContains(bottomSection, "HStack(alignment: .top",
-                      "底部两块并排放（不各占一整行）")
-        Counters.checkContains(bottomSection, "最近事件", "底部右侧是最近事件")
+        // MARK: - 三·B、卡片可自定义排布与恢复默认
+
+        Counters.checkContains(dashboard, "ForEach(layout.visibleCards)",
+                               "总览按用户保存的卡片顺序渲染")
+        Counters.checkContains(dashboard, "DashboardLayoutStore.load()",
+                               "启动时读取用户布局")
+        Counters.checkContains(dashboard, ".onChange(of: layout)",
+                               "布局改动后自动保存")
+        Counters.checkContains(dashboard, "DashboardLayoutEditor(layout: $layout)",
+                               "提供布局编辑弹窗")
+        Counters.checkContains(dashboard, "恢复默认布局",
+                               "工具栏提供恢复默认布局按钮")
+        Counters.checkContains(dashboard, "layout = .default",
+                               "恢复默认布局按钮真的把布局设回默认")
+        Counters.checkContains(dashboard,
+                               "DashboardLayoutStore.save(layout)",
+                               "恢复默认布局立即写回存储")
+        let featureCards = load("DeepSleep/Views/DashboardFeatureCards.swift")
+        let layoutEditor = load("DeepSleep/Views/DashboardLayoutEditor.swift")
+        let layoutModel = load("DeepSleep/Views/DashboardLayout.swift")
+        Counters.checkContains(featureCards, "struct DashboardScheduleCard",
+                               "新增定时与唤醒卡片")
+        Counters.checkContains(featureCards, "struct DashboardServerModeCard",
+                               "新增服务器模式卡片")
+        Counters.checkContains(featureCards, "struct DashboardAutomationCard",
+                               "新增自动化卡片")
+        Counters.checkContains(featureCards, "struct DashboardThermalCard",
+                               "新增温度与风扇卡片")
+        Counters.checkContains(featureCards, "struct DashboardDevServicesCard",
+                               "新增开发者服务卡片")
+        Counters.checkContains(featureCards, "struct DashboardMiniUptimeCard",
+                               "新增 Mini Uptime 卡片")
+        Counters.checkContains(layoutModel, "case schedule",
+                               "卡片种类包含新卡片")
+        Counters.checkContains(layoutModel, "case miniUptime",
+                               "卡片种类包含 Mini Uptime")
+        Counters.checkContains(layoutEditor, ".onMove",
+                               "布局编辑器支持拖动排序")
+        Counters.checkContains(layoutEditor, "movingVisible(card, by: -1)",
+                               "布局编辑器支持上移")
+        Counters.checkContains(layoutEditor, "isVisible ? layout.showing(card) : layout.hiding(card)",
+                               "布局编辑器支持显示 / 隐藏卡片")
+        Counters.checkContains(layoutEditor, "layout = .default",
+                               "布局编辑器内也能恢复默认布局")
+
+        // 侧边栏：总览独立在最上方，不归入「保持清醒」分组。
+        Counters.checkContains(contentView, "static let standaloneItems: [SidebarItem] = [.dashboard]",
+                               "总览是独立侧边栏入口")
+        Counters.checkContains(contentView, "ForEach(filteredStandaloneItems)",
+                               "侧边栏在分组之外渲染独立入口")
+        Counters.check(!contentView.contains("items: [.dashboard,"),
+                       "总览不再出现在任何分组里")
+        Counters.checkContains(contentView, "items: [.control, .power]",
+                               "保持清醒分组只剩完全控制与电源设置")
 
         // MARK: - 四、设计系统合规
 
@@ -310,7 +356,7 @@ struct DashboardLayoutTest {
         let assertionGridSection = dashboard
             .components(separatedBy: "private var assertionGrid")
             .last?
-            .components(separatedBy: "// MARK: - 底部两栏")
+            .components(separatedBy: "// MARK: - 环境与最近事件")
             .first ?? ""
         Counters.checkContains(assertionGridSection, "ForEach(AssertionKind.allCases)",
                       "网格遍历全部保持项（四项都在）")
