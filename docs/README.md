@@ -43,7 +43,8 @@ open -a "$APP" --args --status --blockers --rivals --helper-version
 | [maintenance.md](maintenance.md) | 要改代码、加功能、加协议命令 |
 | [release.md](release.md) | 要发一个新版本 |
 | [gotchas.md](gotchas.md) | 看到某段代码很奇怪，想知道为什么不能改简单些 |
-| [notes.md](notes.md) | 查历史实测数据与调查过程（含被推翻的推断） |
+| [notes.md](notes.md) | 查当前状态、设计决策、实测证据与调查过程（含被推翻的推断） |
+| [notes-history.md](notes-history.md) | 查 v1.2.0 ~ 2026-12-20 的逐版实施记录 |
 | `../README.md` | 面向**用户**的功能说明，不是维护文档 |
 
 ---

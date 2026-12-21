@@ -93,6 +93,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case devPackages
     case devServices
     case devSites
+    case devDiagnostics
     case devDatabases
 
     var id: String { rawValue }
@@ -140,6 +141,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .devPackages:    return L10n.t("软件包")
         case .devServices:    return L10n.t("服务")
         case .devSites:       return L10n.t("网站")
+        case .devDiagnostics: return L10n.t("诊断与修复")
         case .devDatabases:   return L10n.t("数据库管理")
         }
     }
@@ -187,6 +189,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .devPackages:    return "shippingbox"
         case .devServices:    return "play.square.stack"
         case .devSites:       return "globe"
+        case .devDiagnostics: return "stethoscope"
         case .devDatabases:   return "cylinder.split.1x2"
         }
     }
@@ -235,6 +238,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .devPackages:    return L10n.t("开发者 软件包 下载 安装 卸载 版本 node go python php dotnet postgres mysql redis nginx caddy apache")
         case .devServices:    return L10n.t("开发者 服务 启动 停止 重启 配置 日志")
         case .devSites:       return L10n.t("开发者 网站 站点 域名 hosts https 证书 本地")
+        case .devDiagnostics: return L10n.t("开发者 诊断 修复 体检 权限 端口 网络 hosts nginx 证书 日志")
         case .devDatabases:   return L10n.t("数据库 adminer mysql postgres 管理 web")
         }
     }
@@ -266,7 +270,7 @@ extension ContentView {
         SidebarGroup(id: "thermal", title: L10n.t("散热"), items: [.thermal, .fan, .alertRules]),
         SidebarGroup(id: "system", title: L10n.t("系统"), items: [.systemMonitor, .hangDetection, .external, .quickQuit]),
         SidebarGroup(id: "tools", title: L10n.t("工具"), items: [.toolbox]),
-        SidebarGroup(id: "developer", title: L10n.t("开发者"), items: [.devOverview, .devPackages, .devServices, .devSites]),
+        SidebarGroup(id: "developer", title: L10n.t("开发者"), items: [.devOverview, .devPackages, .devServices, .devSites, .devDiagnostics]),
         SidebarGroup(id: "database", title: L10n.t("数据库"), items: [.devDatabases]),
         SidebarGroup(id: "maintenance", title: L10n.t("维护"), items: [.backup, .update, .uninstall])
     ]
@@ -467,6 +471,7 @@ struct ContentView: View {
         case .devPackages:    DevToolsPackagesView()
         case .devServices:    DevToolsServicesView()
         case .devSites:       DevToolsSitesView()
+        case .devDiagnostics: DevToolsDiagnosticsView()
         case .devDatabases:   DevToolsDatabaseView()
         }
     }
@@ -532,7 +537,7 @@ struct SidebarFooter: View {
                 Circle()
                     .fill(isHolding ? DS.Tone.good : Color.secondary.opacity(0.45))
                     .frame(width: 7, height: 7)
-                Text(isHolding ? "保持清醒中" : "允许正常睡眠")
+                Text(isHolding ? L10n.t("保持清醒中") : L10n.t("允许正常睡眠"))
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 0)

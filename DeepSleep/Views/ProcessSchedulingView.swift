@@ -145,7 +145,7 @@ struct ProcessSchedulingView: View {
                     Button {
                         Task { await evaluateOnce() }
                     } label: {
-                        Label(isEvaluating ? "正在评估…" : "立即评估一次", systemImage: "play.circle")
+                        Label(isEvaluating ? L10n.t("正在评估…") : L10n.t("立即评估一次"), systemImage: "play.circle")
                     }
                     .disabled(isEvaluating || !controller.helperState.isReady)
 
@@ -288,7 +288,7 @@ struct ProcessSchedulingView: View {
             .controlSize(.mini)
 
             VStack(alignment: .leading, spacing: DS.Space.xxs) {
-                Text(rule.name.isEmpty ? "（未命名规则）" : rule.name)
+                Text(rule.name.isEmpty ? L10n.t("（未命名规则）") : rule.name)
                     .font(.callout.weight(.medium))
                     .foregroundStyle(rule.isEnabled ? .primary : .secondary)
                 Text(L10n.f("{0} 含「{1}」→ nice {2}{3}", rule.match.displayName, rule.pattern, NiceLevel.format(rule.targetNice), rule.lowersOnly ? "，只让出 CPU" : "，双向调整"))
@@ -455,7 +455,7 @@ struct SchedulingRuleEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
             HStack {
-                Text(isNew ? "新建用户规则" : "编辑用户规则")
+                Text(isNew ? L10n.t("新建用户规则") : L10n.t("编辑用户规则"))
                     .font(.title3.weight(.semibold))
                 Spacer()
             }
@@ -522,7 +522,7 @@ struct SchedulingRuleEditor: View {
                 Spacer()
                 Button("取消") { onCancel() }
                     .keyboardShortcut(.cancelAction)
-                Button(isNew ? "添加" : "保存") { onSave(draft) }
+                Button(isNew ? L10n.t("添加") : L10n.t("保存")) { onSave(draft) }
                     .keyboardShortcut(.defaultAction)
                     .disabled(!canSave)
             }

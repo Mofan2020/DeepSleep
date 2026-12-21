@@ -15,6 +15,9 @@ public final class BackupService: ObservableObject {
     @Published public private(set) var settings: BackupSettings
     @Published public private(set) var isWorking = false
     @Published public private(set) var statusMessage: String?
+
+    /// 运行日志出口，由应用层接到 SleepController；测试里不设置。
+    public var onLog: ((String, Bool) -> Void)?
     @Published public var lastError: String?
     @Published public private(set) var lastRestoreSummary: BackupRestoreSummary?
     @Published public private(set) var nextScheduledDate: Date?
@@ -173,8 +176,8 @@ public final class BackupService: ObservableObject {
         lastError = nil
         statusMessage = L10n.t("正在准备备份…")
         defer {
+            // 成功时保留「备份完成：…」让用户看得到结果；失败时 catch 里已经清掉。
             isWorking = false
-            statusMessage = nil
         }
 
         var pausedDatabases: [UUID] = []
@@ -223,7 +226,11 @@ public final class BackupService: ObservableObject {
         if let failure {
             lastError = failure.localizedDescription
             statusMessage = nil
+            onLog?("备份中心：备份失败：\(failure.localizedDescription)", true)
             return nil
+        }
+        if let created {
+            onLog?("备份中心：备份完成 \(created.fileName)", false)
         }
         return created
     }
@@ -319,7 +326,6 @@ public final class BackupService: ObservableObject {
         statusMessage = L10n.t("正在恢复备份…")
         defer {
             isWorking = false
-            statusMessage = nil
         }
         let fm = FileManager.default
         let temp = fm.temporaryDirectory
@@ -345,9 +351,13 @@ public final class BackupService: ObservableObject {
                 summary.notes.append(L10n.t("恢复前已停止正在运行的开发者工具服务，请按需重新启动"))
             }
             lastRestoreSummary = summary
-            statusMessage = L10n.f("恢复完成：{0} 类内容，{1} 个文件", summary.categories.count, summary.fileCount)
+            let done = L10n.f("恢复完成：{0} 类内容，{1} 个文件", summary.categories.count, summary.fileCount)
+            statusMessage = done
+            onLog?("备份中心：\(done)", false)
         } catch {
             lastError = error.localizedDescription
+            statusMessage = nil
+            onLog?("备份中心：恢复失败：\(error.localizedDescription)", true)
         }
     }
 }

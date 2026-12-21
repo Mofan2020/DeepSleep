@@ -402,7 +402,8 @@ public final class DevToolsInstaller {
         }
         if result.status != 0 {
             let tail = result.output.trimmingCharacters(in: .whitespacesAndNewlines).suffix(600)
-            throw DevToolsError.buildFailed(L10n.f("{0} 退出码 {1}：{2}", command.executable, result.status, String(tail)))
+            throw DevToolsError.buildFailed(L10n.f("{0} 退出码 {1}（构建日志：{2}）：{3}",
+                                                   command.executable, result.status, logFile.path, String(tail)))
         }
     }
 
@@ -430,7 +431,8 @@ public final class DevToolsInstaller {
                                                      appendLog: true)
         try checkCommand(create)
         guard create.succeeded else {
-            throw DevToolsError.buildFailed(L10n.f("创建虚拟环境失败：{0}", String(create.output.suffix(400))))
+            throw DevToolsError.buildFailed(L10n.f("创建虚拟环境失败（构建日志：{0}）：{1}",
+                                                   logFile.path, String(create.output.suffix(400))))
         }
         try checkCancelled()
         let venvPython = venv.appendingPathComponent("bin/python")
@@ -467,7 +469,8 @@ public final class DevToolsInstaller {
                                                         appendLog: true)
             try checkCommand(retry)
             guard retry.succeeded else {
-                throw DevToolsError.buildFailed(L10n.f("pip 安装失败：{0}", String(retry.output.suffix(500))))
+                throw DevToolsError.buildFailed(L10n.f("pip 安装失败（构建日志：{0}）：{1}",
+                                                       logFile.path, String(retry.output.suffix(500))))
             }
         }
         try checkCancelled()

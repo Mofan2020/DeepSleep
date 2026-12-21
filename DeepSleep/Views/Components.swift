@@ -318,7 +318,7 @@ extension View {
     /// 删除按钮填一份请求，确认弹窗接受后才执行。
     func deleteConfirmation(_ request: Binding<TlDeleteRequest?>) -> some View {
         alert(
-            Text(request.wrappedValue?.title ?? "确认删除"),
+            Text(request.wrappedValue?.title ?? L10n.t("确认删除")),
             isPresented: Binding(
                 get: { request.wrappedValue != nil },
                 set: { if !$0 { request.wrappedValue = nil } }

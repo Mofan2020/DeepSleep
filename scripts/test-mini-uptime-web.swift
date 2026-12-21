@@ -93,6 +93,15 @@ struct MiniUptimeWebTests {
     static func main() async {
         var failures = 0
 
+        // 独立的 UserDefaults suite：测试读写端口、IPv6 开关和 wasRunning，
+        // 不能落到用户真实的偏好设置里。
+        let suiteName = "com.skyc8266.deepsleep.tests.miniuptimeweb.\(UUID().uuidString)"
+        guard let testDefaults = UserDefaults(suiteName: suiteName) else {
+            print("无法创建测试 UserDefaults suite")
+            exit(1)
+        }
+        defer { testDefaults.removePersistentDomain(forName: suiteName) }
+
         func check(_ name: String, _ condition: Bool, _ actual: String = "") {
             if condition {
                 print("  [通过] \(name)")
@@ -538,7 +547,8 @@ struct MiniUptimeWebTests {
         let server = MiniUptimeWebServer(
             monitorsProvider: { [upMonitor, downMonitor, pausedMonitor] },
             translator: { $0 },
-            languageCode: { "zh-Hans" })
+            languageCode: { "zh-Hans" },
+            defaults: testDefaults)
         server.start(port: 0)
 
         let started = await waitUntil { server.state.isRunning || server.state.error != nil }
@@ -613,9 +623,39 @@ struct MiniUptimeWebTests {
         checkEqual("本机地址那一行只在双栈都在时给",
                    server.state.localAddress ?? "", "http://127.0.0.1:\(port)/")
 
+        check("运行中记下 wasRunning=true",
+              testDefaults.bool(forKey: MiniUptimeWebServer.wasRunningKey))
+
         server.stop()
         checkEqual("停止后不再运行", server.state.isRunning, false)
         checkEqual("停止后没有本机地址", server.state.localAddress, nil)
+        check("停止后记下 wasRunning=false",
+              !testDefaults.bool(forKey: MiniUptimeWebServer.wasRunningKey))
+
+        // 上次开着 → 启动时自动恢复；上次关着 → 什么都不做。
+        testDefaults.set(true, forKey: MiniUptimeWebServer.wasRunningKey)
+        server.restoreAfterLaunch()
+        let restored = await waitUntil { server.state.isRunning || server.state.error != nil }
+        check("restoreAfterLaunch 按上次状态恢复运行", restored && server.state.isRunning)
+        server.stop()
+
+        let idleServer = MiniUptimeWebServer(
+            monitorsProvider: { [] }, translator: { $0 }, languageCode: { "zh-Hans" },
+            defaults: testDefaults)
+        idleServer.restoreAfterLaunch()
+        try? await Task.sleep(nanoseconds: 150_000_000)
+        check("上次关着时 restoreAfterLaunch 不启动", !idleServer.state.isRunning)
+
+        // 启动过程中点停止：绑定完成后不应该又变成运行中。
+        let racer = MiniUptimeWebServer(
+            monitorsProvider: { [] }, translator: { $0 }, languageCode: { "zh-Hans" },
+            defaults: testDefaults)
+        testDefaults.set(false, forKey: MiniUptimeWebServer.wasRunningKey)
+        racer.start(port: 0)
+        racer.stop()
+        try? await Task.sleep(nanoseconds: 300_000_000)
+        check("启动途中停止后不会又被拉起来", !racer.state.isRunning,
+              racer.state.isRunning ? "实际仍在运行" : "")
 
         // MARK: 端口冲突
 
@@ -634,7 +674,8 @@ struct MiniUptimeWebTests {
 
         if blockedPort > 0 {
             let conflicted = MiniUptimeWebServer(
-                monitorsProvider: { [] }, translator: { $0 }, languageCode: { "zh-Hans" })
+                monitorsProvider: { [] }, translator: { $0 }, languageCode: { "zh-Hans" },
+                defaults: testDefaults)
             conflicted.start(port: blockedPort)
             _ = await waitUntil { conflicted.state.isRunning || conflicted.state.error != nil }
 

@@ -452,7 +452,7 @@ struct ToolCard: View {
             .foregroundStyle(isPinned ? Color.accentColor : Color.secondary)
             .frame(width: DS.Metric.iconButtonSize, height: DS.Metric.iconButtonSize)
             .contentShape(Rectangle())
-            .help(isPinned ? "取消置顶" : "置顶")
+            .help(isPinned ? L10n.t("取消置顶") : L10n.t("置顶"))
     }
 }
 

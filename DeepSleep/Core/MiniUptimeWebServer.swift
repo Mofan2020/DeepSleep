@@ -552,12 +552,16 @@ public final class MiniUptimeWebServer: ObservableObject {
     /// 关掉它只绑 IPv4 也能用。
     nonisolated public static let preferredPortKey = "miniuptime.web.preferredPort"
     nonisolated public static let ipv6EnabledKey = "miniuptime.web.ipv6Enabled"
+    /// 上次退出时本机 WebUI 是否开着。应用启动时按它自动恢复，和监控循环一样不用先打开页面。
+    nonisolated public static let wasRunningKey = "miniuptime.web.wasRunning"
+
+    private let defaults: UserDefaults
 
     @Published public var preferredPort: UInt16 {
-        didSet { UserDefaults.standard.set(Int(preferredPort), forKey: Self.preferredPortKey) }
+        didSet { defaults.set(Int(preferredPort), forKey: Self.preferredPortKey) }
     }
     @Published public var ipv6Enabled: Bool {
-        didSet { UserDefaults.standard.set(ipv6Enabled, forKey: Self.ipv6EnabledKey) }
+        didSet { defaults.set(ipv6Enabled, forKey: Self.ipv6EnabledKey) }
     }
 
     @Published public private(set) var state = MiniUptimeWebServerState()
@@ -579,6 +583,8 @@ public final class MiniUptimeWebServer: ObservableObject {
     private var ipv4Listener: NWListener?
     private var ipv6Listener: NWListener?
     private var isStarting = false
+    /// 每次启动递增；stop() 也递增。绑定完成的回调发现序号变了就放弃这次绑定，防止「点了停止服务又起来」。
+    private var startGeneration = 0
     private var connections: Set<ObjectIdentifier> = []
 
     /// **必须是串行队列。** Network.framework 对 `start(queue:)` 传进来的队列
@@ -602,22 +608,30 @@ public final class MiniUptimeWebServer: ObservableObject {
         },
         maintenanceProvider: @escaping @MainActor () -> [MiniUptimeMaintenanceEvent] = {
             MiniUptimeService.shared.maintenanceEvents
-        }
+        },
+        defaults: UserDefaults = .standard
     ) {
         self.monitorsProvider = monitorsProvider
         self.translator = translator
         self.languageCode = languageCode
         self.systemStatusProvider = systemStatus
         self.maintenanceProvider = maintenanceProvider
+        self.defaults = defaults
 
-        let storedPort = UserDefaults.standard.integer(forKey: Self.preferredPortKey)
+        let storedPort = defaults.integer(forKey: Self.preferredPortKey)
         self.preferredPort = (storedPort > 0 && storedPort <= 65535)
             ? UInt16(storedPort)
             : Self.defaultPort
-        self.ipv6Enabled = (UserDefaults.standard.object(forKey: Self.ipv6EnabledKey) as? Bool) ?? true
+        self.ipv6Enabled = (defaults.object(forKey: Self.ipv6EnabledKey) as? Bool) ?? true
     }
 
     // MARK: 起停
+
+    /// 应用启动时调用：上次退出时 WebUI 开着就自动恢复。
+    public func restoreAfterLaunch() {
+        guard defaults.bool(forKey: Self.wasRunningKey) else { return }
+        start()
+    }
 
     /// 幂等启动。端口传 nil 用用户设置；传 0 表示由系统挑一个。
     /// `ipv6` 传 nil 用用户设置：关掉时只绑 IPv4。
@@ -626,13 +640,23 @@ public final class MiniUptimeWebServer: ObservableObject {
         let wantsIPv6 = ipv6 ?? ipv6Enabled
         guard !state.isRunning, !isStarting else { return }
         isStarting = true
+        startGeneration += 1
+        let generation = startGeneration
         state = MiniUptimeWebServerState(port: requestedPort)
 
         Task { @MainActor in
-            defer { self.isStarting = false }
+            defer {
+                if generation == self.startGeneration { self.isStarting = false }
+            }
             do {
                 let bound = try await self.bindStack(requestedPort: requestedPort,
                                                      ipv6: wantsIPv6)
+                // 绑定过程中用户点了停止（或又点了一次启动）：把刚拿到的监听器关掉，不覆盖状态。
+                guard generation == self.startGeneration else {
+                    bound.ipv4.cancel()
+                    bound.ipv6?.cancel()
+                    return
+                }
                 self.ipv4Listener = bound.ipv4
                 self.ipv6Listener = bound.ipv6
                 self.state = MiniUptimeWebServerState(
@@ -643,13 +667,16 @@ public final class MiniUptimeWebServer: ObservableObject {
                     error: nil,
                     startedAt: Date(),
                     requestCount: 0)
+                self.defaults.set(true, forKey: Self.wasRunningKey)
             } catch {
+                guard generation == self.startGeneration else { return }
                 // 要两个栈时一个起不来就整体失败：不留半个服务，也不留「其实能用」的错觉。
                 self.stopListeners()
                 self.state = MiniUptimeWebServerState(
                     port: requestedPort,
                     error: (error as? MiniUptimeWebServerFailure)?.message
                         ?? L10n.f("本机服务启动失败：{0}", shortText(error.localizedDescription)))
+                self.defaults.set(false, forKey: Self.wasRunningKey)
             }
         }
     }
@@ -666,8 +693,11 @@ public final class MiniUptimeWebServer: ObservableObject {
 
     public func stop() {
         guard state.isRunning || isStarting else { return }
+        startGeneration += 1
+        isStarting = false
         stopListeners()
         state = MiniUptimeWebServerState()
+        defaults.set(false, forKey: Self.wasRunningKey)
     }
 
     private func stopListeners() {

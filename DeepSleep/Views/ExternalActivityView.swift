@@ -213,7 +213,7 @@ struct ExternalActivityView: View {
                     Tag(text: change.bySelf ? "Deep Sleep" : L10n.t("外部改动"),
                         color: change.bySelf ? DS.Tone.good : DS.Tone.critical)
                 }
-                Text(L10n.f("{0} → {1}", change.oldValue ?? "（无）", change.newValue))
+                Text(L10n.f("{0} → {1}", change.oldValue ?? L10n.t("（无）"), change.newValue))
                     .font(.system(.caption2, design: .monospaced))
                     .foregroundStyle(change.bySelf ? Color.secondary : DS.Tone.critical)
                     .textSelection(.enabled)

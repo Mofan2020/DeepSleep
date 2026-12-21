@@ -14,6 +14,7 @@
 //
 
 import SwiftUI
+import AppKit
 
 struct LogView: View {
 
@@ -139,29 +140,39 @@ struct LogView: View {
     private var logCard: some View {
         SectionCard(
             title: L10n.t("运行日志"),
-            subtitle: L10n.t("记录本应用的全部电源操作。助手侧的日志位于 ")
-                + L10n.f("{0}（按天归档，超期自动清理）。", HelperConstants.logPath),
+            subtitle: logSubtitle,
             symbol: "text.alignleft",
             accessory: AnyView(
-                Button {
-                    pendingClear = TlDeleteRequest(
-                        title: L10n.t("清空日志？"),
-                        message: L10n.f("{0} 条运行日志会被删掉，删掉之后没法恢复。", controller.log.count),
-                        confirmTitle: L10n.t("清空"),
-                        perform: { controller.clearLog() }
-                    )
-                } label: {
-                    Label("清空", systemImage: "trash")
+                HStack(spacing: DS.Space.sm) {
+                    if let path = controller.logFilePath {
+                        Button {
+                            NSWorkspace.shared.selectFile(path, inFileViewerRootedAtPath: "")
+                        } label: {
+                            Label(L10n.t("在访达中显示"), systemImage: "folder")
+                        }
+                        .controlSize(.small)
+                        .help(path)
+                    }
+                    Button {
+                        pendingClear = TlDeleteRequest(
+                            title: L10n.t("清空日志？"),
+                            message: L10n.f("{0} 条运行日志会被删掉，删掉之后没法恢复。", controller.log.count),
+                            confirmTitle: L10n.t("清空"),
+                            perform: { controller.clearLog() }
+                        )
+                    } label: {
+                        Label(L10n.t("清空"), systemImage: "trash")
+                    }
+                    .controlSize(.small)
+                    .disabled(controller.log.isEmpty)
                 }
-                .controlSize(.small)
-                .disabled(controller.log.isEmpty)
             )
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
                 HStack(spacing: DS.Space.md) {
                     Picker("等级", selection: $levelFilter) {
                         ForEach(LogLevelFilter.allCases) { level in
-                            Text(level.rawValue).tag(level)
+                            Text(level.title).tag(level)
                         }
                     }
                     .pickerStyle(.segmented)
@@ -197,6 +208,14 @@ struct LogView: View {
                 }
             }
         }
+    }
+
+    /// 卡片副标题。开了磁盘副本时把文件位置写出来，用户知道去哪儿找完整记录。
+    private var logSubtitle: String {
+        let helper = L10n.f("助手侧的日志位于 {0}（按天归档，超期自动清理）。", HelperConstants.logPath)
+        guard let path = controller.logFilePath else { return helper }
+        return L10n.f("记录本应用的全部事件，同时写入 {0}，重启后保留、按条数与天数自动裁剪。", path)
+            + helper
     }
 
     /// 日志条目列表。
@@ -238,10 +257,17 @@ struct LogView: View {
 
 // MARK: - 等级筛选
 
-/// 日志等级筛选。
+/// 日志等级筛选。rawValue 只做 id，显示走 `title`（`Text(String)` 不查翻译表）。
 private enum LogLevelFilter: String, CaseIterable, Identifiable {
-    case all = "全部"
-    case errorsOnly = "仅错误"
+    case all
+    case errorsOnly
 
     var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .all: return L10n.t("全部")
+        case .errorsOnly: return L10n.t("仅错误")
+        }
+    }
 }

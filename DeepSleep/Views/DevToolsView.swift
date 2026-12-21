@@ -61,6 +61,11 @@ struct DevToolsOverviewView: View {
                     }
                     Spacer()
                     Button {
+                        PageRouter.shared.request(.devDiagnostics)
+                    } label: {
+                        Label(L10n.t("诊断与修复"), systemImage: "stethoscope")
+                    }
+                    Button {
                         showSettings = true
                     } label: {
                         Label(L10n.t("设置"), systemImage: "gearshape")
@@ -167,8 +172,15 @@ struct DevToolsPackagesView: View {
     @State private var selectedCategory: DevToolCategory?
     @State private var expanded: Set<DevToolKind> = []
     @State private var routeChoice: DownloadRouteChoice?
+    @State private var buildLogChoice: BuildLogChoice?
 
     init(service: DevToolsService = .shared) { self.service = service }
+
+    struct BuildLogChoice: Identifiable {
+        let id = UUID()
+        let title: String
+        let url: URL
+    }
 
     private var catalog: DevToolsCatalog { service.catalog }
 
@@ -264,6 +276,13 @@ struct DevToolsPackagesView: View {
                 }
             }
         }
+        .sheet(item: $buildLogChoice) { choice in
+            DevToolsLogSheet(
+                title: choice.title,
+                fileURL: choice.url,
+                service: service)
+                .frame(minWidth: 680, minHeight: 480)
+        }
     }
 
     private func packageCard(_ kind: DevToolKind) -> some View {
@@ -346,6 +365,8 @@ struct DevToolsPackagesView: View {
                     let key = service.installKey(kind, release.version)
                     let isInstalled = service.isInstalled(kind: kind, version: release.version)
                     let isInstalling = service.installingKeys.contains(key)
+                    let buildLogURL = service.buildLogFileURL(kind: kind, version: release.version)
+                    let hasBuildLog = FileManager.default.fileExists(atPath: buildLogURL.path)
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(alignment: .center, spacing: 8) {
                             Text("v\(release.version)")
@@ -401,10 +422,20 @@ struct DevToolsPackagesView: View {
                             }
                         }
                         if let error = service.installErrors[key] {
-                            Text(error)
-                                .font(.caption)
-                                .foregroundStyle(.red)
-                                .fixedSize(horizontal: false, vertical: true)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(error)
+                                    .font(.caption)
+                                    .foregroundStyle(.red)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                if hasBuildLog {
+                                    Button(L10n.t("查看构建日志")) {
+                                        buildLogChoice = BuildLogChoice(
+                                            title: L10n.f("构建日志 · {0} {1}", kind.displayName, release.version),
+                                            url: buildLogURL)
+                                    }
+                                    .controlSize(.small)
+                                }
+                            }
                         }
                     }
                     .padding(.vertical, 2)
@@ -751,6 +782,11 @@ struct DevToolsServicesView: View {
                                     .font(.caption.monospacedDigit())
                                     .foregroundStyle(.secondary)
                             }
+                            if isBusy {
+                                ProgressView()
+                                    .controlSize(.small)
+                                    .scaleEffect(0.7)
+                            }
                         }
                     }
                     Spacer()
@@ -763,6 +799,7 @@ struct DevToolsServicesView: View {
                                 busy.remove(item.id)
                             }
                         }
+                        .disabled(isBusy)
                         Button(L10n.t("重启")) {
                             Task {
                                 busy.insert(item.id)
@@ -770,6 +807,7 @@ struct DevToolsServicesView: View {
                                 busy.remove(item.id)
                             }
                         }
+                        .disabled(isBusy)
                     } else {
                         Button(L10n.t("启动")) {
                             Task {
@@ -778,6 +816,7 @@ struct DevToolsServicesView: View {
                                 busy.remove(item.id)
                             }
                         }
+                        .disabled(isBusy)
                     }
 
                     Button(L10n.t("配置")) { configTarget = item }
@@ -1109,39 +1148,81 @@ struct DevToolsConfigSheet: View {
 struct DevToolsLogSheet: View {
 
     @ObservedObject var service: DevToolsService
-    let installation: DevInstallation
+    let title: String
+    let fileURL: URL?
+    private let reader: () -> String
     @Environment(\.dismiss) private var dismiss
     @State private var text: String = ""
     @State private var autoRefresh = true
 
+    init(service: DevToolsService, installation: DevInstallation) {
+        self.service = service
+        self.title = L10n.f("日志 · {0}", installation.displayName)
+        self.fileURL = service.logFileURL(for: installation.id)
+        let id = installation.id
+        self.reader = { service.readLog(for: id) }
+    }
+
+    init(title: String, fileURL: URL?, service: DevToolsService) {
+        self.service = service
+        self.title = title
+        self.fileURL = fileURL
+        self.reader = {
+            guard let fileURL else { return "" }
+            return service.readLogFile(at: fileURL)
+        }
+    }
+
+    private var emptyText: String {
+        if let url = fileURL, !FileManager.default.fileExists(atPath: url.path) {
+            return L10n.t("日志文件还没有生成")
+        }
+        return L10n.t("暂无日志")
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text(L10n.f("日志 · {0}", installation.displayName))
+            HStack(spacing: 10) {
+                Text(title)
                     .font(.headline)
                 Spacer()
-                if let url = service.logFileURL(for: installation.id) {
+                if let url = fileURL {
                     Text(url.path)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
+                Toggle(L10n.t("自动刷新"), isOn: $autoRefresh)
+                    .toggleStyle(.checkbox)
+                    .help(L10n.t("每 2 秒重新读取文件末尾并跟随到最新一行"))
                 Button(L10n.t("在控制台打开")) {
-                    if let url = service.logFileURL(for: installation.id) { openInConsole(url) }
+                    if let url = fileURL { openInConsole(url) }
                 }
+                .disabled(fileURL == nil)
                 .help(L10n.t("用系统自带的「控制台」应用打开这个日志文件并实时刷新"))
                 Button(L10n.t("刷新")) { refresh() }
                 Button(L10n.t("关闭")) { dismiss() }
             }
             .padding(16)
             Divider()
-            ScrollView {
-                Text(text.isEmpty ? L10n.t("暂无日志") : text)
-                    .font(.system(.caption, design: .monospaced))
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(12)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(text.isEmpty ? emptyText : text)
+                            .font(.system(.caption, design: .monospaced))
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(12)
+                        Color.clear
+                            .frame(height: 1)
+                            .id("bottom")
+                    }
+                }
+                .onChange(of: text) { _, _ in
+                    guard autoRefresh else { return }
+                    proxy.scrollTo("bottom", anchor: .bottom)
+                }
             }
         }
         .onAppear { refresh() }
@@ -1154,7 +1235,7 @@ struct DevToolsLogSheet: View {
     }
 
     private func refresh() {
-        text = service.readLog(for: installation.id)
+        text = reader()
     }
 
     /// 用系统「控制台」打开日志文件；文件还没生成时先建一个空文件。

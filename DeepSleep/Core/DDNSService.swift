@@ -67,6 +67,9 @@ public final class DDNSService: ObservableObject {
     private let sleeper: @Sendable (TimeInterval) async -> Void
     private let loopInterval: TimeInterval
 
+    /// 运行日志出口，由应用层接到 SleepController；测试里不设置。
+    public var onLog: ((String, Bool) -> Void)?
+
     private var loaded = false
     private var loopTask: Task<Void, Never>?
     private var zonesCache: [UUID: [DDNSZone]] = [:]
@@ -390,14 +393,23 @@ public final class DDNSService: ObservableObject {
                          timestamp: Date,
                          ipResults: [DDNSAddressFamily: IPResolution]) async {
         var state = ruleStates[rule.id] ?? DDNSRuleState()
+        let previousError = state.lastError
         state.lastCheckedAt = timestamp
         var actions: [String] = []
         var errors: [String] = []
+        var changed = false
+
+        func reportFailure(_ message: String) {
+            if previousError != message {
+                onLog?("DDNS：\(rule.fqdn) 同步失败：\(message)", true)
+            }
+        }
 
         guard let account = accounts.first(where: { $0.id == rule.accountID }) else {
             state.lastAction = nil
             state.lastError = DDNSValidationError.accountNotFound.message
             ruleStates[rule.id] = state
+            reportFailure(state.lastError ?? "")
             persist()
             return
         }
@@ -412,6 +424,7 @@ public final class DDNSService: ObservableObject {
                 state.lastAction = nil
                 state.lastError = L10n.f("服务商账户里找不到域名 {0}", rule.zone)
                 ruleStates[rule.id] = state
+                reportFailure(state.lastError ?? "")
                 persist()
                 return
             }
@@ -455,6 +468,7 @@ public final class DDNSService: ObservableObject {
                                 credential: credential,
                                 http: http)
                             upsertCachedRecord(updated)
+                            changed = true
                             actions.append(L10n.f("已更新 {0} {1} → {2}",
                                                   type, rule.fqdn, address))
                         }
@@ -469,6 +483,7 @@ public final class DDNSService: ObservableObject {
                             credential: credential,
                             http: http)
                         upsertCachedRecord(created)
+                        changed = true
                         actions.append(L10n.f("已创建 {0} {1} → {2}",
                                               type, rule.fqdn, address))
                     }
@@ -484,8 +499,15 @@ public final class DDNSService: ObservableObject {
         if errors.isEmpty {
             state.lastError = nil
             state.lastSuccessAt = timestamp
+            if previousError != nil {
+                onLog?("DDNS：\(rule.fqdn) 同步已恢复", false)
+            }
+            if changed {
+                onLog?("DDNS：\(rule.fqdn) \(actions.joined(separator: "；"))", false)
+            }
         } else {
             state.lastError = errors.joined(separator: "；")
+            reportFailure(errors.joined(separator: "；"))
         }
         ruleStates[rule.id] = state
         persist()
@@ -634,7 +656,11 @@ public final class DDNSService: ObservableObject {
                                   ruleStates: states)
         if !store.save(archive) {
             let detail = (store as? DDNSPersistence)?.lastError
-            lastError = detail ?? L10n.t("DDNS 配置保存失败")
+            let message = detail ?? L10n.t("DDNS 配置保存失败")
+            if lastError != message {
+                onLog?("DDNS：\(message)", true)
+            }
+            lastError = message
         } else {
             lastError = nil
         }

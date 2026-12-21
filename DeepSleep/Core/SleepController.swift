@@ -100,6 +100,33 @@ final class SleepController: ObservableObject {
     @Published var banner: Banner?
     @Published private(set) var log: [LogEntry] = []
 
+    /// 运行日志的磁盘副本（应用启动时由 AppDelegate 打开）。测试里不启用，日志只留在内存。
+    private var logStore: AppLogStore?
+    /// 被裁掉多少条之后才重写一次日志文件，避免每追加一条就整份重写。
+    private var pendingLogRewrite = 0
+
+    /// 日志文件位置，供界面显示。没启用落盘时为 nil。
+    var logFilePath: String? { logStore?.fileURL.path }
+
+    /// 打开运行日志落盘：先读回上次的日志，再让之后每条新日志同时写进文件。
+    ///
+    /// 只由应用本体调用（AppDelegate），测试不调用 —— 测试里的日志只在内存里。
+    func enableLogPersistence(store: AppLogStore = .defaultStore(), now: Date = Date()) {
+        logStore = store
+        let stored = store.load(retentionCount: logRetentionCount,
+                                retentionDays: logRetentionDays,
+                                now: now)
+        let restored = stored.map {
+            LogEntry(date: $0.date, text: $0.m, isError: $0.e)
+        }
+        guard !restored.isEmpty else { return }
+        // 启用之前可能已经有几条内存日志（启动早期的），按时间合在一起。
+        let merged = (restored + log).sorted { $0.date < $1.date }
+        log = merged
+        pendingLogRewrite = 0
+        trimLog()
+    }
+
     /// 日志保留条数上限。超出后从最旧的开始丢弃。
     @Published var logRetentionCount: Int = 500 {
         didSet {
@@ -1145,7 +1172,17 @@ final class SleepController: ObservableObject {
     // MARK: - 日志
 
     func appendLog(_ text: String, isError: Bool = false) {
-        log.append(LogEntry(date: Date(), text: text, isError: isError))
+        let entry = LogEntry(date: Date(), text: text, isError: isError)
+        log.append(entry)
+        if let logStore {
+            let stored = AppLogStoredEntry(date: entry.date, text: entry.text, isError: entry.isError)
+            if !logStore.append(stored) {
+                // 文件到了上限，按内存里这份（已经裁剪过的）重写一遍。
+                logStore.rewrite(log.map {
+                    AppLogStoredEntry(date: $0.date, text: $0.text, isError: $0.isError)
+                })
+            }
+        }
         trimLog()
         NSLog("[DeepSleep] %@", text)
     }
@@ -1175,10 +1212,28 @@ final class SleepController: ObservableObject {
         guard removed > 0 else { return }
         trimmedLogCount += removed
         lastTrimAt = Date()
+        // 磁盘副本跟着裁剪。每裁一条就重写会让日志刷屏时磁盘 IO 跟着刷屏，
+        // 所以攒够一批再重写；读回来时 load() 也会按保留策略再裁一遍。
+        pendingLogRewrite += removed
+        if log.isEmpty || pendingLogRewrite >= 100 {
+            rewriteLogFile()
+        }
+    }
+
+    /// 把内存里这份日志写回磁盘（裁剪后的同步）。
+    private func rewriteLogFile() {
+        pendingLogRewrite = 0
+        guard let logStore else { return }
+        logStore.rewrite(log.map {
+            AppLogStoredEntry(date: $0.date, text: $0.text, isError: $0.isError)
+        })
     }
 
     func clearLog() {
         log.removeAll()
         trimmedLogCount = 0
+        lastTrimAt = nil
+        pendingLogRewrite = 0
+        logStore?.removeAll()
     }
 }

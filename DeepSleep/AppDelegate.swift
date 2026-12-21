@@ -18,6 +18,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         WindowCoordinator.shared.observeWindowLifecycle()
 
+        // 运行日志先接上磁盘副本，后面所有子系统写进来的日志才不会随退出丢掉。
+        SleepController.shared.enableLogPersistence()
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
+        SleepController.shared.appendLog("Deep Sleep 启动（v\(version)）")
+
         // 自启先复查。
         //
         // launchd 里的 disabled 标记比 plist 更强势：一旦这个 label 被写进
@@ -42,6 +47,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             QuickQuitEngine.shared.activate()
             // 系统监控：把 SystemMonitor 的事件接到 AlertWindow + Notifier
             MonitoringCoordinator.shared.wire()
+
+            // 子系统的运行日志统一写进应用运行日志（带磁盘副本）。
+            // 这样「刚才那个服务为什么没起来」「证书续期成没成」退出应用后还能查到。
+            let subsystemLog: (String, Bool) -> Void = { text, isError in
+                SleepController.shared.appendLog(text, isError: isError)
+            }
+            DDNSService.shared.onLog = subsystemLog
+            CertificateService.shared.onLog = subsystemLog
+            MiniUptimeService.shared.onLog = subsystemLog
+            DevToolsService.shared.onLog = subsystemLog
+            BackupCenter.shared.onLog = subsystemLog
+            // 站点证书自动续期后，正在用的 Web 服务器要重新加载才能用上新证书。
+            CertificateService.shared.onCertificateRenewed = { id in
+                Task { @MainActor in
+                    await DevToolsService.shared.refreshRunningWebServers(usingCertificate: id)
+                }
+            }
+
             // 未响应应用检测：事件从检测器出来，提示面板贴在菜单栏按钮下方。
             HangDetector.shared.onHangDetected = { [weak self] event in
                 self?.menuBar?.presentHangAlert(event)
@@ -51,8 +74,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             DDNSService.shared.start()
             // 证书自动续期：同样在应用启动就开始周期检查。
             CertificateService.shared.start()
-            // Mini Uptime：上次开着的监控在启动后自动恢复，不用先打开页面；暂停状态原样保留。
+            // Mini Uptime：先把故障通知与实时状态源接好，再恢复监控循环与本机 WebUI。
+            // 不先打开页面也能收到故障通知；上次开着的 WebUI 开机后继续在原来的端口提供。
+            MiniUptimeRuntime.wireAppHooks()
             MiniUptimeService.shared.restoreAfterLaunch()
+            MiniUptimeWebServer.shared.restoreAfterLaunch()
             // 恢复上次的运行状态（风扇 / 保持 / 服务器模式 / 音量）。
             // 放在这里而不是更早：需要等助手 socket、风扇引擎与音频设备都就位，
             // 恢复流程自己也会再等一小会儿助手。

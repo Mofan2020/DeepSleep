@@ -171,7 +171,7 @@ struct QuarantineView: View {
                                 Button {
                                     pendingClear = TlDeleteRequest(
                                         title: L10n.t("清除全部？"),
-                                        message: L10n.f("会扫描 {0} 下的所有文件并逐个去掉 quarantine 属性。", rootPath.isEmpty ? "当前目录" : rootPath)
+                                        message: L10n.f("会扫描 {0} 下的所有文件并逐个去掉 quarantine 属性。", rootPath.isEmpty ? L10n.t("当前目录") : rootPath)
                                             + L10n.t("这一步没法撤销。"),
                                         confirmTitle: L10n.t("清除全部"),
                                         perform: {

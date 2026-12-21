@@ -290,7 +290,7 @@ struct UpdateView: View {
                     Button {
                         Task { await checkHelper() }
                     } label: {
-                        Label(helper.isUpdating ? "正在更新…" : "立即检查并更新",
+                        Label(helper.isUpdating ? L10n.t("正在更新…") : L10n.t("立即检查并更新"),
                               systemImage: "arrow.triangle.2.circlepath")
                     }
                     .disabled(helper.isUpdating)

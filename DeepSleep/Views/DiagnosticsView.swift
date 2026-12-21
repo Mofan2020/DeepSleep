@@ -132,7 +132,7 @@ struct DiagnosticsView: View {
                         Button {
                             copyReport()
                         } label: {
-                            Label(copiedAt == nil ? "复制报告全文" : "已复制", systemImage: "doc.on.doc")
+                            Label(copiedAt == nil ? L10n.t("复制报告全文") : L10n.t("已复制"), systemImage: "doc.on.doc")
                         }
                         .controlSize(.regular)
                         .disabled(isRunning)

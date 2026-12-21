@@ -622,7 +622,7 @@ struct PlScheduledCommandRow: View {
             .labelsHidden()
 
             VStack(alignment: .leading, spacing: DS.Space.xxs) {
-                Text(entry.name.isEmpty ? "未命名命令" : entry.name)
+                Text(entry.name.isEmpty ? L10n.t("未命名命令") : entry.name)
                     .font(.body.weight(.medium))
                     .lineLimit(1)
                 Text(entry.cron)
@@ -753,7 +753,7 @@ struct RuleEditorView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.md) {
-            Text(rule == nil ? "新建自动化规则" : "编辑自动化规则")
+            Text(rule == nil ? L10n.t("新建自动化规则") : L10n.t("编辑自动化规则"))
                 .font(.title3.weight(.semibold))
 
             LabeledContent("规则名称") {
@@ -827,7 +827,7 @@ struct RuleEditorView: View {
                 Spacer()
                 Button("取消") { onCancel() }
                     .keyboardShortcut(.cancelAction)
-                Button(rule == nil ? "添加" : "保存") { save() }
+                Button(rule == nil ? L10n.t("添加") : L10n.t("保存")) { save() }
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty

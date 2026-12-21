@@ -40,7 +40,7 @@ public final class DevToolsService: ObservableObject {
     // MARK: 发布状态
 
     @Published public private(set) var installations: [DevInstallation] = []
-    @Published public private(set) var sites: [DevSite] = []
+    @Published public internal(set) var sites: [DevSite] = []
     @Published public private(set) var settings: DevToolsSettings = DevToolsSettings()
     @Published public private(set) var states: [UUID: DevServiceState] = [:]
     @Published public private(set) var installProgress: [String: DevInstallProgress] = [:]
@@ -71,14 +71,22 @@ public final class DevToolsService: ObservableObject {
     private let adminerServiceID = UUID(uuidString: "DEEF0000-0000-4000-8000-00000000AD01")!
     private var adminerManager: DevAdminerManager { DevAdminerManager(paths: paths) }
 
+    /// 运行日志出口，由应用层接到 SleepController；测试里不设置。
+    /// 启动、停止、意外退出、安装成败都从这里走，用户打开运行日志能看到发生过什么。
+    public var onLog: ((String, Bool) -> Void)?
+
+    func log(_ text: String, isError: Bool = false) {
+        onLog?(text, isError)
+    }
+
     // MARK: 依赖
 
-    private let paths: DevToolsPaths
+    let paths: DevToolsPaths
     private let store: DevToolsArchiveStoring
-    private let supervisor = DevToolsSupervisor()
+    let supervisor = DevToolsSupervisor()
     private let downloader: DevToolsDownloader
     private var installer: DevToolsInstaller
-    private let databaseAccounts: DevDatabaseAccountManager
+    let databaseAccounts: DevDatabaseAccountManager
 
     private var portForwards: [UUID: [(external: Int, internal: Int)]] = [:]
     private var installTasks: [String: Task<Void, Never>] = [:]
@@ -125,12 +133,15 @@ public final class DevToolsService: ObservableObject {
             if id == self.adminerServiceID {
                 self.adminerState = DevServiceState(status: .stopped, lastError: message)
                 self.updateAdminerDesiredRunning(false)
+                self.log("开发者工具：Adminer 意外退出（退出码 \(code)）", isError: true)
                 return
             }
+            let name = self.installation(id)?.displayName ?? "服务"
             self.states[id] = DevServiceState(status: .stopped, lastError: message)
             self.desiredRunningServiceIDs.remove(id)
             self.persist()
             self.clearPortForwards(for: id)
+            self.log("开发者工具：\(name) 意外退出（退出码 \(code)）", isError: true)
         }
         supervisor.privilegedStart = { id, launch in
             guard HelperInstaller.isInstalled else {
@@ -178,7 +189,7 @@ public final class DevToolsService: ObservableObject {
 
     // MARK: 存档
 
-    private func persist() {
+    func persist() {
         let archive = DevToolsArchive(installations: installations,
                                       sites: sites,
                                       settings: settings,
@@ -383,16 +394,21 @@ public final class DevToolsService: ObservableObject {
             states[installation.id] = DevServiceState(status: .stopped)
             persist()
             refreshShims()
+            log("开发者工具：已安装 \(kind.displayName) \(version)（\(method.title)）")
         } catch {
             let cancelled = Task.isCancelled
                 || error is CancellationError
                 || (error as? DevToolsError) == .cancelled
             installErrors[key] = cancelled ? nil : error.localizedDescription
+            if !cancelled {
+                log("开发者工具：安装 \(kind.displayName) \(version) 失败：\(error.localizedDescription)", isError: true)
+            }
         }
     }
 
     public func uninstall(_ id: UUID) async {
         guard let installation = installation(id) else { return }
+        let name = installation.displayName
         await stop(id)
         let dir = paths.installationDirectory(for: installation)
         if FileManager.default.fileExists(atPath: dir.path) {
@@ -407,6 +423,7 @@ public final class DevToolsService: ObservableObject {
         states[id] = nil
         persist()
         refreshShims()
+        log("开发者工具：已卸载 \(name)")
     }
 
     // MARK: 配置
@@ -555,12 +572,30 @@ public final class DevToolsService: ObservableObject {
 
     public func readLog(for id: UUID, maxBytes: Int = 64 * 1024) -> String {
         guard let url = logFileURL(for: id) else { return "" }
+        return readLogFile(at: url, maxBytes: maxBytes)
+    }
+
+    /// 源码编译 / Python 安装的构建日志文件位置（不存在时也可以给出路径，好让 UI 判断）。
+    public func buildLogFileURL(kind: DevToolKind, version: String) -> URL {
+        paths.logsDirectory.appendingPathComponent("build-\(kind.rawValue)-\(DevToolPathSanitizer.safeComponent(version)).log")
+    }
+
+    /// 读日志文件的尾部。只取最后 maxBytes 字节；从半个 UTF-8 字符中间开始时，
+    /// 丢掉开头那几个续字节，避免第一行出现替换字符。
+    public func readLogFile(at url: URL, maxBytes: Int = 64 * 1024) -> String {
         guard let handle = try? FileHandle(forReadingFrom: url) else { return "" }
         defer { try? handle.close() }
         let size = (try? handle.seekToEnd()) ?? 0
         let start = size > UInt64(maxBytes) ? size - UInt64(maxBytes) : 0
         try? handle.seek(toOffset: start)
-        let data = (try? handle.readToEnd()) ?? Data()
+        var data = (try? handle.readToEnd()) ?? Data()
+        if start > 0 {
+            var drop = 0
+            while drop < data.count, (data[data.startIndex + drop] & 0xC0) == 0x80 {
+                drop += 1
+            }
+            if drop > 0 { data = data.dropFirst(drop) }
+        }
         return String(decoding: data, as: UTF8.self)
     }
 
@@ -741,6 +776,7 @@ public final class DevToolsService: ObservableObject {
                                           requiresPrivilegedServer: forwarding.requiresRoot)
             let pid = try await supervisor.start(id: id, label: updated.displayName, launch: launch)
             states[id] = DevServiceState(status: .running, pid: pid, startedAt: Date())
+            log("开发者工具：\(updated.displayName) 已启动（PID \(pid)）")
 
             if forwarding.directListen {
                 directWebPorts[id] = Set(forwarding.portMap.values)
@@ -758,12 +794,14 @@ public final class DevToolsService: ObservableObject {
             persist()
             lastError = error.localizedDescription
             lastPortConflict = conflict
+            log("开发者工具：\(installation.displayName) 启动失败：\(error.localizedDescription)", isError: true)
         }
     }
 
     public func stop(_ id: UUID) async {
-        guard installation(id) != nil else { return }
-        if state(for: id).status == .running || state(for: id).status == .starting {
+        guard let installation = installation(id) else { return }
+        let wasActive = state(for: id).status == .running || state(for: id).status == .starting
+        if wasActive {
             states[id] = DevServiceState(status: .stopping)
         }
         await supervisor.stop(id: id)
@@ -773,6 +811,9 @@ public final class DevToolsService: ObservableObject {
         directWebPorts.removeValue(forKey: id)
         if portForwards.removeValue(forKey: id) != nil {
             try? await applyPortForwards()
+        }
+        if wasActive {
+            log("开发者工具：\(installation.displayName) 已停止")
         }
     }
 
@@ -835,19 +876,19 @@ public final class DevToolsService: ObservableObject {
 
     // MARK: 80/443 端口转发
 
-    private struct ForwardingPlan {
+    struct ForwardingPlan {
         var rules: [(external: Int, internal: Int)]
         var portMap: [Int: Int]
         var directListen: Bool = false
         var requiresRoot: Bool = false
     }
 
-    private func isWebServer(_ kind: DevToolKind) -> Bool {
+    func isWebServer(_ kind: DevToolKind) -> Bool {
         kind == .nginx || kind == .caddy || kind == .apache
     }
 
     /// 计算这个 Web 服务器（含各站点的自定义端口）用到的外部端口，以及 80/443 等低端口到高端口的映射。
-    private func planForwarding(for installation: DevInstallation,
+    func planForwarding(for installation: DevInstallation,
                                 values: [String: DevConfigValue]) async throws -> ForwardingPlan {
         guard isWebServer(installation.kind) else { return ForwardingPlan(rules: [], portMap: [:]) }
         let reader = DevConfigReader(values)
@@ -974,7 +1015,7 @@ public final class DevToolsService: ObservableObject {
 
     // MARK: 启动计划上下文（站点 + 证书 + PHP）
 
-    private func makeSpecContext(for installation: DevInstallation,
+    func makeSpecContext(for installation: DevInstallation,
                                  forwarding: ForwardingPlan) async throws -> DevSpecContext {
         var context = DevSpecContext(sites: [], siteCertificates: [:], phpFPMEndpoint: nil,
                                      phpEndpointBySite: [:], sitesRoot: paths.sitesDirectory,
@@ -1008,12 +1049,20 @@ public final class DevToolsService: ObservableObject {
             .appendingPathComponent("certs", isDirectory: true)
         try? FileManager.default.createDirectory(at: certDir, withIntermediateDirectories: true)
         for site in mySites where site.protocolMode.servesHTTPS {
-            guard let certID = site.certificateID,
-                  let pem = try? CertificateService.shared.exportCertificatePEM(id: certID, includePrivateKey: true) else {
-                continue
+            guard let certID = site.certificateID else {
+                throw DevToolsError.configError(L10n.f("站点 {0} 启用了 HTTPS 但没有选择证书", site.domain))
+            }
+            let pem: String
+            do {
+                pem = try CertificateService.shared.exportCertificatePEM(id: certID, includePrivateKey: true)
+            } catch {
+                throw DevToolsError.configError(
+                    L10n.f("站点 {0} 的证书读取失败：{1}", site.domain, error.localizedDescription))
             }
             let parts = DevToolsPEM.split(pem)
-            guard let certPEM = parts.certificate, let keyPEM = parts.privateKey else { continue }
+            guard let certPEM = parts.certificate, let keyPEM = parts.privateKey else {
+                throw DevToolsError.configError(L10n.f("站点 {0} 的证书文件不完整", site.domain))
+            }
             let certURL = certDir.appendingPathComponent("\(site.id.uuidString).crt")
             let keyURL = certDir.appendingPathComponent("\(site.id.uuidString).key")
             try? Data(certPEM.utf8).write(to: certURL, options: .atomic)
@@ -1070,6 +1119,20 @@ public final class DevToolsService: ObservableObject {
     private func reloadWebServerIfRunning(_ serverID: UUID) async {
         guard isRunning(serverID) else { return }
         await restart(serverID)
+    }
+
+    /// 某张站点证书续期后调用：使用它的站点所在 Web 服务器如果在运行就重启，
+    /// 让重新导出的证书文件真正生效（不然旧进程中还是过期的那张）。
+    public func refreshRunningWebServers(usingCertificate id: UUID) async {
+        let serverIDs = Set(sites
+            .filter { $0.certificateID == id && $0.protocolMode.servesHTTPS }
+            .map(\.serverInstallationID))
+        for serverID in serverIDs {
+            guard isRunning(serverID) else { continue }
+            let name = installation(serverID)?.displayName ?? L10n.t("Web 服务器")
+            log("开发者工具：证书已续期，重新加载 \(name)")
+            await reloadWebServerIfRunning(serverID)
+        }
     }
 
     /// 校验并补全站点（域名、目录、类型字段、端口、正则、证书）。
@@ -1465,6 +1528,7 @@ public final class DevToolsService: ObservableObject {
                                           readiness: plan.readiness)
             let pid = try await supervisor.start(id: adminerServiceID, label: "Adminer", launch: launch)
             adminerState = DevServiceState(status: .running, pid: pid, startedAt: Date())
+            log("开发者工具：Adminer 已启动（PID \(pid)，端口 \(port)）")
         } catch {
             let conflict = portConflict(from: error)
             adminerState = DevServiceState(status: .stopped,
@@ -1472,13 +1536,20 @@ public final class DevToolsService: ObservableObject {
                                            portConflict: conflict)
             adminerError = error.localizedDescription
             updateAdminerDesiredRunning(false)
+            log("开发者工具：Adminer 启动失败：\(error.localizedDescription)", isError: true)
         }
     }
 
     public func stopAdminer() async {
+        let wasActive = adminerState.status == .running || adminerState.status == .starting
+        let previousPID = adminerState.pid
         await supervisor.stop(id: adminerServiceID)
         adminerState = DevServiceState(status: .stopped)
         updateAdminerDesiredRunning(false)
+        if wasActive {
+            let pidText = previousPID.map { "（PID \($0)）" } ?? ""
+            log("开发者工具：Adminer 已停止\(pidText)")
+        }
     }
 
     // MARK: 退出确认

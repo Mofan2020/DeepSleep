@@ -310,7 +310,7 @@ private struct AppVolumeRow: View {
                         let current = manager.controlledApps.first { $0.uniqueKey == app.uniqueKey }?.volume ?? app.volume
                         localVolume = current
                     } label: {
-                        Label(app.volume > 0.001 ? "静音" : "取消静音", systemImage: app.volume > 0.001 ? "speaker.slash" : "speaker.wave.2")
+                        Label(app.volume > 0.001 ? L10n.t("静音") : L10n.t("取消静音"), systemImage: app.volume > 0.001 ? "speaker.slash" : "speaker.wave.2")
                     }
                     .controlSize(.small)
                     .buttonStyle(.bordered)

@@ -344,7 +344,7 @@ struct HotkeyRecorderField: View {
             Button {
                 isRecording ? stopRecording() : startRecording()
             } label: {
-                Label(isRecording ? "按下新的组合…" : "录制快捷键",
+                Label(isRecording ? L10n.t("按下新的组合…") : L10n.t("录制快捷键"),
                       systemImage: isRecording ? "record.circle" : "keyboard")
             }
             .buttonStyle(.borderedProminent)

@@ -253,7 +253,7 @@ struct AlertRuleEditorSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
-            Text(isNew ? "新建告警规则" : "编辑告警规则")
+            Text(isNew ? L10n.t("新建告警规则") : L10n.t("编辑告警规则"))
                 .font(.title3.weight(.semibold))
 
             VStack(alignment: .leading, spacing: DS.Space.md) {

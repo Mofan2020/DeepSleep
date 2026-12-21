@@ -425,6 +425,11 @@ build_and_run "devtools-archive" /tmp/t_devtools_archive \
     DeepSleep/Core/DevToolsArchive.swift \
     scripts/test-devtools-archive.swift
 
+# 运行日志落盘：追加、读回、按条数与天数裁剪、坏行容错、重写与清空（临时目录）。
+build_and_run "app-log-store" /tmp/t_applogstore \
+    DeepSleep/Core/AppLogStore.swift \
+    scripts/test-app-log-store.swift
+
 # 备份中心核心：分类、设置、定时计划、快照、ZIP、恢复、清理。
 build_and_run "backup-core" /tmp/t_backup_core \
     DeepSleep/Core/BackupModels.swift \
@@ -505,6 +510,11 @@ build_and_run "devtools-catalog-refresh" /tmp/t_devtools_catalog_refresh \
     DeepSleep/Core/DevToolsCatalog.swift \
     DeepSleep/Core/DevToolsCatalogUpdater.swift \
     scripts/test-devtools-catalog-refresh.swift
+
+# 开发者工具诊断：问题分类、修复清单与执行顺序（纯逻辑，不碰真实文件/进程）。
+build_and_run "devtools-diagnostics" /tmp/t_devtools_diagnostics \
+    DeepSleep/Core/DevToolsDiagnostics.swift \
+    scripts/test-devtools-diagnostics.swift
 
 echo
 echo "=== 结果 ==="

@@ -620,6 +620,10 @@ public final class MiniUptimeService: ObservableObject {
     /// 状态从非故障转成故障时回调，用来发本机通知。
     public var onTransitionToDown: ((MiniUptimeMonitor) -> Void)?
 
+    /// 运行日志出口，由应用层接到 SleepController；测试里不设置。
+    /// 记状态转换（故障 / 恢复）与落盘失败，不记每次正常探测。
+    public var onLog: ((String, Bool) -> Void)?
+
     private let probeHandler: MiniUptimeProbeHandler
     private let sleeper: MiniUptimeSleeper
     private let store: MiniUptimeStoring?
@@ -862,9 +866,16 @@ public final class MiniUptimeService: ObservableObject {
         let after = monitors[index].status
         lastProbeAt[id] = moment
 
-        if maintenance == nil, before != .down, after == .down,
-           monitors[index].config.notifyOnDown {
-            onTransitionToDown?(monitors[index])
+        if maintenance == nil, before != .down, after == .down {
+            let name = monitors[index].config.name
+            let detail = result.detail.isEmpty ? L10n.t("探测失败") : result.detail
+            onLog?("Mini Uptime：\(name) 不可用：\(detail)", true)
+            if monitors[index].config.notifyOnDown {
+                onTransitionToDown?(monitors[index])
+            }
+        } else if maintenance == nil, before == .down, after == .up {
+            let name = monitors[index].config.name
+            onLog?("Mini Uptime：\(name) 已恢复（\(Int(result.latencyMilliseconds.rounded())) ms）", false)
         }
     }
 
@@ -916,7 +927,11 @@ public final class MiniUptimeService: ObservableObject {
             lastSavedAt = moment
             lastError = nil
         } else {
-            lastError = L10n.t("监控配置写盘失败")
+            let message = L10n.t("监控配置写盘失败")
+            if lastError != message {
+                onLog?("Mini Uptime：\(message)", true)
+            }
+            lastError = message
         }
     }
 

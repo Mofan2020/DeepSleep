@@ -51,23 +51,9 @@ struct MiniUptimeView: View {
             ipv6Draft = web.ipv6Enabled
         }
         .task {
-            // 状态转故障时发本机通知。挂在这里而不是离开页面就撤掉 ——
-            // 服务是单例，回调跟着服务活。
-            MiniUptimeWebServer.liveStatusSource = {
-                let sample = SystemMetricsCollector.shared.sample
-                var status = MiniUptimeSystemStatus()
-                status.cpuPercent = sample.overallCPUPercent
-                status.memoryPercent = sample.memory?.usedPercent
-                status.cpuTemperatureCelsius = ThermalMonitor.shared.hottestCelsius
-                status.downloadBytesPerSecond = sample.network?.downloadBytesPerSecond
-                status.uploadBytesPerSecond = sample.network?.uploadBytesPerSecond
-                status.loadAverage = sample.loadAverage.first
-                status.sampledAt = sample.sampledAt
-                return status.isEmpty ? nil : status
-            }
-            service.onTransitionToDown = { monitor in
-                MiniUptimeNotifier.postDown(monitor)
-            }
+            // 启动时 AppDelegate 已经接过这两个回调；这里再调一次是幂等的，
+            // 也保证单独打开页面时通知与实时状态都能用。
+            MiniUptimeRuntime.wireAppHooks()
             service.start()
             if !web.state.isRunning, web.state.error == nil {
                 web.start()

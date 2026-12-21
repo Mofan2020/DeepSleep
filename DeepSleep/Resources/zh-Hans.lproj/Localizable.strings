@@ -488,8 +488,6 @@ Top 3：%@</string>
 	<string>{0} 项需要处理 · {1} 项正常</string>
 	<key>{0}（保存后新建）</key>
 	<string>{0}（保存后新建）</string>
-	<key>{0}（按天归档，超期自动清理）。</key>
-	<string>{0}（按天归档，超期自动清理）。</string>
 	<key>{0}，触发方式：{1}</key>
 	<string>{0}，触发方式：{1}</string>
 	<key>{{0} 项}</key>
@@ -3770,8 +3768,6 @@ Top 3：%@</string>
 	<string>让出大量 CPU，长时间运行可能假死。</string>
 	<key>记录改了什么、从什么变成什么、什么时候。</key>
 	<string>记录改了什么、从什么变成什么、什么时候。</string>
-	<key>记录本应用的全部电源操作。助手侧的日志位于 </key>
-	<string>记录本应用的全部电源操作。助手侧的日志位于 </string>
 	<key>设为 false 表示应用不参与系统的自动终止优化。</key>
 	<string>设为 false 表示应用不参与系统的自动终止优化。</string>
 	<key>设为 false 让应用保持深色外观，不跟随系统。</key>
@@ -5808,18 +5804,12 @@ Top 3：%@</string>
 	<string>安装 {0} 文件</string>
 	<key>{0} 超时，请查看构建日志：{1}</key>
 	<string>{0} 超时，请查看构建日志：{1}</string>
-	<key>{0} 退出码 {1}：{2}</key>
-	<string>{0} 退出码 {1}：{2}</string>
 	<key>请先安装 Python 运行时（MLX 依赖 Python）</key>
 	<string>请先安装 Python 运行时（MLX 依赖 Python）</string>
 	<key>创建 Python 虚拟环境</key>
 	<string>创建 Python 虚拟环境</string>
-	<key>创建虚拟环境失败：{0}</key>
-	<string>创建虚拟环境失败：{0}</string>
 	<key>安装 mlx 与 mlx-lm（国内 PyPI 镜像）</key>
 	<string>安装 mlx 与 mlx-lm（国内 PyPI 镜像）</string>
-	<key>pip 安装失败：{0}</key>
-	<string>pip 安装失败：{0}</string>
 	<key>请先选择模型文件</key>
 	<string>请先选择模型文件</string>
 	<key>命名隧道需要填写令牌</key>
@@ -7006,5 +6996,299 @@ Top 3：%@</string>
 	<string>发送 SIGKILL 后进程仍在运行</string>
 	<key>需要特权助手才能强制退出该进程</key>
 	<string>需要特权助手才能强制退出该进程</string>
+	<key>记录本应用的全部事件，同时写入 {0}，重启后保留、按条数与天数自动裁剪。</key>
+	<string>记录本应用的全部事件，同时写入 {0}，重启后保留、按条数与天数自动裁剪。</string>
+	<key>助手侧的日志位于 {0}（按天归档，超期自动清理）。</key>
+	<string>助手侧的日志位于 {0}（按天归档，超期自动清理）。</string>
+	<key>站点 {0} 启用了 HTTPS 但没有选择证书</key>
+	<string>站点 {0} 启用了 HTTPS 但没有选择证书</string>
+	<key>站点 {0} 的证书读取失败：{1}</key>
+	<string>站点 {0} 的证书读取失败：{1}</string>
+	<key>站点 {0} 的证书文件不完整</key>
+	<string>站点 {0} 的证书文件不完整</string>
+	<key>{0} 退出码 {1}（构建日志：{2}）：{3}</key>
+	<string>{0} 退出码 {1}（构建日志：{2}）：{3}</string>
+	<key>创建虚拟环境失败（构建日志：{0}）：{1}</key>
+	<string>创建虚拟环境失败（构建日志：{0}）：{1}</string>
+	<key>pip 安装失败（构建日志：{0}）：{1}</key>
+	<string>pip 安装失败（构建日志：{0}）：{1}</string>
+	<key>自动刷新</key>
+	<string>自动刷新</string>
+	<key>每 2 秒重新读取文件末尾并跟随到最新一行</key>
+	<string>每 2 秒重新读取文件末尾并跟随到最新一行</string>
+	<key>查看构建日志</key>
+	<string>查看构建日志</string>
+	<key>构建日志 · {0} {1}</key>
+	<string>构建日志 · {0} {1}</string>
+	<key>日志文件还没有生成</key>
+	<string>日志文件还没有生成</string>
+	<key>探测失败</key>
+	<string>探测失败</string>
+	<key>没有启用的监控</key>
+	<string>没有启用的监控</string>
+	<key>{0} 项等待首次探测</key>
+	<string>{0} 项等待首次探测</string>
+	<key>诊断与修复</key>
+	<string>诊断与修复</string>
+	<key>开发者 诊断 修复 体检 权限 端口 网络 hosts nginx 证书 日志</key>
+	<string>开发者 诊断 修复 体检 权限 端口 网络 hosts nginx 证书 日志</string>
+	<key>正在检查开发者工具的状态…</key>
+	<string>正在检查开发者工具的状态…</string>
+	<key>目录权限、软件包、服务配置、端口、站点证书与 hosts 同步均未发现问题。</key>
+	<string>目录权限、软件包、服务配置、端口、站点证书与 hosts 同步均未发现问题。</string>
+	<key>检查开发者工具的权限、软件包、服务配置、端口占用、站点证书与 hosts 同步状态。修复前会先列出全部操作，确认后才执行。</key>
+	<string>检查开发者工具的权限、软件包、服务配置、端口占用、站点证书与 hosts 同步状态。修复前会先列出全部操作，确认后才执行。</string>
+	<key>重新诊断</key>
+	<string>重新诊断</string>
+	<key>一键修复（{0} 项）</key>
+	<string>一键修复（{0} 项）</string>
+	<key>正在执行修复操作，并把每一步写入日志…</key>
+	<string>正在执行修复操作，并把每一步写入日志…</string>
+	<key>没有修复按钮的问题需要你按提示手动处理，自动修复不会碰它们。</key>
+	<string>没有修复按钮的问题需要你按提示手动处理，自动修复不会碰它们。</string>
+	<key>将执行：{0}</key>
+	<string>将执行：{0}</string>
+	<key>需要手动处理</key>
+	<string>需要手动处理</string>
+	<key>上次修复结果</key>
+	<string>上次修复结果</string>
+	<key>确认执行修复</key>
+	<string>确认执行修复</string>
+	<key>将按下面的顺序执行 {0} 项操作。请逐项确认，再点「确认执行」。</key>
+	<string>将按下面的顺序执行 {0} 项操作。请逐项确认，再点「确认执行」。</string>
+	<key>这些操作会修改本机文件、权限或进程（包括结束上面列出的占用端口进程、重启列出的服务）；执行过程与结果会写入应用日志。</key>
+	<string>这些操作会修改本机文件、权限或进程（包括结束上面列出的占用端口进程、重启列出的服务）；执行过程与结果会写入应用日志。</string>
+	<key>确认执行 {0} 项修复</key>
+	<string>确认执行 {0} 项修复</string>
+	<key>缺少执行权限</key>
+	<string>缺少执行权限</string>
+	<key>找不到可执行文件</key>
+	<string>找不到可执行文件</string>
+	<key>当前权限 {0}</key>
+	<string>当前权限 {0}</string>
+	<key>指向旧版本的软链接：{0}（应为 {1}）</key>
+	<string>指向旧版本的软链接：{0}（应为 {1}）</string>
+	<key>缺少命令软链接：{0} → {1}</key>
+	<string>缺少命令软链接：{0} → {1}</string>
+	<key>失效的软链接：{0}</key>
+	<string>失效的软链接：{0}</string>
+	<key>托管区块缺失或与当前 bin 目录不一致</key>
+	<string>托管区块缺失或与当前 bin 目录不一致</string>
+	<key>证书文件不完整（缺少证书或私钥）</key>
+	<string>证书文件不完整（缺少证书或私钥）</string>
+	<key>还没有签发证书</key>
+	<string>还没有签发证书</string>
+	<key>没有选择证书</key>
+	<string>没有选择证书</string>
+	<key>立即退出</key>
+	<string>立即退出</string>
+	<key>意外退出</key>
+	<string>意外退出</string>
+	<key>端口 {0} 没有在监听（进程 PID {1}）</key>
+	<string>端口 {0} 没有在监听（进程 PID {1}）</string>
+	<key>已创建或修复 {0} 个目录</key>
+	<string>已创建或修复 {0} 个目录</string>
+	<key>已把 {0} 个 PostgreSQL 数据目录权限改为 0700</key>
+	<string>已把 {0} 个 PostgreSQL 数据目录权限改为 0700</string>
+	<key>已为 {0} 个程序补上执行权限</key>
+	<string>已为 {0} 个程序补上执行权限</string>
+	<key>已重建命令行软链接</key>
+	<string>已重建命令行软链接</string>
+	<key>已更新 ~/.zshrc 中的 Deep Sleep 托管区块</key>
+	<string>已更新 ~/.zshrc 中的 Deep Sleep 托管区块</string>
+	<key>已同步站点域名到 /etc/hosts</key>
+	<string>已同步站点域名到 /etc/hosts</string>
+	<key>站点 {0}：手动选择的证书不存在，请在「网站」里重新选择</key>
+	<string>站点 {0}：手动选择的证书不存在，请在「网站」里重新选择</string>
+	<key>站点 {0}：没有可用的证书编号</key>
+	<string>站点 {0}：没有可用的证书编号</string>
+	<key>站点 {0}：证书文件不完整</key>
+	<string>站点 {0}：证书文件不完整</string>
+	<key>站点 {0}：找不到 Web 服务器 {1}</key>
+	<string>站点 {0}：找不到 Web 服务器 {1}</string>
+	<key>站点 {0}：{1}</key>
+	<string>站点 {0}：{1}</string>
+	<key>已重新导出 {0} 张站点证书</key>
+	<string>已重新导出 {0} 张站点证书</string>
+	<key>{0}：重启失败：{1}</key>
+	<string>{0}：重启失败：{1}</string>
+	<key>已重新生成 {0} 个服务的配置文件</key>
+	<string>已重新生成 {0} 个服务的配置文件</string>
+	<key>端口 {0}：{1}</key>
+	<string>端口 {0}：{1}</string>
+	<key>已结束 {0} 个占用端口的进程</key>
+	<string>已结束 {0} 个占用端口的进程</string>
+	<key>启动后没有运行</key>
+	<string>启动后没有运行</string>
+	<key>已重启 {0} 个服务</key>
+	<string>已重启 {0} 个服务</string>
+	<key>已启动 {0} 个服务</key>
+	<string>已启动 {0} 个服务</string>
+	<key>网络</key>
+	<string>网络</string>
+	<key>检查了 {0} 项，没有发现问题。</key>
+	<string>检查了 {0} 项，没有发现问题。</string>
+	<key>检查了 {0} 项，发现 {1} 个问题，其中 {2} 个可以自动修复。</key>
+	<string>检查了 {0} 项，发现 {1} 个问题，其中 {2} 个可以自动修复。</string>
+	<key>检查了 {0} 项，发现 {1} 个问题，需要手动处理。</key>
+	<string>检查了 {0} 项，发现 {1} 个问题，需要手动处理。</string>
+	<key>已被占用</key>
+	<string>已被占用</string>
+	<key>权限不够</key>
+	<string>权限不够</string>
+	<key>权限不足</key>
+	<string>权限不足</string>
+	<key>创建目录：{0}</key>
+	<string>创建目录：{0}</string>
+	<key>修复目录权限为 0755：{0}</key>
+	<string>修复目录权限为 0755：{0}</string>
+	<key>修复开发者工具目录（{0} 处）</key>
+	<string>修复开发者工具目录（{0} 处）</string>
+	<key>{0}：{1}（{2}，改为 0700）</key>
+	<string>{0}：{1}（{2}，改为 0700）</string>
+	<key>修正 PostgreSQL 数据目录权限</key>
+	<string>修正 PostgreSQL 数据目录权限</string>
+	<key>{0}：为 {1} 添加执行权限</key>
+	<string>{0}：为 {1} 添加执行权限</string>
+	<key>修复可执行文件权限（{0} 个）</key>
+	<string>修复可执行文件权限（{0} 个）</string>
+	<key>重建命令行软链接</key>
+	<string>重建命令行软链接</string>
+	<key>重写 ~/.zshrc 的 Deep Sleep 托管区块</key>
+	<string>重写 ~/.zshrc 的 Deep Sleep 托管区块</string>
+	<key>重新导出站点 HTTPS 证书（{0} 个）</key>
+	<string>重新导出站点 HTTPS 证书（{0} 个）</string>
+	<key>重新生成服务配置文件</key>
+	<string>重新生成服务配置文件</string>
+	<key>重新生成并写回：{0}</key>
+	<string>重新生成并写回：{0}</string>
+	<key>按当前设置重新生成并写回：{0}</key>
+	<string>按当前设置重新生成并写回：{0}</string>
+	<key>端口 {0}（{1}）：{2}</key>
+	<string>端口 {0}（{1}）：{2}</string>
+	<key>占用进程未知</key>
+	<string>占用进程未知</string>
+	<key>结束占用端口的进程（{0} 个端口）</key>
+	<string>结束占用端口的进程（{0} 个端口）</string>
+	<key>先请求正常退出，5 秒后仍未退出则强制结束。</key>
+	<string>先请求正常退出，5 秒后仍未退出则强制结束。</string>
+	<key>启动受影响的服务（{0} 个）</key>
+	<string>启动受影响的服务（{0} 个）</string>
+	<key>修复完成后依次启动：{0}</key>
+	<string>修复完成后依次启动：{0}</string>
+	<key>重启异常服务（{0} 个）</key>
+	<string>重启异常服务（{0} 个）</string>
+	<key>重新启动：{0}</key>
+	<string>重新启动：{0}</string>
+	<key>同步站点域名到 /etc/hosts（{0} 个）</key>
+	<string>同步站点域名到 /etc/hosts（{0} 个）</string>
+	<key>写入 Deep Sleep 管理的 hosts 区块：{0}</key>
+	<string>写入 Deep Sleep 管理的 hosts 区块：{0}</string>
+	<key>目录不存在：{0}</key>
+	<string>目录不存在：{0}</string>
+	<key>目录不可写或不可进入：{0}</key>
+	<string>目录不可写或不可进入：{0}</string>
+	<key>开发者工具目录有 {0} 处缺失或权限不对</key>
+	<string>开发者工具目录有 {0} 处缺失或权限不对</string>
+	<key>目录缺失或不可写会导致安装、日志写入与服务启动失败。</key>
+	<string>目录缺失或不可写会导致安装、日志写入与服务启动失败。</string>
+	<key>PostgreSQL 数据目录权限过宽</key>
+	<string>PostgreSQL 数据目录权限过宽</string>
+	<key>PostgreSQL 只接受 0700 或 0750 的数据目录，权限过宽会直接拒绝启动。</key>
+	<string>PostgreSQL 只接受 0700 或 0750 的数据目录，权限过宽会直接拒绝启动。</string>
+	<key>有 {0} 个程序缺少执行权限</key>
+	<string>有 {0} 个程序缺少执行权限</string>
+	<key>程序文件没有执行权限时服务无法启动。</key>
+	<string>程序文件没有执行权限时服务无法启动。</string>
+	<key>{0}：找不到 {1}</key>
+	<string>{0}：找不到 {1}</string>
+	<key>有 {0} 个已安装软件包找不到主程序</key>
+	<string>有 {0} 个已安装软件包找不到主程序</string>
+	<key>安装目录可能不完整：请先在「软件包」里卸载，再重新安装这个版本。</key>
+	<string>安装目录可能不完整：请先在「软件包」里卸载，再重新安装这个版本。</string>
+	<key>命令行软链接需要重建（{0} 处）</key>
+	<string>命令行软链接需要重建（{0} 处）</string>
+	<key>终端里找不到新装的命令，或者命令指向已经删除的旧版本。</key>
+	<string>终端里找不到新装的命令，或者命令指向已经删除的旧版本。</string>
+	<key>~/.zshrc 里的 Deep Sleep PATH 区块缺失或过期</key>
+	<string>~/.zshrc 里的 Deep Sleep PATH 区块缺失或过期</string>
+	<key>新开终端后仍然找不到 npm、php 等刚安装的命令。</key>
+	<string>新开终端后仍然找不到 npm、php 等刚安装的命令。</string>
+	<key>{0} 的启动配置无法生成</key>
+	<string>{0} 的启动配置无法生成</string>
+	<key>按当前设置重新生成配置；如果仍然失败，请检查对应站点的设置或手动配置内容。</key>
+	<string>按当前设置重新生成配置；如果仍然失败，请检查对应站点的设置或手动配置内容。</string>
+	<key>未能从日志判断具体原因。</key>
+	<string>未能从日志判断具体原因。</string>
+	<key>端口被占用</key>
+	<string>端口被占用</string>
+	<key>端口 {0} 被占用</key>
+	<string>端口 {0} 被占用</string>
+	<key>日志显示{0}。</key>
+	<string>日志显示{0}。</string>
+	<key>日志显示权限不足（Permission denied）。</key>
+	<string>日志显示权限不足（Permission denied）。</string>
+	<key>日志显示证书文件加载失败。</key>
+	<string>日志显示证书文件加载失败。</string>
+	<key>日志显示配置文件存在语法或指令错误。</key>
+	<string>日志显示配置文件存在语法或指令错误。</string>
+	<key>上次错误：{0}</key>
+	<string>上次错误：{0}</string>
+	<key>日志末尾：{0}</key>
+	<string>日志末尾：{0}</string>
+	<key>启动后立即退出</key>
+	<string>启动后立即退出</string>
+	<key>{0} 启动后立即退出</key>
+	<string>{0} 启动后立即退出</string>
+	<key>{0} 上次启动失败</key>
+	<string>{0} 上次启动失败</string>
+	<key>请打开该服务的日志确认原因。</key>
+	<string>请打开该服务的日志确认原因。</string>
+	<key>一键修复会先修复上述原因，再重新启动服务并保留原日志。</key>
+	<string>一键修复会先修复上述原因，再重新启动服务并保留原日志。</string>
+	<key>端口 {0} 被占用（{1} 无法启动）</key>
+	<string>端口 {0} 被占用（{1} 无法启动）</string>
+	<key>占用进程未知，请用网络工具确认后再启动服务。</key>
+	<string>占用进程未知，请用网络工具确认后再启动服务。</string>
+	<key>占用者：{0}</key>
+	<string>占用者：{0}</string>
+	<key>结束占用端口的进程后，Deep Sleep 会按清单重新启动受影响的服务。</key>
+	<string>结束占用端口的进程后，Deep Sleep 会按清单重新启动受影响的服务。</string>
+	<key>有 {0} 个 HTTPS 站点证书不可用</key>
+	<string>有 {0} 个 HTTPS 站点证书不可用</string>
+	<key>证书文件缺失或读不出来时，Web 服务器会启动失败或浏览器显示不安全。</key>
+	<string>证书文件缺失或读不出来时，Web 服务器会启动失败或浏览器显示不安全。</string>
+	<key>{0} 显示运行中，但端口没有在监听</key>
+	<string>{0} 显示运行中，但端口没有在监听</string>
+	<key>进程可能已经异常，重启服务后重新检查。</key>
+	<string>进程可能已经异常，重启服务后重新检查。</string>
+	<key>未安装特权助手：80/443 端口转发与 hosts 写入不可用</key>
+	<string>未安装特权助手：80/443 端口转发与 hosts 写入不可用</string>
+	<key>没有特权助手时，Web 服务器只能使用 1024 以上端口，站点域名也不会自动写进 /etc/hosts。</key>
+	<string>没有特权助手时，Web 服务器只能使用 1024 以上端口，站点域名也不会自动写进 /etc/hosts。</string>
+	<key>请在「完全控制」页安装特权助手；这一步需要管理员密码，自动修复不会代你执行。</key>
+	<string>请在「完全控制」页安装特权助手；这一步需要管理员密码，自动修复不会代你执行。</string>
+	<key>有 {0} 个站点域名没有写进 /etc/hosts</key>
+	<string>有 {0} 个站点域名没有写进 /etc/hosts</string>
+	<key>浏览器访问这些域名会解析不到本机；一键修复会重写 hosts 区块。</key>
+	<string>浏览器访问这些域名会解析不到本机；一键修复会重写 hosts 区块。</string>
+	<key>当前未安装特权助手，无法自动修改 /etc/hosts。</key>
+	<string>当前未安装特权助手，无法自动修改 /etc/hosts。</string>
+	<key>请在「完全控制」页安装特权助手后重试。</key>
+	<string>请在「完全控制」页安装特权助手后重试。</string>
+	<key>有 {0} 个站点域名解析不到本机</key>
+	<string>有 {0} 个站点域名解析不到本机</string>
+	<key>请检查 /etc/hosts 中的站点条目，必要时刷新 DNS 缓存后重试。</key>
+	<string>请检查 /etc/hosts 中的站点条目，必要时刷新 DNS 缓存后重试。</string>
+	<key>一键修复会重写 /etc/hosts 中 Deep Sleep 管理的站点域名。</key>
+	<string>一键修复会重写 /etc/hosts 中 Deep Sleep 管理的站点域名。</string>
+	<key>请先在「完全控制」安装特权助手，或把端口改到 1024 以上。</key>
+	<string>请先在「完全控制」安装特权助手，或把端口改到 1024 以上。</string>
+	<key>请到「网站」里为该 PHP 站点选择已安装的 PHP 版本。</key>
+	<string>请到「网站」里为该 PHP 站点选择已安装的 PHP 版本。</string>
+	<key>管理员权限</key>
+	<string>管理员权限</string>
+	<key>没有选择 php</key>
+	<string>没有选择 php</string>
 </dict>
 </plist>

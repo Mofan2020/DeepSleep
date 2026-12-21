@@ -78,6 +78,12 @@ public final class CertificateService: ObservableObject {
     @Published public private(set) var lastError: String?
     @Published public private(set) var lastTrustWarning: String?
 
+    /// 运行日志出口，由应用层接到 SleepController；测试里不设置。
+    public var onLog: ((String, Bool) -> Void)?
+    /// 某张站点证书续期成功后的回调（参数是证书 ID）。
+    /// 应用层用它让正在运行的 Web 服务重新拷贝证书文件，不然过期证书还会继续被使用。
+    public var onCertificateRenewed: ((UUID) -> Void)?
+
     // MARK: 依赖
 
     private let engine: any CertificateEngineProtocol
@@ -197,13 +203,19 @@ public final class CertificateService: ObservableObject {
                                           certificates: certificates)
         let saved = store.save(archive)
         if !saved {
-            lastError = L10n.t("证书配置保存失败")
+            let message = L10n.t("证书配置保存失败")
+            if lastError != message {
+                onLog?("证书中心：\(message)", true)
+            }
+            lastError = message
         }
         return saved
     }
 
     private func report(_ error: Error) {
-        lastError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+        let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+        lastError = message
+        onLog?("证书中心：\(message)", true)
     }
 
     private func finalName(_ raw: String, fallback: String) -> String {
@@ -382,7 +394,9 @@ public final class CertificateService: ObservableObject {
         }
         refreshTrustStatuses()
         lastError = nil
-        return authorities.first(where: { $0.id == id }) ?? updated
+        let renewedAuthority = authorities.first(where: { $0.id == id }) ?? updated
+        onLog?("证书中心：CA \(renewedAuthority.displayName) 已续期", false)
+        return renewedAuthority
     }
 
     public func deleteAuthority(id: UUID) async {
@@ -657,6 +671,9 @@ public final class CertificateService: ObservableObject {
         certificates[index] = updated
         guard persist() else { throw CertificateError.persistenceFailed }
         lastError = nil
+        onLog?("证书中心：证书 \(updated.displayName) 已续期", false)
+        // 让正在运行的 Web 服务把新证书拷过去并重启，否则它会继续用旧证书。
+        onCertificateRenewed?(id)
         return updated
     }
 

@@ -393,8 +393,28 @@ struct DashboardMiniUptimeCard: View {
         enabledMonitors.filter { $0.status == .down }.count
     }
 
+    private var pendingCount: Int {
+        enabledMonitors.filter { $0.status == .pending }.count
+    }
+
     private var pausedCount: Int {
         service.monitors.filter { !$0.config.isEnabled }.count
+    }
+
+    /// 故障卡片的说明文字。没有任何启用的监控、或者都还没探测过时，
+    /// 不能显示成「全部正常」——那是绿灯谎报。按真实状态分情况写。
+    private var healthDetail: String {
+        if downCount > 0 { return L10n.t("需要检查") }
+        if enabledMonitors.isEmpty { return L10n.t("没有启用的监控") }
+        if pendingCount > 0 { return L10n.f("{0} 项等待首次探测", pendingCount) }
+        if pausedCount > 0 { return L10n.f("另有 {0} 项已暂停", pausedCount) }
+        return L10n.t("全部正常")
+    }
+
+    private var healthTint: Color {
+        if downCount > 0 { return DS.Tone.critical }
+        if enabledMonitors.isEmpty || pendingCount > 0 { return DS.Tone.idle }
+        return DS.Tone.good
     }
 
     private var runningDetail: String {
@@ -420,17 +440,15 @@ struct DashboardMiniUptimeCard: View {
                 DashboardInfoTile(
                     title: L10n.t("正常"),
                     value: L10n.f("{0} 项", upCount),
-                    detail: L10n.t("已启用监控"),
+                    detail: enabledMonitors.isEmpty ? L10n.t("没有启用的监控") : L10n.t("已启用监控"),
                     tint: upCount > 0 ? DS.Tone.good : DS.Tone.idle,
                     symbol: "checkmark.circle.fill"
                 )
                 DashboardInfoTile(
                     title: L10n.t("故障"),
                     value: L10n.f("{0} 项", downCount),
-                    detail: pausedCount > 0
-                        ? L10n.f("另有 {0} 项已暂停", pausedCount)
-                        : (downCount > 0 ? L10n.t("需要检查") : L10n.t("全部正常")),
-                    tint: downCount > 0 ? DS.Tone.critical : DS.Tone.good,
+                    detail: healthDetail,
+                    tint: healthTint,
                     symbol: "exclamationmark.triangle.fill"
                 )
             }
