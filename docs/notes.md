@@ -10,7 +10,7 @@
 - 运行日志：应用日志落盘到 `~/Library/Application Support/DeepSleep/logs/app.log`，重启读回、按条数与天数裁剪；开发者工具、DDNS、Mini Uptime、证书中心、备份中心的成败都写进同一条日志。
 - 启动恢复：DDNS 循环、证书续期循环、Mini Uptime 监控与本机 WebUI 在应用启动时恢复，不依赖打开页面；Mini Uptime 的故障通知与 WebUI 实时状态源也在启动时接好。
 - UI 规范：换新期规则与设计令牌见 `docs/ui-spec-2026-refresh.md`；新增用户可见文案必须同时补 `Resources/en.lproj` 与 `Resources/zh-Hans.lproj`，并跑 `python3 scripts/check-l10n.py`。
-- 开发者工具新增「诊断与修复」页：检查目录权限、软件包、服务配置、端口占用、站点证书与 hosts 同步；一键修复先列出全部操作，确认后执行，结果逐条显示并写运行日志。
+- 开发者工具新增「诊断与修复」页：检查目录权限、软件包、服务配置（含配置漂移）、端口占用、残留服务进程、root 遗留文件、站点证书与 hosts/DNS；确认弹窗中可逐项勾选要执行的修复，只修选中的几项。
 
 ## 环境
 
@@ -556,9 +556,13 @@ t= 28.9 HIDIdleTime=   35.51
 
 ### 自动诊断与修复（开发者工具 → 诊断与修复）
 
-- 纯规则在 `Core/DevToolsDiagnostics.swift`，采集与执行在 `Core/DevToolsDiagnostics+Service.swift`。诊断只读：不写配置、不改权限、不启停服务；修复只在用户确认清单后执行。
-- 检查项：核心目录与服务目录权限（0755）、PostgreSQL 数据目录权限过宽（组或其他用户有权限就报）、已安装主程序缺少执行权限或找不到、命令软链接缺失/失效、`~/.zshrc` 托管区块缺失或过期、服务启动配置能否生成、上次崩溃原因（从日志归类：端口占用 / 权限 / 证书 / 配置语法 / 未知）、服务端口占用、运行中但端口没在监听（TCP 探测）、HTTPS 站点证书可用性、`/etc/hosts` 缺失站点域名、特权助手缺失。
-- 修复动作（`DevRepairKind`）按固定顺序排列并全部列在确认弹窗里：目录修复 → PostgreSQL 权限 → 可执行权限 → 命令行软链接 → zsh 托管区块 → 站点证书（自动模式缺证书会补签）→ 重建服务配置 → 结束占用端口进程（先请求正常退出，5 秒后强制结束）→ 启动受影响服务 → 重启异常服务 → 同步 hosts。
+- 纯规则在 `Core/DevToolsDiagnostics.swift`，采集与执行在 `Core/DevToolsDiagnostics+Service.swift`，进程树在 `Core/DevProcessTree.swift` 与 `DevProcessTree+Live.swift`。诊断只读：不写配置、不改权限、不启停服务；修复只在用户确认清单后执行，且确认弹窗可逐项勾选。
+- 检查项：核心目录与服务目录权限（0755）、服务根目录缺失（如静态站点根目录）、PostgreSQL 数据目录权限过宽（组或其他用户有权限就报）、已安装主程序缺少执行权限或找不到、命令软链接缺失/失效、`~/.zshrc` 托管区块缺失或过期、服务配置能否生成、配置文件与当前设置不一致或被手动改过（配置漂移）、上次崩溃原因（从日志归类：端口占用 / 权限 / 证书 / 配置语法 / 未知）、服务端口占用（未运行的服务也检查其配置端口）、运行中但端口没在监听（TCP 探测）、残留的开发者服务进程（不在当前服务状态里、可执行文件位于 DevTools 软件包目录，按进程树分组）、属于 root 或当前用户不可写的服务遗留文件（pid / 日志 / 配置）、HTTPS 站点证书可用性、`/etc/hosts` 缺失站点域名、域名未解析到回环地址、特权助手缺失。
+- 修复动作（`DevRepairKind`）按固定顺序排列：目录修复 → PostgreSQL 权限 → 可执行权限 → 清理阻塞启动的遗留文件 → 命令行软链接 → zsh 托管区块 → 站点证书（自动模式缺证书会补签）→ 重建服务配置（含漂移）→ 结束占用端口进程 → 结束残留服务进程 → 启动受影响服务 → 重启异常服务 → 同步 hosts。
+- 确认弹窗每项带复选框，默认全选，可「全选 / 全不选」或逐项取消；确认按钮显示已选数量，0 项时禁用；执行层只收到勾选的 `[DevRepairAction]` 子集，未勾选动作不会执行。
+- 端口占用进程：lsof 只列出持有监听套接字的 worker，普通权限的 `proc_pidinfo` 又读不到 root 的 master。`DevProcessTree.liveNodes()` 根据 worker 的 parentPID 补一个 master 占位节点（名字与路径沿用 worker），`killTargets` 再反查出整组同族进程、子进程排在父进程前；结束流程先用 SIGTERM，5 秒后交给特权助手 SIGKILL。强杀后重新查端口，若 master 在退出前又拉起新 worker 就继续第二轮，直到端口空出来或连续没有进展。
+- 残留进程修复同样按快照结束整棵树，并在每一轮后重新抓进程表，收尾 master 被杀前拉起的新 worker；`matchingServiceID` 把残留进程对回已安装且未运行的服务，修完会列出「启动受影响的服务」。
+- nginx 权限失败（`open() ".../runtime/nginx/<版本>/nginx.pid" failed (13: Permission denied)`）根因是 root 启动过的服务留下 root 所有的 pid 文件；清理动作在用户可写的目录里直接删除该文件（unlink 由目录权限决定，不需要 root），清理后与启动服务列为两项，可单独执行。
 - 手动类配置错误（缺特权助手、站点没选 PHP 版本、手动配置无效）不给修复按钮，只给具体处理提示，避免点了修复只能得到同一条失败。
 - 修复结果逐条显示并写入运行日志；执行完自动再诊断一遍刷新问题清单，上次修复结果保留对照。
-- 测试 `scripts/test-devtools-diagnostics.swift`（76 项断言）覆盖原因分类、修复清单与顺序、手动问题不给修复、hosts 与助手缺失场景。
+- 测试 `scripts/test-devtools-diagnostics.swift`（107 项断言）覆盖原因分类、修复清单与顺序、root 遗留文件清理、残留进程、配置漂移、新动作顺序、确认弹窗逐项勾选、手动问题不给修复、hosts 与助手缺失场景；`scripts/test-devtools-process-tree.swift`（9 项断言）覆盖 worker 反查 master、孤儿 worker、受保护进程排除、descendants 与 roots 计算。

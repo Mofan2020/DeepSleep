@@ -516,6 +516,11 @@ build_and_run "devtools-diagnostics" /tmp/t_devtools_diagnostics \
     DeepSleep/Core/DevToolsDiagnostics.swift \
     scripts/test-devtools-diagnostics.swift
 
+# 端口占用进程树：worker 反查同族 master、孤儿分组与受保护进程排除（纯逻辑）。
+build_and_run "devtools-process-tree" /tmp/t_devtools_process_tree \
+    DeepSleep/Core/DevProcessTree.swift \
+    scripts/test-devtools-process-tree.swift
+
 echo
 echo "=== 结果 ==="
 echo "  断言通过: $PASS"

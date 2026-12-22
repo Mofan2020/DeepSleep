@@ -59,11 +59,19 @@ enum DevPortTerminationLive {
 
     /// 优先让特权助手发 SIGKILL（root 权限）；助手不可用或版本太旧时
     /// 退回本进程 SIGKILL。两条路径都走 PID，不拼 shell 命令。
+    ///
+    /// 传入的 PID 可能只是快照时刻的进程：在 5 秒正常退出等待期间，nginx 这类
+    /// master 会给退出的 worker 重新拉起下一批 worker（新 PID 不在原目标里）。
+    /// 真正发信号前按进程树重新展开一次：对每个目标做 `killTargets`（worker 反查
+    /// master）并带上当前全部后代，整棵树交给助手一次清干净。
     static func forceKill(_ pids: [Int32]) async -> DevPortForceKillReport {
         guard !pids.isEmpty else { return DevPortForceKillReport() }
 
+        let expanded = expandedTargets(for: pids)
+        let effectivePIDs = expanded.isEmpty ? pids : expanded
+
         do {
-            let report = try await ProcessStatsProvider.shared.kill(pids.map { pid_t($0) })
+            let report = try await ProcessStatsProvider.shared.kill(effectivePIDs.map { pid_t($0) })
             var result = DevPortForceKillReport()
             result.killed = report.killed.map { Int32($0.pid) }
             for item in report.refused {
@@ -74,8 +82,25 @@ enum DevPortTerminationLive {
             }
             return result
         } catch {
-            return localKill(pids)
+            return localKill(effectivePIDs)
         }
+    }
+
+    /// 按当前进程表把目标进程展开成整棵同族进程树，并排除受保护进程。
+    static func expandedTargets(for pids: [Int32]) -> [Int32] {
+        let nodes = DevProcessTree.liveNodes()
+        let byPID = Dictionary(nodes.map { ($0.pid, $0) }, uniquingKeysWith: { first, _ in first })
+        var expanded = Set(pids)
+        for pid in pids {
+            for node in DevProcessTree.killTargets(for: [pid], in: nodes) {
+                expanded.insert(node.pid)
+            }
+            expanded.formUnion(DevProcessTree.descendants(of: [pid], in: nodes))
+        }
+        return expanded.filter { pid in
+            guard let node = byPID[pid] else { return true }
+            return !DevProcessTree.isProtected(node)
+        }.sorted()
     }
 
     /// 本进程权限下的 SIGKILL 兜底。只有同用户的进程能成功。

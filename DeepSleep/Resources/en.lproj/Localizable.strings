@@ -7412,12 +7412,6 @@ Top 3: %@</string>
 	<string>Last Repair Results</string>
 	<key>确认执行修复</key>
 	<string>Confirm Repair</string>
-	<key>将按下面的顺序执行 {0} 项操作。请逐项确认，再点「确认执行」。</key>
-	<string>The {0} operations below will run in order. Review each one, then click Confirm.</string>
-	<key>这些操作会修改本机文件、权限或进程（包括结束上面列出的占用端口进程、重启列出的服务）；执行过程与结果会写入应用日志。</key>
-	<string>These operations change files, permissions, or processes on this Mac (including ending the listed port occupants and restarting the listed services). Steps and results are written to the app log.</string>
-	<key>确认执行 {0} 项修复</key>
-	<string>Confirm {0} Repairs</string>
 	<key>缺少执行权限</key>
 	<string>Missing execute permission</string>
 	<key>找不到可执行文件</key>
@@ -7648,5 +7642,67 @@ Top 3: %@</string>
 	<string>administrator privileges</string>
 	<key>没有选择 php</key>
 	<string>no php version selected</string>
+	<key>勾选要执行的操作，不需要的项取消勾选即可；未勾选的操作不会执行。</key>
+	<string>Select the actions to run. Uncheck anything you do not need; unchecked actions are not executed.</string>
+	<key>共 {0} 项，已选择 {1} 项</key>
+	<string>{0} actions, {1} selected</string>
+	<key>只有勾选的操作会修改本机文件、权限或进程（包括结束上面列出的占用端口进程、重启列出的服务）；执行过程与结果会写入应用日志。</key>
+	<string>Only selected actions modify local files, permissions or processes (including terminating the listed port occupants and restarting listed services); execution and results are written to the app log.</string>
+	<key>确认执行所选（{0} 项）</key>
+	<string>Run selected ({0})</string>
+	<key>清理阻塞服务启动的遗留文件（{0} 个）</key>
+	<string>Remove leftover files blocking service startup ({0})</string>
+	<key>{0}（{1}）：PID {2}（根进程 {3}，含 {4} 个子进程）</key>
+	<string>{0} ({1}): PID {2} (root PID {3}, {4} child processes)</string>
+	<key>结束残留的开发者服务进程（{0} 个）</key>
+	<string>Terminate leftover developer service processes ({0})</string>
+	<key>先请求正常退出，仍未退出则通过特权助手强制结束。</key>
+	<string>Requests a normal exit first, then force-terminates remaining processes via the privileged helper.</string>
+	<key>有 {0} 个服务文件属于其他用户或当前用户不可写</key>
+	<string>{0} service files are owned by another user or not writable by the current user</string>
+	<key>服务曾以 root 启动时，留下的 pid 或日志文件会阻止普通权限再次启动（Permission denied）。一键修复会删除这些遗留文件。</key>
+	<string>When a service was once started as root, leftover pid or log files prevent it from starting with normal permissions (Permission denied). One-click repair removes these files.</string>
+	<key>有 {0} 个服务配置文件与当前设置不一致</key>
+	<string>{0} service configuration files differ from current settings</string>
+	<key>配置文件被手动改过或已过期；按当前设置重新生成，正在运行的服务会重启后生效。</key>
+	<string>The file was edited manually or is outdated; regenerate from current settings. Running services restart to apply it.</string>
+	<key>{0}（{1}）：PID {2}；程序 {3}</key>
+	<string>{0} ({1}): PID {2}; binary {3}</string>
+	<key>发现 {0} 个残留的开发者服务进程</key>
+	<string>Found {0} leftover developer service processes</string>
+	<key>这些进程不在当前服务状态里（可能是旧版本启动或助手重启后遗留），会占用端口或让新服务起不来。一键修复会连同其子进程一起结束。</key>
+	<string>These processes are not tracked in the current service state (likely left over from an older version or helper restart). They hold ports or block new services. One-click repair terminates them together with child processes.</string>
+	<key>{0}：{1}（{2}）</key>
+	<string>{0}: {1} ({2})</string>
+	<key>{0}：{1}</key>
+	<string>{0}: {1}</string>
+	<key>{0}（{1}）：{2}</key>
+	<string>{0} ({1}): {2}</string>
+	<key>{0}（{1}）：PID {2}</key>
+	<string>{0} ({1}): PID {2}</string>
+	<key>属主 {0}（UID {1}），当前用户不可写，权限 {2}</key>
+	<string>Owner {0} (UID {1}), not writable by current user, mode {2}</string>
+	<key>当前用户不可写，权限 {0}</key>
+	<string>Not writable by current user, mode {0}</string>
+	<key>磁盘内容与当前设置不一致</key>
+	<string>On-disk content differs from current settings</string>
+	<key>配置文件缺失</key>
+	<string>Configuration file is missing</string>
+	<key>已结束 {0} 个进程，但仍有未解决的问题：</key>
+	<string>Terminated {0} process(es), but unresolved issues remain:</string>
+	<key>端口 {0} 仍被占用：{1}</key>
+	<string>Port {0} is still in use: {1}</string>
+	<key>{0}：不在开发者工具目录内，已跳过</key>
+	<string>{0}: outside the developer tools directory, skipped</string>
+	<key>已删除 {0} 个阻塞启动的遗留文件</key>
+	<string>Removed {0} leftover files blocking startup</string>
+	<key>残留进程已经退出，无需结束</key>
+	<string>The leftover processes have already exited; nothing to terminate</string>
+	<key>已结束 {0} 个残留进程</key>
+	<string>Terminated {0} leftover processes</string>
+	<key>PID {0}：发送 SIGKILL 后进程仍在运行</key>
+	<string>PID {0}: process still running after SIGKILL</string>
+	<key>仍未能结束的进程：{0}</key>
+	<string>Processes that could not be terminated: {0}</string>
 </dict>
 </plist>

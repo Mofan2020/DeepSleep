@@ -11,6 +11,7 @@
 
 import Foundation
 import Network
+import Darwin
 
 private struct DevDiagnosticRepairFailure: LocalizedError {
     let message: String
@@ -55,6 +56,7 @@ extension DevToolsService {
         snapshot.helperInstalled = HelperInstaller.isInstalled
         snapshot.webServicesOrSitesPresent = !sites.isEmpty
             || installations.contains(where: { isWebServer($0.kind) })
+        let selfUID = getuid()
         var checks = 0
 
         // 1. 目录：核心目录必须存在且可写。没有任何软件包/站点时缺失目录不算问题
@@ -85,6 +87,19 @@ extension DevToolsService {
             }
         }
         for dir in rootDirs { noteDirectory(dir, required: hasContent) }
+
+        // 静态站点与 PHP 站点的根目录：保存时本该创建，但用户可能手动删掉或移动。
+        for site in sites where site.siteType == .staticSite || site.siteType == .php {
+            let raw = (site.documentRoot as NSString).expandingTildeInPath
+            guard !raw.isEmpty else { continue }
+            let url = URL(fileURLWithPath: raw, isDirectory: true).standardizedFileURL
+            if !fm.fileExists(atPath: url.path) {
+                checks += 1
+                if directorySeen.insert(url.path).inserted {
+                    directoryProblems.append(DevDiagnosticDirectoryProblem(path: url.path, missing: true))
+                }
+            }
+        }
 
         // 2. 软件包：可执行文件、执行权限、PostgreSQL 数据目录权限、服务目录
         for installation in installations {
@@ -126,12 +141,54 @@ extension DevToolsService {
                 let state = state(for: installation.id)
                 let needsDirs = state.status == .running || state.status == .starting
                     || state.lastError != nil || state.portConflict != nil
-                if needsDirs {
-                    let dirs = [paths.dataDirectory(kind: installation.kind, version: installation.version),
-                                paths.configDirectory(kind: installation.kind, version: installation.version),
-                                paths.logsDirectory(kind: installation.kind, version: installation.version),
-                                paths.runtimeDirectory(kind: installation.kind, version: installation.version)]
-                    for dir in dirs { noteDirectory(dir, required: true) }
+                let dirs = [paths.dataDirectory(kind: installation.kind, version: installation.version),
+                            paths.configDirectory(kind: installation.kind, version: installation.version),
+                            paths.logsDirectory(kind: installation.kind, version: installation.version),
+                            paths.runtimeDirectory(kind: installation.kind, version: installation.version)]
+                for dir in dirs {
+                    // 已存在的目录总是检查权限（root 启动过的服务可能把目录建成了 root 所有）；
+                    // 不存在的目录只在服务最近启动过/失败过时才算问题，避免新装用户看到一串「目录不存在」。
+                    if fm.fileExists(atPath: dir.path) {
+                        noteDirectory(dir, required: false)
+                    } else if needsDirs {
+                        noteDirectory(dir, required: true)
+                    }
+                }
+
+                // 目录里的文件：root 启动过的服务会留下 root 所有的 pid / 日志 / 配置文件。
+                // nginx 启动时打不开 root 所有的 nginx.pid 就是 Permission denied 的直接原因。
+                if state.status == .stopped || state.status == .stopping {
+                    var scanned = 0
+                    for dir in dirs {
+                        guard let enumerator = fm.enumerator(
+                            at: dir,
+                            includingPropertiesForKeys: nil,
+                            options: [.skipsHiddenFiles]) else { continue }
+                        while let fileURL = enumerator.nextObject() as? URL {
+                            scanned += 1
+                            if scanned > 400 { break }
+                            let attrs = try? fm.attributesOfItem(atPath: fileURL.path)
+                            guard (attrs?[.type] as? FileAttributeType) == .typeRegular else { continue }
+                            let owner = uid_t((attrs?[.ownerAccountID] as? NSNumber)?.uint32Value ?? UInt32(selfUID))
+                            let writable = fm.isWritableFile(atPath: fileURL.path)
+                            if owner != selfUID || !writable {
+                                let mode = ((attrs?[.posixPermissions] as? NSNumber)?.intValue ?? 0) & 0o777
+                                let detail: String
+                                if owner != selfUID {
+                                    detail = L10n.f("属主 {0}（UID {1}），当前用户不可写，权限 {2}",
+                                                    Self.userName(for: UInt32(owner)), Int(owner),
+                                                    String(mode, radix: 8))
+                                } else {
+                                    detail = L10n.f("当前用户不可写，权限 {0}", String(mode, radix: 8))
+                                }
+                                snapshot.blockedServiceFiles.append(
+                                    DevDiagnosticServiceFile(serviceID: installation.id,
+                                                             serviceName: installation.displayName,
+                                                             path: fileURL.path,
+                                                             detail: detail))
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -230,6 +287,14 @@ extension DevToolsService {
                     snapshot.hostsMismatchDomains = missing.isEmpty ? domains : missing
                 }
             }
+            var unresolved: [String] = []
+            for domain in domains where !domain.contains("*") {
+                checks += 1
+                if !Self.resolvesToLoopback(domain) {
+                    unresolved.append(domain)
+                }
+            }
+            snapshot.unresolvedDomains = unresolved
         }
 
         // 5. 服务：配置是否可生成、是否崩溃、端口是否被占用、运行中是否真的在监听
@@ -245,7 +310,27 @@ extension DevToolsService {
                 try DevConfigValidation.validate(values: values, schema: schema)
                 let forwarding = try await planForwarding(for: installation, values: values)
                 let context = try diagnosticSpecContext(for: installation, forwarding: forwarding)
-                _ = try DevToolsLaunchPlans.plan(for: installation, paths: paths, context: context)
+                let plan = try DevToolsLaunchPlans.plan(for: installation, paths: paths, context: context)
+                // 与磁盘上的配置文件对比：被手动改过、或者升级后已过期。
+                let configDir = paths.configDirectory(kind: installation.kind, version: installation.version)
+                for file in plan.configFiles {
+                    let expected = installation.rawOverrides[file.relativePath] ?? file.content
+                    let target = configDir.appendingPathComponent(file.relativePath)
+                    let existing = try? String(contentsOf: target, encoding: .utf8)
+                    if let existing, existing != expected {
+                        snapshot.configDrift.append(
+                            DevDiagnosticConfigDrift(serviceID: installation.id,
+                                                     serviceName: installation.displayName,
+                                                     path: target.path,
+                                                     detail: L10n.t("磁盘内容与当前设置不一致")))
+                    } else if existing == nil && (state.status == .running || state.lastError != nil) {
+                        snapshot.configDrift.append(
+                            DevDiagnosticConfigDrift(serviceID: installation.id,
+                                                     serviceName: installation.displayName,
+                                                     path: target.path,
+                                                     detail: L10n.t("配置文件缺失")))
+                    }
+                }
             } catch {
                 let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
                 snapshot.serviceConfigErrors.append(
@@ -272,8 +357,9 @@ extension DevToolsService {
                     return values[field.key]?.intValue
                 }
             }
-            if state.status != .running, state.status != .starting,
-               state.lastError != nil || state.portConflict != nil {
+            // 端口占用：服务没在运行时检查它的配置端口。即使没有「上一次失败」记录，
+            // 端口被别的进程占着也是真实问题（启动时会立刻失败）；界面会列出占用者 PID 与用户。
+            if state.status != .running, state.status != .starting {
                 for port in ports {
                     checks += 1
                     let occupants = await occupyingOccupants(port: port)
@@ -342,6 +428,101 @@ extension DevToolsService {
                 DevDiagnosticServiceRef(id: item.id, name: item.displayName,
                                         isRunning: state(for: item.id).status == .running)
             }
+
+        // 6. 残留进程：不在当前服务状态管理范围内、但可执行文件落在 DevTools 软件包目录里的进程。
+        //    典型来源：root 启动过的 nginx master（助手重启后丢了对它的跟踪），它会一直占着 80/443
+        //    并且让 lsof 只露出 worker，杀 worker 也杀不干净。
+        let processNodes = Self.processNodes()
+        var managedPIDs = Set<Int32>()
+        for installation in serviceInstallations {
+            let st = state(for: installation.id)
+            if let pid = st.pid ?? (st.status == .starting ? supervisor.pid(for: installation.id) : nil),
+               st.status == .running || st.status == .starting {
+                managedPIDs.formUnion(DevProcessTree.descendants(of: [pid], in: processNodes))
+            }
+            if desiredRunningServiceIDs.contains(installation.id) && st.status == .starting {
+                let prefix = paths.installationDirectory(for: installation).path + "/"
+                managedPIDs.formUnion(processNodes.filter { $0.executablePath.hasPrefix(prefix) }.map(\.pid))
+            }
+        }
+        if let adminerPid = adminerState.pid,
+           adminerState.status == .running || adminerState.status == .starting {
+            managedPIDs.formUnion(DevProcessTree.descendants(of: [adminerPid], in: processNodes))
+        }
+        let packagesPrefix = paths.packagesDirectory.path + "/"
+        let devToolsPathPIDs = Set(processNodes.filter { $0.executablePath.hasPrefix(packagesPrefix) }.map(\.pid))
+        var serviceBinaryNames = Set<String>()
+        for installation in installations where installation.kind.hasService {
+            for candidate in DevToolSpec.serverBinaryCandidates(for: installation.kind) {
+                let base = (candidate as NSString).lastPathComponent.lowercased()
+                if !base.isEmpty { serviceBinaryNames.insert(base) }
+            }
+        }
+        let orphanCandidates = processNodes.filter { node in
+            guard node.pid > 1, !managedPIDs.contains(node.pid) else { return false }
+            guard !DevProcessTree.isProtected(node), !ProcessGuard.protectedNames.contains(node.name.lowercased()) else { return false }
+            if node.executablePath.hasPrefix(packagesPrefix) { return true }
+            let name = node.name.lowercased()
+            guard serviceBinaryNames.contains(name) else { return false }
+            if node.executablePath.isEmpty && node.uid == 0 { return true }
+            let family = DevProcessTree.descendants(of: [node.pid], in: processNodes)
+            return !family.isDisjoint(with: devToolsPathPIDs)
+        }
+        if !orphanCandidates.isEmpty {
+            checks += 1
+            var seenOrphanPIDs = Set<Int32>()
+            for root in DevProcessTree.roots(of: orphanCandidates) where seenOrphanPIDs.insert(root.pid).inserted {
+                let familyPIDs = DevProcessTree.descendants(of: [root.pid], in: processNodes)
+                let relevant = processNodes.filter { node in
+                    guard familyPIDs.contains(node.pid) else { return false }
+                    if node.pid == root.pid { return true }
+                    if DevProcessTree.isProtected(node) { return false }
+                    return node.executablePath.hasPrefix(packagesPrefix)
+                        || node.name.caseInsensitiveCompare(root.name) == .orderedSame
+                }
+                // 确认这一组确实是 DevTools 的进程；只按名字匹配到的系统同名进程（例如系统装过的 nginx）不算。
+                let hasDevToolsPath = relevant.contains { $0.executablePath.hasPrefix(packagesPrefix) }
+                    || root.executablePath.hasPrefix(packagesPrefix)
+                let rootServiceName = root.name.lowercased()
+                let rootOnlyByName = root.uid == 0
+                    && serviceBinaryNames.contains(rootServiceName)
+                    && !root.executablePath.lowercased().contains("homebrew")
+                    && !root.executablePath.hasPrefix("/usr/")
+                    && !root.executablePath.hasPrefix("/opt/")
+                guard hasDevToolsPath || rootOnlyByName else { continue }
+                let pids = relevant.map(\.pid).sorted()
+                var matchingID: UUID?
+                let rootName = root.name.lowercased()
+                for installation in serviceInstallations where state(for: installation.id).status != .running {
+                    let bases = DevToolSpec.serverBinaryCandidates(for: installation.kind).map {
+                        ($0 as NSString).lastPathComponent.lowercased()
+                    }
+                    if bases.contains(rootName) {
+                        matchingID = installation.id
+                        break
+                    }
+                }
+                snapshot.orphanProcesses.append(
+                    DevDiagnosticOrphanProcess(name: root.name,
+                                               user: Self.userName(for: root.uid),
+                                               pids: pids,
+                                               executablePath: root.executablePath,
+                                               rootPID: root.pid,
+                                               descendantCount: max(0, pids.count - 1),
+                                               matchingServiceID: matchingID))
+            }
+            // 这些端口占用者全部属于刚发现的残留进程时，端口问题由「结束残留进程」那一项覆盖，
+            // 不再重复列出第二条「结束占用端口进程」的动作。
+            let orphanPIDs = snapshot.orphanProcesses.flatMap(\.pids)
+            if !orphanPIDs.isEmpty {
+                snapshot.portConflicts.removeAll { conflict in
+                    conflict.occupants.allSatisfy { desc in
+                        orphanPIDs.contains { desc.contains("PID \($0)") }
+                    }
+                }
+            }
+        }
+
         snapshot.checkedCount = checks
         return snapshot
     }
@@ -431,6 +612,12 @@ extension DevToolsService {
 
         case .terminatePortOccupants(let ports):
             return try await performTerminatePortOccupants(ports)
+
+        case .removeStaleServiceFiles(let paths):
+            return try performRemoveStaleServiceFiles(paths)
+
+        case .terminateOrphanProcesses(let pids):
+            return try await performTerminateOrphanProcesses(pids)
 
         case .startServices(let ids):
             return try await performStartServices(ids, forceRestart: false)
@@ -574,28 +761,225 @@ extension DevToolsService {
 
     private func performTerminatePortOccupants(_ ports: [Int]) async throws -> String {
         var failures: [String] = []
-        var stopped = 0
+        var stoppedPIDs = Set<Int32>()
         for port in ports {
-            let occupants = await occupyingOccupants(port: port)
-            guard !occupants.isEmpty else { continue }
-            let conflict = DevPortConflict(port: port, occupants: occupants)
-            let runner = DevPortTerminationRunner(driver: .live)
-            let outcome = await runner.run(conflict) { _ in }
-            if outcome.succeeded {
-                stopped += conflict.pids.count
-                resolvePortConflict(conflict)
+            let result = await terminatePortProcesses(port)
+            stoppedPIDs.formUnion(result.killedPIDs)
+            if let failure = result.failure {
+                failures.append(failure)
             } else {
-                let details = outcome.failed.keys.sorted().map { pid -> String in
-                    let who = conflict.occupants.first { $0.pid == pid }?.summary ?? "PID \(pid)"
-                    return "\(who)：\(outcome.failed[pid] ?? L10n.t("未知错误"))"
-                }.joined(separator: "；")
-                failures.append(L10n.f("端口 {0}：{1}", port, details.isEmpty ? L10n.t("部分进程未能退出") : details))
+                clearPortConflictState(port: port)
+            }
+        }
+        if !failures.isEmpty {
+            let prefix: [String] = stoppedPIDs.isEmpty
+                ? []
+                : [L10n.f("已结束 {0} 个进程，但仍有未解决的问题：", stoppedPIDs.count)]
+            throw DevDiagnosticRepairFailure(message: (prefix + failures).joined(separator: "\n"))
+        }
+        return L10n.f("已结束 {0} 个占用端口的进程", stoppedPIDs.count)
+    }
+
+    /// 结束一个端口的占用进程。
+    ///
+    /// 关键点（nginx master / worker 那类树状进程）：
+    /// - lsof 只列出持有监听套接字的 worker，root 启动的 master 不在列表里；
+    ///   只杀 worker 会被 master 立刻重新拉起，看起来「杀完端口还占着」。
+    /// - 先按父子关系把同族进程（master + 全部 worker）一起算进目标，再走
+    ///   5 秒正常退出，超过 5 秒由特权助手 SIGKILL（root master 只有助手能杀）。
+    /// - 强杀后重新查端口；如果还有新拉起的 worker 或漏网进程，再枚举、再强杀，
+    ///   直到端口真的空出来或者连续没有进展为止。
+    private func terminatePortProcesses(_ port: Int) async -> (killedPIDs: Set<Int32>, failure: String?) {
+        var killed = Set<Int32>()
+        var lastFailure: String?
+        for attempt in 0..<4 {
+            let base = await occupyingOccupants(port: port)
+            if base.isEmpty { return (killed, nil) }
+            let nodes = Self.processNodes()
+            var targets = DevProcessTree.killTargets(for: base.map(\.pid), in: nodes)
+            if targets.isEmpty {
+                let basePIDs = Set(base.map(\.pid))
+                targets = nodes.filter { basePIDs.contains($0.pid) && !DevProcessTree.isProtected($0) }
+            }
+            guard !targets.isEmpty else {
+                lastFailure = L10n.f("端口 {0} 仍被占用：{1}", port, base.map(\.summary).joined(separator: "、"))
+                break
+            }
+            var madeProgress = false
+            if attempt == 0 {
+                let occupants = targets.map {
+                    DevPortOccupant(pid: $0.pid, name: $0.name,
+                                    user: Self.userName(for: $0.uid), port: port)
+                }
+                let conflict = DevPortConflict(port: port, occupants: occupants.isEmpty ? base : occupants)
+                let outcome = await DevPortTerminationRunner(driver: .live).run(conflict) { _ in }
+                killed.formUnion(outcome.normalExited)
+                killed.formUnion(outcome.forcedKilled)
+                madeProgress = !outcome.normalExited.isEmpty || !outcome.forcedKilled.isEmpty
+                if !outcome.failed.isEmpty {
+                    let reasons = outcome.failed.keys.sorted().map { pid -> String in
+                        let who = conflict.occupants.first { $0.pid == pid }?.summary ?? "PID \(pid)"
+                        return "\(who)：\(outcome.failed[pid] ?? L10n.t("未知错误"))"
+                    }.joined(separator: "；")
+                    lastFailure = L10n.f("端口 {0}：{1}", port, reasons)
+                } else {
+                    lastFailure = nil
+                }
+            } else {
+                let pids = targets.map(\.pid)
+                let report = await DevPortTerminationLive.forceKill(pids)
+                killed.formUnion(report.killed)
+                madeProgress = !report.killed.isEmpty
+                var reasons: [String] = []
+                for (pid, reason) in report.refused {
+                    reasons.append("\(Self.processSummary(pid: pid, in: targets))：\(reason)")
+                }
+                for (pid, reason) in report.failed {
+                    reasons.append("\(Self.processSummary(pid: pid, in: targets))：\(reason)")
+                }
+                if !reasons.isEmpty {
+                    lastFailure = L10n.f("端口 {0}：{1}", port, reasons.joined(separator: "；"))
+                }
+                try? await Task.sleep(nanoseconds: 300_000_000)
+            }
+            let remaining = await occupyingOccupants(port: port)
+            if remaining.isEmpty { return (killed, nil) }
+            if !madeProgress {
+                lastFailure = lastFailure ?? L10n.f("端口 {0} 仍被占用：{1}", port,
+                                                    remaining.map(\.summary).joined(separator: "、"))
+                break
+            }
+            lastFailure = L10n.f("端口 {0} 仍被占用：{1}", port,
+                                 remaining.map(\.summary).joined(separator: "、"))
+        }
+        let remaining = await occupyingOccupants(port: port)
+        if remaining.isEmpty { return (killed, nil) }
+        return (killed, lastFailure ?? L10n.f("端口 {0} 仍被占用：{1}", port,
+                                              remaining.map(\.summary).joined(separator: "、")))
+    }
+
+    // MARK: 遗留文件 / 残留进程
+
+    private func performRemoveStaleServiceFiles(_ paths: [String]) throws -> String {
+        let fm = FileManager.default
+        let rootPrefix = pathsRootPrefix()
+        var removed = 0
+        var failures: [String] = []
+        for path in paths {
+            let url = URL(fileURLWithPath: path).standardizedFileURL
+            guard url.path.hasPrefix(rootPrefix) else {
+                failures.append(L10n.f("{0}：不在开发者工具目录内，已跳过", path))
+                continue
+            }
+            var isDir: ObjCBool = false
+            guard fm.fileExists(atPath: url.path, isDirectory: &isDir), !isDir.boolValue else { continue }
+            do {
+                try fm.removeItem(at: url)
+                removed += 1
+            } catch {
+                failures.append(L10n.f("{0}：{1}", url.path, error.localizedDescription))
             }
         }
         if !failures.isEmpty {
             throw DevDiagnosticRepairFailure(message: failures.joined(separator: "\n"))
         }
-        return L10n.f("已结束 {0} 个占用端口的进程", stopped)
+        return L10n.f("已删除 {0} 个阻塞启动的遗留文件", removed)
+    }
+
+    private func pathsRootPrefix() -> String {
+        var prefix = paths.root.standardizedFileURL.path
+        if !prefix.hasSuffix("/") { prefix += "/" }
+        return prefix
+    }
+
+    private func performTerminateOrphanProcesses(_ pids: [Int32]) async throws -> String {
+        let firstNodes = Self.processNodes()
+        var targetPIDs = DevProcessTree.descendants(of: Set(pids), in: firstNodes)
+        for pid in pids {
+            for node in DevProcessTree.killTargets(for: [pid], in: firstNodes) {
+                targetPIDs.insert(node.pid)
+            }
+        }
+        let initialTargets = firstNodes.filter { targetPIDs.contains($0.pid) && !DevProcessTree.isProtected($0) }
+        guard !initialTargets.isEmpty else {
+            return L10n.t("残留进程已经退出，无需结束")
+        }
+
+        let binaryPaths = Set(initialTargets.map(\.executablePath).filter { !$0.isEmpty })
+        let names = Set(initialTargets.map { $0.name.lowercased() })
+
+        var totalKilled = 0
+        var pending = initialTargets
+        for round in 0..<4 {
+            let result = await terminateProcessNodes(pending, grace: round == 0 ? 2.0 : 0.8)
+            totalKilled += result.killedCount
+            if !result.failures.isEmpty {
+                throw DevDiagnosticRepairFailure(message: result.failures.joined(separator: "\n"))
+            }
+            // nginx 的 master 在被强制结束前可能又拉起下一批 worker（不在上一轮的快照里），
+            // 重新抓一次进程表，把同二进制、仍在运行的进程一起收尾。
+            let survivorNodes = Self.processNodes()
+                .filter { node in
+                    guard !DevProcessTree.isProtected(node) else { return false }
+                    if !node.executablePath.isEmpty {
+                        return binaryPaths.contains(node.executablePath)
+                    }
+                    return node.uid == 0 && names.contains(node.name.lowercased())
+                }
+                .filter { DevPortTerminationLive.processIsAlive($0.pid) }
+            if survivorNodes.isEmpty {
+                return L10n.f("已结束 {0} 个残留进程", totalKilled)
+            }
+            if round == 3 { break }
+            pending = survivorNodes
+        }
+        let stillAlive = pending.filter { DevPortTerminationLive.processIsAlive($0.pid) }
+        if stillAlive.isEmpty { return L10n.f("已结束 {0} 个残留进程", totalKilled) }
+        let failureNames = stillAlive.map { "\($0.name) (PID \($0.pid), \(Self.userName(for: $0.uid)))" }
+        throw DevDiagnosticRepairFailure(
+            message: L10n.f("仍未能结束的进程：{0}", failureNames.joined(separator: "、")))
+    }
+
+    private func terminateProcessNodes(_ nodes: [DevProcessNode],
+                                       grace: TimeInterval) async -> (killedCount: Int, failures: [String]) {
+        let byPID = Dictionary(nodes.map { ($0.pid, $0) }, uniquingKeysWith: { first, _ in first })
+        var alive = Set(nodes.filter { DevPortTerminationLive.processIsAlive($0.pid) }.map(\.pid))
+        guard !alive.isEmpty else { return (0, []) }
+        for pid in alive.sorted() {
+            _ = Darwin.kill(pid_t(pid), SIGTERM)
+        }
+        let deadline = Date().addingTimeInterval(grace)
+        while !alive.isEmpty && Date() < deadline {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            alive = alive.filter { DevPortTerminationLive.processIsAlive($0) }
+        }
+        var failures: [String] = []
+        if !alive.isEmpty {
+            let pids = alive.sorted()
+            let report = await DevPortTerminationLive.forceKill(pids)
+            for pid in alive {
+                if let reason = report.refused[pid] ?? report.failed[pid] {
+                    let node = byPID[pid]
+                    let who = node.map { "\($0.name) (PID \(pid), \(Self.userName(for: $0.uid)))" } ?? "PID \(pid)"
+                    failures.append("\(who)：\(reason)")
+                }
+            }
+            let forceDeadline = Date().addingTimeInterval(1.2)
+            var stillAlive: Set<Int32> = []
+            repeat {
+                stillAlive = Set(alive.filter { pid in
+                    guard report.refused[pid] == nil, report.failed[pid] == nil else { return false }
+                    return DevPortTerminationLive.processIsAlive(pid)
+                })
+                if stillAlive.isEmpty { break }
+                try? await Task.sleep(nanoseconds: 100_000_000)
+            } while Date() < forceDeadline
+            for pid in stillAlive {
+                failures.append(L10n.f("PID {0}：发送 SIGKILL 后进程仍在运行", pid))
+            }
+        }
+        let killedCount = nodes.filter { !DevPortTerminationLive.processIsAlive($0.pid) }.count
+        return (killedCount, failures)
     }
 
     private func performStartServices(_ ids: [UUID], forceRestart: Bool) async throws -> String {
@@ -627,6 +1011,50 @@ extension DevToolsService {
     }
 
     // MARK: - 小工具
+
+    private static func processNodes() -> [DevProcessNode] {
+        DevProcessTree.liveNodes()
+    }
+
+    private static func userName(for uid: UInt32) -> String {
+        DevProcessTree.userName(for: uid)
+    }
+
+    private static func processSummary(pid: Int32, in nodes: [DevProcessNode]) -> String {
+        DevProcessTree.processSummary(pid: pid, in: nodes)
+    }
+
+    /// 站点域名是否解析到本机回环地址（/etc/hosts 或本地 DNS）。
+    private static func resolvesToLoopback(_ domain: String) -> Bool {
+        var hints = addrinfo(ai_flags: 0, ai_family: AF_UNSPEC, ai_socktype: SOCK_STREAM,
+                             ai_protocol: 0, ai_addrlen: 0, ai_canonname: nil,
+                             ai_addr: nil, ai_next: nil)
+        var result: UnsafeMutablePointer<addrinfo>?
+        guard getaddrinfo(domain, nil, &hints, &result) == 0, let first = result else {
+            return false
+        }
+        defer { freeaddrinfo(first) }
+        var current: UnsafeMutablePointer<addrinfo>? = first
+        while let info = current {
+            if let addr = info.pointee.ai_addr {
+                let family = Int32(addr.pointee.sa_family)
+                if family == AF_INET {
+                    let sin = UnsafeRawPointer(addr).assumingMemoryBound(to: sockaddr_in.self).pointee
+                    let host = UInt32(bigEndian: sin.sin_addr.s_addr)
+                    if (host >> 24) == 127 { return true }
+                } else if family == AF_INET6 {
+                    let sin6 = UnsafeRawPointer(addr).assumingMemoryBound(to: sockaddr_in6.self).pointee
+                    var address = sin6.sin6_addr
+                    let bytes = withUnsafeBytes(of: &address) { Array($0) }
+                    if bytes.count == 16, bytes[0..<15].allSatisfy({ $0 == 0 }), bytes[15] == 1 {
+                        return true
+                    }
+                }
+            }
+            current = info.pointee.ai_next
+        }
+        return false
+    }
 
     private func uniqueLowercased(_ values: [String]) -> [String] {
         var seen = Set<String>()

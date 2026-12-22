@@ -363,6 +363,171 @@ struct DevToolsDiagnosticsTests {
             expect(issue?.severity == .critical, "英文 errorText 的立即退出也应为严重问题")
         }
 
+        // 13. nginx.pid 属于 root（Permission denied）：给出清理遗留文件 + 重新启动。
+        do {
+            var snap = DevToolsDiagnosticSnapshot()
+            snap.services = [DevDiagnosticServiceRef(id: nginxID, name: "Nginx 1.30.9", isRunning: false)]
+            snap.blockedServiceFiles = [
+                DevDiagnosticServiceFile(serviceID: nginxID, serviceName: "Nginx 1.30.9",
+                                         path: "/tmp/DevTools/runtime/nginx/1.30.9/nginx.pid",
+                                         detail: "属主 root（UID 0），当前用户不可写，权限 644"),
+            ]
+            snap.serviceCrashes = [
+                DevDiagnosticServiceCrash(
+                    serviceID: nginxID, serviceName: "Nginx 1.30.9",
+                    errorText: "Nginx 1.30.9 启动后立即退出（退出码 1）",
+                    logTail: "nginx: [emerg] open() \"/tmp/DevTools/runtime/nginx/1.30.9/nginx.pid\" failed (13: Permission denied)"),
+            ]
+            let report = DevToolsDiagnosticPlanner.plan(snapshot: snap, now: now)
+            let ids = report.repairs.map(\.id)
+            expect(ids.contains("remove-stale-service-files"), "root 遗留 pid 文件应列入清理动作")
+            expect(ids.contains("start-services"), "清理完应重新启动服务")
+            let staleIndex = ids.firstIndex(of: "remove-stale-service-files")!
+            let startIndex = ids.firstIndex(of: "start-services")!
+            expect(staleIndex < startIndex, "先清理遗留文件，再启动服务")
+            let staleAction = report.repairs.first { $0.id == "remove-stale-service-files" }
+            expect(staleAction?.detail.contains("nginx.pid") == true, "清理详情应列出具体文件")
+            expect(staleAction?.detail.contains("root") == true, "清理详情应写明属主")
+            if case .removeStaleServiceFiles(let paths) = staleAction?.kind {
+                expect(paths == ["/tmp/DevTools/runtime/nginx/1.30.9/nginx.pid"], "清理目标应为该 pid 文件")
+            } else {
+                expect(false, "清理遗留文件 kind 应携带路径")
+            }
+            let fileIssue = report.issues.first { $0.id == "permissions.service-files" }
+            expect(fileIssue?.repairIDs.contains("remove-stale-service-files") == true,
+                   "文件权限问题应引用清理动作")
+            let crash = report.issues.first { $0.id.hasPrefix("service.crash.") }
+            expect(crash?.repairIDs.contains("remove-stale-service-files") == true,
+                   "权限原因的崩溃应引用清理遗留文件动作")
+        }
+
+        // 14. 残留的 root nginx master：要能识别并结束整组进程。
+        do {
+            var snap = DevToolsDiagnosticSnapshot()
+            snap.services = [DevDiagnosticServiceRef(id: nginxID, name: "Nginx 1.30.9", isRunning: false)]
+            snap.orphanProcesses = [
+                DevDiagnosticOrphanProcess(name: "nginx", user: "root",
+                                           pids: [79652, 96102, 96103],
+                                           executablePath: "/tmp/DevTools/packages/nginx/1.30.9/sbin/nginx",
+                                           rootPID: 79652, descendantCount: 2),
+            ]
+            let report = DevToolsDiagnosticPlanner.plan(snapshot: snap, now: now)
+            let ids = report.repairs.map(\.id)
+            expect(ids.contains("terminate-orphan-processes"), "残留进程应列入结束动作")
+            let action = report.repairs.first { $0.id == "terminate-orphan-processes" }
+            expect(action?.detail.contains("root") == true, "详情应写明 root 用户")
+            expect(action?.detail.contains("79652") == true, "详情应列出 master PID")
+            expect(action?.detail.contains("2 个子进程") == true, "详情应说明子进程数量")
+            if case .terminateOrphanProcesses(let pids) = action?.kind {
+                expect(Set(pids) == Set([79652, 96102, 96103]), "结束目标应覆盖整棵树")
+            } else {
+                expect(false, "结束残留进程 kind 应携带 pid")
+            }
+            let issue = report.issues.first { $0.id == "service.orphan-processes" }
+            expect(issue?.severity == .critical, "残留进程应为严重问题")
+            expect(issue?.repairIDs.contains("terminate-orphan-processes") == true,
+                   "残留进程问题应引用结束动作")
+        }
+
+        // 15. 配置文件与当前设置不一致：给重新生成配置动作。
+        do {
+            var snap = DevToolsDiagnosticSnapshot()
+            snap.services = [DevDiagnosticServiceRef(id: nginxID, name: "Nginx 1.30.9", isRunning: false)]
+            snap.configDrift = [
+                DevDiagnosticConfigDrift(serviceID: nginxID, serviceName: "Nginx 1.30.9",
+                                         path: "/tmp/DevTools/config/nginx/1.30.9/nginx.conf",
+                                         detail: "磁盘内容与当前设置不一致"),
+            ]
+            let report = DevToolsDiagnosticPlanner.plan(snapshot: snap, now: now)
+            expect(report.repairs.map(\.id) == ["regenerate-service-configs"], "配置漂移应只列出重建配置")
+            let action = report.repairs.first
+            expect(action?.detail.contains("nginx.conf") == true, "重建详情应列出配置文件")
+            if case .regenerateServiceConfigs(let ids) = action?.kind {
+                expect(ids == [nginxID], "重建目标应为该服务")
+            } else {
+                expect(false, "重建配置 kind 应携带服务 id")
+            }
+            let issue = report.issues.first { $0.id == "service.config-drift" }
+            expect(issue?.repairIDs.contains("regenerate-service-configs") == true,
+                   "配置漂移问题应引用重建动作")
+        }
+
+        // 16. 新动作的顺序：端口占用 → 残留进程 → 清理遗留文件 → 启动服务。
+        do {
+            var snap = DevToolsDiagnosticSnapshot()
+            snap.services = [DevDiagnosticServiceRef(id: nginxID, name: "Nginx 1.30.9", isRunning: false)]
+            snap.portConflicts = [
+                DevDiagnosticPortConflict(serviceID: nginxID, serviceName: "Nginx 1.30.9", port: 80,
+                                          occupants: ["other (PID 1, mofan)"]),
+            ]
+            snap.orphanProcesses = [
+                DevDiagnosticOrphanProcess(name: "nginx", user: "root", pids: [79652],
+                                           executablePath: "/tmp/DevTools/packages/nginx/1.30.9/sbin/nginx",
+                                           rootPID: 79652, descendantCount: 0),
+            ]
+            snap.blockedServiceFiles = [
+                DevDiagnosticServiceFile(serviceID: nginxID, serviceName: "Nginx 1.30.9",
+                                         path: "/tmp/DevTools/runtime/nginx/1.30.9/nginx.pid",
+                                         detail: "属主 root（UID 0），当前用户不可写，权限 644"),
+            ]
+            snap.serviceCrashes = [
+                DevDiagnosticServiceCrash(
+                    serviceID: nginxID, serviceName: "Nginx 1.30.9",
+                    errorText: "Nginx 1.30.9 启动后立即退出（退出码 1）",
+                    logTail: "nginx: [emerg] open() \"nginx.pid\" failed (13: Permission denied)"),
+            ]
+            let report = DevToolsDiagnosticPlanner.plan(snapshot: snap, now: now)
+            let order = report.repairs.map(\.id)
+            let expected = ["remove-stale-service-files", "terminate-port-occupants",
+                            "terminate-orphan-processes", "start-services"]
+            expect(order == expected, "新动作顺序应为清理文件 → 结束端口进程 → 结束残留进程 → 启动，实际：\(order)")
+        }
+
+        // 17. 没有崩溃记录时：root 遗留 pid 文件 / 残留 nginx 进程也要能触发清理与启动。
+        do {
+            var snap = DevToolsDiagnosticSnapshot()
+            snap.services = [DevDiagnosticServiceRef(id: nginxID, name: "Nginx 1.30.9", isRunning: false)]
+            snap.blockedServiceFiles = [
+                DevDiagnosticServiceFile(serviceID: nginxID, serviceName: "Nginx 1.30.9",
+                                         path: "/tmp/DevTools/runtime/nginx/1.30.9/nginx.pid",
+                                         detail: "属主 root（UID 0），当前用户不可写，权限 644"),
+            ]
+            snap.orphanProcesses = [
+                DevDiagnosticOrphanProcess(name: "nginx", user: "root", pids: [79652, 96102],
+                                           executablePath: "/tmp/DevTools/packages/nginx/1.30.9/sbin/nginx",
+                                           rootPID: 79652, descendantCount: 1,
+                                           matchingServiceID: nginxID),
+            ]
+            let report = DevToolsDiagnosticPlanner.plan(snapshot: snap, now: now)
+            let ids = report.repairs.map(\.id)
+            expect(ids == ["remove-stale-service-files", "terminate-orphan-processes", "start-services"],
+                   "无崩溃记录时也应清理遗留文件、结束残留进程并启动服务，实际：\(ids)")
+            let start = report.repairs.first { $0.id == "start-services" }
+            expect(start?.detail.contains("Nginx 1.30.9") == true, "启动动作应点名对应服务")
+            if case .startServices(let ids) = start?.kind {
+                expect(ids == [nginxID], "启动目标应为该服务 id")
+            } else {
+                expect(false, "启动动作 kind 应携带服务 id")
+            }
+        }
+
+        // 18. 确认弹窗必须可逐项勾选：默认全选、能取消、只把选中的动作交给执行层。
+        do {
+            let repo = URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent().deletingLastPathComponent()
+            let viewPath = repo.appendingPathComponent("DeepSleep/Views/DevToolsDiagnosticsView.swift")
+            let source = (try? String(contentsOf: viewPath, encoding: .utf8)) ?? ""
+            expect(!source.isEmpty, "应能读取诊断视图源码")
+            expect(source.contains("selectedIDs"), "勾选状态应保存在 selectedIDs 中")
+            expect(source.contains("全不选"), "弹窗应提供全不选")
+            expect(source.contains("onConfirm(selectedActions)"), "确认时应只提交勾选的子集")
+            expect(source.contains("selectedActions.isEmpty"), "没有勾选时确认按钮应禁用")
+            expect(source.contains("applyDiagnosticRepairs(actions)"), "执行层应只收到选中的动作数组")
+            expect(!source.contains("applyDiagnosticRepairs(report.repairs)"), "不应绕过勾选执行全部动作")
+            let plannerPath = repo.appendingPathComponent("scripts/test-devtools-diagnostics.swift")
+            expect(FileManager.default.fileExists(atPath: plannerPath.path), "测试文件路径解析应正确")
+        }
+
         print("OK: test-devtools-diagnostics \(checks - failures)/\(checks) passed")
         exit(failures == 0 ? 0 : 1)
     }

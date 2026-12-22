@@ -108,10 +108,11 @@ struct DevToolsDiagnosticsView: View {
                 DevDiagnosticsConfirmationSheet(
                     report: report,
                     onCancel: { showConfirmation = false },
-                    onConfirm: {
+                    onConfirm: { selected in
                         showConfirmation = false
-                        Task { await executeRepairs(report) }
+                        Task { await executeRepairs(selected) }
                     })
+                .id(report.generatedAt)
             }
         }
     }
@@ -275,11 +276,10 @@ struct DevToolsDiagnosticsView: View {
         isScanning = false
     }
 
-    private func executeRepairs(_ report: DevDiagnosticReport) async {
-        guard !isRepairing, !isScanning else { return }
+    private func executeRepairs(_ actions: [DevRepairAction]) async {
+        guard !isRepairing, !isScanning, !actions.isEmpty else { return }
         isRepairing = true
         scanError = nil
-        let actions = report.repairs
         results = await service.applyDiagnosticRepairs(actions)
         isRepairing = false
         // 修完立刻复诊一遍，界面上的问题清单与修复清单跟着刷新；
@@ -318,47 +318,95 @@ struct DevDiagnosticsConfirmationSheet: View {
 
     let report: DevDiagnosticReport
     let onCancel: () -> Void
-    let onConfirm: () -> Void
+    let onConfirm: ([DevRepairAction]) -> Void
+
+    @State private var selectedIDs: Set<String>
+
+    init(report: DevDiagnosticReport,
+         onCancel: @escaping () -> Void,
+         onConfirm: @escaping ([DevRepairAction]) -> Void) {
+        self.report = report
+        self.onCancel = onCancel
+        self.onConfirm = onConfirm
+        _selectedIDs = State(initialValue: Set(report.repairs.map(\.id)))
+    }
+
+    private var selectedActions: [DevRepairAction] {
+        report.repairs.filter { selectedIDs.contains($0.id) }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(L10n.t("确认执行修复"))
                     .font(.title3.bold())
-                Text(L10n.f("将按下面的顺序执行 {0} 项操作。请逐项确认，再点「确认执行」。", report.repairs.count))
+                Text(L10n.t("勾选要执行的操作，不需要的项取消勾选即可；未勾选的操作不会执行。"))
                     .font(.callout)
                     .foregroundStyle(.secondary)
+            }
+
+            HStack(spacing: 10) {
+                Text(L10n.f("共 {0} 项，已选择 {1} 项", report.repairs.count, selectedActions.count))
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button(L10n.t("全选")) {
+                    selectedIDs = Set(report.repairs.map(\.id))
+                }
+                .disabled(selectedIDs.count == report.repairs.count)
+                Button(L10n.t("全不选")) {
+                    selectedIDs = []
+                }
+                .disabled(selectedIDs.isEmpty)
             }
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(Array(report.repairs.enumerated()), id: \.element.id) { index, action in
-                        HStack(alignment: .top, spacing: 10) {
-                            Text("\(index + 1)")
-                                .font(.caption.monospacedDigit().weight(.semibold))
-                                .frame(width: 22, height: 22)
-                                .background(Circle().fill(Color.accentColor.opacity(0.15)))
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(action.title)
-                                    .font(.callout.weight(.semibold))
-                                Text(action.detail)
-                                    .font(.caption.monospaced())
-                                    .foregroundStyle(.secondary)
-                                    .textSelection(.enabled)
-                                    .fixedSize(horizontal: false, vertical: true)
+                        let isSelected = selectedIDs.contains(action.id)
+                        Button {
+                            if isSelected {
+                                selectedIDs.remove(action.id)
+                            } else {
+                                selectedIDs.insert(action.id)
                             }
-                            Spacer(minLength: 0)
+                        } label: {
+                            HStack(alignment: .top, spacing: 10) {
+                                Image(systemName: isSelected ? "checkmark.square.fill" : "square")
+                                    .font(.title3)
+                                    .foregroundStyle(isSelected ? Color.accentColor : .secondary)
+                                Text("\(index + 1)")
+                                    .font(.caption.monospacedDigit().weight(.semibold))
+                                    .frame(width: 22, height: 22)
+                                    .background(Circle().fill(Color.accentColor.opacity(isSelected ? 0.15 : 0.05)))
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(action.title)
+                                        .font(.callout.weight(.semibold))
+                                        .foregroundStyle(.primary)
+                                    Text(action.detail)
+                                        .font(.caption.monospaced())
+                                        .foregroundStyle(.secondary)
+                                        .textSelection(.enabled)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                Spacer(minLength: 0)
+                            }
+                            .padding(10)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                .fill(Color(nsColor: .controlBackgroundColor).opacity(isSelected ? 0.55 : 0.25)))
+                            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                .strokeBorder(isSelected ? Color.accentColor.opacity(0.35) : Color.clear))
+                            .contentShape(Rectangle())
                         }
-                        .padding(10)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
-                            .fill(Color(nsColor: .controlBackgroundColor).opacity(0.55)))
+                        .buttonStyle(.plain)
+                        .opacity(isSelected ? 1 : 0.62)
                     }
                 }
                 .padding(.trailing, 2)
             }
 
-            Text(L10n.t("这些操作会修改本机文件、权限或进程（包括结束上面列出的占用端口进程、重启列出的服务）；执行过程与结果会写入应用日志。"))
+            Text(L10n.t("只有勾选的操作会修改本机文件、权限或进程（包括结束上面列出的占用端口进程、重启列出的服务）；执行过程与结果会写入应用日志。"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -367,12 +415,15 @@ struct DevDiagnosticsConfirmationSheet: View {
                 Spacer()
                 Button(L10n.t("取消")) { onCancel() }
                     .keyboardShortcut(.cancelAction)
-                Button(L10n.f("确认执行 {0} 项修复", report.repairs.count)) { onConfirm() }
-                    .keyboardShortcut(.defaultAction)
-                    .buttonStyle(.borderedProminent)
+                Button(L10n.f("确认执行所选（{0} 项）", selectedActions.count)) {
+                    onConfirm(selectedActions)
+                }
+                .keyboardShortcut(.defaultAction)
+                .buttonStyle(.borderedProminent)
+                .disabled(selectedActions.isEmpty)
             }
         }
         .padding(22)
-        .frame(width: 640, height: 520)
+        .frame(width: 640, height: 540)
     }
 }

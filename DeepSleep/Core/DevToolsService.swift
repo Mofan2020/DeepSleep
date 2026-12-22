@@ -91,7 +91,7 @@ public final class DevToolsService: ObservableObject {
     private var portForwards: [UUID: [(external: Int, internal: Int)]] = [:]
     private var installTasks: [String: Task<Void, Never>] = [:]
     /// 退出前在运行的服务 id；启动时按它恢复，stop 时移除，退出应用本身不清空。
-    private var desiredRunningServiceIDs: Set<UUID> = []
+    var desiredRunningServiceIDs: Set<UUID> = []
     private var adminerDesiredRunning = false
     private var didRestoreServices = false
     /// 直接监听（不经过助手转发）的 Web 服务器及其外部端口。
@@ -616,7 +616,10 @@ public final class DevToolsService: ObservableObject {
                                               user: entry.user,
                                               port: port))
             }
-            return result
+            // lsof 只列持有监听套接字的 worker；Master（可能以 root 运行）会由
+            // 「worker 的 parentPID」反查出来并一起返回，否则只杀 worker 会被立刻拉起。
+            let expanded = DevProcessTree.expandedOccupants(result, port: port)
+            return expanded.isEmpty ? result : expanded
         } catch {
             return []
         }
@@ -648,6 +651,29 @@ public final class DevToolsService: ObservableObject {
                                          portConflict: nil)
         }
         if adminerState.portConflict == conflict {
+            adminerState = DevServiceState(status: adminerState.status,
+                                            pid: adminerState.pid,
+                                            startedAt: adminerState.startedAt,
+                                            lastError: nil,
+                                            portConflict: nil)
+            if adminerError != nil { adminerError = nil }
+        }
+    }
+
+    /// 诊断修复结束端口占用后，按端口清掉各服务 / Adminer / 概览上的旧报错。
+    func clearPortConflictState(port: Int) {
+        if lastPortConflict?.port == port {
+            lastPortConflict = nil
+            lastError = nil
+        }
+        for (id, state) in states where state.portConflict?.port == port {
+            states[id] = DevServiceState(status: state.status,
+                                         pid: state.pid,
+                                         startedAt: state.startedAt,
+                                         lastError: nil,
+                                         portConflict: nil)
+        }
+        if adminerState.portConflict?.port == port {
             adminerState = DevServiceState(status: adminerState.status,
                                             pid: adminerState.pid,
                                             startedAt: adminerState.startedAt,

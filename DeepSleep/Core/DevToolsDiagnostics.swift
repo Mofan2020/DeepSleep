@@ -160,6 +160,60 @@ public struct DevDiagnosticUnreachableService: Equatable, Sendable {
     }
 }
 
+/// 服务目录里属于其他用户（比如 root）或当前用户不可写的文件。
+/// 典型来源：root 启动过的 nginx 留下的 `runtime/nginx/<版本>/nginx.pid`。
+public struct DevDiagnosticServiceFile: Equatable, Sendable {
+    public var serviceID: UUID
+    public var serviceName: String
+    public var path: String
+    public var detail: String
+
+    public init(serviceID: UUID, serviceName: String, path: String, detail: String) {
+        self.serviceID = serviceID
+        self.serviceName = serviceName
+        self.path = path
+        self.detail = detail
+    }
+}
+
+/// 不在当前服务状态管理范围内的开发者服务进程（孤儿 master / worker）。
+public struct DevDiagnosticOrphanProcess: Equatable, Sendable {
+    public var name: String
+    public var user: String
+    public var pids: [Int32]
+    public var executablePath: String
+    public var rootPID: Int32
+    public var descendantCount: Int
+    /// 如果这组残留进程对应某个已安装且当前没在运行的服务，修完可以直接把它启动起来。
+    public var matchingServiceID: UUID?
+
+    public init(name: String, user: String, pids: [Int32], executablePath: String,
+                rootPID: Int32, descendantCount: Int, matchingServiceID: UUID? = nil) {
+        self.name = name
+        self.user = user
+        self.pids = pids
+        self.executablePath = executablePath
+        self.rootPID = rootPID
+        self.descendantCount = descendantCount
+        self.matchingServiceID = matchingServiceID
+    }
+}
+
+/// 磁盘上的配置文件与当前设置生成的内容不一致（被手动改过或版本升级后过期）。
+public struct DevDiagnosticConfigDrift: Equatable, Sendable {
+    public var serviceID: UUID
+    public var serviceName: String
+    public var path: String
+    public var detail: String
+
+    public init(serviceID: UUID, serviceName: String, path: String, detail: String) {
+        self.serviceID = serviceID
+        self.serviceName = serviceName
+        self.path = path
+        self.detail = detail
+    }
+}
+
 /// 服务层采集到的原始事实。所有字段都是纯数据，测试可以直接拼。
 public struct DevToolsDiagnosticSnapshot: Equatable, Sendable {
     public var directories: [DevDiagnosticDirectoryProblem] = []
@@ -177,6 +231,9 @@ public struct DevToolsDiagnosticSnapshot: Equatable, Sendable {
     public var helperInstalled: Bool = false
     public var webServicesOrSitesPresent: Bool = false
     public var runningButUnreachable: [DevDiagnosticUnreachableService] = []
+    public var blockedServiceFiles: [DevDiagnosticServiceFile] = []
+    public var orphanProcesses: [DevDiagnosticOrphanProcess] = []
+    public var configDrift: [DevDiagnosticConfigDrift] = []
     public var services: [DevDiagnosticServiceRef] = []
     public var checkedCount: Int = 0
 
@@ -203,6 +260,10 @@ public enum DevRepairKind: Equatable, Sendable {
     case regenerateServiceConfigs([UUID])
     /// 结束占用端口的进程（先正常退出，5 秒后强制退出）。
     case terminatePortOccupants([Int])
+    /// 删除属于其他用户（如 root）而阻塞服务启动的 pid / 日志 / 配置文件。
+    case removeStaleServiceFiles([String])
+    /// 结束残留的、不受当前服务状态管理的开发者服务进程（例如旧 root nginx master）。
+    case terminateOrphanProcesses([Int32])
     /// 启动受影响的服务。
     case startServices([UUID])
     /// 重启显示运行中但端口未监听的服务。
@@ -220,6 +281,8 @@ public enum DevRepairKind: Equatable, Sendable {
         case .refreshSiteCertificates: return "refresh-site-certificates"
         case .regenerateServiceConfigs: return "regenerate-service-configs"
         case .terminatePortOccupants: return "terminate-port-occupants"
+        case .removeStaleServiceFiles: return "remove-stale-service-files"
+        case .terminateOrphanProcesses: return "terminate-orphan-processes"
         case .startServices:          return "start-services"
         case .restartServices:        return "restart-services"
         case .syncHosts:              return "sync-hosts"
@@ -405,6 +468,12 @@ public enum DevToolsDiagnosticPlanner {
                 if !startIDs.contains(id) { startIDs.append(id) }
             }
         }
+        for file in snapshot.blockedServiceFiles where serviceNameByID[file.serviceID] != nil {
+            addStart(file.serviceID)
+        }
+        for orphan in snapshot.orphanProcesses {
+            if let id = orphan.matchingServiceID { addStart(id) }
+        }
         for item in snapshot.runningButUnreachable where !restartIDs.contains(item.serviceID) {
             restartIDs.append(item.serviceID)
         }
@@ -446,6 +515,17 @@ public enum DevToolsDiagnosticPlanner {
                 kind: .fixBinaryPermissions(snapshot.nonExecutableBinaries.map(\.path))))
         }
 
+        if !snapshot.blockedServiceFiles.isEmpty {
+            let lines = snapshot.blockedServiceFiles.map {
+                L10n.f("{0}：{1}（{2}）", $0.serviceName, $0.path, $0.detail)
+            }
+            repairs.append(DevRepairAction(
+                id: DevRepairKind.removeStaleServiceFiles([]).stableID,
+                title: L10n.f("清理阻塞服务启动的遗留文件（{0} 个）", snapshot.blockedServiceFiles.count),
+                detail: lines.joined(separator: "\n"),
+                kind: .removeStaleServiceFiles(snapshot.blockedServiceFiles.map(\.path))))
+        }
+
         if !snapshot.shimProblems.isEmpty {
             repairs.append(DevRepairAction(
                 id: DevRepairKind.refreshShims.stableID,
@@ -474,17 +554,22 @@ public enum DevToolsDiagnosticPlanner {
         }
 
         let repairableConfigErrors = snapshot.serviceConfigErrors.filter { !Self.configErrorIsManualOnly($0.message) }
-        if !repairableConfigErrors.isEmpty {
-            let names = uniqueNames(repairableConfigErrors.map { ($0.serviceID, $0.serviceName) })
-            let lines = repairableConfigErrors.map {
+        let driftPairs = snapshot.configDrift.map { ($0.serviceID, $0.serviceName) }
+        let configPairs = repairableConfigErrors.map { ($0.serviceID, $0.serviceName) } + driftPairs
+        if !configPairs.isEmpty {
+            let names = uniqueNames(configPairs)
+            var lines = repairableConfigErrors.map {
                 L10n.f("{0}：{1}", $0.serviceName, $0.message)
+            }
+            lines += snapshot.configDrift.map {
+                L10n.f("{0}：{1}（{2}）", $0.serviceName, $0.detail, $0.path)
             }
             repairs.append(DevRepairAction(
                 id: DevRepairKind.regenerateServiceConfigs([]).stableID,
                 title: L10n.t("重新生成服务配置文件"),
                 detail: L10n.f("重新生成并写回：{0}", names.joined(separator: "、"))
                     + "\n" + lines.joined(separator: "\n"),
-                kind: .regenerateServiceConfigs(uniqueIDs(repairableConfigErrors.map { ($0.serviceID, $0.serviceName) }))))
+                kind: .regenerateServiceConfigs(uniqueIDs(configPairs))))
         } else {
             // 崩溃原因指向配置或证书时，也把重新生成配置列进修复清单。
             let needsConfig = classified.contains { entry in
@@ -525,6 +610,25 @@ public enum DevToolsDiagnosticPlanner {
                 detail: lines.joined(separator: "\n")
                     + "\n" + L10n.t("先请求正常退出，5 秒后仍未退出则强制结束。"),
                 kind: .terminatePortOccupants(byPort.keys.sorted())))
+        }
+
+        if !snapshot.orphanProcesses.isEmpty {
+            let lines = snapshot.orphanProcesses.map { process -> String in
+                let pids = process.pids.sorted().map(String.init).joined(separator: "、")
+                if process.descendantCount > 0 {
+                    return L10n.f("{0}（{1}）：PID {2}（根进程 {3}，含 {4} 个子进程）",
+                                  process.name, process.user, pids, process.rootPID,
+                                  process.descendantCount)
+                }
+                return L10n.f("{0}（{1}）：PID {2}", process.name, process.user, pids)
+            }
+            let allPids = snapshot.orphanProcesses.flatMap(\.pids)
+            repairs.append(DevRepairAction(
+                id: DevRepairKind.terminateOrphanProcesses([]).stableID,
+                title: L10n.f("结束残留的开发者服务进程（{0} 个）", allPids.count),
+                detail: lines.joined(separator: "\n")
+                    + "\n" + L10n.t("先请求正常退出，仍未退出则通过特权助手强制结束。"),
+                kind: .terminateOrphanProcesses(allPids)))
         }
 
         if !startIDs.isEmpty {
@@ -619,6 +723,20 @@ public enum DevToolsDiagnosticPlanner {
                 repairIDs: []))
         }
 
+        if !snapshot.blockedServiceFiles.isEmpty {
+            let lines = snapshot.blockedServiceFiles.map {
+                L10n.f("{0}：{1}（{2}）", $0.serviceName, $0.path, $0.detail)
+            }
+            issues.append(DevDiagnosticIssue(
+                id: "permissions.service-files",
+                category: .permissions,
+                severity: .critical,
+                title: L10n.f("有 {0} 个服务文件属于其他用户或当前用户不可写", snapshot.blockedServiceFiles.count),
+                detail: lines.joined(separator: "\n"),
+                suggestion: L10n.t("服务曾以 root 启动时，留下的 pid 或日志文件会阻止普通权限再次启动（Permission denied）。一键修复会删除这些遗留文件。"),
+                repairIDs: existing(DevRepairKind.removeStaleServiceFiles([]).stableID)))
+        }
+
         if !snapshot.shimProblems.isEmpty {
             issues.append(DevDiagnosticIssue(
                 id: "permissions.shims",
@@ -669,6 +787,20 @@ public enum DevToolsDiagnosticPlanner {
                 repairIDs: uniqueStrings(ids)))
         }
 
+        if !snapshot.configDrift.isEmpty {
+            let lines = snapshot.configDrift.map {
+                L10n.f("{0}：{1}（{2}）", $0.serviceName, $0.detail, $0.path)
+            }
+            issues.append(DevDiagnosticIssue(
+                id: "service.config-drift",
+                category: .service,
+                severity: .warning,
+                title: L10n.f("有 {0} 个服务配置文件与当前设置不一致", snapshot.configDrift.count),
+                detail: lines.joined(separator: "\n"),
+                suggestion: L10n.t("配置文件被手动改过或已过期；按当前设置重新生成，正在运行的服务会重启后生效。"),
+                repairIDs: existing(DevRepairKind.regenerateServiceConfigs([]).stableID)))
+        }
+
         for (index, entry) in classified.enumerated() {
             let crash = entry.crash
             var ids: [String] = []
@@ -688,6 +820,7 @@ public enum DevToolsDiagnosticPlanner {
                 ids += existing(DevRepairKind.createDirectories([]).stableID)
                 ids += existing(DevRepairKind.fixBinaryPermissions([]).stableID)
                 ids += existing(DevRepairKind.fixPostgresPermissions([]).stableID)
+                ids += existing(DevRepairKind.removeStaleServiceFiles([]).stableID)
             case .certificate:
                 reasonText = L10n.t("日志显示证书文件加载失败。")
                 ids += existing(DevRepairKind.refreshSiteCertificates.stableID)
@@ -745,6 +878,26 @@ public enum DevToolsDiagnosticPlanner {
                     suggestion: L10n.t("结束占用端口的进程后，Deep Sleep 会按清单重新启动受影响的服务。"),
                     repairIDs: uniqueStrings(ids)))
             }
+        }
+
+        if !snapshot.orphanProcesses.isEmpty {
+            let lines = snapshot.orphanProcesses.map { process -> String in
+                let pids = process.pids.sorted().map(String.init).joined(separator: "、")
+                return L10n.f("{0}（{1}）：PID {2}；程序 {3}", process.name, process.user, pids,
+                              process.executablePath.isEmpty ? "—" : process.executablePath)
+            }
+            let count = snapshot.orphanProcesses.reduce(0) { $0 + $1.pids.count }
+            var ids = existing(DevRepairKind.terminateOrphanProcesses([]).stableID)
+            ids += existing(DevRepairKind.terminatePortOccupants([]).stableID)
+            ids += existing(DevRepairKind.startServices([]).stableID)
+            issues.append(DevDiagnosticIssue(
+                id: "service.orphan-processes",
+                category: .service,
+                severity: .critical,
+                title: L10n.f("发现 {0} 个残留的开发者服务进程", count),
+                detail: lines.joined(separator: "\n"),
+                suggestion: L10n.t("这些进程不在当前服务状态里（可能是旧版本启动或助手重启后遗留），会占用端口或让新服务起不来。一键修复会连同其子进程一起结束。"),
+                repairIDs: uniqueStrings(ids)))
         }
 
         if !snapshot.siteCertificateProblems.isEmpty {
