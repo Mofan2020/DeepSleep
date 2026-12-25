@@ -96,6 +96,8 @@ build_and_run "update-channel"       /tmp/t_updatechannel DeepSleep/Core/UpdateC
 build_and_run "hexo-project"         /tmp/t_hexo DeepSleep/Core/HexoProject.swift scripts/test-hexo-project.swift
 build_and_run "trustme-policy"       /tmp/t_trustme DeepSleep/Core/TrustMeModels.swift scripts/test-trustme-policy.swift
 build_and_run "trustme-service"      /tmp/t_trustme_service DeepSleep/Core/TrustMeModels.swift DeepSleep/Core/TrustMeService.swift scripts/test-trustme-service.swift
+build_and_run "deploy-catalog"       /tmp/t_deploy_catalog DeepSleep/Core/DeployCatalog.swift scripts/test-deploy-catalog.swift
+build_and_run "cloudflare-tunnel"    /tmp/t_cf_tunnel DeepSleep/Core/CloudflareTunnel.swift scripts/test-cloudflare-tunnel.swift
 build_and_run "nice-page-size"       /tmp/t_nice     Shared/NicePageSize.swift scripts/test-nice-page-size.swift
 build_and_run "hosts-allowed-editors" /tmp/t_hosts   Shared/HelperProtocol.swift Shared/HostsAllowedEditors.swift scripts/test-hosts-allowed-editors.swift
 build_and_run "pmset-parse"          /tmp/t_pmset    Shared/PMSetOutput.swift scripts/test-pmset-parse.swift

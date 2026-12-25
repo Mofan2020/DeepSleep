@@ -38,7 +38,7 @@ struct TrustMeView: View {
             VStack(alignment: .leading, spacing: DS.Space.xs) {
                 Text(L10n.t("TrustMe 信任修复"))
                     .font(.title2.bold())
-                Text(L10n.t("把 Deep Sleep 用到的签名证书加进系统信任，一次性检查并补齐 Deep Sleep 钥匙串条目的访问权限。"))
+                Text(L10n.t("把 Deep Sleep 用到的签名证书加进系统信任，一次性检查并补齐 Deep Sleep 钥匙串条目（含证书私钥与代码签名身份私钥）的访问权限。"))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -171,7 +171,7 @@ struct TrustMeView: View {
         let granted = items.filter { $0.authorized }.count
         return SectionCard(
             title: L10n.t("钥匙串条目授权"),
-            subtitle: L10n.t("扫描只读条目的 ACL 元数据，不读取密文、不会弹窗。点击「一键授权」后系统会只对缺失权限的条目逐个询问；弹窗时选「始终允许」即可。"),
+            subtitle: L10n.t("扫描只读条目的 ACL 元数据（包括证书私钥与 CN=Skyc8266 的代码签名身份私钥），不读取密文、不会弹窗。点击「一键授权」后系统会只对缺失权限的条目逐个询问；弹窗时选「始终允许」即可。"),
             symbol: "key"
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
@@ -228,7 +228,7 @@ struct TrustMeView: View {
                 .frame(width: 7, height: 7)
                 .padding(.top, 5)
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.service)
+                Text(item.service == TrustMePolicy.signingIdentityService ? L10n.t("代码签名身份私钥") : item.service)
                     .font(.callout.monospaced())
                 HStack(spacing: 6) {
                     Text(item.account)

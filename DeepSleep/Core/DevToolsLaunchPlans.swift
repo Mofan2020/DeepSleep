@@ -441,6 +441,17 @@ public enum DevToolsLaunchPlans {
                 pidFile: runtimeDir.appendingPathComponent("php-fpm.pid"))
 
         case .cloudflared:
+            // 「内网穿透」页面维护的命名隧道配置优先：有 config.yml 时以 --config 启动。
+            let managedConfig = paths.root.appendingPathComponent("cloudflared/config.yml")
+            if FileManager.default.fileExists(atPath: managedConfig.path) {
+                return DevLaunchPlan(
+                    executable: executable,
+                    arguments: ["tunnel", "--no-autoupdate", "--config", managedConfig.path, "run"],
+                    environment: [:],
+                    workingDirectory: installDir,
+                    logFile: logDir.appendingPathComponent("cloudflared.log"),
+                    readiness: .immediate)
+            }
             let mode = reader.string("mode", "quick")
             let token = reader.string("token")
             var arguments = ["tunnel", "--no-autoupdate"]

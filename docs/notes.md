@@ -613,3 +613,32 @@ t= 28.9 HIDIdleTime=   35.51
 - `python3 scripts/check-l10n.py`：缺译 0、占位符不匹配 0、未真正翻译 0、多余旧 key 0；`python3 scripts/check-docs.py` 全部一致。
 - 真实接口探测：推送 main 后 push 触发的 release 工作流 run `51785521124`（run_number 58，head `6df94dc`）成功；`actions/workflows/release.yml/runs?branch=main&status=success&event=push` 返回该运行，产物同时包含 `DeepSleep-release` 与 `DeepSleep-nightly`（各 8.8 MB）。nightly.link 的 workflow/branch URL 以 GET 返回 8.4 MB zip（内含 `DeepSleep.zip` 与 `DeepSleep.zip.sha256`，sha256 与内层 zip 实测一致）；nightly.link 对 HEAD 请求回 404，探测或校验必须用 GET。wordpress.org/latest.zip（含 `wordpress/` 根）与 typecho.zip（根目录平铺）结构已解包确认。
 - 未验证（需要人工点击或真实凭据）：签名管理用真实身份签文档/邮件并验签（会弹钥匙串授权）、TrustMe 加入系统信任与一键授权弹窗（不能无人值守触发）、WordPress/Typecho 在本机开发者工具环境里的端到端部署（会写用户 devtools 数据与启动服务）、夜间构建推送后的实际行动版本下载安装。
+
+## 2026-12-25 晚 · TrustMe 补齐私钥授权、部署卡片化与目录扩充、Cloudflare Tunnel 页面
+
+### TrustMe 修正
+
+- 钥匙串扫描新增 CN=Skyc8266 的代码签名身份私钥：`kSecClassIdentity` → `SecIdentityCopyPrivateKey`，按「证书 DER + 私钥 label + applicationLabel」算 id 摘要（同名重复证书会去重），虚拟 service 是 `com.skyc8266.deepsleep.signing-identity`，在列表里显示为「代码签名身份私钥」。此前只扫 generic password 的 `com.skyc8266.deepsleep.*`，所以 `com.skyc8266.deepsleep.certificate` 与身份私钥的授权都没被这项工具处理到。
+- ACL 归属判断从「字节完全相等」改为路径等价匹配：去掉末尾 NUL、解析符号链接，并允许 app 包路径与包内可执行文件路径互为前缀；授权后系统新写进 ACL 的自身数据（`recordKnownSelfBlobs`）会存进 UserDefaults `com.skyc8266.deepsleep.trustMe.knownSelfBlobs`，重扫仍认作已授权，修掉「点了始终允许但重扫还是待确认」。
+- 一键授权对身份私钥做一次最小签名（RSA PKCS#1 v1.5 / ECDSA，其他类型退回 `SecKeyCopyExternalRepresentation`）触发系统授权框；generic password 条目仍走 `kSecReturnData`。扫描路径仍不碰密文，本机真实钥匙串扫描测试（10 项）没有弹窗，且确认 3 条不重复的 Skyc8266 身份私钥进入列表。
+
+### 一键部署卡片化
+
+- 新增 `Core/DeployCatalog.swift`：10 张卡片——WordPress、Typecho、phpMyAdmin、DokuWiki、Grav、Pico、Drupal、Nextcloud、自定义 PHP 站点、Hexo；每张带分类、说明、依赖、下载来源、marker 文件、安装入口与默认域名。Grav/Pico 从 GitHub latest Release 资产名解析，其余用官方固定地址。
+- 通用部署流程在 `DevDeployService.deploy(app:name:domain:)`：检查并自动启动依赖 → 下载（GitHub API 解析资产）→ zip 用 ditto、tar.gz 用 tar 解压 → 展平顶层目录 → 校验 marker → 建库建用户（WordPress/Drupal/Nextcloud）→ phpMyAdmin 写 config.inc.php（cookie 登录、随机 blowfish、端口取 MySQL 配置）→ 自定义站点写起始 index.php → 建普通 DevSite。部署记录 `DeployedAppRecord` 存 `deployed-apps.json`（数据库凭据、入口、提示），全部复用现有 `DevToolsService` 站点与启停。
+- 部署后配置：`updateDeploymentRecord` 可改站点名称、域名、访问协议（HTTP / HTTPS / 两者），经 `service.updateSite` 同步到普通站点并更新访问地址；页面提供打开站点、打开安装入口、复制数据库凭据、打开站点目录、跳到「网站」页继续配置，以及只删记录不删站点的移除操作。
+- `Views/DevDeployView.swift` 重写：顶部依赖胶囊 + 分类筛选 + 搜索 + 卡片网格，点卡片开 760×640 详情面板（说明、运行环境、部署表单、已部署站点卡片）；Hexo 详情里保留接入已有项目（NSOpenPanel）、选父目录新建、生成、生成并预览、Git 推送、移除记录与命令输出。
+
+### Cloudflare Tunnel（内网穿透）
+
+- 新增 `Core/CloudflareTunnel.swift`（子域名/根域名规范化与校验、hostname 拼接、`ingress` YAML 生成、`cloudflared tunnel list --output json` 解析）与 `Core/CloudflareTunnelService.swift`（`tunnel login` 登录授权、`tunnel list/create`、配置写 `DevTools/cloudflared/config.yml`、`tunnel route dns` 建路由、启停服务；`installCloudflared()` 从软件目录装最新版）。
+- 新增 `Views/CloudflareTunnelView.swift`，侧边栏「部署与数据」组新增 `.devTunnel`「内网穿透」（该组现为 4 项）：左侧工具列表 + 右侧面板，包含「登录授权 / 已登录」、刷新按钮、Cloudflare 根域名、本地域名下拉（取自站点列表）、子域名输入与完整域名预览、映射表格（删除）、底部状态胶囊（未安装 / 已停止 / 运行中）、帮助按钮和安装 / 登录授权 / 停止 / 保存并启动（或重启）主按钮。
+- cloudflared 的 `DevToolsLaunchPlans`：存在 `cloudflared/config.yml` 时改用 `tunnel --no-autoupdate --config <config> run`，否则退回旧快速隧道 / 令牌模式；软件包页与服务页里 Cloudflared 的「配置」按钮改为打开内网穿透页面，不再打开通用配置弹窗。
+- 架构校验：已解包核对 DokuWiki（顶层 `dokuwiki-<日期>/`，含 `install.php`、`doku.php`）与 Pico（根目录直接含 `index.php`、`content/`、`config/`）；phpMyAdmin 5.2.3 全语言包与 Drupal latest tar.gz 的下载地址 HEAD 返回 200；WordPress/Typecho 结构上一节已核对。
+
+### 验证
+
+- `xcodebuild -configuration Debug` BUILD SUCCEEDED。
+- `bash scripts/run-all-tests.sh`：5393 项断言通过、0 个脚本失败（新增 `deploy-catalog` 41 项、`cloudflare-tunnel` 39 项；`trustme-policy` 29 项、`trustme-service` 10 项）。
+- `python3 scripts/check-l10n.py`：缺译 0、占位符 0、空值 0、未真正翻译 0、多余旧 key 0（新增 185 条中英，删掉 35 条旧部署/Hexo 文案）。
+- 未验证（需人工点击或真实部署）：TrustMe「一键授权」的系统弹窗流程与系统信任管理员框、Cloudflare 登录浏览器授权与真实隧道启动/升级 DNS、Grav/Drupal/Nextcloud 实际下载解压与安装向导、部署后修改 HTTPS 协议触发本地 CA 签发、Google/Cloudflare 网络连通性。

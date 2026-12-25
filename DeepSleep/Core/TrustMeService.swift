@@ -62,10 +62,17 @@ public final class TrustMeService: ObservableObject {
 
     private let trustManager: CertificateTrustManaging
     private let currentAppData: Data?
+    private let knownSelfBlobsKey = "com.skyc8266.deepsleep.trustMe.knownSelfBlobs"
+    /// 授权过程中系统新写进 ACL 的「当前应用」数据；下次扫描仍按自己人处理。
+    private var knownSelfBlobs: Set<Data> = []
+    /// 本次扫描到的代码签名身份私钥引用，授权时按 id 取用。
+    private var identityKeys: [String: SecKey] = [:]
 
     public init(trustManager: CertificateTrustManaging = CertificateTrustManager()) {
         self.trustManager = trustManager
         self.currentAppData = Self.currentApplicationData()
+        let stored = UserDefaults.standard.array(forKey: knownSelfBlobsKey) as? [Data] ?? []
+        self.knownSelfBlobs = Set(stored)
     }
 
     /// 不依赖任何 UI / 权限的系统调用，测试里可单独验证扫描结果为空也不崩。
@@ -289,7 +296,9 @@ public final class TrustMeService: ObservableObject {
             }
             let lists = Self.aclApplicationLists(itemRef: refResult)
             if let lists {
-                let summary = TrustMePolicy.summarize(aclApplicationLists: lists, currentAppData: currentAppData)
+                let summary = TrustMePolicy.summarize(aclApplicationLists: lists,
+                                                      currentAppData: currentAppData,
+                                                      knownSelfBlobs: knownSelfBlobs)
                 items.append(TrustMeKeychainItem(id: id, service: service, account: account,
                                                  acl: summary, note: nil))
             } else {
@@ -299,11 +308,70 @@ public final class TrustMeService: ObservableObject {
                     note: L10n.t("这个条目的 ACL 不是旧式钥匙串 ACL，无法预先判断")))
             }
         }
+
+        // 代码签名身份（CN=Skyc8266）的私钥：它们不是 generic password，
+        // 但签名管理 / 邮件签名 / 文档签名都会读到它，必须一起列出来授权。
+        items.append(contentsOf: scanSigningIdentities())
         keychainItems = items.sorted {
             if $0.authorized != $1.authorized { return !$0.authorized }
             return $0.id < $1.id
         }
         lastError = nil
+    }
+
+    /// 扫描 CN=Skyc8266 的代码签名身份私钥，并把私钥引用存进 identityKeys 供授权时使用。
+    private func scanSigningIdentities() -> [TrustMeKeychainItem] {
+        guard let currentAppData else { return [] }
+        identityKeys = [:]
+        var out: [TrustMeKeychainItem] = []
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassIdentity,
+            kSecReturnRef as String: true,
+            kSecMatchLimit as String: kSecMatchLimitAll
+        ]
+        var result: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
+              let identities = result as? [SecIdentity] else { return [] }
+        for identity in identities {
+            var cert: SecCertificate?
+            guard SecIdentityCopyCertificate(identity, &cert) == errSecSuccess, let cert else { continue }
+            var commonNameRef: CFString?
+            SecCertificateCopyCommonName(cert, &commonNameRef)
+            let commonName = (commonNameRef as String?) ?? ""
+            guard commonName.lowercased() == "skyc8266" else { continue }
+            var key: SecKey?
+            guard SecIdentityCopyPrivateKey(identity, &key) == errSecSuccess, let key else { continue }
+            let der = SecCertificateCopyData(cert) as Data
+            // 同名的证书可能有多张（重复导入的 p12），用证书 DER + 公钥标签一起算摘要，
+            // 保证每条私钥的 id 唯一（否则后面那条会把前面那条的私钥引用覆盖掉）。
+            let keyAttributes = SecKeyCopyAttributes(key) as? [String: Any] ?? [:]
+            let keyLabel = keyAttributes[kSecAttrLabel as String] as? String ?? ""
+            let appLabel = keyAttributes[kSecAttrApplicationLabel as String] as? Data ?? Data()
+            var digestInput = der
+            digestInput.append(Data(keyLabel.utf8))
+            digestInput.append(appLabel)
+            let digest = SHA256.hash(data: digestInput).prefix(6).map { String(format: "%02x", $0) }.joined()
+            let id = "\(TrustMePolicy.signingIdentityService)|\(digest)"
+            guard identityKeys[id] == nil else { continue }
+            identityKeys[id] = key
+            let lists = Self.aclApplicationLists(itemRef: key)
+            let summary: TrustMeACLSummary
+            if let lists {
+                summary = TrustMePolicy.summarize(aclApplicationLists: lists,
+                                                  currentAppData: currentAppData,
+                                                  knownSelfBlobs: knownSelfBlobs)
+                out.append(TrustMeKeychainItem(id: id, service: TrustMePolicy.signingIdentityService,
+                                               account: "CN=Skyc8266 · \(digest)",
+                                               acl: summary, note: nil))
+            } else {
+                out.append(TrustMeKeychainItem(id: id, service: TrustMePolicy.signingIdentityService,
+                                               account: "CN=Skyc8266 · \(digest)",
+                                               acl: TrustMeACLSummary(authorized: false, matchedACLCount: 0,
+                                                                      openACLCount: 0, aclCount: 0),
+                                               note: L10n.t("无法读取这个身份私钥的访问控制信息")))
+            }
+        }
+        return out
     }
 
     /// 把某一个钥匙串条目转换为「每条 ACL 的受信任应用数据列表」。
@@ -374,17 +442,32 @@ public final class TrustMeService: ObservableObject {
         for (offset, entry) in pending.enumerated() {
             statusMessage = L10n.f("正在请求授权（{0}/{1}）：{2}", offset + 1, pending.count, entry.service)
             attempted += 1
-            let status = await Self.requestReadData(service: entry.service, account: entry.account)
+            let beforeLists = aclLists(for: entry)
+            let status: OSStatus
+            if entry.service == TrustMePolicy.signingIdentityService {
+                if let key = identityKeys[entry.id] {
+                    status = await Self.requestIdentityKeyAccess(key: key)
+                } else {
+                    status = errSecItemNotFound
+                }
+            } else {
+                status = await Self.requestReadData(service: entry.service, account: entry.account)
+            }
+            if status == errSecSuccess {
+                if let newlyAdded = newlyAuthorizedBlobs(before: beforeLists, after: aclLists(for: entry)) {
+                    recordKnownSelfBlobs(newlyAdded)
+                }
+            }
             switch status {
             case errSecSuccess:
                 succeeded += 1
-                messages.append(L10n.f("已读取：{0}", entry.service))
+                messages.append(L10n.f("已读取：{0}", displayName(entry)))
             case errSecUserCanceled, errSecAuthFailed:
                 cancelled = true
-                messages.append(L10n.f("用户取消：{0}", entry.service))
+                messages.append(L10n.f("用户取消：{0}", displayName(entry)))
                 lastError = L10n.t("你在系统授权框里选择了取消，已停止后续授权。")
             default:
-                messages.append(L10n.f("{0}：{1}", entry.service,
+                messages.append(L10n.f("{0}：{1}", displayName(entry),
                                        Self.describe(status, prefix: L10n.t("请求失败"))))
             }
             if cancelled { break }
@@ -407,6 +490,78 @@ public final class TrustMeService: ObservableObject {
             statusMessage = L10n.f("还有 {0} 个条目需要确认", stillMissing.count)
         }
         return report
+    }
+
+    /// 读取某条目的 ACL 应用数据列表（只读元数据）。
+    private func aclLists(for entry: TrustMeKeychainItem) -> [[Data]?]? {
+        if entry.service == TrustMePolicy.signingIdentityService {
+            guard let key = identityKeys[entry.id] else { return nil }
+            return Self.aclApplicationLists(itemRef: key)
+        }
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: entry.service,
+            kSecAttrAccount as String: entry.account,
+            kSecReturnRef as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne
+        ]
+        var result: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
+              let result else { return nil }
+        return Self.aclApplicationLists(itemRef: result)
+    }
+
+    private func displayName(_ entry: TrustMeKeychainItem) -> String {
+        if entry.service == TrustMePolicy.signingIdentityService {
+            return L10n.f("代码签名身份私钥（{0}）", entry.account)
+        }
+        return entry.service
+    }
+
+    /// 授权前后 ACL 里新冒出来的自身应用数据（系统在「始终允许」时写入）。
+    private func newlyAuthorizedBlobs(before: [[Data]?]?, after: [[Data]?]?) -> Set<Data>? {
+        guard let after else { return nil }
+        let beforeAll = Set((before ?? []).compactMap { $0 }.flatMap { $0 })
+        let afterAll = Set(after.compactMap { $0 }.flatMap { $0 })
+        let added = afterAll.subtracting(beforeAll)
+        return added.isEmpty ? nil : added
+    }
+
+    private func recordKnownSelfBlobs(_ blobs: Set<Data>) {
+        let merged = knownSelfBlobs.union(blobs)
+        guard merged != knownSelfBlobs else { return }
+        knownSelfBlobs = merged
+        UserDefaults.standard.set(Array(merged), forKey: knownSelfBlobsKey)
+    }
+
+    /// 触发系统为代码签名身份私钥弹出一次访问授权框。
+    /// 用私钥做一次最小签名（不导出密钥材料），返回 OSStatus 便于统一判断取消/拒绝。
+    private static func requestIdentityKeyAccess(key: SecKey) async -> OSStatus {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                let attributes = SecKeyCopyAttributes(key) as? [String: Any] ?? [:]
+                let keyType = attributes[kSecAttrKeyType as String] as? String ?? ""
+                let probe = Data("Deep Sleep TrustMe authorization probe".utf8)
+                var error: Unmanaged<CFError>?
+                var succeeded = false
+                if keyType == (kSecAttrKeyTypeRSA as String) {
+                    succeeded = SecKeyCreateSignature(key, .rsaSignatureMessagePKCS1v15SHA256,
+                                                      probe as CFData, &error) != nil
+                } else if keyType == (kSecAttrKeyTypeEC as String)
+                            || keyType == (kSecAttrKeyTypeECSECPrimeRandom as String) {
+                    succeeded = SecKeyCreateSignature(key, .ecdsaSignatureMessageX962SHA256,
+                                                      probe as CFData, &error) != nil
+                } else {
+                    succeeded = SecKeyCopyExternalRepresentation(key, &error) != nil
+                }
+                if succeeded {
+                    continuation.resume(returning: errSecSuccess)
+                } else {
+                    let nsError = error?.takeRetainedValue() as NSError?
+                    continuation.resume(returning: OSStatus(nsError?.code ?? Int(errSecInternalError)))
+                }
+            }
+        }
     }
 
     private static func requestReadData(service: String, account: String) async -> OSStatus {

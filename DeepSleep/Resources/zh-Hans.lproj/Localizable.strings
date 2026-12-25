@@ -7350,85 +7350,19 @@ Top 3：%@</string>
 	<string>我的 Typecho</string>
 	<key>一键部署</key>
 	<string>一键部署</string>
-	<key>WordPress、Typecho 一键装好并挂到本机 Web 服务器；已有 Hexo 博客可以直接接入，生成、预览和推送。</key>
-	<string>WordPress、Typecho 一键装好并挂到本机 Web 服务器；已有 Hexo 博客可以直接接入，生成、预览和推送。</string>
-	<key>正在执行…</key>
+<key>正在执行…</key>
 	<string>正在执行…</string>
 	<key>Node.js（Hexo 用）</key>
 	<string>Node.js（Hexo 用）</string>
-	<key>从 wordpress.org 下载最新版，自动建好 MySQL 数据库与账号、写入 wp-config.php 并创建 PHP 站点。完成后打开 /wp-admin/install.php 填写站点标题与管理员账号即可。</key>
-	<string>从 wordpress.org 下载最新版，自动建好 MySQL 数据库与账号、写入 wp-config.php 并创建 PHP 站点。完成后打开 /wp-admin/install.php 填写站点标题与管理员账号即可。</string>
-	<key>站点名称</key>
+<key>站点名称</key>
 	<string>站点名称</string>
-	<key>域名（例如 blog.test）</key>
-	<string>域名（例如 blog.test）</string>
-	<key>部署 WordPress</key>
-	<string>部署 WordPress</string>
-	<key>需要已安装 PHP、MySQL 与任一 Web 服务器；未运行的服务会自动启动。</key>
-	<string>需要已安装 PHP、MySQL 与任一 Web 服务器；未运行的服务会自动启动。</string>
-	<key>部署完成</key>
-	<string>部署完成</string>
-	<key>或进入安装向导：</key>
-	<string>或进入安装向导：</string>
-	<key>数据库：{0} · 用户：{1} · 密码：{2}</key>
-	<string>数据库：{0} · 用户：{1} · 密码：{2}</string>
-	<key>这些数据库凭据只显示一次，请现在复制保存（wp-config.php 里也有一份）。</key>
-	<string>这些数据库凭据只显示一次，请现在复制保存（wp-config.php 里也有一份）。</string>
-	<key>下载 Typecho 最新版并创建 PHP 站点。首次打开会自动进入安装向导，数据库可以在向导里填写（也支持 SQLite）。</key>
-	<string>下载 Typecho 最新版并创建 PHP 站点。首次打开会自动进入安装向导，数据库可以在向导里填写（也支持 SQLite）。</string>
-	<key>域名（例如 typecho.test）</key>
-	<string>域名（例如 typecho.test）</string>
-	<key>部署 Typecho</key>
-	<string>部署 Typecho</string>
-	<key>Hexo 博客</key>
-	<string>Hexo 博客</string>
-	<key>接入已有的 Hexo 项目（package.json 含 hexo 且有 _config.yml），或在空目录里新建。生成调用本地 Node.js 的 npx hexo generate；预览会把 public 挂成静态站点；Git 推送只提交并推送项目已有的 remote。</key>
-	<string>接入已有的 Hexo 项目（package.json 含 hexo 且有 _config.yml），或在空目录里新建。生成调用本地 Node.js 的 npx hexo generate；预览会把 public 挂成静态站点；Git 推送只提交并推送项目已有的 remote。</string>
-	<key>添加已有项目…</key>
-	<string>添加已有项目…</string>
-	<key>还没有接入 Hexo 项目。</key>
-	<string>还没有接入 Hexo 项目。</string>
-	<key>新建 Hexo 项目</key>
-	<string>新建 Hexo 项目</string>
-	<key>父目录</key>
-	<string>父目录</string>
-	<key>项目目录名（例如 my-blog）</key>
-	<string>项目目录名（例如 my-blog）</string>
-	<key>新建</key>
-	<string>新建</string>
-	<key>主题 {0}</key>
-	<string>主题 {0}</string>
-	<key>生成于 {0}</key>
-	<string>生成于 {0}</string>
-	<key>目录不存在或已不是 Hexo 项目（需要 package.json 含 hexo 且有 _config.yml）。</key>
-	<string>目录不存在或已不是 Hexo 项目（需要 package.json 含 hexo 且有 _config.yml）。</string>
-	<key>生成</key>
+<key>生成</key>
 	<string>生成</string>
-	<key>预览</key>
-	<string>预览</string>
-	<key>推送</key>
-	<string>推送</string>
-	<key>移除</key>
-	<string>移除</string>
-	<key>打开预览：http://{0}</key>
-	<string>打开预览：http://{0}</string>
-	<key>（预览页面需要已安装 Web 服务器，并已启动对应站点）</key>
-	<string>（预览页面需要已安装 Web 服务器，并已启动对应站点）</string>
-	<key>最近一次命令输出</key>
+<key>最近一次命令输出</key>
 	<string>最近一次命令输出</string>
-	<key>已接入：{0}</key>
-	<string>已接入：{0}</string>
-	<key>正在创建 Hexo 项目…</key>
-	<string>正在创建 Hexo 项目…</string>
-	<key>已创建：{0}</key>
-	<string>已创建：{0}</string>
-	<key>已生成：{0}</key>
-	<string>已生成：{0}</string>
-	<key>预览已就绪：http://{0}</key>
+<key>预览已就绪：http://{0}</key>
 	<string>预览已就绪：http://{0}</string>
-	<key>已推送到远端：{0}</key>
-	<string>已推送到远端：{0}</string>
-	<key>点左侧工具查看状态、配置与可用版本。</key>
+<key>点左侧工具查看状态、配置与可用版本。</key>
 	<string>点左侧工具查看状态、配置与可用版本。</string>
 	<key>已安装 {0} · 有更新</key>
 	<string>已安装 {0} · 有更新</string>
@@ -7528,9 +7462,7 @@ Top 3：%@</string>
 	<string>把 DeepSleep 的签名证书与本地 CA 加进系统信任；检查并一键授权所有 DeepSleep 钥匙串条目。</string>
 	<key>TrustMe 信任修复</key>
 	<string>TrustMe 信任修复</string>
-	<key>把 Deep Sleep 用到的签名证书加进系统信任，一次性检查并补齐 Deep Sleep 钥匙串条目的访问权限。</key>
-	<string>把 Deep Sleep 用到的签名证书加进系统信任，一次性检查并补齐 Deep Sleep 钥匙串条目的访问权限。</string>
-	<key>证书与系统信任</key>
+<key>证书与系统信任</key>
 	<string>证书与系统信任</string>
 	<key>代码签名证书（CN=Skyc8266）与 Deep Sleep 本地自签 CA。加入系统级信任时由系统弹出管理员密码框。</key>
 	<string>代码签名证书（CN=Skyc8266）与 Deep Sleep 本地自签 CA。加入系统级信任时由系统弹出管理员密码框。</string>
@@ -7556,9 +7488,7 @@ Top 3：%@</string>
 	<string>移除系统信任</string>
 	<key>钥匙串条目授权</key>
 	<string>钥匙串条目授权</string>
-	<key>扫描只读条目的 ACL 元数据，不读取密文、不会弹窗。点击「一键授权」后系统会只对缺失权限的条目逐个询问；弹窗时选「始终允许」即可。</key>
-	<string>扫描只读条目的 ACL 元数据，不读取密文、不会弹窗。点击「一键授权」后系统会只对缺失权限的条目逐个询问；弹窗时选「始终允许」即可。</string>
-	<key>已授权 {0} 条</key>
+<key>已授权 {0} 条</key>
 	<string>已授权 {0} 条</string>
 	<key>待确认 {0} 条</key>
 	<string>待确认 {0} 条</string>
@@ -7800,5 +7730,375 @@ Top 3：%@</string>
 	<string>nightly 下载包 SHA-256 校验通过</string>
 	<key>nightly 地址无效</key>
 	<string>nightly 地址无效</string>
+	<key>Cloudflare Tunnel 已启动</key>
+	<string>Cloudflare Tunnel 已启动</string>
+	<key>Cloudflare Tunnel 已启动，部分 DNS 路由需要检查</key>
+	<string>Cloudflare Tunnel 已启动，部分 DNS 路由需要检查</string>
+	<key>Cloudflare Tunnel 由 Cloudflare 官方客户端 cloudflared 提供：登录授权后用子域名映射本机站点，不要求公网 IP，也不需要路由器端口转发。</key>
+	<string>Cloudflare Tunnel 由 Cloudflare 官方客户端 cloudflared 提供：登录授权后用子域名映射本机站点，不要求公网 IP，也不需要路由器端口转发。</string>
+	<key>Cloudflare Tunnel 配置与映射</key>
+	<string>Cloudflare Tunnel 配置与映射</string>
+	<key>Cloudflare 授权完成</key>
+	<string>Cloudflare 授权完成</string>
+	<key>Cloudflare 根域名</key>
+	<string>Cloudflare 根域名</string>
+	<key>Cloudflared 启动失败，请查看服务日志。</key>
+	<string>Cloudflared 启动失败，请查看服务日志。</string>
+	<key>Cloudflared 已停止</key>
+	<string>Cloudflared 已停止</string>
+	<key>DNS 路由创建失败（已有记录或权限不足时会失败，不影响隧道启动）：{0}</key>
+	<string>DNS 路由创建失败（已有记录或权限不足时会失败，不影响隧道启动）：{0}</string>
+	<key>Git 推送</key>
+	<string>Git 推送</string>
+	<key>Git（Hexo 用）</key>
+	<string>Git（Hexo 用）</string>
+	<key>HTTPS 会用到网站证书：没有可用证书时会自动向证书中心里的本地 CA 申请。</key>
+	<string>HTTPS 会用到网站证书：没有可用证书时会自动向证书中心里的本地 CA 申请。</string>
+	<key>Hexo 项目请在详情里选择已有项目或新建项目。</key>
+	<string>Hexo 项目请在详情里选择已有项目或新建项目。</string>
+	<key>MySQL 地址</key>
+	<string>MySQL 地址</string>
+	<key>MySQL 端口</key>
+	<string>MySQL 端口</string>
+	<key>{0} 不需要下载安装包</key>
+	<string>{0} 不需要下载安装包</string>
+	<key>{0} 安装包结构不对，缺少 {1}</key>
+	<string>{0} 安装包结构不对，缺少 {1}</string>
+	<key>{0} 已经在映射表里了。</key>
+	<string>{0} 已经在映射表里了。</string>
+	<key>{0} 已部署</key>
+	<string>{0} 已部署</string>
+	<key>{0} 已部署到 {1}</key>
+	<string>{0} 已部署到 {1}</string>
+	<key>{0} 最新版本里没有找到可用的压缩包</key>
+	<string>{0} 最新版本里没有找到可用的压缩包</string>
+	<key>{0} 的下载地址不合法</key>
+	<string>{0} 的下载地址不合法</string>
+	<key>{0} 的发布地址不合法</key>
+	<string>{0} 的发布地址不合法</string>
+	<key>{0} 的站点配置已更新</key>
+	<string>{0} 的站点配置已更新</string>
+	<key>{0} 的配置已保存</key>
+	<string>{0} 的配置已保存</string>
+	<key>下载 DokuWiki 稳定版，文件型存储不需要数据库。部署后打开安装向导设置超级用户与访问策略，页面内容保存在站点目录的 data 文件夹里。</key>
+	<string>下载 DokuWiki 稳定版，文件型存储不需要数据库。部署后打开安装向导设置超级用户与访问策略，页面内容保存在站点目录的 data 文件夹里。</string>
+	<key>下载 Drupal 最新发行包并创建 PHP 站点，同时预建 MySQL 数据库与账号。部署后打开站点进入安装向导，数据库信息已在详情里准备好。</key>
+	<string>下载 Drupal 最新发行包并创建 PHP 站点，同时预建 MySQL 数据库与账号。部署后打开站点进入安装向导，数据库信息已在详情里准备好。</string>
+	<key>下载 Grav 官方 admin 版（含管理后台插件），解压即用，不需要数据库。首次访问会根据站点地址引导创建管理员账号，之后从 /admin 进入后台。</key>
+	<string>下载 Grav 官方 admin 版（含管理后台插件），解压即用，不需要数据库。首次访问会根据站点地址引导创建管理员账号，之后从 /admin 进入后台。</string>
+	<key>下载 Nextcloud 服务端最新压缩包（约 300 MB），创建 PHP 站点并预建 MySQL 数据库与账号。部署后打开站点完成安装向导；需要本机 PHP 带齐 zip、mbstring、pdo_mysql 等扩展。</key>
+	<string>下载 Nextcloud 服务端最新压缩包（约 300 MB），创建 PHP 站点并预建 MySQL 数据库与账号。部署后打开站点完成安装向导；需要本机 PHP 带齐 zip、mbstring、pdo_mysql 等扩展。</string>
+	<key>下载 Pico 最新 Release，解压即用；不需要数据库和后台，文章是站点目录 content 里的 Markdown 文件，主题放在 themes 文件夹。</key>
+	<string>下载 Pico 最新 Release，解压即用；不需要数据库和后台，文章是站点目录 content 里的 Markdown 文件，主题放在 themes 文件夹。</string>
+	<key>下载官方全语言包并写入 config.inc.php（Cookie 登录、随机 blowfish 密钥），直接连到本机 MySQL。打开站点后用 MySQL 账号登录即可管理数据库。</key>
+	<string>下载官方全语言包并写入 config.inc.php（Cookie 登录、随机 blowfish 密钥），直接连到本机 MySQL。打开站点后用 MySQL 账号登录即可管理数据库。</string>
+	<key>不用数据库的文档与知识库</key>
+	<string>不用数据库的文档与知识库</string>
+	<key>从 GitHub Release 下载最新版 Typecho 并解压成 PHP 站点。安装向导里可以使用 SQLite（无需配置数据库）或填写已有的 MySQL 账号。</key>
+	<string>从 GitHub Release 下载最新版 Typecho 并解压成 PHP 站点。安装向导里可以使用 SQLite（无需配置数据库）或填写已有的 MySQL 账号。</string>
+	<key>从 wordpress.org 下载最新版，自动创建 MySQL 数据库与账号，写入 wp-config.php 并创建 PHP 站点。部署后打开安装入口，填写站点标题与管理员账号即可完成安装。</key>
+	<string>从 wordpress.org 下载最新版，自动创建 MySQL 数据库与账号，写入 wp-config.php 并创建 PHP 站点。部署后打开安装入口，填写站点标题与管理员账号即可完成安装。</string>
+	<key>从空白站点开始写自己的页面</key>
+	<string>从空白站点开始写自己的页面</string>
+	<key>代码签名身份私钥</key>
+	<string>代码签名身份私钥</string>
+	<key>代码签名身份私钥（{0}）</key>
+	<string>代码签名身份私钥（{0}）</string>
+	<key>会打开浏览器完成 Cloudflare 账号授权。</key>
+	<string>会打开浏览器完成 Cloudflare 账号授权。</string>
+	<key>会自动建好 MySQL 数据库与账号</key>
+	<string>会自动建好 MySQL 数据库与账号</string>
+	<key>使用本机已安装的 MySQL</key>
+	<string>使用本机已安装的 MySQL</string>
+	<key>例如 blog</key>
+	<string>例如 blog</string>
+	<key>例如 example.com</key>
+	<string>例如 example.com</string>
+	<key>例如 wordpress.test</key>
+	<string>例如 wordpress.test</string>
+	<key>保存修改</key>
+	<string>保存修改</string>
+	<key>保存并启动</key>
+	<string>保存并启动</string>
+	<key>保存并重启</key>
+	<string>保存并重启</string>
+	<key>全球使用最广的博客与建站系统</key>
+	<string>全球使用最广的博客与建站系统</string>
+	<key>内网穿透 cloudflared cloudflare tunnel 隧道 公网 子域名</key>
+	<string>内网穿透 cloudflared cloudflare tunnel 隧道 公网 子域名</string>
+	<key>再部署一个</key>
+	<string>再部署一个</string>
+	<key>再部署一个站点</key>
+	<string>再部署一个站点</string>
+	<key>创建站点目录并写入一个起始 index.php，挂到本机 Web 服务器与 PHP 上。适合自己写代码、或者要手动上传现成 PHP 程序时用。</key>
+	<string>创建站点目录并写入一个起始 index.php，挂到本机 Web 服务器与 PHP 上。适合自己写代码、或者要手动上传现成 PHP 程序时用。</string>
+	<key>创建隧道失败，请确认已经完成登录授权并且网络可以访问 Cloudflare。</key>
+	<string>创建隧道失败，请确认已经完成登录授权并且网络可以访问 Cloudflare。</string>
+	<key>刷新授权状态与隧道列表</key>
+	<string>刷新授权状态与隧道列表</string>
+	<key>博客</key>
+	<string>博客</string>
+	<key>只移除这里的卡片记录，站点与站点目录都会保留。</key>
+	<string>只移除这里的卡片记录，站点与站点目录都会保留。</string>
+	<key>只读文件的极简 PHP 博客</key>
+	<string>只读文件的极简 PHP 博客</string>
+	<key>在「网站」中继续配置</key>
+	<string>在「网站」中继续配置</string>
+	<key>在这里新建</key>
+	<string>在这里新建</string>
+	<key>填你在 Cloudflare 托管了 DNS 的根域名（zone），例如 example.com；子域名会拼在它前面。</key>
+	<string>填你在 Cloudflare 托管了 DNS 的根域名（zone），例如 example.com；子域名会拼在它前面。</string>
+	<key>子域名</key>
+	<string>子域名</string>
+	<key>子域名不合法：{0}</key>
+	<string>子域名不合法：{0}</string>
+	<key>子域名只能包含小写字母、数字和连字符，例如 blog。</key>
+	<string>子域名只能包含小写字母、数字和连字符，例如 blog。</string>
+	<key>安装</key>
+	<string>安装</string>
+	<key>完整域名</key>
+	<string>完整域名</string>
+	<key>对应的站点已经不存在了，请删除这条部署记录后重新部署。</key>
+	<string>对应的站点已经不存在了，请删除这条部署记录后重新部署。</string>
+	<key>将映射：{0} → http://{1}</key>
+	<string>将映射：{0} → http://{1}</string>
+	<key>尚未安装 Cloudflared，点右下角「安装」。</key>
+	<string>尚未安装 Cloudflared，点右下角「安装」。</string>
+	<key>已挂到本地预览：http://{0}</key>
+	<string>已挂到本地预览：http://{0}</string>
+	<key>已接入 {0}</key>
+	<string>已接入 {0}</string>
+	<key>已提交并推送到远端</key>
+	<string>已提交并推送到远端</string>
+	<key>已有项目需要 package.json 里包含 hexo 并且有 _config.yml；新项目会用 hexo init 创建，需要先装好 Node.js。</key>
+	<string>已有项目需要 package.json 里包含 hexo 并且有 _config.yml；新项目会用 hexo init 创建，需要先装好 Node.js。</string>
+	<key>已添加映射 {0} → {1}</key>
+	<string>已添加映射 {0} → {1}</string>
+	<key>已登录 Cloudflare</key>
+	<string>已登录 Cloudflare</string>
+	<key>已经存在 ~/.cloudflared/cert.pem，可以继续配置映射。</key>
+	<string>已经存在 ~/.cloudflared/cert.pem，可以继续配置映射。</string>
+	<key>已部署 {0}</key>
+	<string>已部署 {0}</string>
+	<key>已部署站点</key>
+	<string>已部署站点</string>
+	<key>建站系统</key>
+	<string>建站系统</string>
+	<key>开始部署</key>
+	<string>开始部署</string>
+	<key>当前架构没有可用的 Cloudflared 安装包。</key>
+	<string>当前架构没有可用的 Cloudflared 安装包。</string>
+	<key>我的 DokuWiki</key>
+	<string>我的 DokuWiki</string>
+	<key>我的 Drupal</key>
+	<string>我的 Drupal</string>
+	<key>我的 Grav</key>
+	<string>我的 Grav</string>
+	<key>我的 Hexo</key>
+	<string>我的 Hexo</string>
+	<key>我的 Nextcloud</key>
+	<string>我的 Nextcloud</string>
+	<key>我的 PHP 站点</key>
+	<string>我的 PHP 站点</string>
+	<key>我的 Pico</key>
+	<string>我的 Pico</string>
+	<key>打开安装入口</key>
+	<string>打开安装入口</string>
+	<key>打开安装入口，填写站点标题与管理员账号。</key>
+	<string>打开安装入口，填写站点标题与管理员账号。</string>
+	<key>打开安装入口，数据库可选 SQLite，然后创建管理员账号。</key>
+	<string>打开安装入口，数据库可选 SQLite，然后创建管理员账号。</string>
+	<key>打开安装入口，设置管理员账号与初始权限策略。</key>
+	<string>打开安装入口，设置管理员账号与初始权限策略。</string>
+	<key>打开站点</key>
+	<string>打开站点</string>
+	<key>打开站点会进入管理员创建页面；完成后从 /admin 管理内容。</key>
+	<string>打开站点会进入管理员创建页面；完成后从 /admin 管理内容。</string>
+	<key>打开站点创建管理员，数据库选 MySQL 并填入详情里的库名、用户与密码；如果 PHP 缺少扩展会显示缺哪些。</key>
+	<string>打开站点创建管理员，数据库选 MySQL 并填入详情里的库名、用户与密码；如果 PHP 缺少扩展会显示缺哪些。</string>
+	<key>打开站点即可看到首页；文章放在站点目录的 content 里，主题放在 themes 里。</key>
+	<string>打开站点即可看到首页；文章放在站点目录的 content 里，主题放在 themes 里。</string>
+	<key>打开站点目录</key>
+	<string>打开站点目录</string>
+	<key>打开站点进入安装向导，数据库选择 MySQL 并填入详情里的库名、用户与密码。</key>
+	<string>打开站点进入安装向导，数据库选择 MySQL 并填入详情里的库名、用户与密码。</string>
+	<key>打开站点，用 MySQL 的用户名和密码登录（MySQL 端口显示在详情里）。</key>
+	<string>打开站点，用 MySQL 的用户名和密码登录（MySQL 端口显示在详情里）。</string>
+	<key>打开软件包</key>
+	<string>打开软件包</string>
+	<key>打开预览</key>
+	<string>打开预览</string>
+	<key>扫描只读条目的 ACL 元数据（包括证书私钥与 CN=Skyc8266 的代码签名身份私钥），不读取密文、不会弹窗。点击「一键授权」后系统会只对缺失权限的条目逐个询问；弹窗时选「始终允许」即可。</key>
+	<string>扫描只读条目的 ACL 元数据（包括证书私钥与 CN=Skyc8266 的代码签名身份私钥），不读取密文、不会弹窗。点击「一键授权」后系统会只对缺失权限的条目逐个询问；弹窗时选「始终允许」即可。</string>
+	<key>把 Deep Sleep 用到的签名证书加进系统信任，一次性检查并补齐 Deep Sleep 钥匙串条目（含证书私钥与代码签名身份私钥）的访问权限。</key>
+	<string>把 Deep Sleep 用到的签名证书加进系统信任，一次性检查并补齐 Deep Sleep 钥匙串条目（含证书私钥与代码签名身份私钥）的访问权限。</string>
+	<key>把本机站点暴露到公网</key>
+	<string>把本机站点暴露到公网</string>
+	<key>换一个关键词，或者点上面的「全部」查看所有可部署的网页应用。</key>
+	<string>换一个关键词，或者点上面的「全部」查看所有可部署的网页应用。</string>
+	<key>接入</key>
+	<string>接入</string>
+	<key>接入已有的 Hexo 博客项目，或者新建一个项目。生成静态文件后可以挂到本机 Web 服务器预览，也可以提交并推送到项目的 Git 远端。</key>
+	<string>接入已有的 Hexo 博客项目，或者新建一个项目。生成静态文件后可以挂到本机 Web 服务器预览，也可以提交并推送到项目的 Git 远端。</string>
+	<key>接入或新建 Hexo 项目</key>
+	<string>接入或新建 Hexo 项目</string>
+	<key>数据库名</key>
+	<string>数据库名</string>
+	<key>数据库密码</key>
+	<string>数据库密码</string>
+	<key>数据库工具</key>
+	<string>数据库工具</string>
+	<key>数据库用户</key>
+	<string>数据库用户</string>
+	<key>文档与知识库</key>
+	<string>文档与知识库</string>
+	<key>新项目名称</key>
+	<string>新项目名称</string>
+	<key>无法读取这个身份私钥的访问控制信息</key>
+	<string>无法读取这个身份私钥的访问控制信息</string>
+	<key>服务 Cloudflared 已停止</key>
+	<string>服务 Cloudflared 已停止</string>
+	<key>服务 Cloudflared 未安装</key>
+	<string>服务 Cloudflared 未安装</string>
+	<key>服务 Cloudflared 运行中</key>
+	<string>服务 Cloudflared 运行中</string>
+	<key>未授权</key>
+	<string>未授权</string>
+	<key>本地域名</key>
+	<string>本地域名</string>
+	<key>本地生成、预览并推送静态博客</key>
+	<string>本地生成、预览并推送静态博客</string>
+	<key>查看详情并部署</key>
+	<string>查看详情并部署</string>
+	<key>正在下载 {0}…</key>
+	<string>正在下载 {0}…</string>
+	<key>正在下载并安装 Cloudflared {0}…</key>
+	<string>正在下载并安装 Cloudflared {0}…</string>
+	<key>正在写入 phpMyAdmin 配置…</key>
+	<string>正在写入 phpMyAdmin 配置…</string>
+	<key>正在创建 Cloudflare DNS 路由…</key>
+	<string>正在创建 Cloudflare DNS 路由…</string>
+	<key>正在创建隧道 {0}…</key>
+	<string>正在创建隧道 {0}…</string>
+	<key>正在启动 Cloudflared 服务…</key>
+	<string>正在启动 Cloudflared 服务…</string>
+	<key>正在启动依赖服务…</key>
+	<string>正在启动依赖服务…</string>
+	<key>正在安装…</key>
+	<string>正在安装…</string>
+	<key>正在部署…</key>
+	<string>正在部署…</string>
+	<key>没有匹配的部署项</key>
+	<string>没有匹配的部署项</string>
+	<key>浏览器里管理 MySQL 数据库</key>
+	<string>浏览器里管理 MySQL 数据库</string>
+	<key>添加映射</key>
+	<string>添加映射</string>
+	<key>点上面的「选择已有项目」或「选择父目录并新建」开始。</key>
+	<string>点上面的「选择已有项目」或「选择父目录并新建」开始。</string>
+	<key>点卡片查看说明与部署选项：WordPress、Typecho、DokuWiki、phpMyAdmin 等常见网页应用，以及 Hexo 静态博客。</key>
+	<string>点卡片查看说明与部署选项：WordPress、Typecho、DokuWiki、phpMyAdmin 等常见网页应用，以及 Hexo 静态博客。</string>
+	<key>现代 Flat-File CMS，自带后台</key>
+	<string>现代 Flat-File CMS，自带后台</string>
+	<key>生成并预览</key>
+	<string>生成并预览</string>
+	<key>登录授权</key>
+	<string>登录授权</string>
+	<key>登录授权没有完成：{0}</key>
+	<string>登录授权没有完成：{0}</string>
+	<key>目录不存在</key>
+	<string>目录不存在</string>
+	<key>目录存在</key>
+	<string>目录存在</string>
+	<key>私有网盘与在线协作平台</key>
+	<string>私有网盘与在线协作平台</string>
+	<key>移除记录</key>
+	<string>移除记录</string>
+	<key>移除记录不会删除站点和文件；要彻底删站请到「网站」页面删除对应的站点。</key>
+	<string>移除记录不会删除站点和文件；要彻底删站请到「网站」页面删除对应的站点。</string>
+	<key>移除这条映射</key>
+	<string>移除这条映射</string>
+	<key>移除这条部署记录</key>
+	<string>移除这条部署记录</string>
+	<key>移除这条部署记录？</key>
+	<string>移除这条部署记录？</string>
+	<key>站点目录已创建，可以把自己的 PHP 文件放进去。</key>
+	<string>站点目录已创建，可以把自己的 PHP 文件放进去。</string>
+	<key>等待登录授权超时，请重新点「登录授权」。</key>
+	<string>等待登录授权超时，请重新点「登录授权」。</string>
+	<key>管理本地站点</key>
+	<string>管理本地站点</string>
+	<key>缺少依赖，可先查看详情</key>
+	<string>缺少依赖，可先查看详情</string>
+	<key>网盘与协作</key>
+	<string>网盘与协作</string>
+	<key>自定义 PHP 站点</key>
+	<string>自定义 PHP 站点</string>
+	<key>至少添加一条映射（本地域名 → 子域名）。</key>
+	<string>至少添加一条映射（本地域名 → 子域名）。</string>
+	<key>获取 {0} 最新版本信息失败</key>
+	<string>获取 {0} 最新版本信息失败</string>
+	<key>解析 {0} 最新版本信息失败</key>
+	<string>解析 {0} 最新版本信息失败</string>
+	<key>访问协议</key>
+	<string>访问协议</string>
+	<key>证书文件不存在：{0}</key>
+	<string>证书文件不存在：{0}</string>
+	<key>请先填写 Cloudflare 根域名，例如 example.com。</key>
+	<string>请先填写 Cloudflare 根域名，例如 example.com。</string>
+	<key>请先安装 Cloudflared。</key>
+	<string>请先安装 Cloudflared。</string>
+	<key>请先点「登录授权」完成 Cloudflare 账号授权。</key>
+	<string>请先点「登录授权」完成 Cloudflare 账号授权。</string>
+	<key>请在浏览器里完成 Cloudflare 授权，完成后回到这里。</key>
+	<string>请在浏览器里完成 Cloudflare 授权，完成后回到这里。</string>
+	<key>请选择本地域名。</key>
+	<string>请选择本地域名。</string>
+	<key>读取隧道列表失败：{0}</key>
+	<string>读取隧道列表失败：{0}</string>
+	<key>软件目录里没有 Cloudflared 的版本信息，请先到「软件包」里刷新版本目录。</key>
+	<string>软件目录里没有 Cloudflared 的版本信息，请先到「软件包」里刷新版本目录。</string>
+	<key>轻量的中文博客系统</key>
+	<string>轻量的中文博客系统</string>
+	<key>运行环境</key>
+	<string>运行环境</string>
+	<key>还没有接入 Hexo 项目</key>
+	<string>还没有接入 Hexo 项目</string>
+	<key>还没有映射。选一个本地站点，填一个子域名，点「添加映射」。</key>
+	<string>还没有映射。选一个本地站点，填一个子域名，点「添加映射」。</string>
+	<key>还没有本地站点，请先在「网站」里创建</key>
+	<string>还没有本地站点，请先在「网站」里创建</string>
+	<key>还缺少：{0}。可以先去「软件包」安装。</key>
+	<string>还缺少：{0}。可以先去「软件包」安装。</string>
+	<key>适合复杂内容结构的企业级 CMS</key>
+	<string>适合复杂内容结构的企业级 CMS</string>
+	<key>选择 Hexo 项目目录</key>
+	<string>选择 Hexo 项目目录</string>
+	<key>选择已有 Hexo 项目目录或新建项目，然后生成、预览或推送。</key>
+	<string>选择已有 Hexo 项目目录或新建项目，然后生成、预览或推送。</string>
+	<key>选择已有项目…</key>
+	<string>选择已有项目…</string>
+	<key>选择本地站点</key>
+	<string>选择本地站点</string>
+	<key>选择父目录并新建</key>
+	<string>选择父目录并新建</string>
+	<key>选择父目录，将在里面创建 {0}</key>
+	<string>选择父目录，将在里面创建 {0}</string>
+	<key>部署后配置</key>
+	<string>部署后配置</string>
+	<key>部署设置</key>
+	<string>部署设置</string>
+	<key>部署过程中会启动需要的 MySQL、PHP 与 Web 服务器，请稍候。</key>
+	<string>部署过程中会启动需要的 MySQL、PHP 与 Web 服务器，请稍候。</string>
+	<key>隧道会在第一次「保存并启动」时自动创建</key>
+	<string>隧道会在第一次「保存并启动」时自动创建</string>
+	<key>隧道列表返回的内容不是有效的 JSON。</key>
+	<string>隧道列表返回的内容不是有效的 JSON。</string>
+	<key>隧道：{0}</key>
+	<string>隧道：{0}</string>
+	<key>静态博客</key>
+	<string>静态博客</string>
+	<key>静态文件已生成</key>
+	<string>静态文件已生成</string>
 </dict>
 </plist>

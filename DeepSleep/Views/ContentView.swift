@@ -96,6 +96,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case devServices
     case devSites
     case devDeploy
+    case devTunnel
     case devDiagnostics
     case devDatabases
 
@@ -146,6 +147,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .devServices:    return L10n.t("服务")
         case .devSites:       return L10n.t("网站")
         case .devDeploy:      return L10n.t("部署")
+        case .devTunnel:      return L10n.t("内网穿透")
         case .devDiagnostics: return L10n.t("诊断与修复")
         case .devDatabases:   return L10n.t("数据库管理")
         }
@@ -196,6 +198,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .devServices:    return "play.square.stack"
         case .devSites:       return "globe"
         case .devDeploy:      return "arrow.down.app"
+        case .devTunnel:      return "network"
         case .devDiagnostics: return "stethoscope"
         case .devDatabases:   return "cylinder.split.1x2"
         }
@@ -247,6 +250,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .devServices:    return L10n.t("开发者 服务 启动 停止 重启 配置 日志")
         case .devSites:       return L10n.t("开发者 网站 站点 域名 hosts https 证书 本地")
         case .devDeploy:      return L10n.t("部署 wordpress typecho hexo 博客 一键 安装")
+        case .devTunnel:      return L10n.t("内网穿透 cloudflared cloudflare tunnel 隧道 公网 子域名")
         case .devDiagnostics: return L10n.t("开发者 诊断 修复 体检 权限 端口 网络 hosts nginx 证书 日志")
         case .devDatabases:   return L10n.t("数据库 adminer mysql postgres 管理 web")
         }
@@ -280,7 +284,7 @@ extension ContentView {
         SidebarGroup(id: "system", title: L10n.t("系统"), items: [.systemMonitor, .hangDetection, .external, .quickQuit]),
         SidebarGroup(id: "tools", title: L10n.t("工具"), items: [.toolbox]),
         SidebarGroup(id: "developer", title: L10n.t("开发者"), items: [.devOverview, .devPackages, .devServices, .devSites]),
-        SidebarGroup(id: "database", title: L10n.t("部署与数据"), items: [.devDeploy, .devDatabases, .devDiagnostics]),
+        SidebarGroup(id: "database", title: L10n.t("部署与数据"), items: [.devDeploy, .devTunnel, .devDatabases, .devDiagnostics]),
         SidebarGroup(id: "maintenance", title: L10n.t("维护"), items: [.backup, .update, .uninstall])
     ]
 }
@@ -482,6 +486,7 @@ struct ContentView: View {
         case .devServices:    DevToolsServicesView()
         case .devSites:       DevToolsSitesView()
         case .devDeploy:      DevDeployView()
+        case .devTunnel:      CloudflareTunnelView()
         case .devDiagnostics: DevToolsDiagnosticsView()
         case .devDatabases:   DevToolsDatabaseView()
         }

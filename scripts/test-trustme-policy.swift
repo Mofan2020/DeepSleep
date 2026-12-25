@@ -56,6 +56,28 @@ struct TrustMePolicyTests {
         check("不限应用 ACL 数正确", mixed.openACLCount == 2)
         check("空 ACL 列表不算授权", !TrustMePolicy.summarize(aclApplicationLists: [], currentAppData: app).authorized)
 
+        // 授权后 ACL 里写入的新数据（系统可能写解析过的路径或另一串字节）
+        let newlyWritten = Data("/Applications/Deep Sleep.app\0".utf8)
+        check("本次授权新增的自身条目算已授权",
+              TrustMePolicy.summarize(aclApplicationLists: [[newlyWritten]], currentAppData: app).authorized == false)
+        check("knownSelfBlobs 里记住的条目算已授权",
+              TrustMePolicy.summarize(aclApplicationLists: [[newlyWritten]],
+                                      currentAppData: app,
+                                      knownSelfBlobs: [newlyWritten]).authorized)
+        check("路径等价匹配忽略 NUL 与符号链接",
+              TrustMePolicy.isSelfAppData(Data("/Applications/Deep Sleep.app\0".utf8),
+                                          currentAppData: Data("/Applications/Deep Sleep.app".utf8)))
+        check("包内可执行文件路径也算同一应用",
+              TrustMePolicy.isSelfAppData(Data("/Applications/Deep Sleep.app/Contents/MacOS/Deep Sleep\0".utf8),
+                                          currentAppData: Data("/Applications/Deep Sleep.app\0".utf8)))
+        check("别的应用路径不算",
+              !TrustMePolicy.isSelfAppData(Data("/Applications/Other.app\0".utf8),
+                                           currentAppData: Data("/Applications/Deep Sleep.app\0".utf8)))
+        check("二进制数据不会被当成路径",
+              TrustMePolicy.pathString(from: Data([0x00, 0x01, 0x02])) == nil)
+        check("签名身份私钥有独立 service 名",
+              TrustMePolicy.isDeepSleepService(TrustMePolicy.signingIdentityService))
+
         print("—— 通过 \(passed)，失败 \(failed) ——")
         exit(failed > 0 ? 1 : 0)
     }

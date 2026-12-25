@@ -282,7 +282,14 @@ struct DevToolsServicesView: View {
                         .disabled(isBusy)
                     }
 
-                    Button(L10n.t("配置")) { configTarget = item }
+                    if item.kind == .cloudflared {
+                        Button(L10n.t("内网穿透")) {
+                            configTarget = nil
+                            PageRouter.shared.request(.devTunnel)
+                        }
+                    } else {
+                        Button(L10n.t("配置")) { configTarget = item }
+                    }
                     Button(L10n.t("日志")) { logTarget = item }
                 }
 

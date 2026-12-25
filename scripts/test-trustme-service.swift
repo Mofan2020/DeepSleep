@@ -113,6 +113,31 @@ struct TrustMeServiceTests {
         let servicesAfter = service.keychainItems.map(\.id).sorted()
         check("重复扫描条目集合一致", servicesBefore == servicesAfter)
 
+        // 本机有 CN=Skyc8266 的代码签名身份时，必须列入「代码签名身份私钥」条目。
+        var hasIdentity = false
+        let idQuery: [String: Any] = [kSecClass as String: kSecClassIdentity,
+                                       kSecReturnRef as String: true,
+                                       kSecMatchLimit as String: kSecMatchLimitAll]
+        var idResult: CFTypeRef?
+        if SecItemCopyMatching(idQuery as CFDictionary, &idResult) == errSecSuccess,
+           let identities = idResult as? [SecIdentity] {
+            for identity in identities {
+                var cert: SecCertificate?
+                if SecIdentityCopyCertificate(identity, &cert) == errSecSuccess, let cert {
+                    var cn: CFString?
+                    SecCertificateCopyCommonName(cert, &cn)
+                    if (cn as String? ?? "").lowercased() == "skyc8266" { hasIdentity = true }
+                }
+            }
+        }
+        if hasIdentity {
+            let identityItems = service.keychainItems.filter { $0.service == TrustMePolicy.signingIdentityService }
+            check("代码签名身份私钥进入扫描列表", !identityItems.isEmpty)
+            check("身份私钥条目带 ACL 摘要", identityItems.allSatisfy { $0.acl.aclCount > 0 })
+        } else {
+            print("[跳过] 本机没有 CN=Skyc8266 的身份")
+        }
+
         print("—— 通过 \(passed)，失败 \(failed) ——")
         exit(failed > 0 ? 1 : 0)
     }

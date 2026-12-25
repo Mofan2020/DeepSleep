@@ -404,8 +404,15 @@ struct DevToolsPackagesView: View {
                     if item.kind.hasService {
                         serviceButtons(item, state: state, busy: isBusy)
                     }
-                    Button(L10n.t("配置")) { configTarget = item }
+                    if item.kind == .cloudflared {
+                        Button(L10n.t("内网穿透")) {
+                            PageRouter.shared.request(.devTunnel)
+                        }
                         .controlSize(.small)
+                    } else {
+                        Button(L10n.t("配置")) { configTarget = item }
+                            .controlSize(.small)
+                    }
                     if item.kind.hasService {
                         Button(L10n.t("日志")) { logTarget = item }
                             .controlSize(.small)
