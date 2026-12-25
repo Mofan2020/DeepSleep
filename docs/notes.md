@@ -621,6 +621,7 @@ t= 28.9 HIDIdleTime=   35.51
 - 钥匙串扫描新增 CN=Skyc8266 的代码签名身份私钥：`kSecClassIdentity` → `SecIdentityCopyPrivateKey`，按「证书 DER + 私钥 label + applicationLabel」算 id 摘要（同名重复证书会去重），虚拟 service 是 `com.skyc8266.deepsleep.signing-identity`，在列表里显示为「代码签名身份私钥」。此前只扫 generic password 的 `com.skyc8266.deepsleep.*`，所以 `com.skyc8266.deepsleep.certificate` 与身份私钥的授权都没被这项工具处理到。
 - ACL 归属判断从「字节完全相等」改为路径等价匹配：去掉末尾 NUL、解析符号链接，并允许 app 包路径与包内可执行文件路径互为前缀；授权后系统新写进 ACL 的自身数据（`recordKnownSelfBlobs`）会存进 UserDefaults `com.skyc8266.deepsleep.trustMe.knownSelfBlobs`，重扫仍认作已授权，修掉「点了始终允许但重扫还是待确认」。
 - 一键授权对身份私钥做一次最小签名（RSA PKCS#1 v1.5 / ECDSA，其他类型退回 `SecKeyCopyExternalRepresentation`）触发系统授权框；generic password 条目仍走 `kSecReturnData`。扫描路径仍不碰密文，本机真实钥匙串扫描测试（10 项）没有弹窗，且确认 3 条不重复的 Skyc8266 身份私钥进入列表。
+- `DispatchQueue.async` 在 CI 的较新 Swift 工具链上把尾随闭包解析成 `DispatchWorkItem` 并报错（本地旧版 Xcode 不报），这两个桥接调用写成 `async(execute: { ... })`，不依赖编译器重载选择。
 
 ### 一键部署卡片化
 

@@ -538,7 +538,7 @@ public final class TrustMeService: ObservableObject {
     /// 用私钥做一次最小签名（不导出密钥材料），返回 OSStatus 便于统一判断取消/拒绝。
     private static func requestIdentityKeyAccess(key: SecKey) async -> OSStatus {
         await withCheckedContinuation { continuation in
-            DispatchQueue.global(qos: .userInitiated).async {
+            DispatchQueue.global(qos: .userInitiated).async(execute: {
                 let attributes = SecKeyCopyAttributes(key) as? [String: Any] ?? [:]
                 let keyType = attributes[kSecAttrKeyType as String] as? String ?? ""
                 let probe = Data("Deep Sleep TrustMe authorization probe".utf8)
@@ -560,13 +560,13 @@ public final class TrustMeService: ObservableObject {
                     let nsError = error?.takeRetainedValue() as NSError?
                     continuation.resume(returning: OSStatus(nsError?.code ?? Int(errSecInternalError)))
                 }
-            }
+            })
         }
     }
 
     private static func requestReadData(service: String, account: String) async -> OSStatus {
         await withCheckedContinuation { continuation in
-            DispatchQueue.global(qos: .userInitiated).async {
+            DispatchQueue.global(qos: .userInitiated).async(execute: {
                 let query: [String: Any] = [
                     kSecClass as String: kSecClassGenericPassword,
                     kSecAttrService as String: service,
@@ -578,7 +578,7 @@ public final class TrustMeService: ObservableObject {
                 let status = SecItemCopyMatching(query as CFDictionary, &result)
                 if let data = result as? Data { _ = data.count }
                 continuation.resume(returning: status)
-            }
+            })
         }
     }
 
