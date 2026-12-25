@@ -2,6 +2,8 @@ name: release
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
   workflow_dispatch:
@@ -69,6 +71,13 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DeepSleep-release
+          path: build/release/
+
+      - name: 上传 main 分支夜间构建产物
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeepSleep-nightly
           path: build/release/
 
       - name: 清理签名钥匙串

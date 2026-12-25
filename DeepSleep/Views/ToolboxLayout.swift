@@ -52,8 +52,10 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
     case networkTools
     /// DDNS：把域名记录自动指向本机当前公网 IPv4 / IPv6。
     case ddns
-    /// 证书中心：自签 CA、系统信任、签发与续期各类证书。
+    /// 证书中心：自签 CA、系统信任、签发与续期各类证书。从工具箱进入。
     case certificates
+    /// TrustMe：DeepSleep 签名证书信任修复 + 钥匙串条目授权。从工具箱进入。
+    case trustMe
 
     var id: String { rawValue }
 
@@ -61,7 +63,7 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
     var category: ToolboxCategory {
         switch self {
         case .nice, .hosts, .quarantine, .audioControl, .chmod, .codeSign,
-             .lsof, .shellConfig, .plistEditor, .certificates:
+             .lsof, .shellConfig, .plistEditor, .certificates, .trustMe:
             return .system
         case .wakeOnLAN, .miniUptime, .networkTools, .ddns:
             return .network
@@ -81,7 +83,7 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .audioControl:   return L10n.t("音频控制")
         case .imageUpscale:   return L10n.t("图片超分")
         case .chmod:          return L10n.t("权限工具")
-        case .codeSign:       return L10n.t("代码签名")
+        case .codeSign:       return L10n.t("签名管理")
         case .lsof:           return L10n.t("lsof 查询")
         case .shellConfig:    return L10n.t("Shell 配置")
         case .deviceDiagnostics: return L10n.t("设备诊断")
@@ -93,6 +95,7 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .networkTools:   return L10n.t("网络工具")
         case .ddns:           return "DDNS"
         case .certificates:   return L10n.t("证书中心")
+        case .trustMe:        return "TrustMe"
         }
     }
 
@@ -106,7 +109,7 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .audioControl:   return L10n.t("实验性：独立调节不同应用的音量（不改系统主音量）。")
         case .imageUpscale:   return L10n.t("放大图片，可选神经网络超分、Lanczos、双三次、最近邻。")
         case .chmod:          return L10n.t("按需算出权限值，写到指定路径，每一步都能撤销。")
-        case .codeSign:       return L10n.t("检查 app 或可执行文件的签名，或用证书重新签名。")
+        case .codeSign:       return L10n.t("检查代码签名并用证书重签；同时支持文档签名、邮件签名与验签。")
         case .lsof:           return L10n.t("查端口或文件被哪个进程占用，支持按端口、PID、路径查询。")
         case .shellConfig:    return L10n.t("编辑 .zshrc / .zprofile 等启动文件，保存前语法检查并自动备份。")
         case .deviceDiagnostics: return L10n.t("按症状做针对性排查，也能一键全量体检，每项都有结论和处理建议。")
@@ -118,6 +121,7 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .networkTools:   return L10n.t("图形化执行 Whois、DNS 查询与 Ping。")
         case .ddns:           return L10n.t("保存 DNS 服务商 API Key，列出条目并自动把公网 IPv4/IPv6 绑定到域名。")
         case .certificates:   return L10n.t("一键生成自签 CA 并写入系统信任，签发电邮、文档、代码与 SSL 证书，支持自动续期与导出备份。")
+        case .trustMe:        return L10n.t("把 DeepSleep 的签名证书与本地 CA 加进系统信任；检查并一键授权所有 DeepSleep 钥匙串条目。")
         }
     }
 
@@ -143,6 +147,7 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .networkTools:   return "globe"
         case .ddns:           return "arrow.triangle.2.circlepath"
         case .certificates:   return "checkmark.seal.fill"
+        case .trustMe:        return "checkmark.shield"
         }
     }
 }

@@ -101,20 +101,24 @@ struct UpdateView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Toggle(isOn: Binding(
-                    get: { updates.skipPrereleaseUpdates },
-                    set: { updates.skipPrereleaseUpdates = $0 }
-                )) {
-                    Text("只装正式版（跳过预发布）").font(.body.weight(.medium))
+                VStack(alignment: .leading, spacing: DS.Space.xs) {
+                    Text(L10n.t("更新渠道")).font(.body.weight(.medium))
+                    Picker("", selection: Binding(
+                        get: { updates.updateChannel },
+                        set: { updates.updateChannel = $0 }
+                    )) {
+                        ForEach(UpdateChannel.allCases) { channel in
+                            Text(channel.title).tag(channel)
+                        }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.segmented)
+                    .disabled(updates.phase.isBusy)
+                    Text(updates.updateChannel.detail)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .toggleStyle(.switch)
-
-                Text(updates.skipPrereleaseUpdates
-                     ? L10n.t("只升级版本号严格更高且不是 Pre-release 的 Release。")
-                     : L10n.t("包括 Pre-release 版本（仓库当前发布习惯是标 Pre-release）。"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
 
                 // 下载进度：phase 是 downloading 时显示；其它阶段不显示。
                 if case .downloading(_, let progress) = updates.phase {

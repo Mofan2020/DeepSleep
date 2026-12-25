@@ -92,6 +92,10 @@ echo "=== DeepSleep 自测回归 ==="
 
 build_and_run "version-compare"      /tmp/t_version  Shared/Version.swift scripts/test-version-compare.swift
 build_and_run "update-flow"          /tmp/t_updateflow Shared/Version.swift DeepSleep/Core/UpdateFlow.swift scripts/test-update-flow.swift
+build_and_run "update-channel"       /tmp/t_updatechannel DeepSleep/Core/UpdateChannel.swift scripts/test-update-channel.swift
+build_and_run "hexo-project"         /tmp/t_hexo DeepSleep/Core/HexoProject.swift scripts/test-hexo-project.swift
+build_and_run "trustme-policy"       /tmp/t_trustme DeepSleep/Core/TrustMeModels.swift scripts/test-trustme-policy.swift
+build_and_run "trustme-service"      /tmp/t_trustme_service DeepSleep/Core/TrustMeModels.swift DeepSleep/Core/TrustMeService.swift scripts/test-trustme-service.swift
 build_and_run "nice-page-size"       /tmp/t_nice     Shared/NicePageSize.swift scripts/test-nice-page-size.swift
 build_and_run "hosts-allowed-editors" /tmp/t_hosts   Shared/HelperProtocol.swift Shared/HostsAllowedEditors.swift scripts/test-hosts-allowed-editors.swift
 build_and_run "pmset-parse"          /tmp/t_pmset    Shared/PMSetOutput.swift scripts/test-pmset-parse.swift

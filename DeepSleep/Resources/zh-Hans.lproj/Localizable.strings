@@ -1186,8 +1186,6 @@ Top 3：%@</string>
 	<string>包含子目录</string>
 	<key>包含隐藏文件</key>
 	<string>包含隐藏文件</string>
-	<key>包括 Pre-release 版本（仓库当前发布习惯是标 Pre-release）。</key>
-	<string>包括 Pre-release 版本（仓库当前发布习惯是标 Pre-release）。</string>
 	<key>匹配值</key>
 	<string>匹配值</string>
 	<key>匹配方式</key>
@@ -1320,16 +1318,12 @@ Top 3：%@</string>
 	<string>只列出当前正在运行的应用。规则保存后按 bundle id 匹配，与应用启动顺序无关。</string>
 	<key>只列用户可见的卷与根卷，系统内部卷不展开。</key>
 	<string>只列用户可见的卷与根卷，系统内部卷不展开。</string>
-	<key>只升级版本号严格更高且不是 Pre-release 的 Release。</key>
-	<string>只升级版本号严格更高且不是 Pre-release 的 Release。</string>
 	<key>只在选中的日子发送。</key>
 	<string>只在选中的日子发送。</string>
 	<key>只想临时保持清醒，用总览页的「阻止睡眠的请求」，退出应用即自动恢复。</key>
 	<string>只想临时保持清醒，用总览页的「阻止睡眠的请求」，退出应用即自动恢复。</string>
 	<key>只授权了一次</key>
 	<string>只授权了一次</string>
-	<key>只装正式版（跳过预发布）</key>
-	<string>只装正式版（跳过预发布）</string>
 	<key>只让出 CPU</key>
 	<string>只让出 CPU</string>
 	<key>只读检查硬件、系统、能耗与配置，不会改动任何设置。</key>
@@ -5658,8 +5652,6 @@ Top 3：%@</string>
 	<string>已安装 {0}</string>
 	<key>源码编译</key>
 	<string>源码编译</string>
-	<key>目录里没有这款工具的版本。</key>
-	<string>目录里没有这款工具的版本。</string>
 	<key>启动、停止服务，修改配置并查看日志。</key>
 	<string>启动、停止服务，修改配置并查看日志。</string>
 	<key>还没有安装可以启动的服务</key>
@@ -6334,8 +6326,6 @@ Top 3：%@</string>
 	<string>签发证书的 CA 尚未生效</string>
 	<key>找不到 CA 的私钥，无法签发</key>
 	<string>找不到 CA 的私钥，无法签发</string>
-	<key>每个版本可选择预编译包、国内镜像或源码编译；点安装后会先展示推荐线路与其他可选线路，由你决定用哪一条。</key>
-	<string>每个版本可选择预编译包、国内镜像或源码编译；点安装后会先展示推荐线路与其他可选线路，由你决定用哪一条。</string>
 	<key>源码编译要求</key>
 	<string>源码编译要求</string>
 	<key>选择下载线路 · {0} {1}</key>
@@ -6358,10 +6348,6 @@ Top 3：%@</string>
 	<string>未检测到 Xcode 命令行工具</string>
 	<key>正在检测 Xcode 命令行工具…</key>
 	<string>正在检测 Xcode 命令行工具…</string>
-	<key>自动下载并编译</key>
-	<string>自动下载并编译</string>
-	<key>需要自行安装</key>
-	<string>需要自行安装</string>
 	<key>Xcode 命令行工具</key>
 	<string>Xcode 命令行工具</string>
 	<key>提供 clang、make 与系统头文件；未安装时无法编译（可在终端运行 xcode-select --install）</key>
@@ -7346,5 +7332,473 @@ Top 3：%@</string>
 	<string>PID {0}：发送 SIGKILL 后进程仍在运行</string>
 	<key>仍未能结束的进程：{0}</key>
 	<string>仍未能结束的进程：{0}</string>
+	<key>签名管理</key>
+	<string>签名管理</string>
+	<key>部署</key>
+	<string>部署</string>
+	<key>签名 codesign 证书 开发者身份 app 可执行文档 邮件 p7s p7m 验签</key>
+	<string>签名 codesign 证书 开发者身份 app 可执行文档 邮件 p7s p7m 验签</string>
+	<key>信任 证书 系统信任 钥匙串 授权 权限 keychain trust</key>
+	<string>信任 证书 系统信任 钥匙串 授权 权限 keychain trust</string>
+	<key>部署 wordpress typecho hexo 博客 一键 安装</key>
+	<string>部署 wordpress typecho hexo 博客 一键 安装</string>
+	<key>部署与数据</key>
+	<string>部署与数据</string>
+	<key>我的 WordPress</key>
+	<string>我的 WordPress</string>
+	<key>我的 Typecho</key>
+	<string>我的 Typecho</string>
+	<key>一键部署</key>
+	<string>一键部署</string>
+	<key>WordPress、Typecho 一键装好并挂到本机 Web 服务器；已有 Hexo 博客可以直接接入，生成、预览和推送。</key>
+	<string>WordPress、Typecho 一键装好并挂到本机 Web 服务器；已有 Hexo 博客可以直接接入，生成、预览和推送。</string>
+	<key>正在执行…</key>
+	<string>正在执行…</string>
+	<key>Node.js（Hexo 用）</key>
+	<string>Node.js（Hexo 用）</string>
+	<key>从 wordpress.org 下载最新版，自动建好 MySQL 数据库与账号、写入 wp-config.php 并创建 PHP 站点。完成后打开 /wp-admin/install.php 填写站点标题与管理员账号即可。</key>
+	<string>从 wordpress.org 下载最新版，自动建好 MySQL 数据库与账号、写入 wp-config.php 并创建 PHP 站点。完成后打开 /wp-admin/install.php 填写站点标题与管理员账号即可。</string>
+	<key>站点名称</key>
+	<string>站点名称</string>
+	<key>域名（例如 blog.test）</key>
+	<string>域名（例如 blog.test）</string>
+	<key>部署 WordPress</key>
+	<string>部署 WordPress</string>
+	<key>需要已安装 PHP、MySQL 与任一 Web 服务器；未运行的服务会自动启动。</key>
+	<string>需要已安装 PHP、MySQL 与任一 Web 服务器；未运行的服务会自动启动。</string>
+	<key>部署完成</key>
+	<string>部署完成</string>
+	<key>或进入安装向导：</key>
+	<string>或进入安装向导：</string>
+	<key>数据库：{0} · 用户：{1} · 密码：{2}</key>
+	<string>数据库：{0} · 用户：{1} · 密码：{2}</string>
+	<key>这些数据库凭据只显示一次，请现在复制保存（wp-config.php 里也有一份）。</key>
+	<string>这些数据库凭据只显示一次，请现在复制保存（wp-config.php 里也有一份）。</string>
+	<key>下载 Typecho 最新版并创建 PHP 站点。首次打开会自动进入安装向导，数据库可以在向导里填写（也支持 SQLite）。</key>
+	<string>下载 Typecho 最新版并创建 PHP 站点。首次打开会自动进入安装向导，数据库可以在向导里填写（也支持 SQLite）。</string>
+	<key>域名（例如 typecho.test）</key>
+	<string>域名（例如 typecho.test）</string>
+	<key>部署 Typecho</key>
+	<string>部署 Typecho</string>
+	<key>Hexo 博客</key>
+	<string>Hexo 博客</string>
+	<key>接入已有的 Hexo 项目（package.json 含 hexo 且有 _config.yml），或在空目录里新建。生成调用本地 Node.js 的 npx hexo generate；预览会把 public 挂成静态站点；Git 推送只提交并推送项目已有的 remote。</key>
+	<string>接入已有的 Hexo 项目（package.json 含 hexo 且有 _config.yml），或在空目录里新建。生成调用本地 Node.js 的 npx hexo generate；预览会把 public 挂成静态站点；Git 推送只提交并推送项目已有的 remote。</string>
+	<key>添加已有项目…</key>
+	<string>添加已有项目…</string>
+	<key>还没有接入 Hexo 项目。</key>
+	<string>还没有接入 Hexo 项目。</string>
+	<key>新建 Hexo 项目</key>
+	<string>新建 Hexo 项目</string>
+	<key>父目录</key>
+	<string>父目录</string>
+	<key>项目目录名（例如 my-blog）</key>
+	<string>项目目录名（例如 my-blog）</string>
+	<key>新建</key>
+	<string>新建</string>
+	<key>主题 {0}</key>
+	<string>主题 {0}</string>
+	<key>生成于 {0}</key>
+	<string>生成于 {0}</string>
+	<key>目录不存在或已不是 Hexo 项目（需要 package.json 含 hexo 且有 _config.yml）。</key>
+	<string>目录不存在或已不是 Hexo 项目（需要 package.json 含 hexo 且有 _config.yml）。</string>
+	<key>生成</key>
+	<string>生成</string>
+	<key>预览</key>
+	<string>预览</string>
+	<key>推送</key>
+	<string>推送</string>
+	<key>移除</key>
+	<string>移除</string>
+	<key>打开预览：http://{0}</key>
+	<string>打开预览：http://{0}</string>
+	<key>（预览页面需要已安装 Web 服务器，并已启动对应站点）</key>
+	<string>（预览页面需要已安装 Web 服务器，并已启动对应站点）</string>
+	<key>最近一次命令输出</key>
+	<string>最近一次命令输出</string>
+	<key>已接入：{0}</key>
+	<string>已接入：{0}</string>
+	<key>正在创建 Hexo 项目…</key>
+	<string>正在创建 Hexo 项目…</string>
+	<key>已创建：{0}</key>
+	<string>已创建：{0}</string>
+	<key>已生成：{0}</key>
+	<string>已生成：{0}</string>
+	<key>预览已就绪：http://{0}</key>
+	<string>预览已就绪：http://{0}</string>
+	<key>已推送到远端：{0}</key>
+	<string>已推送到远端：{0}</string>
+	<key>点左侧工具查看状态、配置与可用版本。</key>
+	<string>点左侧工具查看状态、配置与可用版本。</string>
+	<key>已安装 {0} · 有更新</key>
+	<string>已安装 {0} · 有更新</string>
+	<key>选择一个软件包</key>
+	<string>选择一个软件包</string>
+	<key>在左侧列表里选一个工具，这里会显示它的状态、配置与可用版本。</key>
+	<string>在左侧列表里选一个工具，这里会显示它的状态、配置与可用版本。</string>
+	<key>可更新到 {0}</key>
+	<string>可更新到 {0}</string>
+	<key>还没有安装。在下方的可用版本里选一个安装方式开始下载。</key>
+	<string>还没有安装。在下方的可用版本里选一个安装方式开始下载。</string>
+	<key>请先停止服务再卸载</key>
+	<string>请先停止服务再卸载</string>
+	<key>删除这个版本的安装目录</key>
+	<string>删除这个版本的安装目录</string>
+	<key>可用版本</key>
+	<string>可用版本</string>
+	<key>目录里没有这款工具的版本。点左侧「刷新版本目录」试试。</key>
+	<string>目录里没有这款工具的版本。点左侧「刷新版本目录」试试。</string>
+	<key>命令行与路径</key>
+	<string>命令行与路径</string>
+	<key>安装后在「设置 → 命令行」里把 bin 目录加进 PATH，或在 zsh 托管区块启用后重启终端即可直接使用命令。</key>
+	<string>安装后在「设置 → 命令行」里把 bin 目录加进 PATH，或在 zsh 托管区块启用后重启终端即可直接使用命令。</string>
+	<key>启停、端口和日志也可以在「服务」页管理；两处操作的是同一个安装实例。</key>
+	<string>启停、端口和日志也可以在「服务」页管理；两处操作的是同一个安装实例。</string>
+	<key>邮件签名</key>
+	<string>邮件签名</string>
+	<key>验签</key>
+	<string>验签</string>
+	<key>来自登录钥匙串里带私钥的证书（SecIdentity）。文档签名、邮件签名与验签共用这张列表。</key>
+	<string>来自登录钥匙串里带私钥的证书（SecIdentity）。文档签名、邮件签名与验签共用这张列表。</string>
+	<key>钥匙串里没有可用的签名身份。可以在下面导入 .p12（含证书与私钥），或在「证书中心」签发邮件 / 文档证书后导出再导入。</key>
+	<string>钥匙串里没有可用的签名身份。可以在下面导入 .p12（含证书与私钥），或在「证书中心」签发邮件 / 文档证书后导出再导入。</string>
+	<key>导入 .p12 / .pfx</key>
+	<string>导入 .p12 / .pfx</string>
+	<key>导入后身份进入登录钥匙串，私钥不会导出到其他位置。</key>
+	<string>导入后身份进入登录钥匙串，私钥不会导出到其他位置。</string>
+	<key>.p12 文件路径</key>
+	<string>.p12 文件路径</string>
+	<key>选择文件…</key>
+	<string>选择文件…</string>
+	<key>P12 密码</key>
+	<string>P12 密码</string>
+	<key>导入身份</key>
+	<string>导入身份</string>
+	<key>已导入：{0}（{1}）</key>
+	<string>已导入：{0}（{1}）</string>
+	<key>对任意文件生成 CMS 签名。分离式输出 .p7s（签名与原文分开保存，可用同一页的验签核对原文）；封装式输出 .p7m（签名里嵌着原文）。</key>
+	<string>对任意文件生成 CMS 签名。分离式输出 .p7s（签名与原文分开保存，可用同一页的验签核对原文）；封装式输出 .p7m（签名里嵌着原文）。</string>
+	<key>要签名的文件</key>
+	<string>要签名的文件</string>
+	<key>分离式 (.p7s)</key>
+	<string>分离式 (.p7s)</string>
+	<key>封装式 (.p7m)</key>
+	<string>封装式 (.p7m)</string>
+	<key>请先选择签名身份</key>
+	<string>请先选择签名身份</string>
+	<key>已写出：{0}</key>
+	<string>已写出：{0}</string>
+	<key>生成一封 multipart/signed 的 S/MIME 邮件（.eml），可直接交给邮件客户端发送；正文原文与签名绑在一起。</key>
+	<string>生成一封 multipart/signed 的 S/MIME 邮件（.eml），可直接交给邮件客户端发送；正文原文与签名绑在一起。</string>
+	<key>发件人（From）</key>
+	<string>发件人（From）</string>
+	<key>收件人（To）</key>
+	<string>收件人（To）</string>
+	<key>主题（Subject）</key>
+	<string>主题（Subject）</string>
+	<key>生成已签名邮件…</key>
+	<string>生成已签名邮件…</string>
+	<key>验证签名</key>
+	<string>验证签名</string>
+	<key>选择 .p7s 或 .p7m 文件。分离式签名（.p7s）还要选原文件，封装式签名（.p7m）不需要。</key>
+	<string>选择 .p7s 或 .p7m 文件。分离式签名（.p7s）还要选原文件，封装式签名（.p7m）不需要。</string>
+	<key>签名文件</key>
+	<string>签名文件</string>
+	<key>原文件（仅分离式签名需要）</key>
+	<string>原文件（仅分离式签名需要）</string>
+	<key>验签结果</key>
+	<string>验签结果</string>
+	<key>签名有效</key>
+	<string>签名有效</string>
+	<key>签名无效</key>
+	<string>签名无效</string>
+	<key>证书受信任</key>
+	<string>证书受信任</string>
+	<key>证书未受信任</key>
+	<string>证书未受信任</string>
+	<key>签名者：{0}</key>
+	<string>签名者：{0}</string>
+	<key>邮箱：{0}</key>
+	<string>邮箱：{0}</string>
+	<key>请选择身份</key>
+	<string>请选择身份</string>
+	<key>检查代码签名并用证书重签；同时支持文档签名、邮件签名与验签。</key>
+	<string>检查代码签名并用证书重签；同时支持文档签名、邮件签名与验签。</string>
+	<key>把 DeepSleep 的签名证书与本地 CA 加进系统信任；检查并一键授权所有 DeepSleep 钥匙串条目。</key>
+	<string>把 DeepSleep 的签名证书与本地 CA 加进系统信任；检查并一键授权所有 DeepSleep 钥匙串条目。</string>
+	<key>TrustMe 信任修复</key>
+	<string>TrustMe 信任修复</string>
+	<key>把 Deep Sleep 用到的签名证书加进系统信任，一次性检查并补齐 Deep Sleep 钥匙串条目的访问权限。</key>
+	<string>把 Deep Sleep 用到的签名证书加进系统信任，一次性检查并补齐 Deep Sleep 钥匙串条目的访问权限。</string>
+	<key>证书与系统信任</key>
+	<string>证书与系统信任</string>
+	<key>代码签名证书（CN=Skyc8266）与 Deep Sleep 本地自签 CA。加入系统级信任时由系统弹出管理员密码框。</key>
+	<string>代码签名证书（CN=Skyc8266）与 Deep Sleep 本地自签 CA。加入系统级信任时由系统弹出管理员密码框。</string>
+	<key>没有在钥匙串或证书中心里找到 Deep Sleep 的签名证书与本地 CA。如果当前版本是 CI 签名构建、钥匙串里已经导入过证书，请先确认钥匙串已解锁。</key>
+	<string>没有在钥匙串或证书中心里找到 Deep Sleep 的签名证书与本地 CA。如果当前版本是 CI 签名构建、钥匙串里已经导入过证书，请先确认钥匙串已解锁。</string>
+	<key>全部加入系统信任</key>
+	<string>全部加入系统信任</string>
+	<key>全部加入当前用户信任</key>
+	<string>全部加入当前用户信任</string>
+	<key>代码签名证书</key>
+	<string>代码签名证书</string>
+	<key>系统级已信任</key>
+	<string>系统级已信任</string>
+	<key>系统级未信任</key>
+	<string>系统级未信任</string>
+	<key>当前用户已信任</key>
+	<string>当前用户已信任</string>
+	<key>当前用户未信任</key>
+	<string>当前用户未信任</string>
+	<key>加入系统信任</key>
+	<string>加入系统信任</string>
+	<key>移除系统信任</key>
+	<string>移除系统信任</string>
+	<key>钥匙串条目授权</key>
+	<string>钥匙串条目授权</string>
+	<key>扫描只读条目的 ACL 元数据，不读取密文、不会弹窗。点击「一键授权」后系统会只对缺失权限的条目逐个询问；弹窗时选「始终允许」即可。</key>
+	<string>扫描只读条目的 ACL 元数据，不读取密文、不会弹窗。点击「一键授权」后系统会只对缺失权限的条目逐个询问；弹窗时选「始终允许」即可。</string>
+	<key>已授权 {0} 条</key>
+	<string>已授权 {0} 条</string>
+	<key>待确认 {0} 条</key>
+	<string>待确认 {0} 条</string>
+	<key>一键授权</key>
+	<string>一键授权</string>
+	<key>没有发现 com.skyc8266.deepsleep 命名空间下的钥匙串条目。</key>
+	<string>没有发现 com.skyc8266.deepsleep 命名空间下的钥匙串条目。</string>
+	<key>待确认</key>
+	<string>待确认</string>
+	<key>ACL {0} 条 · 命中 {1} · 不限应用 {2}</key>
+	<string>ACL {0} 条 · 命中 {1} · 不限应用 {2}</string>
+	<key>最近一次授权结果</key>
+	<string>最近一次授权结果</string>
+	<key>尝试 {0} 条 · 读取成功 {1} 条{2}</key>
+	<string>尝试 {0} 条 · 读取成功 {1} 条{2}</string>
+	<key> · 用户已取消</key>
+	<string> · 用户已取消</string>
+	<key>没有需要处理的条目。</key>
+	<string>没有需要处理的条目。</string>
+	<key>更新渠道</key>
+	<string>更新渠道</string>
+	<key>正在启动 {0}…</key>
+	<string>正在启动 {0}…</string>
+	<key>{0} 启动失败，无法完成部署</key>
+	<string>{0} 启动失败，无法完成部署</string>
+	<key>还没有安装 Web 服务器。请先在「软件包」里安装 Nginx、Caddy 或 Apache。</key>
+	<string>还没有安装 Web 服务器。请先在「软件包」里安装 Nginx、Caddy 或 Apache。</string>
+	<key>还没有安装 PHP。请先在「软件包」里安装 PHP。</key>
+	<string>还没有安装 PHP。请先在「软件包」里安装 PHP。</string>
+	<key>还没有安装 MySQL。请先在「软件包」里安装 MySQL。</key>
+	<string>还没有安装 MySQL。请先在「软件包」里安装 MySQL。</string>
+	<key>创建数据库失败：{0}</key>
+	<string>创建数据库失败：{0}</string>
+	<key>请填写域名，例如 blog.test</key>
+	<string>请填写域名，例如 blog.test</string>
+	<key>正在启动 PHP、MySQL 与 Web 服务器…</key>
+	<string>正在启动 PHP、MySQL 与 Web 服务器…</string>
+	<key>正在下载 WordPress…</key>
+	<string>正在下载 WordPress…</string>
+	<key>WordPress 安装包结构不对，没有找到 wp-settings.php</key>
+	<string>WordPress 安装包结构不对，没有找到 wp-settings.php</string>
+	<key>正在创建数据库与账号…</key>
+	<string>正在创建数据库与账号…</string>
+	<key>正在写入配置并创建站点…</key>
+	<string>正在写入配置并创建站点…</string>
+	<key>WordPress 已部署</key>
+	<string>WordPress 已部署</string>
+	<key>正在下载 Typecho…</key>
+	<string>正在下载 Typecho…</string>
+	<key>Typecho 安装包结构不对，没有找到 index.php</key>
+	<string>Typecho 安装包结构不对，没有找到 index.php</string>
+	<key>正在创建站点…</key>
+	<string>正在创建站点…</string>
+	<key>Typecho 已部署</key>
+	<string>Typecho 已部署</string>
+	<key>这不是 Hexo 项目目录（需要 package.json 含 hexo 且存在 _config.yml）：{0}</key>
+	<string>这不是 Hexo 项目目录（需要 package.json 含 hexo 且存在 _config.yml）：{0}</string>
+	<key>还没有安装 Node.js。请先在「软件包」里安装 Node.js 再使用 Hexo 功能。</key>
+	<string>还没有安装 Node.js。请先在「软件包」里安装 Node.js 再使用 Hexo 功能。</string>
+	<key>这个 Node.js 安装里没有 npx，无法执行 Hexo 命令。</key>
+	<string>这个 Node.js 安装里没有 npx，无法执行 Hexo 命令。</string>
+	<key>项目名不合法（不能为空，不能含 / 或 :）</key>
+	<string>项目名不合法（不能为空，不能含 / 或 :）</string>
+	<key>还没有安装 Node.js。请先在「软件包」里安装 Node.js。</key>
+	<string>还没有安装 Node.js。请先在「软件包」里安装 Node.js。</string>
+	<key>这个 Node.js 安装里没有 npx。</key>
+	<string>这个 Node.js 安装里没有 npx。</string>
+	<key>正在创建 Hexo 项目 {0}…</key>
+	<string>正在创建 Hexo 项目 {0}…</string>
+	<key>hexo init 失败：{0}</key>
+	<string>hexo init 失败：{0}</string>
+	<key>hexo init 结束后没有找到合法的 Hexo 项目目录</key>
+	<string>hexo init 结束后没有找到合法的 Hexo 项目目录</string>
+	<key>已创建</key>
+	<string>已创建</string>
+	<key>已创建 Hexo 项目 {0}</key>
+	<string>已创建 Hexo 项目 {0}</string>
+	<key>目录不存在或已不是 Hexo 项目：{0}</key>
+	<string>目录不存在或已不是 Hexo 项目：{0}</string>
+	<key>正在生成 {0}…</key>
+	<string>正在生成 {0}…</string>
+	<key>hexo generate 失败：{0}</key>
+	<string>hexo generate 失败：{0}</string>
+	<key>已生成静态文件</key>
+	<string>已生成静态文件</string>
+	<key>Hexo 静态文件已生成</key>
+	<string>Hexo 静态文件已生成</string>
+	<key>生成完成但没有 public 目录，请检查 _config.yml 的 public_dir 设置。</key>
+	<string>生成完成但没有 public 目录，请检查 _config.yml 的 public_dir 设置。</string>
+	<key>还没有安装 Web 服务器。请先在「软件包」里安装 Nginx、Caddy 或 Apache后再预览。</key>
+	<string>还没有安装 Web 服务器。请先在「软件包」里安装 Nginx、Caddy 或 Apache后再预览。</string>
+	<key>已挂到本地预览</key>
+	<string>已挂到本地预览</string>
+	<key>这个项目目录还不是 git 仓库，请先在项目里执行 git init 并添加 remote。</key>
+	<string>这个项目目录还不是 git 仓库，请先在项目里执行 git init 并添加 remote。</string>
+	<key>找不到 git。请在「软件包」里安装 Git，或安装 Xcode 命令行工具。</key>
+	<string>找不到 git。请在「软件包」里安装 Git，或安装 Xcode 命令行工具。</string>
+	<key>正在提交改动…</key>
+	<string>正在提交改动…</string>
+	<key>这个仓库没有配置 git remote，已停止（未推送）。请先执行 git remote add origin &lt;仓库地址&gt;。</key>
+	<string>这个仓库没有配置 git remote，已停止（未推送）。请先执行 git remote add origin &lt;仓库地址&gt;。</string>
+	<key>git commit 失败：{0}</key>
+	<string>git commit 失败：{0}</string>
+	<key>正在推送到 {0}…</key>
+	<string>正在推送到 {0}…</string>
+	<key>git push 失败：{0}</key>
+	<string>git push 失败：{0}</string>
+	<key>已推送到 {0}</key>
+	<string>已推送到 {0}</string>
+	<key>Hexo 已推送到远端</key>
+	<string>Hexo 已推送到远端</string>
+	<key>有另一个部署任务正在进行，请稍候再试。</key>
+	<string>有另一个部署任务正在进行，请稍候再试。</string>
+	<key>命令行工具</key>
+	<string>命令行工具</string>
+	<key>分布式版本控制命令行</key>
+	<string>分布式版本控制命令行</string>
+	<key>PHP 依赖管理工具</key>
+	<string>PHP 依赖管理工具</string>
+	<key>命令行图片处理套件</key>
+	<string>命令行图片处理套件</string>
+	<key>单文件 SQL 数据库命令行</key>
+	<string>单文件 SQL 数据库命令行</string>
+	<key>WordPress 命令行管理工具</key>
+	<string>WordPress 命令行管理工具</string>
+	<key>读取签名身份失败</key>
+	<string>读取签名身份失败</string>
+	<key>未命名身份</key>
+	<string>未命名身份</string>
+	<key>读取文件失败：{0}</key>
+	<string>读取文件失败：{0}</string>
+	<key>导入 .p12 失败</key>
+	<string>导入 .p12 失败</string>
+	<key>这个 .p12 文件里没有可用的身份</key>
+	<string>这个 .p12 文件里没有可用的身份</string>
+	<key>导入成功但没在钥匙串里找到这个身份</key>
+	<string>导入成功但没在钥匙串里找到这个身份</string>
+	<key>找不到选中的签名身份，请刷新身份列表</key>
+	<string>找不到选中的签名身份，请刷新身份列表</string>
+	<key>无法创建签名器</key>
+	<string>无法创建签名器</string>
+	<key>无法使用该身份签名</key>
+	<string>无法使用该身份签名</string>
+	<key>设置签名算法失败</key>
+	<string>设置签名算法失败</string>
+	<key>写入待签名内容失败</key>
+	<string>写入待签名内容失败</string>
+	<key>生成签名失败</key>
+	<string>生成签名失败</string>
+	<key>写入签名文件失败：{0}</key>
+	<string>写入签名文件失败：{0}</string>
+	<key>已写出签名：{0}</key>
+	<string>已写出签名：{0}</string>
+	<key>无法创建验签器</key>
+	<string>无法创建验签器</string>
+	<key>读取签名失败</key>
+	<string>读取签名失败</string>
+	<key>解析签名失败</key>
+	<string>解析签名失败</string>
+	<key>签名里没有签名者</key>
+	<string>签名里没有签名者</string>
+	<key>读取签名状态失败</key>
+	<string>读取签名状态失败</string>
+	<key>未知签名者</key>
+	<string>未知签名者</string>
+	<key>这是分离式签名（.p7s），需要提供原文件才能验证</key>
+	<string>这是分离式签名（.p7s），需要提供原文件才能验证</string>
+	<key>签名不匹配（内容被改过或签名损坏）</key>
+	<string>签名不匹配（内容被改过或签名损坏）</string>
+	<key>签名者证书校验失败</key>
+	<string>签名者证书校验失败</string>
+	<key>签名者序号无效</key>
+	<string>签名者序号无效</string>
+	<key>未知签名状态（{0}）</key>
+	<string>未知签名状态（{0}）</string>
+	<key>；证书不受当前信任设置信任</key>
+	<string>；证书不受当前信任设置信任</string>
+	<key>读取签名文件失败：{0}</key>
+	<string>读取签名文件失败：{0}</string>
+	<key>本地自签 CA</key>
+	<string>本地自签 CA</string>
+	<key>证书中心 CA</key>
+	<string>证书中心 CA</string>
+	<key>找不到选中的证书，请刷新列表</key>
+	<string>找不到选中的证书，请刷新列表</string>
+	<key>正在把 {0} 加入{1}信任…</key>
+	<string>正在把 {0} 加入{1}信任…</string>
+	<key>{0} 已加入{1}信任</key>
+	<string>{0} 已加入{1}信任</string>
+	<key>加入{0}信任失败：{1}</key>
+	<string>加入{0}信任失败：{1}</string>
+	<key>所有证书都已在信任列表里</key>
+	<string>所有证书都已在信任列表里</string>
+	<key>已从{0}信任移除 {1}</key>
+	<string>已从{0}信任移除 {1}</string>
+	<key>无法确定当前应用的钥匙串身份，跳过权限扫描</key>
+	<string>无法确定当前应用的钥匙串身份，跳过权限扫描</string>
+	<key>列出钥匙串条目失败</key>
+	<string>列出钥匙串条目失败</string>
+	<key>读取条目 ACL 失败</key>
+	<string>读取条目 ACL 失败</string>
+	<key>这个条目的 ACL 不是旧式钥匙串 ACL，无法预先判断</key>
+	<string>这个条目的 ACL 不是旧式钥匙串 ACL，无法预先判断</string>
+	<key>无法确定当前应用的钥匙串身份</key>
+	<string>无法确定当前应用的钥匙串身份</string>
+	<key>所有条目都已授权，无需操作</key>
+	<string>所有条目都已授权，无需操作</string>
+	<key>正在请求授权（{0}/{1}）：{2}</key>
+	<string>正在请求授权（{0}/{1}）：{2}</string>
+	<key>已读取：{0}</key>
+	<string>已读取：{0}</string>
+	<key>用户取消：{0}</key>
+	<string>用户取消：{0}</string>
+	<key>你在系统授权框里选择了取消，已停止后续授权。</key>
+	<string>你在系统授权框里选择了取消，已停止后续授权。</string>
+	<key>授权已停止</key>
+	<string>授权已停止</string>
+	<key>全部条目已获得访问权限</key>
+	<string>全部条目已获得访问权限</string>
+	<key>还有 {0} 个条目需要确认</key>
+	<string>还有 {0} 个条目需要确认</string>
+	<key>正式版</key>
+	<string>正式版</string>
+	<key>预发布</key>
+	<string>预发布</string>
+	<key>每日构建</key>
+	<string>每日构建</string>
+	<key>只安装正式 Release，跳过 Pre-release。</key>
+	<string>只安装正式 Release，跳过 Pre-release。</string>
+	<key>包括 Pre-release，取不是草稿且版本号最高的那条 Release。</key>
+	<string>包括 Pre-release，取不是草稿且版本号最高的那条 Release。</string>
+	<key>取 main 分支最近一次构建成功的 GitHub Actions 产物，可能领先于最新 Release，也可能包含尚未完成的功能。</key>
+	<string>取 main 分支最近一次构建成功的 GitHub Actions 产物，可能领先于最新 Release，也可能包含尚未完成的功能。</string>
+	<key>检查 nightly 失败</key>
+	<string>检查 nightly 失败</string>
+	<key>nightly 更新准备失败</key>
+	<string>nightly 更新准备失败</string>
+	<key>nightly 下载包 SHA-256 校验通过</key>
+	<string>nightly 下载包 SHA-256 校验通过</string>
+	<key>nightly 地址无效</key>
+	<string>nightly 地址无效</string>
 </dict>
 </plist>

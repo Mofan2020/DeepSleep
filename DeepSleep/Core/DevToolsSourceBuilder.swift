@@ -132,6 +132,8 @@ public enum DevToolsSourceBuilder {
             return [toolchain, auto(apr), auto(aprUtil), auto(pcre2), auto(openssl)]
         case .redis, .dnsmasq:
             return [toolchain]
+        case .git:
+            return [toolchain]
         default:
             return []
         }
@@ -177,6 +179,20 @@ public enum DevToolsSourceBuilder {
                 ],
                 installCommands: [
                     DevBuildCommand(executable: "/usr/bin/make", arguments: ["install", "PREFIX=\(installDir.path)"])
+                ])
+        case .git:
+            // git 没有 configure 脚本：直接 make。关闭需要额外工具链的组件，
+            // 保留 HTTP（libcurl 头文件在 Xcode SDK 里）。prefix 写进 make 参数，install 时同样带上。
+            let gitArgs = ["NO_GETTEXT=1", "NO_TCLTK=1", "NO_PERL=1", "NO_PYTHON=1",
+                           "prefix=\(installDir.path)"]
+            return DevSourceBuildPlan(
+                dependencies: [],
+                dependencyCommands: [],
+                commands: [
+                    DevBuildCommand(executable: "/usr/bin/make", arguments: ["-j", j] + gitArgs)
+                ],
+                installCommands: [
+                    DevBuildCommand(executable: "/usr/bin/make", arguments: ["install"] + gitArgs)
                 ])
         case .nginx:
             let pcreDir = depsPrefix.appendingPathComponent("pcre2-src")

@@ -23,6 +23,7 @@ public enum DevToolCategory: String, Codable, CaseIterable, Identifiable, Sendab
     case mail
     case network
     case dns
+    case cli
 
     public var id: String { rawValue }
 
@@ -35,11 +36,12 @@ public enum DevToolCategory: String, Codable, CaseIterable, Identifiable, Sendab
         case .mail:     return L10n.t("邮件")
         case .network:  return L10n.t("内网穿透")
         case .dns:      return L10n.t("DNS")
+        case .cli:      return L10n.t("命令行工具")
         }
     }
 
-    /// 软件包页分类筛选的展示顺序。用户指定的六类在前，本地模型附在最后。
-    public static let displayOrder: [DevToolCategory] = [.web, .network, .runtime, .mail, .dns, .database, .llm]
+    /// 软件包页分类筛选的展示顺序。用户指定的六类在前，本地模型与命令行工具附在后面。
+    public static let displayOrder: [DevToolCategory] = [.web, .network, .runtime, .mail, .dns, .database, .cli, .llm]
 
     public var symbol: String {
         switch self {
@@ -50,6 +52,7 @@ public enum DevToolCategory: String, Codable, CaseIterable, Identifiable, Sendab
         case .mail:     return "envelope"
         case .network:  return "network"
         case .dns:      return "network.badge.shield.half.filled"
+        case .cli:      return "terminal"
         }
     }
 }
@@ -74,6 +77,11 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
     case python
     case redis
     case dnsmasq
+    case git
+    case composer
+    case imagemagick
+    case sqlite
+    case wpCli = "wp-cli"
 
     public var id: String { rawValue }
 
@@ -96,6 +104,11 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .python:      return "Python"
         case .redis:       return "Redis"
         case .dnsmasq:     return "dnsmasq"
+        case .git:         return "Git"
+        case .composer:    return "Composer"
+        case .imagemagick: return "ImageMagick"
+        case .sqlite:      return "SQLite"
+        case .wpCli:       return "WP-CLI"
         }
     }
 
@@ -115,6 +128,8 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
             return .network
         case .dnsmasq:
             return .dns
+        case .git, .composer, .imagemagick, .sqlite, .wpCli:
+            return .cli
         }
     }
 
@@ -137,6 +152,11 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .python:      return "pawprint"
         case .redis:       return "bolt.fill"
         case .dnsmasq:     return "network"
+        case .git:         return "arrow.triangle.branch"
+        case .composer:    return "shippingbox.fill"
+        case .imagemagick: return "photo.stack"
+        case .sqlite:      return "cylinder"
+        case .wpCli:       return "w.circle"
         }
     }
 
@@ -159,6 +179,11 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .python:      return L10n.t("CPython 运行时（python-build-standalone）")
         case .redis:       return L10n.t("内存键值数据库")
         case .dnsmasq:     return L10n.t("轻量 DNS 与 DHCP 服务器")
+        case .git:         return L10n.t("分布式版本控制命令行")
+        case .composer:    return L10n.t("PHP 依赖管理工具")
+        case .imagemagick: return L10n.t("命令行图片处理套件")
+        case .sqlite:      return L10n.t("单文件 SQL 数据库命令行")
+        case .wpCli:       return L10n.t("WordPress 命令行管理工具")
         }
     }
 
@@ -181,6 +206,11 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .python:      return "https://www.python.org/"
         case .redis:       return "https://redis.io/"
         case .dnsmasq:     return "https://thekelleys.org.uk/dnsmasq/doc.html"
+        case .git:         return "https://git-scm.com/"
+        case .composer:    return "https://getcomposer.org/"
+        case .imagemagick: return "https://imagemagick.org/"
+        case .sqlite:      return "https://sqlite.org/"
+        case .wpCli:       return "https://wp-cli.org/"
         }
     }
 
@@ -191,7 +221,7 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
     /// 隧道与 DNS。
     public var hasService: Bool {
         switch self {
-        case .node, .go, .dotnet, .python:
+        case .node, .go, .dotnet, .python, .git, .composer, .imagemagick, .sqlite, .wpCli:
             return false
         default:
             return true
@@ -212,7 +242,7 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .cloudflared: return nil
         case .frp:         return nil
         case .php:         return 9000
-        case .node, .go, .dotnet, .python: return nil
+        case .node, .go, .dotnet, .python, .git, .composer, .imagemagick, .sqlite, .wpCli: return nil
         case .redis:       return 6379
         case .dnsmasq:     return 5353
         }

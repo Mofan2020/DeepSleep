@@ -47,7 +47,12 @@ final class UpdateManager: ObservableObject {
     private static let autoCheckKey = "com.skyc8266.deepsleep.autoCheckUpdates"
     private static let askKey = "com.skyc8266.deepsleep.askBeforeInstalling"
     private static let lastCheckKey = "com.skyc8266.deepsleep.lastUpdateCheckAt"
+    /// 旧版「只装正式版」开关，只在升级到渠道设置前用于迁移。
     private static let skipPrereleaseKey = "com.skyc8266.deepsleep.skipPrereleaseUpdates"
+    /// 更新渠道（stable / prerelease / nightly）。
+    private static let channelKey = "com.skyc8266.deepsleep.updateChannel"
+    /// 上一次装上的 nightly 工作流运行号；同号不重复装。
+    private static let nightlyRunNumberKey = "com.skyc8266.deepsleep.lastInstalledNightlyRunNumber"
     /// 「上一轮真的动过手」的标记。应用下次启动时看到它，就去读结果文件。
     private static let pendingInstallKey = "com.skyc8266.deepsleep.pendingUpdateInstall"
     /// 上一次安装结果（结果文件的原文）。存一份是为了跨重启还在。
@@ -140,16 +145,22 @@ final class UpdateManager: ObservableObject {
         }
     }
 
-    /// 跳过预发布版本（仅装正式版）。默认 true —— 仓库的发布习惯是标 Pre-release，
-    /// 不勾这个开关就会一直装 prerelease。
-    @Published var skipPrereleaseUpdates: Bool {
+    /// 更新渠道。默认正式版（stable）。
+    @Published var updateChannel: UpdateChannel {
         didSet {
-            UserDefaults.standard.set(skipPrereleaseUpdates, forKey: Self.skipPrereleaseKey)
+            UserDefaults.standard.set(updateChannel.rawValue, forKey: Self.channelKey)
         }
     }
 
+    /// 旧版「跳过预发布」开关的兼容视图：stable ⇔ true。
+    var skipPrereleaseUpdates: Bool {
+        get { updateChannel == .stable }
+        set { updateChannel = newValue ? .stable : .prerelease }
+    }
+
     /// 已下载并校验通过、等待安装的新版本。
-    private var prepared: (version: String, appPath: String, workDirectory: String)?
+    /// `runNumber` 只有 nightly 渠道才会有值。
+    private var prepared: (version: String, appPath: String, workDirectory: String, runNumber: Int?)?
 
     /// 上一次更新的结果。启动时读一次 —— 用户只有重启之后才知道更新成没成。
     @Published private(set) var lastUpdateOutcome: UpdateFlow.LastOutcome = .never
@@ -177,7 +188,13 @@ final class UpdateManager: ObservableObject {
     private init() {
         automaticallyChecks = UserDefaults.standard.object(forKey: Self.autoCheckKey) as? Bool ?? true
         asksBeforeInstalling = UserDefaults.standard.object(forKey: Self.askKey) as? Bool ?? true
-        skipPrereleaseUpdates = UserDefaults.standard.object(forKey: Self.skipPrereleaseKey) as? Bool ?? true
+        if let raw = UserDefaults.standard.string(forKey: Self.channelKey),
+           let stored = UpdateChannel(rawValue: raw) {
+            updateChannel = stored
+        } else {
+            let legacySkip = UserDefaults.standard.object(forKey: Self.skipPrereleaseKey) as? Bool ?? true
+            updateChannel = UpdateChannel.migrated(skipPrerelease: legacySkip)
+        }
         lastUpdateOutcome = Self.loadLastOutcome()
     }
 
@@ -207,12 +224,18 @@ final class UpdateManager: ObservableObject {
     func checkForUpdates(automaticallyInstall: Bool = false) async {
         guard !phase.isBusy else { return }
         phase = .checking
+
+        if updateChannel == .nightly {
+            await checkNightly(automaticallyInstall: automaticallyInstall)
+            return
+        }
+
         UserDefaults.standard.set(Date(), forKey: Self.lastCheckKey)
 
         let release: ReleaseInfo
         do {
             release = try await fetchLatestRelease(
-                skipPrerelease: skipPrereleaseUpdates
+                includePrerelease: updateChannel == .prerelease
             )
         } catch let error as UpdateError {
             await handleFailure(error, prefix: "检查更新失败",
@@ -254,6 +277,53 @@ final class UpdateManager: ObservableObject {
         } catch {
             phase = .failed(error.localizedDescription)
             updateLog("更新准备失败：\(error.localizedDescription)")
+        }
+    }
+
+    /// nightly 渠道：取 main 分支最近一次成功的 release.yml 构建，按运行号判断是否要装。
+    private func checkNightly(automaticallyInstall: Bool) async {
+        let run: NightlyRunInfo
+        do {
+            run = try await fetchLatestNightlyRun()
+        } catch let error as UpdateError {
+            await handleFailure(error, prefix: "检查 nightly 失败",
+                               automaticallyInstall: automaticallyInstall)
+            return
+        } catch {
+            phase = .failed(error.localizedDescription)
+            updateLog("检查 nightly 失败：\(error.localizedDescription)")
+            return
+        }
+
+        let last = UserDefaults.standard.object(forKey: Self.nightlyRunNumberKey) as? Int
+        UserDefaults.standard.set(Date(), forKey: Self.lastCheckKey)
+
+        guard UpdateNightly.isNewer(runNumber: run.runNumber, lastInstalled: last) else {
+            phase = .upToDate(current: currentVersion)
+            updateLog("nightly 已是最新（运行 #\(run.runNumber)）")
+            retryCount = 0
+            return
+        }
+
+        let display = UpdateNightly.displayVersion(runNumber: run.runNumber,
+                                                   shortSHA: String(run.headSHA.prefix(7)))
+        phase = .available(version: display)
+        updateLog("\(automaticallyInstall ? "自动检查" : "手动检查")：发现 \(display)，开始下载")
+        retryCount = 0
+
+        let release = ReleaseInfo(version: display,
+                                  downloadURL: UpdateNightly.downloadURL(),
+                                  checksumURL: nil,
+                                  isNightly: true,
+                                  runNumber: run.runNumber)
+        do {
+            try await downloadAndPrepare(release)
+        } catch let error as UpdateError {
+            await handleFailure(error, prefix: "nightly 更新准备失败",
+                               automaticallyInstall: automaticallyInstall)
+        } catch {
+            phase = .failed(error.localizedDescription)
+            updateLog("nightly 更新准备失败：\(error.localizedDescription)")
         }
     }
 
@@ -299,14 +369,38 @@ final class UpdateManager: ObservableObject {
                 }
             })
             guard zipData.count > 0 else { throw UpdateError.emptyDownload }
-            let zipPath = work + "/\(Self.assetName)"
+            let zipPath = work + "/\(release.isNightly ? "artifact.zip" : Self.assetName)"
             try zipData.write(to: URL(fileURLWithPath: zipPath))
 
             // 下载完了，接下来是校验。单独一个阶段，用户能看出卡在哪一步。
             phase = .verifying(version: release.version)
 
-            // 2) 若 Release 提供 sha256，先比对摘要
-            if let checksumURL = release.checksumURL {
+            // 2) 若 Release 提供 sha256，先比对摘要（nightly 的摘要在内层 zip 旁边）
+            var appArchivePath = zipPath
+            if release.isNightly {
+                // nightly.link 下载到的是 GitHub Actions 的 artifact 压缩包，
+                // 里面才是 DeepSleep.zip 与 DeepSleep.zip.sha256。
+                let outer = work + "/nightly-outer"
+                try run("/usr/bin/ditto", ["-x", "-k", zipPath, outer])
+                guard let innerZip = findFile(named: Self.assetName, in: outer) else {
+                    throw UpdateError.noAppInArchive
+                }
+                appArchivePath = innerZip
+                if let checksumFile = findFile(named: Self.checksumAssetName, in: outer) {
+                    let checksumText = (try? String(contentsOfFile: checksumFile, encoding: .utf8)) ?? ""
+                    let expected = checksumText
+                        .split(whereSeparator: { $0 == " " || $0 == "\t" || $0 == "\n" })
+                        .first.map(String.init)?.lowercased() ?? ""
+                    guard expected.count == 64 else { throw UpdateError.badChecksumFile }
+                    guard let zipBytes = FileManager.default.contents(atPath: innerZip) else {
+                        throw UpdateError.emptyDownload
+                    }
+                    let actual = SHA256.hash(data: zipBytes)
+                        .map { String(format: "%02x", $0) }.joined()
+                    guard actual == expected else { throw UpdateError.checksumMismatch }
+                    updateLog("nightly 下载包 SHA-256 校验通过")
+                }
+            } else if let checksumURL = release.checksumURL {
                 let checksumText = String(
                     data: try await fetch(checksumURL), encoding: .utf8) ?? ""
                 let expected = checksumText
@@ -324,7 +418,7 @@ final class UpdateManager: ObservableObject {
 
             // 3) 解压（ditto 会保留签名与权限，unzip 有时会破坏它们）
             let extractDirectory = work + "/extracted"
-            try run("/usr/bin/ditto", ["-x", "-k", zipPath, extractDirectory])
+            try run("/usr/bin/ditto", ["-x", "-k", appArchivePath, extractDirectory])
 
             guard let appPath = findApp(in: extractDirectory) else {
                 throw UpdateError.noAppInArchive
@@ -336,10 +430,13 @@ final class UpdateManager: ObservableObject {
                 throw UpdateError.wrongBundleIdentifier
             }
 
-            // 5) 版本号必须与 Release 声称的一致 —— 防止下到的包与 tag 不是一回事
-            let archiveVersion = bundle.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-            guard SemanticVersion.compare(archiveVersion, release.version) == 0 else {
-                throw UpdateError.versionMismatch(archive: archiveVersion, release: release.version)
+            // 5) 版本号必须与 Release 声称的一致 —— 防止下到的包与 tag 不是一回事。
+            // nightly 的 "nightly #N" 不是真实版本号，跳过这项；仍校验签名与包结构。
+            if !release.isNightly {
+                let archiveVersion = bundle.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+                guard SemanticVersion.compare(archiveVersion, release.version) == 0 else {
+                    throw UpdateError.versionMismatch(archive: archiveVersion, release: release.version)
+                }
             }
 
             // 6) 签名结构校验（ad-hoc 签名也能过，主要用于发现损坏的包）
@@ -348,7 +445,8 @@ final class UpdateManager: ObservableObject {
             // 7) 清掉互联网下载标记，否则每次重启都会弹「来自互联网」提示
             try? run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", appPath])
 
-            prepared = (version: release.version, appPath: appPath, workDirectory: work)
+            prepared = (version: release.version, appPath: appPath, workDirectory: work,
+                        runNumber: release.runNumber)
             phase = .ready(version: release.version)
             updateLog("\(release.version) 已下载并校验通过")
 
@@ -557,6 +655,9 @@ final class UpdateManager: ObservableObject {
     /// 那一行才是「上一次更新到底成没成」的答案。
     private func markInstallPending() {
         UserDefaults.standard.set(true, forKey: Self.pendingInstallKey)
+        if let run = prepared?.runNumber {
+            UserDefaults.standard.set(run, forKey: Self.nightlyRunNumberKey)
+        }
     }
 
     /// 给日志与 banner 一点落盘时间，然后退出。更新器会负责重启。
@@ -700,6 +801,32 @@ final class UpdateManager: ObservableObject {
         let version: String
         let downloadURL: URL
         let checksumURL: URL?
+        var isNightly: Bool = false
+        var runNumber: Int? = nil
+    }
+
+    /// main 分支上某一次 release.yml 工作流运行（只取 nightly 判断需要的字段）。
+    private struct NightlyRunInfo {
+        let id: Int
+        let runNumber: Int
+        let headSHA: String
+    }
+
+    private struct GitHubWorkflowRuns: Decodable {
+        struct Run: Decodable {
+            let id: Int
+            let runNumber: Int
+            let headSHA: String
+            enum CodingKeys: String, CodingKey {
+                case id
+                case runNumber = "run_number"
+                case headSHA = "head_sha"
+            }
+        }
+        let workflowRuns: [Run]
+        enum CodingKeys: String, CodingKey {
+            case workflowRuns = "workflow_runs"
+        }
     }
 
     /// GitHub 上的一条 release。
@@ -738,7 +865,7 @@ final class UpdateManager: ObservableObject {
     /// 改为列出最近若干条，丢掉草稿（未发布的东西不该自动装给用户），
     /// 保留预发布（默认行为），再用版本号比较取最高的那条。
     /// `skipPrerelease=true` 时进一步丢掉预发布，只装正式版。
-    private func fetchLatestRelease(skipPrerelease: Bool = false) async throws -> ReleaseInfo {
+    private func fetchLatestRelease(includePrerelease: Bool) async throws -> ReleaseInfo {
         let url = URL(string:
             "https://api.github.com/repos/\(Self.owner)/\(Self.repo)/releases?per_page=30")!
         let data = try await fetch(url)
@@ -754,7 +881,7 @@ final class UpdateManager: ObservableObject {
         // 而不是硬塞一个「版本 0」或「版本无限大」进去。
         let candidates = releases
             .filter { !$0.draft }
-            .filter { !skipPrerelease || !$0.prerelease }
+            .filter { includePrerelease || !$0.prerelease }
             .filter { SemanticVersion.parse($0.tagName) != nil }
 
         guard let release = candidates.max(by: { lhs, rhs in
@@ -774,6 +901,36 @@ final class UpdateManager: ObservableObject {
         return ReleaseInfo(version: release.tagName,
                            downloadURL: downloadURL,
                            checksumURL: checksumURL)
+    }
+
+    /// 最新一次 main 分支上成功的 release.yml 运行。
+    private func fetchLatestNightlyRun() async throws -> NightlyRunInfo {
+        guard let url = URL(string: UpdateNightly.runsURLString()) else {
+            throw UpdateError.network("nightly 地址无效")
+        }
+        let data = try await fetch(url)
+        let decoded: GitHubWorkflowRuns
+        do {
+            decoded = try JSONDecoder().decode(GitHubWorkflowRuns.self, from: data)
+        } catch {
+            throw UpdateError.malformedRelease
+        }
+        guard let run = decoded.workflowRuns.first(where: { $0.runNumber > 0 }) else {
+            throw UpdateError.noUsableRelease
+        }
+        return NightlyRunInfo(id: run.id, runNumber: run.runNumber, headSHA: run.headSHA)
+    }
+
+    /// 在目录树里按文件名找第一个匹配的文件（nightly artifact 解包后找内层 zip / sha）。
+    private func findFile(named name: String, in directory: String) -> String? {
+        let fm = FileManager.default
+        guard let enumerator = fm.enumerator(atPath: directory) else { return nil }
+        for case let relative as String in enumerator {
+            if (relative as NSString).lastPathComponent == name {
+                return directory + "/" + relative
+            }
+        }
+        return nil
     }
 
     private func fetch(_ url: URL) async throws -> Data {

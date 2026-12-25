@@ -11,6 +11,11 @@
 - 启动恢复：DDNS 循环、证书续期循环、Mini Uptime 监控与本机 WebUI 在应用启动时恢复，不依赖打开页面；Mini Uptime 的故障通知与 WebUI 实时状态源也在启动时接好。
 - UI 规范：换新期规则与设计令牌见 `docs/ui-spec-2026-refresh.md`；新增用户可见文案必须同时补 `Resources/en.lproj` 与 `Resources/zh-Hans.lproj`，并跑 `python3 scripts/check-l10n.py`。
 - 开发者工具新增「诊断与修复」页：检查目录权限、软件包、服务配置（含配置漂移）、端口占用、残留服务进程、root 遗留文件、站点证书与 hosts/DNS；确认弹窗中可逐项勾选要执行的修复，只修选中的几项。
+- 更新页改为三档更新渠道（正式版 / 预发布 / 每日构建 nightly），旧「只装正式版」开关迁移为渠道设置；nightly 取 main 分支最近一次成功的 push 构建 artifact（`DeepSleep-nightly`），经 nightly.link 下载。
+- 软件包页改为 ServBay 风格左右分栏（分类 + 状态点 + 详情/可用版本）；新增 Git、Composer、ImageMagick、SQLite、WP-CLI 五类命令行工具（目录扩到 22 种）。
+- 新增「部署」页：WordPress / Typecho 一键部署（自动建库、写配置、建站点），Hexo 项目接入（识别、生成、本地预览、Git 推送）。
+- 「代码签名」改为多分区「签名管理」：代码签名、签名身份（含 .p12 导入）、文档签名（.p7s/.p7m）、邮件签名（S/MIME）、验签。
+- 工具箱新增 TrustMe：把 DeepSleep 的签名证书与本地 CA 加入用户 / 系统信任，扫描 DeepSleep 钥匙串条目的 ACL 并一键串行请求授权。
 
 ## 环境
 
@@ -566,3 +571,45 @@ t= 28.9 HIDIdleTime=   35.51
 - 手动类配置错误（缺特权助手、站点没选 PHP 版本、手动配置无效）不给修复按钮，只给具体处理提示，避免点了修复只能得到同一条失败。
 - 修复结果逐条显示并写入运行日志；执行完自动再诊断一遍刷新问题清单，上次修复结果保留对照。
 - 测试 `scripts/test-devtools-diagnostics.swift`（107 项断言）覆盖原因分类、修复清单与顺序、root 遗留文件清理、残留进程、配置漂移、新动作顺序、确认弹窗逐项勾选、手动问题不给修复、hosts 与助手缺失场景；`scripts/test-devtools-process-tree.swift`（9 项断言）覆盖 worker 反查 master、孤儿 worker、受保护进程排除、descendants 与 roots 计算。
+
+## 2026-12-25 · 更新渠道、软件包改版、一键部署、签名管理与 TrustMe
+
+版本仍为 1.18.2（build 32），发布冻结中：只提交与推送 main，不打 tag、不发 release。
+
+### 更新渠道
+
+- `Core/UpdateChannel.swift`：`UpdateChannel`（stable / prerelease / nightly）与 `UpdateNightly` 纯逻辑；旧 `skipPrereleaseUpdates` 布尔值自动迁移（true → stable，false → prerelease），新键 `com.skyc8266.deepsleep.updateChannel`。
+- nightly 取数：`GET /repos/Mofan2020/DeepSleep/actions/workflows/release.yml/runs?branch=main&status=success&event=push`，取最新运行号，与 `lastInstalledNightlyRunNumber` 比较；同号不重复安装。
+- nightly 下载：`https://nightly.link/Mofan2020/DeepSleep/workflows/release.yml/main/DeepSleep-nightly.zip`。nightly.link 只索引 `push` 触发的成功运行，因此 `.github/workflows/release.yml` 增加 `push.branches=[main]`，并在 build job 中对 `refs/heads/main` 额外上传 artifact `DeepSleep-nightly`（内容同 `build/release/`：`DeepSleep.zip` 与 `DeepSleep.zip.sha256`）。
+- 下载后流程：外层 artifact zip 用 ditto 解包，找内层 `DeepSleep.zip` 与 `DeepSleep.zip.sha256`；先校验 sha256，再解压内层、校验 bundle id 与 codesign 结构、清 quarantine。nightly 不做「版本号等于 Release tag」校验（显示名为 `nightly #N (短 SHA)`），签名与包结构校验保留。
+- 正式 / 预发布渠道沿用 Releases API，`includePrerelease` 由渠道决定；检查释放后成功后仍记录 `lastInstalledNightlyRunNumber` 仅在安装落地时写入（`markInstallPending`）。
+
+### 软件包与目录
+
+- 软件包页拆到 `Views/DevToolsPackagesView.swift`：左侧搜索 + 分类筛选 + 分组列表（状态点、运行中 / 已安装 / 有更新），右侧详情（状态胶囊、已安装实例启停/重启/配置/日志/卸载、可用版本列表与安装进度/取消/错误/构建日志）。操作仍调用原 `DevToolsService` 的安装、线路测速、启停等路径，不新增第二套下载器。
+- 新增 `DevToolKind`：git（源码编译）、composer（raw 单文件，依赖 php）、imagemagick（prebuilt，arm64）、sqlite（prebuilt zip）、wpCli（raw 单文件，依赖 php）；分类新增 `.cli`「命令行工具」，`displayOrder` 末尾为 `.cli, .llm`。`devtools-catalog.json` 追加 5 条模板（22 种工具）。
+- `DevToolsCatalogUpdater` 增加对应刷新：git（kernel.org 列表页）、composer（getcomposer.org/versions + sha256sum）、ImageMagick（GitHub Releases，macOS arm64 资产）、SQLite（sqlite.org/download.html 的 `sqlite-tools-osx-arm64`）、WP-CLI（GitHub Releases 的 `wp-cli-<ver>.phar`）。git 模板为 sourceBuild（直接 make，关闭 gettext/Tcl/Perl/Python，依赖 Xcode SDK 里的 libcurl/expat）。
+
+### 一键部署与 Hexo
+
+- `Core/DevDeployService.swift`（@MainActor，单例 + 可注入 service/paths/credentialStore）与 `Views/DevDeployView.swift`；侧边栏新增 `.devDeploy`「部署」，原开发者分组拆为「开发者」4 项 +「部署与数据」3 项。
+- WordPress：检查并自动启动已安装的 PHP / MySQL / Web 服务器 → 下载 `wordpress.org/latest.zip` → 解压并展平 `wordpress/` → 用 mysql 客户端（Unix socket，root 密码取 `DevDatabaseKeychainStore`）建库、建 `wp_xxx` 用户并授权 → 写 `wp-config.php`（随机 8 个 salt）→ `service.addSite` 为 `.php` 站点（rewrite `wordpress`）；凭据只在结果区显示并支持选中复制。
+- Typecho：下载 GitHub latest `typecho.zip`，展平后建 `.php` 站点，安装向导留给站内页面。
+- Hexo：`Core/HexoProject.swift` 纯逻辑（`package.json` 的 dependencies/devDependencies 含 hexo 且有 `_config.yml/_config.yaml`；顶层解析 title/theme/url；slug 规范化）。`DevDeployService` 记录存 `hexo-sites.json`（ISO8601、sortedKeys）；`npx --yes hexo generate` 在项目目录运行（PATH 注入 Node 的 bin）；预览把 `public/` 挂成静态站点（记录 siteID、复用同站点）；Git 推送依次 add -A → commit → 检查 remote → push origin <branch>，没有 remote 时报错且不假装成功。
+- 所有部署动作通过 `DevToolsService` 的 `addSite/updateSite/start`，不绕开站点模型；部署互斥（busy 时拒绝并发）。
+
+### 签名管理与 TrustMe
+
+- `Core/SignatureService.swift` + `Views/SignatureView.swift`：`codeSign` 工具改为 `SignatureManagementView`（分段：代码签名复用 `CodeSignView`、签名身份、文档签名、邮件签名、验签）。
+- 身份：`SecItemCopyMatching(kSecClassIdentity)` 枚举钥匙串身份；`SecPKCS12Import` 导入 .p12/.pfx。签名：`CMSEncoder`（SHA-256、可 detached）；文档签名写 `.p7s`/`.p7m`；邮件生成 multipart/signed 的 .eml（CRLF、base64 签名段）；验签用 `CMSDecoder` + `SecTrustEvaluateWithError`，错误只用 Security 框架返回码/文案。
+- `Core/TrustMeModels.swift`（纯逻辑：服务名前缀精确匹配、目标证书 CN 判断、ACL 归属统计）+ `Core/TrustMeService.swift` + `Views/TrustMeView.swift`。工具箱新增 `ToolboxTool.trustMe`，侧边栏条目仅在工具箱进入。
+- TrustMe 证书：先读当前应用自身代码签名链里的证书（正式构建同时带 CN=Skyc8266 与签发它的 Deep Sleep Local CA，即便本地 CA 不在钥匙串），再枚举钥匙串里 CN=Skyc8266 的身份证书、CN 含 Deep Sleep Local CA 的证书，以及 `CertificateService.shared.authorities` 的 CA；按 PEM 去重。信任状态由 `CertificateTrustManager.status` 与证书中心记录的写入域取并集（非 root 读不到 admin 域名册）。加入/移除信任复用 `CertificateTrustManager.add/remove`（admin 域由系统弹管理员授权）。
+- TrustMe 钥匙串：只读 `kSecReturnAttributes` + 条目引用取 ACL 元数据（`SecKeychainItemCopyAccess` → `SecAccessCopyACLList` → `SecACLCopyContents` → `SecTrustedApplicationCopyData`），与 `SecTrustedApplicationCreateFromPath(nil)` 的当前应用数据比较；扫描路径不请求 `kSecReturnData`，不会弹窗。一键授权只对未授权条目串行执行 `SecItemCopyMatching(kSecReturnData)`，用户取消（-128）立即停止，结束后重扫 ACL 以实际状态核对结果。
+
+### 验证
+
+- `xcodegen generate` + `xcodebuild -configuration Debug -derivedDataPath … CODE_SIGNING_ALLOWED=NO build` → BUILD SUCCEEDED。
+- `bash scripts/run-all-tests.sh` 新增 `update-channel`（27 项）、`hexo-project`（19 项）、`trustme-policy`（22 项）、`trustme-service`（8 项，真实钥匙串只读 ACL 扫描），`devtools-catalog-refresh` 扩到 76 项（覆盖 5 类新工具的刷新解析），`devtools-catalog` 改为 22 种工具并更新分类顺序；全量 5304 项断言通过、0 个脚本失败。
+- `python3 scripts/check-l10n.py`：缺译 0、占位符不匹配 0、未真正翻译 0、多余旧 key 0；`python3 scripts/check-docs.py` 全部一致。
+- 真实接口探测：GitHub workflow runs API 返回 7 条成功记录（均为 workflow_dispatch）；已确认 nightly.link 对 workflow `release.yml` 识别正常，当前无 push 触发记录故 404；nightly.link 只在 push 成功运行上生效，推送 main 后需再用真实 URL 复验 artifact 下载。wordpress.org/latest.zip（含 `wordpress/` 根）与 typecho.zip（根目录平铺）结构已解包确认。
+- 未验证（需要人工点击或真实凭据）：签名管理用真实身份签文档/邮件并验签（会弹钥匙串授权）、TrustMe 加入系统信任与一键授权弹窗（不能无人值守触发）、WordPress/Typecho 在本机开发者工具环境里的端到端部署（会写用户 devtools 数据与启动服务）、夜间构建推送后的实际行动版本下载安装。

@@ -291,6 +291,116 @@ struct CatalogRefreshTests {
             check("列表页没有版本时目录不变", result.catalogFile.entries.first { $0.kind == .nginx }?.releases == base.entries.first { $0.kind == .nginx }?.releases)
         }
 
+        // MARK: 新增 5 类命令行工具
+
+        // git：kernel.org 列表页 + HEAD 大小
+        do {
+            let stub = StubFetcher()
+            stub.text("https://mirrors.edge.kernel.org/pub/software/scm/git/", """
+            <a href="git-2.98.0.tar.xz">git-2.98.0.tar.xz</a>
+            <a href="git-2.98.1.tar.xz">git-2.98.1.tar.xz</a>
+            <a href="git-2.97.2.tar.xz">git-2.97.2.tar.xz</a>
+            <a href="git-2.98.0.tar.gz">git-2.98.0.tar.gz</a>
+            """)
+            for v in ["2.98.0", "2.98.1", "2.97.2"] {
+                stub.head("https://mirrors.edge.kernel.org/pub/software/scm/git/git-\(v).tar.xz", length: 555)
+            }
+            let updater = DevToolsCatalogUpdater(fetcher: stub)
+            let result = await updater.refresh(current: base, kinds: [.git])
+            let releases = result.catalogFile.entries.first { $0.kind == .git }?.releases ?? []
+            check("git 刷新成功", result.failedKinds.isEmpty, "\(result.failedKinds)")
+            checkEqual("git 取到最新版本", "2.98.1", releases.first?.version ?? "")
+            check("git 保留一条旧版本用于合并", releases.contains { $0.version == "2.98.0" })
+            let option = releases.first?.options.first
+            checkEqual("git 文件名带版本", "git-2.98.1.tar.xz", option?.fileName ?? "")
+            checkEqual("git 大小来自 HEAD", 555, option?.sizeBytes)
+            check("git 官方地址替换版本", option?.urls.contains { $0.channel == .official && $0.url.hasSuffix("git-2.98.1.tar.xz") } == true)
+            check("git 方法保持 sourceBuild", option?.method == .sourceBuild)
+        }
+
+        // composer：versions JSON + HEAD 大小 + sha256sum
+        do {
+            let stub = StubFetcher()
+            stub.json("https://getcomposer.org/versions", [
+                "stable": [["version": "2.11.4", "path": "/download/2.11.4/composer.phar"]]
+            ])
+            stub.head("https://getcomposer.org/download/2.11.4/composer.phar", length: 4242)
+            let hash = String(repeating: "a", count: 64)
+            stub.text("https://getcomposer.org/download/2.11.4/composer.phar.sha256sum", "\(hash)  composer.phar\n")
+            let updater = DevToolsCatalogUpdater(fetcher: stub)
+            let result = await updater.refresh(current: base, kinds: [.composer])
+            let release = result.catalogFile.entries.first { $0.kind == .composer }?.releases.first
+            check("composer 刷新成功", result.failedKinds.isEmpty, "\(result.failedKinds)")
+            checkEqual("composer 版本", "2.11.4", release?.version ?? "")
+            checkEqual("composer 校验值来自 sha256sum", hash, release?.options.first?.sha256 ?? "")
+            checkEqual("composer 大小来自 HEAD", 4242, release?.options.first?.sizeBytes)
+            check("composer 文件名仍为 composer", release?.options.first?.fileName == "composer")
+            check("composer 官方地址带版本", release?.options.first?.urls.first?.url.hasSuffix("/download/2.11.4/composer.phar") == true)
+        }
+
+        // ImageMagick：GitHub releases 资产
+        do {
+            let stub = StubFetcher()
+            let name = "ImageMagick-7.2.0-1-portable-Q16-macos-arm64.tar.xz"
+            let digest = String(repeating: "b", count: 64)
+            stub.json("https://api.github.com/repos/ImageMagick/ImageMagick/releases?per_page=15", [
+                ["tag_name": "7.2.1-1-rc1", "prerelease": true, "draft": false, "assets": []],
+                ["tag_name": "7.2.0-1", "prerelease": false, "draft": false, "assets": [
+                    ["name": name, "size": 999, "digest": "sha256:" + digest,
+                     "browser_download_url": "https://github.com/ImageMagick/ImageMagick/releases/download/7.2.0-1/\(name)"]
+                ]]
+            ])
+            let updater = DevToolsCatalogUpdater(fetcher: stub)
+            let result = await updater.refresh(current: base, kinds: [.imagemagick])
+            let release = result.catalogFile.entries.first { $0.kind == .imagemagick }?.releases.first
+            check("imagemagick 刷新成功", result.failedKinds.isEmpty, "\(result.failedKinds)")
+            checkEqual("imagemagick 跳过预发布取正式版", "7.2.0-1", release?.version ?? "")
+            checkEqual("imagemagick 文件名", name, release?.options.first?.fileName ?? "")
+            checkEqual("imagemagick 校验值", digest, release?.options.first?.sha256 ?? "")
+            checkEqual("imagemagick 大小", 999, release?.options.first?.sizeBytes)
+        }
+
+        // SQLite：download.html 表格
+        do {
+            let stub = StubFetcher()
+            stub.text("https://sqlite.org/download.html", """
+            PRODUCT,3.56.2,2026/sqlite-tools-osx-arm64-3560200.zip,11111,sha3hash
+            PRODUCT,3.56.2,2026/sqlite-tools-osx-x64-3560200.zip,22222,sha3hash2
+            PRODUCT,3.55.0,2026/sqlite-tools-osx-arm64-3550000.zip,33333,sha3hash3
+            """)
+            let updater = DevToolsCatalogUpdater(fetcher: stub)
+            let result = await updater.refresh(current: base, kinds: [.sqlite])
+            let releases = result.catalogFile.entries.first { $0.kind == .sqlite }?.releases ?? []
+            check("sqlite 刷新成功", result.failedKinds.isEmpty, "\(result.failedKinds)")
+            checkEqual("sqlite 只取 arm64 最新版", "3.56.2", releases.first?.version ?? "")
+            checkEqual("sqlite 文件名", "sqlite-tools-osx-arm64-3560200.zip", releases.first?.options.first?.fileName ?? "")
+            checkEqual("sqlite 大小来自 CSV", 11111, releases.first?.options.first?.sizeBytes)
+            checkEqual("sqlite 下载地址", "https://sqlite.org/2026/sqlite-tools-osx-arm64-3560200.zip",
+                       releases.first?.options.first?.urls.first?.url ?? "")
+        }
+
+        // WP-CLI：GitHub releases 的 phar 资产
+        do {
+            let stub = StubFetcher()
+            let digest = String(repeating: "c", count: 64)
+            stub.json("https://api.github.com/repos/wp-cli/wp-cli/releases?per_page=15", [
+                ["tag_name": "v3.1.0", "prerelease": false, "draft": false, "assets": [
+                    ["name": "wp-cli-3.1.0.phar", "size": 888, "digest": "sha256:" + digest,
+                     "browser_download_url": "https://github.com/wp-cli/wp-cli/releases/download/v3.1.0/wp-cli-3.1.0.phar"]
+                ]],
+                ["tag_name": "v3.0.1", "prerelease": false, "draft": false, "assets": []]
+            ])
+            let updater = DevToolsCatalogUpdater(fetcher: stub)
+            let result = await updater.refresh(current: base, kinds: [.wpCli])
+            let release = result.catalogFile.entries.first { $0.kind == .wpCli }?.releases.first
+            check("wp-cli 刷新成功", result.failedKinds.isEmpty, "\(result.failedKinds)")
+            checkEqual("wp-cli 版本去掉 v", "3.1.0", release?.version ?? "")
+            check("wp-cli 下载后文件名保持 wp-cli", release?.options.first?.fileName == "wp-cli")
+            checkEqual("wp-cli 校验值", digest, release?.options.first?.sha256 ?? "")
+            check("wp-cli 方法保持 prebuilt", release?.options.first?.method == .prebuilt)
+            check("wp-cli 依赖 php", release?.options.first?.dependsOn == .php)
+        }
+
         print("\n结果：通过 \(passed) 项，失败 \(failed) 项")
         exit(failed == 0 ? 0 : 1)
     }

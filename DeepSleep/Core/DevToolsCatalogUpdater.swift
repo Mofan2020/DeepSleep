@@ -215,6 +215,11 @@ public final class DevToolsCatalogUpdater: @unchecked Sendable {
         case .redis:       return try await refreshRedis(template: template)
         case .dnsmasq:     return try await refreshDnsmasq(template: template)
         case .mlx:         return try await refreshMLX(template: template)
+        case .git:         return try await refreshGit(template: template)
+        case .composer:    return try await refreshComposer(template: template)
+        case .imagemagick: return try await refreshImageMagick(template: template)
+        case .sqlite:      return try await refreshSQLite(template: template)
+        case .wpCli:       return try await refreshWPCli(template: template)
         }
     }
 
@@ -889,5 +894,115 @@ public final class DevToolsCatalogUpdater: @unchecked Sendable {
         let info = payload?["info"] as? [String: Any]
         guard let version = info?["version"] as? String, !version.isEmpty else { return [] }
         return [DevToolRelease(version: version, channelLabel: template.channelLabel, options: template.options)]
+    }
+
+    // MARK: - 命令行工具（git / composer / imagemagick / sqlite / wp-cli）
+
+    private func refreshGit(template: DevToolRelease) async throws -> [DevToolRelease] {
+        let html = try await text("https://mirrors.edge.kernel.org/pub/software/scm/git/")
+        let regex = try NSRegularExpression(pattern: "git-([0-9]+(?:\\.[0-9]+){2})\\.tar\\.xz")
+        let ns = html as NSString
+        var versions = Set<String>()
+        for match in regex.matches(in: html, range: NSRange(location: 0, length: ns.length)) {
+            versions.insert(ns.substring(with: match.range(at: 1)))
+        }
+        guard let option = template.options.first else { return [] }
+        let picked = latestPerMinorLine(Array(versions), limit: 4)
+        let built = try await concurrentlyThrowing(picked) { version -> DevToolRelease in
+            let name = "git-\(version).tar.xz"
+            let url = "https://mirrors.edge.kernel.org/pub/software/scm/git/\(name)"
+            let size = await self.headLength(url)
+            let urls = self.retargetURLs(option.urls, templateFileName: option.fileName,
+                                         templateVersion: template.version, newFileName: name,
+                                         newVersion: version, newOfficial: url)
+            return DevToolRelease(version: version, channelLabel: nil,
+                                  options: [self.cloneOption(option, fileName: name,
+                                                             sizeBytes: .some(size), sha256: .some(nil),
+                                                             urls: urls)])
+        }
+        return built
+    }
+
+    private func refreshComposer(template: DevToolRelease) async throws -> [DevToolRelease] {
+        let payload = try await json("https://getcomposer.org/versions")
+        guard let object = payload as? [String: Any],
+              let stable = object["stable"] as? [[String: Any]],
+              let first = stable.first,
+              let version = first["version"] as? String, !version.isEmpty,
+              let option = template.options.first else { return [] }
+        let url = "https://getcomposer.org/download/\(version)/composer.phar"
+        let size = await headLength(url)
+        var sha: String? = nil
+        if let sumText = try? await text("https://getcomposer.org/download/\(version)/composer.phar.sha256sum") {
+            let token = sumText.split(whereSeparator: { $0.isWhitespace }).first.map(String.init) ?? ""
+            if token.count == 64, token.allSatisfy({ $0.isHexDigit }) { sha = token.lowercased() }
+        }
+        return [DevToolRelease(version: version, channelLabel: nil,
+                               options: [cloneOption(option, fileName: option.fileName,
+                                                     sizeBytes: .some(size), sha256: .some(sha),
+                                                     urls: [DevDownloadURL(channel: .official, url: url)])])]
+    }
+
+    private func refreshImageMagick(template: DevToolRelease) async throws -> [DevToolRelease] {
+        let list = try await githubReleases(repo: "ImageMagick/ImageMagick")
+        var result: [DevToolRelease] = []
+        for release in list where result.count < 5 {
+            if release.draft || release.prerelease { continue }
+            let tag = release.tag
+            if tag.lowercased().contains("rc") || tag.lowercased().contains("beta") { continue }
+            let prefix = "ImageMagick-\(tag)-portable-Q16-macos-"
+            guard let asset = release.assets.first(where: { $0.name == prefix + "arm64.tar.xz" }),
+                  let option = template.options.first else { continue }
+            let cloned = cloneOption(option, fileName: asset.name,
+                                     sizeBytes: .some(asset.size > 0 ? asset.size : nil),
+                                     sha256: .some(asset.digest),
+                                     urls: [DevDownloadURL(channel: .official, url: asset.url)])
+            result.append(DevToolRelease(version: tag, channelLabel: nil, options: [cloned]))
+        }
+        return result
+    }
+
+    private func refreshSQLite(template: DevToolRelease) async throws -> [DevToolRelease] {
+        let html = try await text("https://sqlite.org/download.html")
+        let regex = try NSRegularExpression(pattern: "PRODUCT,([0-9]+(?:\\.[0-9]+)+),([0-9]{4})/sqlite-tools-osx-arm64-([0-9]+)\\.zip,([0-9]+)")
+        let ns = html as NSString
+        var seen = Set<String>()
+        var result: [DevToolRelease] = []
+        guard let option = template.options.first else { return [] }
+        for match in regex.matches(in: html, range: NSRange(location: 0, length: ns.length)) {
+            let version = ns.substring(with: match.range(at: 1))
+            guard !seen.contains(version) else { continue }
+            seen.insert(version)
+            let year = ns.substring(with: match.range(at: 2))
+            let code = ns.substring(with: match.range(at: 3))
+            let size = Int64(ns.substring(with: match.range(at: 4)))
+            let name = "sqlite-tools-osx-arm64-\(code).zip"
+            let url = "https://sqlite.org/\(year)/\(name)"
+            let cloned = cloneOption(option, fileName: name,
+                                     sizeBytes: .some(size), sha256: .some(nil),
+                                     urls: [DevDownloadURL(channel: .official, url: url)])
+            result.append(DevToolRelease(version: version, channelLabel: nil, options: [cloned]))
+            if result.count >= 3 { break }
+        }
+        return result
+    }
+
+    private func refreshWPCli(template: DevToolRelease) async throws -> [DevToolRelease] {
+        let list = try await githubReleases(repo: "wp-cli/wp-cli")
+        var result: [DevToolRelease] = []
+        for release in list where result.count < 4 {
+            if release.draft || release.prerelease { continue }
+            var version = release.tag
+            if version.hasPrefix("v") { version.removeFirst() }
+            let assetName = "wp-cli-\(version).phar"
+            guard let asset = release.assets.first(where: { $0.name == assetName }),
+                  let option = template.options.first else { continue }
+            let cloned = cloneOption(option, fileName: option.fileName,
+                                     sizeBytes: .some(asset.size > 0 ? asset.size : nil),
+                                     sha256: .some(asset.digest),
+                                     urls: [DevDownloadURL(channel: .official, url: asset.url)])
+            result.append(DevToolRelease(version: version, channelLabel: nil, options: [cloned]))
+        }
+        return result
     }
 }

@@ -88,11 +88,14 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case ddns
     /// 证书中心：自签 CA、系统信任、签发与续期各类证书。从工具箱进入。
     case certificates
-    /// 开发者工具：软件包、服务、站点管理。
+    /// TrustMe：DeepSleep 签名证书信任修复 + 钥匙串条目授权。从工具箱进入。
+    case trustMe
+    /// 开发者工具：软件包、服务、站点、部署与诊断。
     case devOverview
     case devPackages
     case devServices
     case devSites
+    case devDeploy
     case devDiagnostics
     case devDatabases
 
@@ -124,7 +127,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .aiKeepAlive:    return L10n.t("AI 保活")
         case .imageUpscale:   return L10n.t("图片超分")
         case .chmod:          return L10n.t("权限工具")
-        case .codeSign:       return L10n.t("代码签名")
+        case .codeSign:       return L10n.t("签名管理")
         case .lsof:           return L10n.t("lsof 查询")
         case .shellConfig:    return L10n.t("Shell 配置")
         case .deviceDiagnostics: return L10n.t("设备诊断")
@@ -137,10 +140,12 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .networkTools:   return L10n.t("网络工具")
         case .ddns:           return "DDNS"
         case .certificates:   return L10n.t("证书中心")
+        case .trustMe:        return "TrustMe"
         case .devOverview:    return L10n.t("开发者工具")
         case .devPackages:    return L10n.t("软件包")
         case .devServices:    return L10n.t("服务")
         case .devSites:       return L10n.t("网站")
+        case .devDeploy:      return L10n.t("部署")
         case .devDiagnostics: return L10n.t("诊断与修复")
         case .devDatabases:   return L10n.t("数据库管理")
         }
@@ -172,7 +177,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .aiKeepAlive:    return "bolt.heart.fill"
         case .imageUpscale:   return "arrow.up.left.and.arrow.down.right"
         case .chmod:          return "lock.rotation"
-        case .codeSign:       return "checkmark.seal"
+        case .codeSign:       return "signature"
         case .lsof:           return "network"
         case .shellConfig:    return "terminal"
         case .deviceDiagnostics: return "stethoscope"
@@ -185,10 +190,12 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .networkTools:   return "globe"
         case .ddns:           return "arrow.triangle.2.circlepath"
         case .certificates:   return "checkmark.seal.fill"
+        case .trustMe:        return "checkmark.shield"
         case .devOverview:    return "hammer"
         case .devPackages:    return "shippingbox"
         case .devServices:    return "play.square.stack"
         case .devSites:       return "globe"
+        case .devDeploy:      return "arrow.down.app"
         case .devDiagnostics: return "stethoscope"
         case .devDatabases:   return "cylinder.split.1x2"
         }
@@ -221,7 +228,8 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .aiKeepAlive:    return L10n.t("保活 ai 模型 接口 心跳")
         case .imageUpscale:   return L10n.t("图片 放大 超分 清晰度 批量 队列")
         case .chmod:          return L10n.t("权限 chmod 所有者 用户组 其他人 可执行")
-        case .codeSign:       return L10n.t("签名 codesign 证书 开发者身份 app 可执行文件")
+        case .codeSign:       return L10n.t("签名 codesign 证书 开发者身份 app 可执行文档 邮件 p7s p7m 验签")
+        case .trustMe:        return L10n.t("信任 证书 系统信任 钥匙串 授权 权限 keychain trust")
         case .lsof:           return L10n.t("端口 占用 文件 句柄")
         case .shellConfig:    return L10n.t("shell zshrc 终端 启动文件")
         case .deviceDiagnostics: return L10n.t("诊断 体检 硬件 检查")
@@ -238,6 +246,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .devPackages:    return L10n.t("开发者 软件包 下载 安装 卸载 版本 node go python php dotnet postgres mysql redis nginx caddy apache")
         case .devServices:    return L10n.t("开发者 服务 启动 停止 重启 配置 日志")
         case .devSites:       return L10n.t("开发者 网站 站点 域名 hosts https 证书 本地")
+        case .devDeploy:      return L10n.t("部署 wordpress typecho hexo 博客 一键 安装")
         case .devDiagnostics: return L10n.t("开发者 诊断 修复 体检 权限 端口 网络 hosts nginx 证书 日志")
         case .devDatabases:   return L10n.t("数据库 adminer mysql postgres 管理 web")
         }
@@ -270,8 +279,8 @@ extension ContentView {
         SidebarGroup(id: "thermal", title: L10n.t("散热"), items: [.thermal, .fan, .alertRules]),
         SidebarGroup(id: "system", title: L10n.t("系统"), items: [.systemMonitor, .hangDetection, .external, .quickQuit]),
         SidebarGroup(id: "tools", title: L10n.t("工具"), items: [.toolbox]),
-        SidebarGroup(id: "developer", title: L10n.t("开发者"), items: [.devOverview, .devPackages, .devServices, .devSites, .devDiagnostics]),
-        SidebarGroup(id: "database", title: L10n.t("数据库"), items: [.devDatabases]),
+        SidebarGroup(id: "developer", title: L10n.t("开发者"), items: [.devOverview, .devPackages, .devServices, .devSites]),
+        SidebarGroup(id: "database", title: L10n.t("部署与数据"), items: [.devDeploy, .devDatabases, .devDiagnostics]),
         SidebarGroup(id: "maintenance", title: L10n.t("维护"), items: [.backup, .update, .uninstall])
     ]
 }
@@ -414,7 +423,7 @@ struct ContentView: View {
         case .nice, .hosts, .quarantine, .aiKeepAlive, .audioControl,
              .imageUpscale, .chmod, .codeSign, .lsof, .shellConfig,
              .deviceDiagnostics, .wakeOnLAN, .processScheduling, .plistEditor,
-             .miniUptime, .networkTools, .ddns, .certificates:
+             .miniUptime, .networkTools, .ddns, .certificates, .trustMe:
             return true
         default:
             return false
@@ -454,7 +463,7 @@ struct ContentView: View {
         case .aiKeepAlive:    KeepAliveView()
         case .imageUpscale:   ImageUpscaleView()
         case .chmod:          ChmodView()
-        case .codeSign:       CodeSignView()
+        case .codeSign:       SignatureManagementView()
         case .lsof:           LsofView()
         case .shellConfig:    ShellConfigView()
         case .deviceDiagnostics: DiagnosticsView()
@@ -467,10 +476,12 @@ struct ContentView: View {
         case .networkTools:   NetworkToolsView()
         case .ddns:           DDNSView()
         case .certificates:   CertificateView()
+        case .trustMe:        TrustMeView()
         case .devOverview:    DevToolsOverviewView()
         case .devPackages:    DevToolsPackagesView()
         case .devServices:    DevToolsServicesView()
         case .devSites:       DevToolsSitesView()
+        case .devDeploy:      DevDeployView()
         case .devDiagnostics: DevToolsDiagnosticsView()
         case .devDatabases:   DevToolsDatabaseView()
         }

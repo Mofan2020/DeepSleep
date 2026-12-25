@@ -275,7 +275,7 @@ public enum DevToolSpec {
                 DevConfigField(key: "cacheSize", title: L10n.t("缓存条数"), type: .integer(min: 0, max: 100000),
                                defaultValue: .int(1000))
             ])
-        case .node, .go, .dotnet, .python:
+        case .node, .go, .dotnet, .python, .git, .composer, .imagemagick, .sqlite, .wpCli:
             return DevConfigSchema(fields: [])
         }
     }
@@ -298,7 +298,7 @@ public enum DevToolSpec {
         case .cloudflared: return ["bin/cloudflared", "cloudflared"]
         case .frp:         return ["bin/frpc", "frpc"]
         case .dnsmasq:     return ["sbin/dnsmasq", "bin/dnsmasq", "dnsmasq"]
-        case .node, .go, .dotnet, .python: return []
+        case .node, .go, .dotnet, .python, .git, .composer, .imagemagick, .sqlite, .wpCli: return []
         }
     }
 
@@ -327,6 +327,11 @@ public enum DevToolSpec {
         case .apache:      return ["sbin/httpd", "bin/httpd", "httpd"]
         case .cloudflared: return ["bin/cloudflared"]
         case .mlx:         return []
+        case .git:         return ["bin/git"]
+        case .composer:    return ["bin/composer"]
+        case .imagemagick: return ["bin/magick"]
+        case .sqlite:      return ["bin/sqlite3", "bin/sqldiff", "bin/sqlite3_rsync"]
+        case .wpCli:       return ["bin/wp-cli"]
         }
     }
 
@@ -391,7 +396,7 @@ public enum DevToolSpec {
             return []
         case .php:
             return []
-        case .node, .go, .dotnet, .python:
+        case .node, .go, .dotnet, .python, .git, .composer, .imagemagick, .sqlite, .wpCli:
             return []
         }
     }

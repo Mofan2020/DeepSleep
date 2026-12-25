@@ -1779,6 +1779,140 @@
      ]
     }
    ]
+  },
+  {
+   "kind": "git",
+   "releases": [
+    {
+     "version": "2.98.0",
+     "channelLabel": "Latest",
+     "options": [
+      {
+       "method": "sourceBuild",
+       "fileName": "git-2.98.0.tar.xz",
+       "archive": "tarXz",
+       "sizeBytes": 8724380,
+       "sha256": "e47d8a27b093a7f1c3bb7dd0b11af9a9f187b14b62349033f45e7e3c7ad15725",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://mirrors.edge.kernel.org/pub/software/scm/git/git-2.98.0.tar.xz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "composer",
+   "releases": [
+    {
+     "version": "2.11.4",
+     "channelLabel": "Stable",
+     "options": [
+      {
+       "method": "prebuilt",
+       "fileName": "composer",
+       "archive": "raw",
+       "sizeBytes": 3846884,
+       "sha256": "564e8ef1c09f08d3e3244b652e61379ee5153a8ea014debce0490ac9f81ec8de",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://getcomposer.org/download/2.11.4/composer.phar"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "dependsOn": "php"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "imagemagick",
+   "releases": [
+    {
+     "version": "7.1.2-38",
+     "channelLabel": "Stable",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "ImageMagick-7.1.2-38-portable-Q16-macos-arm64.tar.xz",
+       "archive": "tarXz",
+       "sizeBytes": 9093972,
+       "sha256": "fbab8afa57a080651fa22dedd3239039f094b4adc067df427677827acbd2e10c",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/ImageMagick/ImageMagick/releases/download/7.1.2-38/ImageMagick-7.1.2-38-portable-Q16-macos-arm64.tar.xz"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "sqlite",
+   "releases": [
+    {
+     "version": "3.55.0",
+     "channelLabel": "Stable",
+     "options": [
+      {
+       "method": "prebuilt",
+       "arch": "arm64",
+       "fileName": "sqlite-tools-osx-arm64-3550000.zip",
+       "archive": "zip",
+       "sizeBytes": 2890564,
+       "sha256": "46953198ba5d158507d41b518c8e7aa5621e5ceb9da19f128f18b9f90195e9eb",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://sqlite.org/2026/sqlite-tools-osx-arm64-3550000.zip"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "wp-cli",
+   "releases": [
+    {
+     "version": "3.0.1",
+     "channelLabel": "Stable",
+     "options": [
+      {
+       "method": "prebuilt",
+       "fileName": "wp-cli",
+       "archive": "raw",
+       "sizeBytes": 5828830,
+       "sha256": "9fa301a5a49818abc77f5a0c70656978487cefc53150c1abc3ac2562d733a161",
+       "urls": [
+        {
+         "channel": "official",
+         "url": "https://github.com/wp-cli/wp-cli/releases/download/v3.0.1/wp-cli-3.0.1.phar"
+        }
+       ],
+       "stripRoot": true,
+       "normalizeExecutables": true,
+       "dependsOn": "php"
+      }
+     ]
+    }
+   ]
   }
  ]
 }

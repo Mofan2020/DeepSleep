@@ -35,7 +35,7 @@ struct DevToolsCatalogTests {
     static func main() {
         let catalog = (try? DevToolsCatalog.load(from: catalogURL())) ?? DevToolsCatalog(entries: [])
         check("目录可以加载", !catalog.entries.isEmpty)
-        checkEqual("目录包含 17 种工具", 17, catalog.entries.count)
+        checkEqual("目录包含 22 种工具", 22, catalog.entries.count)
 
         var missingKinds: [String] = []
         for kind in DevToolKind.allCases where catalog.entry(for: kind) == nil {
@@ -157,7 +157,7 @@ struct DevToolsCatalogTests {
 
         // 软件包分类与展示顺序
         checkEqual("分类筛选顺序为用户指定的六类加本地模型",
-                   [.web, .network, .runtime, .mail, .dns, .database, .llm], DevToolCategory.displayOrder)
+                   [.web, .network, .runtime, .mail, .dns, .database, .cli, .llm], DevToolCategory.displayOrder)
         checkEqual("PHP 归到编程语言", .runtime, DevToolKind.php.category)
         checkEqual("Node.js 归到编程语言", .runtime, DevToolKind.node.category)
         checkEqual("Go 归到编程语言", .runtime, DevToolKind.go.category)
