@@ -571,8 +571,11 @@ public final class TrustMeService: ObservableObject {
             succeeded = SecKeyCopyExternalRepresentation(key, &error) != nil
         }
         if succeeded { return errSecSuccess }
-        let nsError = error?.takeRetainedValue() as NSError?
-        return OSStatus(nsError?.code ?? Int(errSecInternalError))
+        if let cfError = error?.takeRetainedValue() {
+            let nsError: NSError = cfError as NSError
+            return OSStatus(nsError.code)
+        }
+        return errSecInternalError
     }
 
     private static func requestReadData(service: String, account: String) async -> OSStatus {
