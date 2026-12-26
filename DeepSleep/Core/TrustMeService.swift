@@ -572,8 +572,7 @@ public final class TrustMeService: ObservableObject {
         }
         if succeeded { return errSecSuccess }
         if let cfError = error?.takeRetainedValue() {
-            let nsError: NSError = cfError as NSError
-            return OSStatus(nsError.code)
+            return OSStatus(CFErrorGetCode(cfError))
         }
         return errSecInternalError
     }
