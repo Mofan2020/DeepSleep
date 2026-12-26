@@ -8454,5 +8454,147 @@ Top 3: %@</string>
 	<string>Static blog</string>
 	<key>静态文件已生成</key>
 	<string>Static files generated</string>
+	<key>照片管理</key>
+	<string>Photo Manager</string>
+	<key>照片 图片 视频 导入 监听 文件夹 图库 photos</key>
+	<string>photos images videos import watch folder library photos</string>
+	<key>监听一个文件夹（含子文件夹），把新放入的图片与视频静默导入系统「照片」的默认图库；导入成功后按设置把源文件移到废纸篓。</key>
+	<string>Watch a folder (including subfolders) and silently import new photos and videos into the default system Photos library. After a successful import, the source file is moved to the Trash according to your setting.</string>
+	<key>监听中</key>
+	<string>Watching</string>
+	<key>未监听</key>
+	<string>Not watching</string>
+	<key>数据丢失警告与免责声明</key>
+	<string>Data Loss Warning and Disclaimer</string>
+	<key>开启监听前请完整阅读以下内容。</key>
+	<string>Read the following in full before starting.</string>
+	<key>开启监听后，本工具会持续监听所选文件夹及其子文件夹，新放入的图片和视频会被自动、静默导入系统「照片」，不会再逐张询问确认。</key>
+	<string>Once watching is enabled, this tool continuously watches the selected folder and its subfolders. New photos and videos are imported into the system Photos library automatically and silently, without asking for confirmation.</string>
+	<key>导入成功后，默认会把源文件移到废纸篓，且导入的照片与视频不会保留原来的文件夹结构（全部进入「照片」的默认图库）。清空废纸篓后，被移走的文件无法恢复。</key>
+	<string>After a successful import, the source file is moved to the Trash by default, and imported photos and videos do not keep the original folder structure (they all go into the default Photos library). Once the Trash is emptied, moved files cannot be recovered.</string>
+	<key>建议把要导入的照片和视频复制到被监听的文件夹，不要直接移动唯一的一份原文件，以免导入失败或误操作时丢失数据；重要资料请另行备份。</key>
+	<string>Copy the photos and videos you want to import into the watched folder instead of moving the only copy of an original file, so a failed import or mistake cannot lose data. Back up important files separately.</string>
+	<key>本工具按现状提供，不保证每个文件都能成功导入，也不对因使用本工具造成的数据丢失、重复导入、导入失败或其他损失承担责任。</key>
+	<string>This tool is provided as is. It does not guarantee that every file will import successfully and accepts no liability for data loss, duplicate imports, import failures, or other damage caused by using it.</string>
+	<key>监听文件夹</key>
+	<string>Watched Folder</string>
+	<key>选择文件夹后会立即检查访问权限并开始监听。文件夹里已有的图片与视频不会导入，之后新放入的才会。</key>
+	<string>Choosing a folder immediately checks access permissions and starts watching. Photos and videos already in the folder are not imported; only new ones added afterwards are.</string>
+	<key>选择文件夹…</key>
+	<string>Choose Folder…</string>
+	<key>立即扫描</key>
+	<string>Scan Now</string>
+	<key>停止监听</key>
+	<string>Stop Watching</string>
+	<key>还没有选择监听文件夹。</key>
+	<string>No watched folder selected yet.</string>
+	<key>文件夹可读写</key>
+	<string>Folder is readable and writable</string>
+	<key>文件夹权限不足</key>
+	<string>Insufficient folder permissions</string>
+	<key>可读</key>
+	<string>Readable</string>
+	<key>不可读</key>
+	<string>Not readable</string>
+	<key>可写</key>
+	<string>Writable</string>
+	<key>不可写</key>
+	<string>Not writable</string>
+	<key>请求照片图库权限</key>
+	<string>Request Photos Permission</string>
+	<key>选择要被监听的文件夹</key>
+	<string>Choose the folder to watch</string>
+	<key>导入后处理</key>
+	<string>After Import</string>
+	<key>这个选择只影响之后导入成功的文件，不会处理已经在废纸篓里的文件。</key>
+	<string>This choice only affects files imported from now on; files already in the Trash are not touched.</string>
+	<key>导入成功后把源文件移到废纸篓</key>
+	<string>Move the source file to the Trash after a successful import</string>
+	<key>关闭后，导入成功的文件会留在原文件夹里，不会再次导入。</key>
+	<string>When off, successfully imported files stay in their folder and are not imported again.</string>
+	<key>已导入 {0} 个文件</key>
+	<string>{0} files imported</string>
+	<key>已记录 {0} 个文件</key>
+	<string>{0} files tracked</string>
+	<key>最近记录</key>
+	<string>Recent Activity</string>
+	<key>导入成功与失败的结果都会记在这里，也写入运行日志。</key>
+	<string>Both successful and failed imports are recorded here and in the run log.</string>
+	<key>还没有导入记录</key>
+	<string>No imports yet</string>
+	<key>在监听的文件夹里放入图片或视频后，这里会显示每次导入的结果。</key>
+	<string>Add photos or videos to the watched folder and each import result will appear here.</string>
+	<key>监听指定文件夹，把新放入的图片与视频静默导入系统「照片」，导入成功后可移到废纸篓。</key>
+	<string>Watch a folder and silently import new photos and videos into the system Photos library, with an option to move imported files to the Trash.</string>
+	<key>{0} 个已导入</key>
+	<string>{0} imported</string>
+	<key>所选文件夹不存在</key>
+	<string>The selected folder does not exist</string>
+	<key>所选路径不是文件夹</key>
+	<string>The selected path is not a folder</string>
+	<key>没有这个文件夹的读取与写入权限，请在系统设置 → 隐私与安全性 → 文件与文件夹中允许 Deep Sleep 访问。</key>
+	<string>No read or write permission for this folder. Allow Deep Sleep in System Settings → Privacy &amp; Security → Files and Folders.</string>
+	<key>没有读取这个文件夹的权限，请在系统设置 → 隐私与安全性 → 文件与文件夹中允许 Deep Sleep 访问。</key>
+	<string>No permission to read this folder. Allow Deep Sleep in System Settings → Privacy &amp; Security → Files and Folders.</string>
+	<key>没有写入这个文件夹的权限，导入后无法把已导入的文件移到废纸篓。</key>
+	<string>No write permission for this folder, so imported files cannot be moved to the Trash.</string>
+	<key>已授权写入照片图库</key>
+	<string>Photos write access granted</string>
+	<key>已授权（有限访问）</key>
+	<string>Granted (limited access)</string>
+	<key>已拒绝，需要在系统设置中允许</key>
+	<string>Denied; allow it in System Settings</string>
+	<key>受系统限制，无法授权</key>
+	<string>Restricted by system; cannot authorize</string>
+	<key>尚未授权</key>
+	<string>Not authorized yet</string>
+	<key>权限状态未知</key>
+	<string>Permission status unknown</string>
+	<key>文件夹不存在或已被移走</key>
+	<string>The folder does not exist or was moved</string>
+	<key>无法读取文件夹内容</key>
+	<string>Unable to read the folder contents</string>
+	<key>已导入，已移入废纸篓</key>
+	<string>Imported, moved to Trash</string>
+	<key>已导入，保留源文件</key>
+	<string>Imported, source kept</string>
+	<key>导入失败</key>
+	<string>Import failed</string>
+	<key>照片管理存档异常大，已跳过读取</key>
+	<string>Photo Manager archive is unexpectedly large; skipped reading</string>
+	<key>照片管理存档读取失败：{0}</key>
+	<string>Failed to read Photo Manager archive: {0}</string>
+	<key>照片管理存档写入失败：{0}</key>
+	<string>Failed to write Photo Manager archive: {0}</string>
+	<key>照片图库没有完成导入</key>
+	<string>The Photos library did not complete the import</string>
+	<key>还没有选择监听文件夹</key>
+	<string>No watched folder selected yet</string>
+	<key>照片管理配置保存失败</key>
+	<string>Failed to save Photo Manager settings</string>
+	<key>照片管理：配置保存失败</key>
+	<string>Photo Manager: failed to save settings</string>
+	<key>上次监听的文件夹不可用</key>
+	<string>The previously watched folder is unavailable</string>
+	<key>无法访问所选文件夹</key>
+	<string>Cannot access the selected folder</string>
+	<key>扫描文件夹失败：{0}</key>
+	<string>Failed to scan folder: {0}</string>
+	<key>正在监听文件夹，新放入的图片与视频会自动导入</key>
+	<string>Watching the folder; new photos and videos will be imported automatically</string>
+	<key>已停止监听</key>
+	<string>Stopped watching</string>
+	<key>无法启动文件夹监听（FSEvents 创建失败）</key>
+	<string>Unable to start folder watching (FSEvents creation failed)</string>
+	<key>需要照片图库的写入权限才能导入，请在系统设置 → 隐私与安全性 → 照片中允许 Deep Sleep，然后点「请求照片图库权限」。</key>
+	<string>Photos write access is required for importing. Allow Deep Sleep in System Settings → Privacy &amp; Security → Photos, then click Request Photos Permission.</string>
+	<key>已导入，但移到废纸篓失败：{0}</key>
+	<string>Imported, but moving to the Trash failed: {0}</string>
+	<key>已移入废纸篓</key>
+	<string>moved to Trash</string>
+	<key>保留源文件</key>
+	<string>source kept</string>
+	<key>「{0}」导入失败：{1}</key>
+	<string>"{0}" import failed: {1}</string>
 </dict>
 </plist>

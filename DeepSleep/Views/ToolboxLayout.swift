@@ -56,6 +56,8 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
     case certificates
     /// TrustMe：DeepSleep 签名证书信任修复 + 钥匙串条目授权。从工具箱进入。
     case trustMe
+    /// 照片管理：监听文件夹，把新放入的图片与视频静默导入系统「照片」。
+    case photoManager
 
     var id: String { rawValue }
 
@@ -63,7 +65,7 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
     var category: ToolboxCategory {
         switch self {
         case .nice, .hosts, .quarantine, .audioControl, .chmod, .codeSign,
-             .lsof, .shellConfig, .plistEditor, .certificates, .trustMe:
+             .lsof, .shellConfig, .plistEditor, .certificates, .trustMe, .photoManager:
             return .system
         case .wakeOnLAN, .miniUptime, .networkTools, .ddns:
             return .network
@@ -96,6 +98,7 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .ddns:           return "DDNS"
         case .certificates:   return L10n.t("证书中心")
         case .trustMe:        return "TrustMe"
+        case .photoManager:   return L10n.t("照片管理")
         }
     }
 
@@ -122,6 +125,7 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .ddns:           return L10n.t("保存 DNS 服务商 API Key，列出条目并自动把公网 IPv4/IPv6 绑定到域名。")
         case .certificates:   return L10n.t("一键生成自签 CA 并写入系统信任，签发电邮、文档、代码与 SSL 证书，支持自动续期与导出备份。")
         case .trustMe:        return L10n.t("把 DeepSleep 的签名证书与本地 CA 加进系统信任；检查并一键授权所有 DeepSleep 钥匙串条目。")
+        case .photoManager:   return L10n.t("监听指定文件夹，把新放入的图片与视频静默导入系统「照片」，导入成功后可移到废纸篓。")
         }
     }
 
@@ -148,6 +152,7 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .ddns:           return "arrow.triangle.2.circlepath"
         case .certificates:   return "checkmark.seal.fill"
         case .trustMe:        return "checkmark.shield"
+        case .photoManager:   return "photo.on.rectangle.angled"
         }
     }
 }

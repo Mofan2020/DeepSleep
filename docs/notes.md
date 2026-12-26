@@ -16,6 +16,7 @@
 - 新增「部署」页：WordPress / Typecho 一键部署（自动建库、写配置、建站点），Hexo 项目接入（识别、生成、本地预览、Git 推送）。
 - 「代码签名」改为多分区「签名管理」：代码签名、签名身份（含 .p12 导入）、文档签名（.p7s/.p7m）、邮件签名（S/MIME）、验签。
 - 工具箱新增 TrustMe：把 DeepSleep 的签名证书与本地 CA 加入用户 / 系统信任，扫描 DeepSleep 钥匙串条目的 ACL 并一键串行请求授权。
+- 工具箱新增照片管理：监听指定文件夹（含子文件夹），新放入的图片 / 视频静默导入系统「照片」默认图库，导入成功后默认把源文件移到废纸篓（可关闭）；界面包含数据丢失警告与免责声明；开始监听前已有的文件不导入。
 
 ## 环境
 
@@ -643,3 +644,22 @@ t= 28.9 HIDIdleTime=   35.51
 - `bash scripts/run-all-tests.sh`：5393 项断言通过、0 个脚本失败（新增 `deploy-catalog` 41 项、`cloudflare-tunnel` 39 项；`trustme-policy` 29 项、`trustme-service` 10 项）。
 - `python3 scripts/check-l10n.py`：缺译 0、占位符 0、空值 0、未真正翻译 0、多余旧 key 0（新增 185 条中英，删掉 35 条旧部署/Hexo 文案）。
 - 未验证（需人工点击或真实部署）：TrustMe「一键授权」的系统弹窗流程与系统信任管理员框、Cloudflare 登录浏览器授权与真实隧道启动/升级 DNS、Grav/Drupal/Nextcloud 实际下载解压与安装向导、部署后修改 HTTPS 协议触发本地 CA 签发、Google/Cloudflare 网络连通性。
+
+## 2026-12-26 · 照片管理工具
+
+### 功能与规则
+
+- `Core/PhotoImportModels.swift`（纯逻辑）：媒体类型用 `UTType` 判断（`.image` → 照片，`.movie` / `.video` → 视频），不做扩展名白名单；文件指纹 = 路径 + 大小 + 修改时间（Unix `TimeInterval`）+ inode，同路径被替换或改写会被认作新文件。`PhotoImportCandidateTracker` 要求同一指纹连续两次扫描一致且距第一次看到已过 `settleSeconds`（默认 1 秒），避免导入拷贝到一半的文件。
+- 账本 `PhotoImportArchive.ledger` 按路径存指纹与状态：`existing`（开始监听前已有，不导入）、`imported`、`kept`、`failed`。用户点「开始监听」时对当前文件夹做一次基线，全部记为 `existing`；启动恢复监听时不重做基线，应用关闭期间放入的文件会在恢复后导入。导入失败也记账本（不会反复重试同一个坏文件）；已处理条目超过 500 条时只裁非 `existing` 的旧条目，基线条目不裁（裁掉会被重新当新文件导入）。
+- `Core/PhotoImportPersistence.swift`：`~/Library/Application Support/DeepSleep/photo-import.json`（`DEEPSLEEP_PHOTOIMPORT_DIR` 可改目录），原子写；坏文件先复制一份 `*.broken-<原因>-<时间戳>` 再返回 nil。日期用 `.secondsSince1970` 编解码 —— ISO8601 会丢亚秒精度，重启后指纹对不上会让所有旧文件被重新导入一遍。
+- `Core/PhotoImportService.swift`：`FSEventStream`（目录树级、`kFSEventStreamCreateFlagFileEvents`）监听一切变动，0.35 秒去抖后递归扫描整棵目录树；扫描跳过隐藏文件 / 隐藏目录、包目录内部与符号链接。导入走 `PHPhotoLibrary` 的 `.addOnly` 权限与 `PHAssetCreationRequest`（`.photo` / `.video`，`shouldMoveFile = false`），写入系统「照片」默认图库、不建相簿、不保留文件夹结构。导入成功后按 `moveToTrash`（默认开）用 `FileManager.trashItem` 把源文件移到废纸篓并记账本；移入废纸篓失败时文件保留、仍记为已导入并显示原因。照片图库未授权时不消费文件、不改账本，授权后由扫描补上。所有结果通过 `onLog` 写运行日志，`AppDelegate` 启动时恢复上次监听（`watchingWasActive`）。
+- `Views/PhotoManagerView.swift`：顶部「数据丢失警告与免责声明」卡片（静默导入、不保留文件夹结构、清空废纸篓不可恢复、建议复制而非移动原文件、按现状提供不承担损失）；监听文件夹区显示路径、文件夹可读 / 可写与照片图库权限胶囊、权限错误文案、开始 / 停止 / 立即扫描；导入后处理区是移入废纸篓开关（只影响之后导入成功的文件）；最近记录列出文件名、结果、大小、时间并可清空。
+- 接线：`ToolboxTool.photoManager`（系统工具分组）、`SidebarItem.photoManager`、`ContentView` 详情路由与返回工具箱、工具箱卡片（监听中 / 未监听、已导入数量）；`Info.plist` 新增 `NSPhotoLibraryAddUsageDescription`；`PlistKnowledge` 补对应条目；新增 71 条中英译文。
+- 测试用注入：导入器、权限提供者 / 请求器、废纸篓处理、`fileWatchingEnabled` 都可替换 —— 测试不写真照片库、不动真实废纸篓与用户配置。
+
+### 验证
+
+- `xcodegen generate` + `xcodebuild -configuration Debug -derivedDataPath /tmp/DeepSleepDD CODE_SIGNING_ALLOWED=NO build` → BUILD SUCCEEDED。
+- `swiftc` 直接编译运行 `scripts/test-photo-import-policy.swift`（63 项断言）与 `scripts/test-photo-import-service.swift`（67 项断言），全绿；已加入 `scripts/run-all-tests.sh`（`photo-import-policy` / `photo-import-service`）。覆盖：类型判定、指纹比较、稳定性计时、账本裁剪、存档往返（含亚秒精度）、递归扫描跳过隐藏/包/符号链接、访问权限、基线跳过、嵌套目录导入、移入废纸篓 / 保留源文件、失败记账与不重试、重启恢复、权限拒绝后授权补导入、不存在文件夹拒绝。
+- `test-toolbox-layout`、`test-toolbox-gate` 通过；`python3 scripts/check-l10n.py` 缺译 0 / 占位符 0 / 空值 0 / 未真正翻译 0 / 多余 key 0；`python3 scripts/check-docs.py` 全部一致。
+- 未验证（需真实授权与人工操作）：真实照片图库的导入授权弹窗与实际导入结果、FSEvents 在真实文件夹上的实时触发、通过 NSOpenPanel 选择真实文件夹并移入系统废纸篓的完整流程、系统「照片」对 RAW / Live Photo 等特殊格式的处理。

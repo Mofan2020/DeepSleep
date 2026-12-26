@@ -90,6 +90,8 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case certificates
     /// TrustMe：DeepSleep 签名证书信任修复 + 钥匙串条目授权。从工具箱进入。
     case trustMe
+    /// 照片管理：监听文件夹，把新图片与视频静默导入系统「照片」。从工具箱进入。
+    case photoManager
     /// 开发者工具：软件包、服务、站点、部署与诊断。
     case devOverview
     case devPackages
@@ -142,6 +144,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .ddns:           return "DDNS"
         case .certificates:   return L10n.t("证书中心")
         case .trustMe:        return "TrustMe"
+        case .photoManager:   return L10n.t("照片管理")
         case .devOverview:    return L10n.t("开发者工具")
         case .devPackages:    return L10n.t("软件包")
         case .devServices:    return L10n.t("服务")
@@ -193,6 +196,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .ddns:           return "arrow.triangle.2.circlepath"
         case .certificates:   return "checkmark.seal.fill"
         case .trustMe:        return "checkmark.shield"
+        case .photoManager:   return "photo.on.rectangle.angled"
         case .devOverview:    return "hammer"
         case .devPackages:    return "shippingbox"
         case .devServices:    return "play.square.stack"
@@ -233,6 +237,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .chmod:          return L10n.t("权限 chmod 所有者 用户组 其他人 可执行")
         case .codeSign:       return L10n.t("签名 codesign 证书 开发者身份 app 可执行文档 邮件 p7s p7m 验签")
         case .trustMe:        return L10n.t("信任 证书 系统信任 钥匙串 授权 权限 keychain trust")
+        case .photoManager:   return L10n.t("照片 图片 视频 导入 监听 文件夹 图库 photos")
         case .lsof:           return L10n.t("端口 占用 文件 句柄")
         case .shellConfig:    return L10n.t("shell zshrc 终端 启动文件")
         case .deviceDiagnostics: return L10n.t("诊断 体检 硬件 检查")
@@ -427,7 +432,7 @@ struct ContentView: View {
         case .nice, .hosts, .quarantine, .aiKeepAlive, .audioControl,
              .imageUpscale, .chmod, .codeSign, .lsof, .shellConfig,
              .deviceDiagnostics, .wakeOnLAN, .processScheduling, .plistEditor,
-             .miniUptime, .networkTools, .ddns, .certificates, .trustMe:
+             .miniUptime, .networkTools, .ddns, .certificates, .trustMe, .photoManager:
             return true
         default:
             return false
@@ -481,6 +486,7 @@ struct ContentView: View {
         case .ddns:           DDNSView()
         case .certificates:   CertificateView()
         case .trustMe:        TrustMeView()
+        case .photoManager:   PhotoManagerView()
         case .devOverview:    DevToolsOverviewView()
         case .devPackages:    DevToolsPackagesView()
         case .devServices:    DevToolsServicesView()

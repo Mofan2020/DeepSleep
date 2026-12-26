@@ -44,6 +44,7 @@ extension ToolboxTool {
         case .ddns:           return .ddns
         case .certificates:   return .certificates
         case .trustMe:        return .trustMe
+        case .photoManager:   return .photoManager
         }
     }
 }
@@ -59,6 +60,7 @@ struct ToolboxView: View {
     @ObservedObject private var uptime = MiniUptimeService.shared
     @ObservedObject private var ddns = DDNSService.shared
     @ObservedObject private var certificates = CertificateService.shared
+    @ObservedObject private var photoImport = PhotoImportService.shared
 
     /// 选中某个工具。调用方（ContentView）负责切 selection。
     let onSelect: (ToolboxTool) -> Void
@@ -222,6 +224,11 @@ struct ToolboxView: View {
             return ToolCard.Status(text: L10n.t("可用"), isActive: true, color: DS.Tone.good)
         case .trustMe:
             return ToolCard.Status(text: L10n.t("可用"), isActive: true, color: DS.Tone.good)
+        case .photoManager:
+            if photoImport.isWatching {
+                return ToolCard.Status(text: L10n.t("监听中"), isActive: true, color: DS.Tone.good)
+            }
+            return ToolCard.Status(text: L10n.t("未监听"), isActive: false, color: DS.Tone.idle)
         case .wakeOnLAN:
             // WOL 要往局域网广播，只在同一网段内有效。
             return ToolCard.Status(text: L10n.t("可用"), isActive: true, color: DS.Tone.good)
@@ -277,6 +284,9 @@ struct ToolboxView: View {
         case .chmod, .codeSign, .trustMe:
             // 同上：卡片上不显示任何数字，避免为了一个数字去跑重 IO。
             return nil
+        case .photoManager:
+            let count = photoImport.totalImported
+            return count == 0 ? nil : L10n.f("{0} 个已导入", count)
         case .processScheduling:
             // 已存的用户规则条数是个纯内存读，不触发任何 IO。
             let count = store.userRules.count

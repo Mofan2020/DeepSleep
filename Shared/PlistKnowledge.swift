@@ -481,6 +481,7 @@ public enum PlistKnowledge {
         .init(key: "NSCameraUsageDescription", chinese: "使用相机的说明", english: "Description for camera access", category: .appBundle),
         .init(key: "NSMicrophoneUsageDescription", chinese: "使用麦克风的说明", english: "Description for microphone access", category: .appBundle),
         .init(key: "NSPhotoLibraryUsageDescription", chinese: "使用照片库的说明", english: "Description for photo library access", category: .appBundle),
+        .init(key: "NSPhotoLibraryAddUsageDescription", chinese: "向照片图库添加内容的说明", english: "Description for adding to the photo library", category: .appBundle),
         .init(key: "NSLocationUsageDescription", chinese: "使用定位的说明", english: "Description for location access", category: .appBundle),
         .init(key: "NSContactsUsageDescription", chinese: "使用通讯录的说明", english: "Description for contacts access", category: .appBundle),
         .init(key: "NSCalendarsUsageDescription", chinese: "使用日历的说明", english: "Description for calendar access", category: .appBundle),

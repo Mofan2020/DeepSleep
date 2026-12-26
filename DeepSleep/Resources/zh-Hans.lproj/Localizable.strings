@@ -8100,5 +8100,147 @@ Top 3：%@</string>
 	<string>静态博客</string>
 	<key>静态文件已生成</key>
 	<string>静态文件已生成</string>
+	<key>照片管理</key>
+	<string>照片管理</string>
+	<key>照片 图片 视频 导入 监听 文件夹 图库 photos</key>
+	<string>照片 图片 视频 导入 监听 文件夹 图库 photos</string>
+	<key>监听一个文件夹（含子文件夹），把新放入的图片与视频静默导入系统「照片」的默认图库；导入成功后按设置把源文件移到废纸篓。</key>
+	<string>监听一个文件夹（含子文件夹），把新放入的图片与视频静默导入系统「照片」的默认图库；导入成功后按设置把源文件移到废纸篓。</string>
+	<key>监听中</key>
+	<string>监听中</string>
+	<key>未监听</key>
+	<string>未监听</string>
+	<key>数据丢失警告与免责声明</key>
+	<string>数据丢失警告与免责声明</string>
+	<key>开启监听前请完整阅读以下内容。</key>
+	<string>开启监听前请完整阅读以下内容。</string>
+	<key>开启监听后，本工具会持续监听所选文件夹及其子文件夹，新放入的图片和视频会被自动、静默导入系统「照片」，不会再逐张询问确认。</key>
+	<string>开启监听后，本工具会持续监听所选文件夹及其子文件夹，新放入的图片和视频会被自动、静默导入系统「照片」，不会再逐张询问确认。</string>
+	<key>导入成功后，默认会把源文件移到废纸篓，且导入的照片与视频不会保留原来的文件夹结构（全部进入「照片」的默认图库）。清空废纸篓后，被移走的文件无法恢复。</key>
+	<string>导入成功后，默认会把源文件移到废纸篓，且导入的照片与视频不会保留原来的文件夹结构（全部进入「照片」的默认图库）。清空废纸篓后，被移走的文件无法恢复。</string>
+	<key>建议把要导入的照片和视频复制到被监听的文件夹，不要直接移动唯一的一份原文件，以免导入失败或误操作时丢失数据；重要资料请另行备份。</key>
+	<string>建议把要导入的照片和视频复制到被监听的文件夹，不要直接移动唯一的一份原文件，以免导入失败或误操作时丢失数据；重要资料请另行备份。</string>
+	<key>本工具按现状提供，不保证每个文件都能成功导入，也不对因使用本工具造成的数据丢失、重复导入、导入失败或其他损失承担责任。</key>
+	<string>本工具按现状提供，不保证每个文件都能成功导入，也不对因使用本工具造成的数据丢失、重复导入、导入失败或其他损失承担责任。</string>
+	<key>监听文件夹</key>
+	<string>监听文件夹</string>
+	<key>选择文件夹后会立即检查访问权限并开始监听。文件夹里已有的图片与视频不会导入，之后新放入的才会。</key>
+	<string>选择文件夹后会立即检查访问权限并开始监听。文件夹里已有的图片与视频不会导入，之后新放入的才会。</string>
+	<key>选择文件夹…</key>
+	<string>选择文件夹…</string>
+	<key>立即扫描</key>
+	<string>立即扫描</string>
+	<key>停止监听</key>
+	<string>停止监听</string>
+	<key>还没有选择监听文件夹。</key>
+	<string>还没有选择监听文件夹。</string>
+	<key>文件夹可读写</key>
+	<string>文件夹可读写</string>
+	<key>文件夹权限不足</key>
+	<string>文件夹权限不足</string>
+	<key>可读</key>
+	<string>可读</string>
+	<key>不可读</key>
+	<string>不可读</string>
+	<key>可写</key>
+	<string>可写</string>
+	<key>不可写</key>
+	<string>不可写</string>
+	<key>请求照片图库权限</key>
+	<string>请求照片图库权限</string>
+	<key>选择要被监听的文件夹</key>
+	<string>选择要被监听的文件夹</string>
+	<key>导入后处理</key>
+	<string>导入后处理</string>
+	<key>这个选择只影响之后导入成功的文件，不会处理已经在废纸篓里的文件。</key>
+	<string>这个选择只影响之后导入成功的文件，不会处理已经在废纸篓里的文件。</string>
+	<key>导入成功后把源文件移到废纸篓</key>
+	<string>导入成功后把源文件移到废纸篓</string>
+	<key>关闭后，导入成功的文件会留在原文件夹里，不会再次导入。</key>
+	<string>关闭后，导入成功的文件会留在原文件夹里，不会再次导入。</string>
+	<key>已导入 {0} 个文件</key>
+	<string>已导入 {0} 个文件</string>
+	<key>已记录 {0} 个文件</key>
+	<string>已记录 {0} 个文件</string>
+	<key>最近记录</key>
+	<string>最近记录</string>
+	<key>导入成功与失败的结果都会记在这里，也写入运行日志。</key>
+	<string>导入成功与失败的结果都会记在这里，也写入运行日志。</string>
+	<key>还没有导入记录</key>
+	<string>还没有导入记录</string>
+	<key>在监听的文件夹里放入图片或视频后，这里会显示每次导入的结果。</key>
+	<string>在监听的文件夹里放入图片或视频后，这里会显示每次导入的结果。</string>
+	<key>监听指定文件夹，把新放入的图片与视频静默导入系统「照片」，导入成功后可移到废纸篓。</key>
+	<string>监听指定文件夹，把新放入的图片与视频静默导入系统「照片」，导入成功后可移到废纸篓。</string>
+	<key>{0} 个已导入</key>
+	<string>{0} 个已导入</string>
+	<key>所选文件夹不存在</key>
+	<string>所选文件夹不存在</string>
+	<key>所选路径不是文件夹</key>
+	<string>所选路径不是文件夹</string>
+	<key>没有这个文件夹的读取与写入权限，请在系统设置 → 隐私与安全性 → 文件与文件夹中允许 Deep Sleep 访问。</key>
+	<string>没有这个文件夹的读取与写入权限，请在系统设置 → 隐私与安全性 → 文件与文件夹中允许 Deep Sleep 访问。</string>
+	<key>没有读取这个文件夹的权限，请在系统设置 → 隐私与安全性 → 文件与文件夹中允许 Deep Sleep 访问。</key>
+	<string>没有读取这个文件夹的权限，请在系统设置 → 隐私与安全性 → 文件与文件夹中允许 Deep Sleep 访问。</string>
+	<key>没有写入这个文件夹的权限，导入后无法把已导入的文件移到废纸篓。</key>
+	<string>没有写入这个文件夹的权限，导入后无法把已导入的文件移到废纸篓。</string>
+	<key>已授权写入照片图库</key>
+	<string>已授权写入照片图库</string>
+	<key>已授权（有限访问）</key>
+	<string>已授权（有限访问）</string>
+	<key>已拒绝，需要在系统设置中允许</key>
+	<string>已拒绝，需要在系统设置中允许</string>
+	<key>受系统限制，无法授权</key>
+	<string>受系统限制，无法授权</string>
+	<key>尚未授权</key>
+	<string>尚未授权</string>
+	<key>权限状态未知</key>
+	<string>权限状态未知</string>
+	<key>文件夹不存在或已被移走</key>
+	<string>文件夹不存在或已被移走</string>
+	<key>无法读取文件夹内容</key>
+	<string>无法读取文件夹内容</string>
+	<key>已导入，已移入废纸篓</key>
+	<string>已导入，已移入废纸篓</string>
+	<key>已导入，保留源文件</key>
+	<string>已导入，保留源文件</string>
+	<key>导入失败</key>
+	<string>导入失败</string>
+	<key>照片管理存档异常大，已跳过读取</key>
+	<string>照片管理存档异常大，已跳过读取</string>
+	<key>照片管理存档读取失败：{0}</key>
+	<string>照片管理存档读取失败：{0}</string>
+	<key>照片管理存档写入失败：{0}</key>
+	<string>照片管理存档写入失败：{0}</string>
+	<key>照片图库没有完成导入</key>
+	<string>照片图库没有完成导入</string>
+	<key>还没有选择监听文件夹</key>
+	<string>还没有选择监听文件夹</string>
+	<key>照片管理配置保存失败</key>
+	<string>照片管理配置保存失败</string>
+	<key>照片管理：配置保存失败</key>
+	<string>照片管理：配置保存失败</string>
+	<key>上次监听的文件夹不可用</key>
+	<string>上次监听的文件夹不可用</string>
+	<key>无法访问所选文件夹</key>
+	<string>无法访问所选文件夹</string>
+	<key>扫描文件夹失败：{0}</key>
+	<string>扫描文件夹失败：{0}</string>
+	<key>正在监听文件夹，新放入的图片与视频会自动导入</key>
+	<string>正在监听文件夹，新放入的图片与视频会自动导入</string>
+	<key>已停止监听</key>
+	<string>已停止监听</string>
+	<key>无法启动文件夹监听（FSEvents 创建失败）</key>
+	<string>无法启动文件夹监听（FSEvents 创建失败）</string>
+	<key>需要照片图库的写入权限才能导入，请在系统设置 → 隐私与安全性 → 照片中允许 Deep Sleep，然后点「请求照片图库权限」。</key>
+	<string>需要照片图库的写入权限才能导入，请在系统设置 → 隐私与安全性 → 照片中允许 Deep Sleep，然后点「请求照片图库权限」。</string>
+	<key>已导入，但移到废纸篓失败：{0}</key>
+	<string>已导入，但移到废纸篓失败：{0}</string>
+	<key>已移入废纸篓</key>
+	<string>已移入废纸篓</string>
+	<key>保留源文件</key>
+	<string>保留源文件</string>
+	<key>「{0}」导入失败：{1}</key>
+	<string>「{0}」导入失败：{1}</string>
 </dict>
 </plist>

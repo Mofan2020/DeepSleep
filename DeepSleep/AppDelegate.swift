@@ -58,6 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             MiniUptimeService.shared.onLog = subsystemLog
             DevToolsService.shared.onLog = subsystemLog
             BackupCenter.shared.onLog = subsystemLog
+            PhotoImportService.shared.onLog = subsystemLog
             // 站点证书自动续期后，正在用的 Web 服务器要重新加载才能用上新证书。
             CertificateService.shared.onCertificateRenewed = { id in
                 Task { @MainActor in
@@ -79,6 +80,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             MiniUptimeRuntime.wireAppHooks()
             MiniUptimeService.shared.restoreAfterLaunch()
             MiniUptimeWebServer.shared.restoreAfterLaunch()
+            // 照片管理：上次在监听就自动恢复（不重新做基线，应用关闭期间放入的文件也会导入）。
+            PhotoImportService.shared.restoreAfterLaunch()
             // 恢复上次的运行状态（风扇 / 保持 / 服务器模式 / 音量）。
             // 放在这里而不是更早：需要等助手 socket、风扇引擎与音频设备都就位，
             // 恢复流程自己也会再等一小会儿助手。
