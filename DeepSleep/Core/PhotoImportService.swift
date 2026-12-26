@@ -69,7 +69,7 @@ public enum PhotoImportPhotoLibrary {
 
     /// 请求写入权限。已决定过的情况系统直接返回当前状态，不会再弹窗。
     public static func requestAuthorization() async -> PhotoImportPhotosPermission {
-        await withCheckedContinuation { continuation in
+        await withCheckedContinuation { (continuation: CheckedContinuation<PhotoImportPhotosPermission, Never>) in
             PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
                 continuation.resume(returning: permission(from: status))
             }
@@ -79,7 +79,7 @@ public enum PhotoImportPhotoLibrary {
     /// 把文件导入「照片」图库的默认位置（不指定相簿，即「最近项目」/ 图库）。
     /// 用 `shouldMoveFile = false` 复制进图库，源文件由服务层决定是否移入废纸篓。
     public static func importMedia(url: URL, kind: PhotoImportMediaKind) async -> PhotoImportImportOutcome {
-        await withCheckedContinuation { continuation in
+        await withCheckedContinuation { (continuation: CheckedContinuation<PhotoImportImportOutcome, Never>) in
             PHPhotoLibrary.shared().performChanges({
                 let request = PHAssetCreationRequest.forAsset()
                 let options = PHAssetResourceCreationOptions()

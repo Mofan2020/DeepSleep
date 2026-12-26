@@ -537,51 +537,68 @@ public final class TrustMeService: ObservableObject {
     /// 触发系统为代码签名身份私钥弹出一次访问授权框。
     /// 用私钥做一次最小签名（不导出密钥材料），返回 OSStatus 便于统一判断取消/拒绝。
     private static func requestIdentityKeyAccess(key: SecKey) async -> OSStatus {
-        await withCheckedContinuation { continuation in
-            let work = DispatchWorkItem(block: {
-                let attributes = SecKeyCopyAttributes(key) as? [String: Any] ?? [:]
-                let keyType = attributes[kSecAttrKeyType as String] as? String ?? ""
-                let probe = Data("Deep Sleep TrustMe authorization probe".utf8)
-                var error: Unmanaged<CFError>?
-                var succeeded = false
-                if keyType == (kSecAttrKeyTypeRSA as String) {
-                    succeeded = SecKeyCreateSignature(key, .rsaSignatureMessagePKCS1v15SHA256,
-                                                      probe as CFData, &error) != nil
-                } else if keyType == (kSecAttrKeyTypeEC as String)
-                            || keyType == (kSecAttrKeyTypeECSECPrimeRandom as String) {
-                    succeeded = SecKeyCreateSignature(key, .ecdsaSignatureMessageX962SHA256,
-                                                      probe as CFData, &error) != nil
-                } else {
-                    succeeded = SecKeyCopyExternalRepresentation(key, &error) != nil
-                }
-                if succeeded {
-                    continuation.resume(returning: errSecSuccess)
-                } else {
-                    let nsError = error?.takeRetainedValue() as NSError?
-                    continuation.resume(returning: OSStatus(nsError?.code ?? Int(errSecInternalError)))
-                }
-            })
-            DispatchQueue.global(qos: .userInitiated).async(execute: work)
+        await withCheckedContinuation { (continuation: CheckedContinuation<OSStatus, Never>) in
+            performIdentityKeyProbe(key: key) { status in
+                continuation.resume(returning: status)
+            }
         }
     }
 
-    private static func requestReadData(service: String, account: String) async -> OSStatus {
-        await withCheckedContinuation { continuation in
-            let work = DispatchWorkItem(block: {
-                let query: [String: Any] = [
-                    kSecClass as String: kSecClassGenericPassword,
-                    kSecAttrService as String: service,
-                    kSecAttrAccount as String: account,
-                    kSecReturnData as String: true,
-                    kSecMatchLimit as String: kSecMatchLimitOne
-                ]
-                var result: CFTypeRef?
-                let status = SecItemCopyMatching(query as CFDictionary, &result)
-                if let data = result as? Data { _ = data.count }
-                continuation.resume(returning: status)
-            })
-            DispatchQueue.global(qos: .userInitiated).async(execute: work)
+    /// 在全局队列上执行一次最小签名，触发系统访问授权框。
+    private static func performIdentityKeyProbe(key: SecKey, completion: @escaping (OSStatus) -> Void) {
+        let work = DispatchWorkItem(block: {
+            completion(identityKeyProbeStatus(for: key))
+        })
+        DispatchQueue.global(qos: .userInitiated).async(execute: work)
+    }
+
+    private static func identityKeyProbeStatus(for key: SecKey) -> OSStatus {
+        let attributes = SecKeyCopyAttributes(key) as? [String: Any] ?? [:]
+        let keyType = attributes[kSecAttrKeyType as String] as? String ?? ""
+        let probe = Data("Deep Sleep TrustMe authorization probe".utf8)
+        var error: Unmanaged<CFError>?
+        var succeeded = false
+        let isRSA = keyType == (kSecAttrKeyTypeRSA as String)
+        let isEC = keyType == (kSecAttrKeyTypeEC as String)
+            || keyType == (kSecAttrKeyTypeECSECPrimeRandom as String)
+        if isRSA {
+            succeeded = SecKeyCreateSignature(key, .rsaSignatureMessagePKCS1v15SHA256,
+                                              probe as CFData, &error) != nil
+        } else if isEC {
+            succeeded = SecKeyCreateSignature(key, .ecdsaSignatureMessageX962SHA256,
+                                              probe as CFData, &error) != nil
+        } else {
+            succeeded = SecKeyCopyExternalRepresentation(key, &error) != nil
         }
+        if succeeded { return errSecSuccess }
+        let nsError = error?.takeRetainedValue() as NSError?
+        return OSStatus(nsError?.code ?? Int(errSecInternalError))
+    }
+
+    private static func requestReadData(service: String, account: String) async -> OSStatus {
+        await withCheckedContinuation { (continuation: CheckedContinuation<OSStatus, Never>) in
+            performReadData(service: service, account: account) { status in
+                continuation.resume(returning: status)
+            }
+        }
+    }
+
+    private static func performReadData(service: String, account: String,
+                                        completion: @escaping (OSStatus) -> Void) {
+        let work = DispatchWorkItem(block: {
+            let query: [String: Any] = [
+                kSecClass as String: kSecClassGenericPassword,
+                kSecAttrService as String: service,
+                kSecAttrAccount as String: account,
+                kSecReturnData as String: true,
+                kSecMatchLimit as String: kSecMatchLimitOne
+            ]
+            var result: CFTypeRef?
+            let status = SecItemCopyMatching(query as CFDictionary, &result)
+            if let data = result as? Data { _ = data.count }
+            completion(status)
+        })
+        DispatchQueue.global(qos: .userInitiated).async(execute: work)
     }
 
     // MARK: - 辅助
