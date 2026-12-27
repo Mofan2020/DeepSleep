@@ -23,51 +23,30 @@ public final class CertificateKeychainStore: CertificateKeyStoring {
     public init() {}
 
     public func saveKey(_ data: Data, id: UUID) throws {
-        let baseQuery: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: Self.service,
-            kSecAttrAccount as String: id.uuidString
-        ]
-        let attributes: [String: Any] = [kSecValueData as String: data]
-        let updateStatus = SecItemUpdate(baseQuery as CFDictionary, attributes as CFDictionary)
-        if updateStatus == errSecSuccess { return }
-        guard updateStatus == errSecItemNotFound else {
-            throw CertificateError.keyStoreFailed(Self.message(updateStatus))
-        }
-        var addQuery = baseQuery
-        addQuery[kSecValueData as String] = data
-        addQuery[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-        // 刻意不设 kSecAttrSynchronizable，不同步到 iCloud。
-        let addStatus = SecItemAdd(addQuery as CFDictionary, nil)
-        guard addStatus == errSecSuccess else {
-            throw CertificateError.keyStoreFailed(Self.message(addStatus))
+        do {
+            try KeychainVault.shared.setData(data, forKey: VaultKey.certificate(id))
+        } catch {
+            throw CertificateError.keyStoreFailed(Self.message(error))
         }
     }
 
     public func loadKey(id: UUID) -> Data? {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: Self.service,
-            kSecAttrAccount as String: id.uuidString,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne
-        ]
-        var item: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &item)
-        guard status == errSecSuccess else { return nil }
-        return item as? Data
+        KeychainVault.shared.data(forKey: VaultKey.certificate(id))
     }
 
     public func deleteKey(id: UUID) throws {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: Self.service,
-            kSecAttrAccount as String: id.uuidString
-        ]
-        let status = SecItemDelete(query as CFDictionary)
-        guard status == errSecSuccess || status == errSecItemNotFound else {
-            throw CertificateError.keyStoreFailed(Self.message(status))
+        do {
+            try KeychainVault.shared.setData(nil, forKey: VaultKey.certificate(id))
+        } catch {
+            throw CertificateError.keyStoreFailed(Self.message(error))
         }
+    }
+
+    private static func message(_ error: Error) -> String {
+        if case let KeychainVaultError.keychain(status) = error {
+            return message(status)
+        }
+        return error.localizedDescription
     }
 
     private static func message(_ status: OSStatus) -> String {

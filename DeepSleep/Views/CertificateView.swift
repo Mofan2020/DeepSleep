@@ -101,6 +101,16 @@ struct CertificateView: View {
     @State private var notice: String?
     @State private var isCreatingDefault = false
     @State private var isImporting = false
+    @State private var detailTarget: CertificateDetailTarget?
+
+    struct CertificateDetailTarget: Identifiable {
+        let id = UUID()
+        let title: String
+        let subtitle: String
+        let info: CertificateDetailedInfo?
+        let extras: [CertificateDetailExtra]
+        let pem: String
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
@@ -132,6 +142,13 @@ struct CertificateView: View {
                 }
             }
         }
+        .sheet(item: $detailTarget) { target in
+            CertificateDetailSheet(title: target.title,
+                                   subtitle: target.subtitle,
+                                   info: target.info,
+                                   extras: target.extras,
+                                   fallbackPEM: target.pem)
+        }
     }
 
     // MARK: - 概览
@@ -152,6 +169,17 @@ struct CertificateView: View {
                     Text(L10n.f("{0} 个 CA · {1} 张证书", service.authorities.count, service.certificates.count))
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                    let now = Date()
+                    let expiring = service.certificates.filter { $0.isExpiring(now: now) }.count
+                        + service.authorities.filter { $0.isExpiring(now: now) }.count
+                    let expired = service.certificates.filter { $0.isExpired(now: now) }.count
+                        + service.authorities.filter { $0.isExpired(now: now) }.count
+                    if expired > 0 {
+                        StatusPill(text: L10n.f("已过期 {0}", expired), isActive: true, color: DS.Tone.critical)
+                    }
+                    if expiring > 0 {
+                        StatusPill(text: L10n.f("即将过期 {0}", expiring), isActive: true, color: DS.Tone.caution)
+                    }
                     Spacer(minLength: DS.Space.sm)
                 }
 
@@ -349,6 +377,10 @@ struct CertificateView: View {
 
             HStack(spacing: DS.Space.sm) {
                 let signingReason = service.signingUnavailableReason(for: authority)
+                Button(L10n.t("详细信息")) {
+                    openAuthorityDetails(authority)
+                }
+                .controlSize(.small)
                 Button(L10n.t("签发证书")) {
                     startNewCertificate(caID: authority.id)
                 }
@@ -390,6 +422,71 @@ struct CertificateView: View {
             }
         }
         .padding(.vertical, 2)
+    }
+
+    private func openAuthorityDetails(_ authority: CertificateAuthority) {
+        let status = service.trustStatus(for: authority.id)
+        let info = CertificateInspector.inspect(pem: authority.certificatePEM)
+        let now = Date()
+        var extras: [CertificateDetailExtra] = [
+            CertificateDetailExtra(label: L10n.t("类型"), value: L10n.t("自签 CA")),
+            CertificateDetailExtra(label: L10n.t("算法"), value: authority.keyAlgorithm.title),
+            CertificateDetailExtra(label: L10n.t("私钥"), value: service.isSigningAvailable(authority, at: now)
+                ? L10n.t("可用（已保存在钥匙串）")
+                : (service.signingUnavailableReason(for: authority, at: now) ?? L10n.t("不可用"))),
+            CertificateDetailExtra(label: L10n.t("信任状态"), value: trustSummaryText(status)),
+            CertificateDetailExtra(label: L10n.t("续期"), value: authority.autoRenew
+                ? L10n.f("自动续期（提前 {0} 天）", authority.renewBeforeDays)
+                : L10n.f("手动续期（提前 {0} 天）", authority.renewBeforeDays)),
+            CertificateDetailExtra(label: L10n.t("剩余天数"), value: L10n.f("{0} 天", authority.daysRemaining(now: now))),
+        ]
+        if let error = authority.lastError {
+            extras.append(CertificateDetailExtra(label: L10n.t("最近错误"), value: error))
+        }
+        detailTarget = CertificateDetailTarget(
+            title: authority.displayName,
+            subtitle: L10n.t("自签 CA 的证书详细信息"),
+            info: info,
+            extras: extras,
+            pem: authority.certificatePEM)
+    }
+
+    private func openCertificateDetails(_ certificate: ManagedCertificate) {
+        let info = CertificateInspector.inspect(pem: certificate.certificatePEM)
+        let authority = service.authorities.first(where: { $0.id == certificate.caID })
+        let now = Date()
+        var extras: [CertificateDetailExtra] = [
+            CertificateDetailExtra(label: L10n.t("用途"), value: certificate.purpose.title),
+            CertificateDetailExtra(label: L10n.t("签发 CA"), value: authority?.displayName ?? L10n.t("CA 已删除")),
+            CertificateDetailExtra(label: L10n.t("私钥"), value: {
+                if let authority {
+                    let reason = service.signingUnavailableReason(for: authority, at: now)
+                    return reason ?? L10n.t("可用（由签发 CA 的私钥匹配）")
+                }
+                return L10n.t("无法确认（签发 CA 已删除）")
+            }()),
+            CertificateDetailExtra(label: L10n.t("续期"), value: certificate.autoRenew
+                ? L10n.f("自动续期（提前 {0} 天）", certificate.renewBeforeDays)
+                : L10n.f("手动续期（提前 {0} 天）", certificate.renewBeforeDays)),
+            CertificateDetailExtra(label: L10n.t("剩余天数"), value: L10n.f("{0} 天", certificate.daysRemaining(now: now))),
+        ]
+        if let error = certificate.lastError {
+            extras.append(CertificateDetailExtra(label: L10n.t("最近错误"), value: error))
+        }
+        detailTarget = CertificateDetailTarget(
+            title: certificate.displayName,
+            subtitle: L10n.t("已签发证书的证书详细信息"),
+            info: info,
+            extras: extras,
+            pem: certificate.certificatePEM)
+    }
+
+    private func trustSummaryText(_ status: CertificateTrustStatus) -> String {
+        var parts: [String] = []
+        if status.adminTrusted { parts.append(L10n.t("系统信任")) }
+        if status.userTrusted { parts.append(L10n.t("当前用户信任")) }
+        if parts.isEmpty { parts.append(L10n.t("未信任")) }
+        return parts.joined(separator: "、")
     }
 
     @ViewBuilder
@@ -571,6 +668,10 @@ struct CertificateView: View {
             }
 
             HStack(spacing: DS.Space.sm) {
+                Button(L10n.t("详细信息")) {
+                    openCertificateDetails(certificate)
+                }
+                .controlSize(.small)
                 Button(L10n.t("续期")) {
                     renewCertificate(certificate)
                 }

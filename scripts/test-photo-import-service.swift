@@ -263,6 +263,74 @@ struct PhotoImportServiceTests {
         check("不存在的文件夹不处于监听状态", !service3.isWatching)
         check("权限检查标记不存在", service3.folderAccess?.exists == false)
 
+        // MARK: 多文件夹并行监听（添加第二个不清空第一个的账本与记录）
+
+        let watchA = makeDir("watchA")
+        let watchB = makeDir("watchB")
+        let trashA = makeDir("trashA")
+        let envA = FakePhotoEnvironment(trashDir: trashA)
+        let storeA = PhotoImportMemoryStore()
+        let serviceA = PhotoImportService(
+            store: storeA,
+            importHandler: { url, kind in
+                envA.calls.append((url.lastPathComponent, kind))
+                return .succeeded
+            },
+            authorizationProvider: { envA.permission },
+            authorizationRequester: { envA.permission },
+            trashHandler: { url in try envA.trash(url) },
+            now: { Date() },
+            settleSeconds: 0,
+            fileWatchingEnabled: false
+        )
+        let pathA = watchA.resolvingSymlinksInPath().standardizedFileURL.path
+        let pathB = watchB.resolvingSymlinksInPath().standardizedFileURL.path
+        place("oldA.jpg", in: watchA)
+        place("oldB.jpg", in: watchB)
+        let addA = await serviceA.startWatching(folderPath: pathA)
+        check("多文件夹：第一个文件夹开始监听", addA && serviceA.folderPaths == [pathA])
+        place("first.jpg", in: watchA)
+        await serviceA.scanAndProcess()
+        await serviceA.scanAndProcess()
+        check("多文件夹：第一个文件夹导入一条", envA.calls.map(\.name) == ["first.jpg"])
+        let addB = await serviceA.startWatching(folderPath: pathB)
+        check("多文件夹：第二个文件夹添加成功", addB && serviceA.folderPaths == [pathA, pathB])
+        check("多文件夹：两个文件夹都可读写",
+              serviceA.folderAccesses[pathA]?.isUsable == true
+                && serviceA.folderAccesses[pathB]?.isUsable == true)
+        check("多文件夹：添加第二个保留第一个的导入记录",
+              serviceA.records.map(\.fileName) == ["first.jpg"])
+        let oldBEntry = storeA.archive?.ledger.first { $0.key.hasSuffix("/watchB/oldB.jpg") }?.value
+        check("多文件夹：第二个文件夹已有文件只记基线",
+              oldBEntry?.state == .existing,
+              "账本键：\((storeA.archive?.ledger.keys ?? [:].keys).joined(separator: ","))")
+        check("多文件夹：添加第二个不重复导入第一个的文件",
+              envA.calls.map(\.name) == ["first.jpg"])
+        place("second.jpg", in: watchB)
+        await serviceA.scanAndProcess()
+        await serviceA.scanAndProcess()
+        check("多文件夹：两个文件夹的新文件都会导入",
+              Set(envA.calls.map(\.name)) == Set(["first.jpg", "second.jpg"]),
+              envA.calls.map(\.name).joined(separator: ","))
+        check("多文件夹：两条记录与总数", serviceA.records.count == 2 && serviceA.totalImported == 2)
+        check("多文件夹：两份源文件都进入废纸篓替代目录",
+              (try? fm.contentsOfDirectory(atPath: trashA.path).count) == 2)
+        serviceA.removeFolder(path: pathA)
+        check("多文件夹：移除第一个文件夹后只剩第二个",
+              serviceA.folderPaths == [pathB] && serviceA.isWatching)
+        check("多文件夹：移除文件夹不删除导入记录",
+              serviceA.records.count == 2 && serviceA.totalImported == 2)
+        check("多文件夹：把剩下的文件夹存档保留",
+              storeA.archive?.folderPaths == [pathB])
+        place("third.jpg", in: watchB)
+        await serviceA.scanAndProcess()
+        await serviceA.scanAndProcess()
+        check("多文件夹：移除后剩下的文件夹继续导入",
+              envA.calls.map(\.name).contains("third.jpg"))
+        serviceA.stopWatching()
+        check("多文件夹：停止监听保留文件夹列表",
+              !serviceA.isWatching && serviceA.folderPaths == [pathB])
+
         print("通过 \(passed) 项，失败 \(failed) 项")
         if failed > 0 { exit(1) }
     }

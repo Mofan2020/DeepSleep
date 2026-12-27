@@ -88,6 +88,7 @@ private struct IdentitySection: View {
     @State private var importMessage: String?
     @State private var importFailed = false
     @State private var importing = false
+    @State private var detailIdentity: SignatureIdentity?
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
@@ -127,8 +128,15 @@ private struct IdentitySection: View {
                                     Text(identitySummary(identity))
                                         .font(.caption2)
                                         .foregroundStyle(.tertiary)
+                                        .textSelection(.enabled)
                                 }
                                 Spacer()
+                                Button {
+                                    detailIdentity = identity
+                                } label: {
+                                    Label(L10n.t("详细信息"), systemImage: "info.circle")
+                                }
+                                .controlSize(.mini)
                             }
                         }
                     }
@@ -177,6 +185,19 @@ private struct IdentitySection: View {
             }
         }
         .pageLayout()
+        .sheet(item: $detailIdentity) { identity in
+            CertificateDetailSheet(
+                title: identity.commonName,
+                subtitle: L10n.t("签名身份（SecIdentity）的证书详细信息"),
+                info: CertificateInspector.inspect(certificateData: identity.certificateData),
+                extras: [
+                    CertificateDetailExtra(label: L10n.t("用途"), value: L10n.t("文档签名 / 邮件签名 / 验签")),
+                    CertificateDetailExtra(label: L10n.t("指纹（SHA-256 摘要）"), value: identity.id),
+                    CertificateDetailExtra(label: L10n.t("组织"), value: identity.organization.isEmpty ? "—" : identity.organization),
+                    CertificateDetailExtra(label: L10n.t("邮箱"), value: identity.email.isEmpty ? "—" : identity.email),
+                    CertificateDetailExtra(label: L10n.t("到期时间"), value: identity.notAfter.map { CertificateDateFormatter.string($0) } ?? "—"),
+                ])
+        }
     }
 
     private func identitySummary(_ identity: SignatureIdentity) -> String {
@@ -185,7 +206,11 @@ private struct IdentitySection: View {
         if let expiry = identity.notAfter {
             parts.append(L10n.f("有效期至 {0}", expiry.formatted(date: .abbreviated, time: .omitted)))
         }
-        parts.append(String(identity.id.prefix(12)))
+        if let info = CertificateInspector.inspect(certificateData: identity.certificateData),
+           !info.serial.isEmpty {
+            parts.append(L10n.f("序列号 {0}", info.serial))
+        }
+        parts.append(L10n.f("SHA-256 {0}…", String(identity.id.prefix(16))))
         return parts.joined(separator: " · ")
     }
 
@@ -465,12 +490,24 @@ private func identityPicker(identityID: Binding<String>, signatures: SignatureSe
         Picker("", selection: identityID) {
             Text(L10n.t("请选择身份")).tag("")
             ForEach(signatures.identities) { identity in
-                Text(identity.commonName).tag(identity.id)
+                Text(identityPickLabel(identity)).tag(identity.id)
             }
         }
         .labelsHidden()
         .frame(maxWidth: 320)
     }
+}
+
+private func identityPickLabel(_ identity: SignatureIdentity) -> String {
+    var parts = [identity.commonName]
+    if !identity.email.isEmpty { parts.append(identity.email) }
+    if let info = CertificateInspector.inspect(certificateData: identity.certificateData),
+       !info.serial.isEmpty {
+        parts.append(String(info.serial.suffix(8)))
+    } else {
+        parts.append(String(identity.id.prefix(8)))
+    }
+    return parts.joined(separator: " · ")
 }
 
 private func chooseOpenFile(types: [UTType]) -> URL? {

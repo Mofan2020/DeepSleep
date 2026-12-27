@@ -92,15 +92,18 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case trustMe
     /// 照片管理：监听文件夹，把新图片与视频静默导入系统「照片」。从工具箱进入。
     case photoManager
-    /// 开发者工具：软件包、服务、站点、部署与诊断。
-    case devOverview
+    /// 开发者工具：软件包、服务、站点、日志、端口、运行环境、部署与诊断。
     case devPackages
     case devServices
     case devSites
+    case devLogs
+    case devPorts
+    case devRuntime
     case devDeploy
     case devTunnel
     case devDiagnostics
     case devDatabases
+    case devData
 
     var id: String { rawValue }
 
@@ -145,14 +148,17 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .certificates:   return L10n.t("证书中心")
         case .trustMe:        return "TrustMe"
         case .photoManager:   return L10n.t("照片管理")
-        case .devOverview:    return L10n.t("开发者工具")
         case .devPackages:    return L10n.t("软件包")
         case .devServices:    return L10n.t("服务")
         case .devSites:       return L10n.t("网站")
+        case .devLogs:        return L10n.t("服务日志")
+        case .devPorts:       return L10n.t("端口与进程")
+        case .devRuntime:     return L10n.t("运行环境")
         case .devDeploy:      return L10n.t("部署")
         case .devTunnel:      return L10n.t("内网穿透")
         case .devDiagnostics: return L10n.t("诊断与修复")
         case .devDatabases:   return L10n.t("数据库管理")
+        case .devData:        return L10n.t("数据与目录")
         }
     }
 
@@ -197,14 +203,17 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .certificates:   return "checkmark.seal.fill"
         case .trustMe:        return "checkmark.shield"
         case .photoManager:   return "photo.on.rectangle.angled"
-        case .devOverview:    return "hammer"
         case .devPackages:    return "shippingbox"
         case .devServices:    return "play.square.stack"
         case .devSites:       return "globe"
+        case .devLogs:        return "doc.text.magnifyingglass"
+        case .devPorts:       return "point.3.connected.trianglepath.dotted"
+        case .devRuntime:     return "cpu"
         case .devDeploy:      return "arrow.down.app"
         case .devTunnel:      return "network"
         case .devDiagnostics: return "stethoscope"
         case .devDatabases:   return "cylinder.split.1x2"
+        case .devData:        return "folder"
         }
     }
 
@@ -250,7 +259,10 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .networkTools:   return L10n.t("whois dns ping 网络 查询 解析 域名")
         case .ddns:           return L10n.t("ddns 动态域名 dns ipv4 ipv6 自动更新 域名")
         case .certificates:   return L10n.t("证书 证书中心 ca 自签 根证书 ssl tls 电邮 文档 代码 签名 信任 续期 导出 备份 导入")
-        case .devOverview:    return L10n.t("开发者 工具 软件包 服务 网站 运行时 数据库 nginx php node postgres mysql redis")
+        case .devLogs:        return L10n.t("开发者 日志 构建日志 服务日志 输出 排错 调试")
+        case .devPorts:       return L10n.t("开发者 端口 进程 占用 lsof 冲突 监听")
+        case .devRuntime:     return L10n.t("开发者 运行环境 运行时 路径 PHP 扩展 命令行 bin 入口")
+        case .devData:        return L10n.t("开发者 数据 目录 空间 占用 文件 访达")
         case .devPackages:    return L10n.t("开发者 软件包 下载 安装 卸载 版本 node go python php dotnet postgres mysql redis nginx caddy apache")
         case .devServices:    return L10n.t("开发者 服务 启动 停止 重启 配置 日志")
         case .devSites:       return L10n.t("开发者 网站 站点 域名 hosts https 证书 本地")
@@ -288,8 +300,8 @@ extension ContentView {
         SidebarGroup(id: "thermal", title: L10n.t("散热"), items: [.thermal, .fan, .alertRules]),
         SidebarGroup(id: "system", title: L10n.t("系统"), items: [.systemMonitor, .hangDetection, .external, .quickQuit]),
         SidebarGroup(id: "tools", title: L10n.t("工具"), items: [.toolbox]),
-        SidebarGroup(id: "developer", title: L10n.t("开发者"), items: [.devOverview, .devPackages, .devServices, .devSites]),
-        SidebarGroup(id: "database", title: L10n.t("部署与数据"), items: [.devDeploy, .devTunnel, .devDatabases, .devDiagnostics]),
+        SidebarGroup(id: "developer", title: L10n.t("开发者"), items: [.devPackages, .devServices, .devSites, .devLogs, .devPorts, .devRuntime]),
+        SidebarGroup(id: "database", title: L10n.t("部署与数据"), items: [.devDeploy, .devTunnel, .devDatabases, .devData, .devDiagnostics]),
         SidebarGroup(id: "maintenance", title: L10n.t("维护"), items: [.backup, .update, .uninstall])
     ]
 }
@@ -487,14 +499,17 @@ struct ContentView: View {
         case .certificates:   CertificateView()
         case .trustMe:        TrustMeView()
         case .photoManager:   PhotoManagerView()
-        case .devOverview:    DevToolsOverviewView()
         case .devPackages:    DevToolsPackagesView()
         case .devServices:    DevToolsServicesView()
         case .devSites:       DevToolsSitesView()
         case .devDeploy:      DevDeployView()
         case .devTunnel:      CloudflareTunnelView()
+        case .devLogs:        DevLogsView()
+        case .devPorts:       DevPortsView()
+        case .devRuntime:     DevRuntimeView()
         case .devDiagnostics: DevToolsDiagnosticsView()
         case .devDatabases:   DevToolsDatabaseView()
+        case .devData:        DevDataView()
         }
     }
 }

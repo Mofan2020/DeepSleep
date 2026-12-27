@@ -55,15 +55,20 @@ final class UpdateManager: ObservableObject {
     private static let nightlyRunNumberKey = "com.skyc8266.deepsleep.lastInstalledNightlyRunNumber"
     /// 「上一轮真的动过手」的标记。应用下次启动时看到它，就去读结果文件。
     private static let pendingInstallKey = "com.skyc8266.deepsleep.pendingUpdateInstall"
+    /// 本轮正在安装的 nightly 运行号：只有安装结果 success 才写进 nightlyRunNumberKey，
+    /// 安装失败不会把运行号记成「已安装」，下次仍会提示这个 nightly。
+    private static let pendingNightlyRunKey = "com.skyc8266.deepsleep.pendingNightlyRunNumber"
     /// 上一次安装结果（结果文件的原文）。存一份是为了跨重启还在。
     private static let lastResultKey = "com.skyc8266.deepsleep.lastUpdateResult"
     /// 自动重试退避：网络 / 临时错误按指数退避（5s / 30s / 5min），非临时错误不再试。
     private static let retryDelays: [TimeInterval] = [5, 30, 5 * 60]
     private var retryCount = 0
 
-    /// 自动检查的间隔。GitHub 对匿名 API 有 60 次/小时的限额，
-    /// 一天一次既够用又不会撞限额。
-    private static let checkInterval: TimeInterval = 24 * 60 * 60
+    /// 自动检查的间隔：nightly 半小时一次（每天可能有多次提交），其它渠道一天一次。
+    /// GitHub 对匿名 API 有 60 次/小时的限额，半小时一次远低于限额。
+    private var checkInterval: TimeInterval {
+        updateChannel == .nightly ? 30 * 60 : 24 * 60 * 60
+    }
 
     // MARK: - 状态
 
@@ -149,6 +154,10 @@ final class UpdateManager: ObservableObject {
     @Published var updateChannel: UpdateChannel {
         didSet {
             UserDefaults.standard.set(updateChannel.rawValue, forKey: Self.channelKey)
+            if oldValue != updateChannel {
+                // 换渠道后不要被上一个渠道的 24 小时检查间隔挡住，下一次自动检查立即生效。
+                UserDefaults.standard.removeObject(forKey: Self.lastCheckKey)
+            }
         }
     }
 
@@ -204,7 +213,7 @@ final class UpdateManager: ObservableObject {
     func autoCheckIfDue() async {
         guard automaticallyChecks else { return }
         let last = UserDefaults.standard.object(forKey: Self.lastCheckKey) as? Date ?? .distantPast
-        guard Date().timeIntervalSince(last) > Self.checkInterval else { return }
+        guard Date().timeIntervalSince(last) > checkInterval else { return }
         // 标记这是「自动触发」的一次调用。
         await checkForUpdates(automaticallyInstall: true)
     }
@@ -281,6 +290,15 @@ final class UpdateManager: ObservableObject {
     }
 
     /// nightly 渠道：取 main 分支最近一次成功的 release.yml 构建，按运行号判断是否要装。
+    /// 当前已安装的 nightly 运行号：优先用成功安装后记下的运行号；手动从 Actions
+    /// 产物装进来的 nightly 没有记录时，退回到构建时注入 Info.plist 的 GITHUB_RUN_NUMBER。
+    private func installedNightlyRunNumber() -> Int? {
+        let stored = UserDefaults.standard.object(forKey: Self.nightlyRunNumberKey) as? Int ?? 0
+        let bundled = Bundle.main.object(forInfoDictionaryKey: "DSNightlyRunNumber") as? Int ?? 0
+        let value = max(stored, bundled)
+        return value > 0 ? value : nil
+    }
+
     private func checkNightly(automaticallyInstall: Bool) async {
         let run: NightlyRunInfo
         do {
@@ -295,7 +313,7 @@ final class UpdateManager: ObservableObject {
             return
         }
 
-        let last = UserDefaults.standard.object(forKey: Self.nightlyRunNumberKey) as? Int
+        let last = installedNightlyRunNumber()
         UserDefaults.standard.set(Date(), forKey: Self.lastCheckKey)
 
         guard UpdateNightly.isNewer(runNumber: run.runNumber, lastInstalled: last) else {
@@ -656,7 +674,9 @@ final class UpdateManager: ObservableObject {
     private func markInstallPending() {
         UserDefaults.standard.set(true, forKey: Self.pendingInstallKey)
         if let run = prepared?.runNumber {
-            UserDefaults.standard.set(run, forKey: Self.nightlyRunNumberKey)
+            UserDefaults.standard.set(run, forKey: Self.pendingNightlyRunKey)
+        } else {
+            UserDefaults.standard.removeObject(forKey: Self.pendingNightlyRunKey)
         }
     }
 
@@ -703,6 +723,12 @@ final class UpdateManager: ObservableObject {
             UserDefaults.standard.set(false, forKey: pendingInstallKey)
             if let result = UpdateFlow.InstallResult.parse(text) {
                 UserDefaults.standard.set(text, forKey: lastResultKey)
+                if result.status == .success,
+                   let pendingRun = UserDefaults.standard.object(forKey: Self.pendingNightlyRunKey) as? Int {
+                    // 只有安装真的成功，nightly 运行号才记为已安装；失败时下次还会提示同一版。
+                    UserDefaults.standard.set(pendingRun, forKey: Self.nightlyRunNumberKey)
+                }
+                UserDefaults.standard.removeObject(forKey: Self.pendingNightlyRunKey)
                 return UpdateFlow.LastOutcome(result)
             }
             // 没拿到结果：如实说「没成」，但别编一个原因出来。

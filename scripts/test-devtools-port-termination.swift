@@ -308,7 +308,7 @@ struct PortTerminationTests {
         check("成功后清理端口占用错误", views.contains("service.resolvePortConflict(conflict)"))
         check("服务页错误旁有强制退出按钮", devtoolsView.contains("DevPortConflictActionButton(conflict: conflict, service: service)"))
         let actionCount = devtoolsView.components(separatedBy: "DevPortConflictActionButton(").count - 1
-        check("概览 / 服务 / Adminer 三处入口都在", actionCount >= 3, "\(actionCount)")
+        check("服务 / Adminer 两处入口都在", actionCount >= 2, "\(actionCount)")
         check("服务保存结构化端口冲突", service.contains("portConflict: conflict"))
         check("端口占用检测返回结构化占用者", service.contains("occupyingOccupants(port:"))
         check("端口占用错误保留占用者",

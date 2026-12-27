@@ -139,6 +139,76 @@ public enum DevToolsSourceBuilder {
         }
     }
 
+    /// 同步检测 Xcode 命令行工具是否可用（xcode-select -p 指向的目录存在且 make/clang 可执行）。
+    /// 只在界面按需调用一次，避免每次渲染都起进程。
+    public static func toolchainInstalled() -> Bool {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/xcode-select")
+        process.arguments = ["-p"]
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        process.standardError = Pipe()
+        do {
+            try process.run()
+        } catch {
+            return false
+        }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        guard process.terminationStatus == 0,
+              let text = String(data: data, encoding: .utf8)?
+                .trimmingCharacters(in: .whitespacesAndNewlines),
+              !text.isEmpty else { return false }
+        let fm = FileManager.default
+        return fm.fileExists(atPath: text)
+            && fm.isExecutableFile(atPath: "/usr/bin/make")
+            && fm.isExecutableFile(atPath: "/usr/bin/clang")
+    }
+
+    /// 依赖项当前的满足状态（供界面标出已安装 / 未安装）。
+    public enum RequirementStateKind: String, Sendable {
+        case automatic
+        case satisfied
+        case missing
+        case checking
+    }
+
+    public struct RequirementState: Identifiable, Equatable, Sendable {
+        public let requirement: DevSourceRequirement
+        public let kind: RequirementStateKind
+        public let label: String
+        public let detail: String
+        public var id: String { requirement.id }
+    }
+
+    public static func requirementStates(for kind: DevToolKind,
+                                         toolchainAvailable: Bool?) -> [RequirementState] {
+        sourceRequirements(for: kind).map { requirement in
+            if requirement.automatic {
+                return RequirementState(requirement: requirement,
+                                        kind: .automatic,
+                                        label: L10n.t("自动下载"),
+                                        detail: L10n.t("无需预装：安装源码编译时会自动下载并编译"))
+            }
+            guard let toolchainAvailable else {
+                return RequirementState(requirement: requirement,
+                                        kind: .checking,
+                                        label: L10n.t("检测中"),
+                                        detail: L10n.t("正在检测是否已安装…"))
+            }
+            if toolchainAvailable {
+                return RequirementState(requirement: requirement,
+                                        kind: .satisfied,
+                                        label: L10n.t("已安装"),
+                                        detail: L10n.t("已检测到，可以开始源码编译"))
+            }
+            return RequirementState(requirement: requirement,
+                                    kind: .missing,
+                                    label: L10n.t("未安装"),
+                                    detail: L10n.t("未安装：需要先安装 Xcode 命令行工具（终端运行 xcode-select --install）"))
+        }
+    }
+
     private static func versionIn(_ fileName: String) -> String? {
         guard let regex = try? NSRegularExpression(pattern: "[0-9]+(?:\\.[0-9]+)+") else { return nil }
         let text = fileName as NSString

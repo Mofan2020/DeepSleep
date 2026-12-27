@@ -384,12 +384,26 @@ public struct PhotoImportRecord: Codable, Identifiable, Equatable, Sendable {
 
 public struct PhotoImportArchive: Codable, Equatable, Sendable {
 
-    public static let currentVersion = 1
+    public static let currentVersion = 2
     public static let maximumRecords = 200
     public static let maximumProcessedLedgerEntries = 500
+    /// 导入记录每页条数（界面分页用）。
+    public static let recordsPageSize = 20
 
     public var version: Int
-    public var folderPath: String?
+    /// 监听的文件夹列表（可多个）。
+    public var folderPaths: [String]
+    /// 兼容旧接口 / 旧存档：第一监听文件夹。
+    public var folderPath: String? {
+        get { folderPaths.first }
+        set {
+            if let newValue {
+                if !folderPaths.contains(newValue) { folderPaths.insert(newValue, at: 0) }
+            } else {
+                folderPaths = []
+            }
+        }
+    }
     public var moveToTrash: Bool
     /// 退出前是否在监听；应用启动时据此恢复监听。
     public var watchingWasActive: Bool
@@ -399,13 +413,20 @@ public struct PhotoImportArchive: Codable, Equatable, Sendable {
 
     public init(version: Int = PhotoImportArchive.currentVersion,
                 folderPath: String? = nil,
+                folderPaths: [String]? = nil,
                 moveToTrash: Bool = true,
                 watchingWasActive: Bool = false,
                 totalImported: Int = 0,
                 ledger: [String: PhotoImportLedgerEntry] = [:],
                 records: [PhotoImportRecord] = []) {
         self.version = version
-        self.folderPath = folderPath
+        if let folderPaths {
+            self.folderPaths = folderPaths
+        } else if let folderPath {
+            self.folderPaths = [folderPath]
+        } else {
+            self.folderPaths = []
+        }
         self.moveToTrash = moveToTrash
         self.watchingWasActive = watchingWasActive
         self.totalImported = totalImported
@@ -414,18 +435,33 @@ public struct PhotoImportArchive: Codable, Equatable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case version, folderPath, moveToTrash, watchingWasActive, totalImported, ledger, records
+        case version, folderPath, folderPaths, moveToTrash, watchingWasActive, totalImported, ledger, records
     }
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         version = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
-        folderPath = try container.decodeIfPresent(String.self, forKey: .folderPath)
+        let paths = try container.decodeIfPresent([String].self, forKey: .folderPaths)
+        let legacy = try container.decodeIfPresent(String.self, forKey: .folderPath)
+        folderPaths = paths ?? legacy.map { [$0] } ?? []
         moveToTrash = try container.decodeIfPresent(Bool.self, forKey: .moveToTrash) ?? true
         watchingWasActive = try container.decodeIfPresent(Bool.self, forKey: .watchingWasActive) ?? false
         totalImported = try container.decodeIfPresent(Int.self, forKey: .totalImported) ?? 0
         ledger = try container.decodeIfPresent([String: PhotoImportLedgerEntry].self, forKey: .ledger) ?? [:]
         records = try container.decodeIfPresent([PhotoImportRecord].self, forKey: .records) ?? []
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(version, forKey: .version)
+        try container.encode(folderPaths, forKey: .folderPaths)
+        // 旧版只认 folderPath：把第一个写进去，回退到旧版本时仍能继续监听一个文件夹。
+        try container.encode(folderPaths.first, forKey: .folderPath)
+        try container.encode(moveToTrash, forKey: .moveToTrash)
+        try container.encode(watchingWasActive, forKey: .watchingWasActive)
+        try container.encode(totalImported, forKey: .totalImported)
+        try container.encode(ledger, forKey: .ledger)
+        try container.encode(records, forKey: .records)
     }
 
     /// 追加一条记录（最新的在最前面），并限制总条数。

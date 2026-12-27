@@ -95,7 +95,7 @@ build_and_run "update-flow"          /tmp/t_updateflow Shared/Version.swift Deep
 build_and_run "update-channel"       /tmp/t_updatechannel DeepSleep/Core/UpdateChannel.swift scripts/test-update-channel.swift
 build_and_run "hexo-project"         /tmp/t_hexo DeepSleep/Core/HexoProject.swift scripts/test-hexo-project.swift
 build_and_run "trustme-policy"       /tmp/t_trustme DeepSleep/Core/TrustMeModels.swift scripts/test-trustme-policy.swift
-build_and_run "trustme-service"      /tmp/t_trustme_service DeepSleep/Core/TrustMeModels.swift DeepSleep/Core/TrustMeService.swift scripts/test-trustme-service.swift
+build_and_run "trustme-service"      /tmp/t_trustme_service DeepSleep/Core/TrustMeModels.swift DeepSleep/Core/KeychainVault.swift DeepSleep/Core/SystemPermissionChecks.swift DeepSleep/Core/TrustMeService.swift scripts/test-trustme-service.swift
 build_and_run "photo-import-policy"  /tmp/t_photo_policy DeepSleep/Core/PhotoImportModels.swift scripts/test-photo-import-policy.swift
 build_and_run "photo-import-service" /tmp/t_photo_service DeepSleep/Core/PhotoImportModels.swift DeepSleep/Core/PhotoImportPersistence.swift DeepSleep/Core/PhotoImportService.swift scripts/test-photo-import-service.swift
 build_and_run "deploy-catalog"       /tmp/t_deploy_catalog DeepSleep/Core/DeployCatalog.swift scripts/test-deploy-catalog.swift
@@ -180,7 +180,7 @@ if [ -f scripts/check-keepalive-isolation.py ]; then
 fi
 build_and_run "keepalive-url"        /tmp/t_kaurl    DeepSleep/AIKeepAlive/KeepAliveModels.swift scripts/test-keepalive-url.swift
 build_and_run "keepalive-keychain-access" /tmp/t_kakc DeepSleep/AIKeepAlive/KeepAliveKeychainAccess.swift scripts/test-keepalive-keychain-access.swift
-build_and_run "keychain-authorizer"  /tmp/t_kcauthz DeepSleep/AIKeepAlive/KeepAliveKeychainAuthorizer.swift DeepSleep/AIKeepAlive/KeepAliveKeychain.swift DeepSleep/AIKeepAlive/KeepAliveKeychainAccess.swift scripts/test-keychain-authorizer.swift
+build_and_run "keychain-authorizer"  /tmp/t_kcauthz DeepSleep/Core/KeychainVault.swift DeepSleep/AIKeepAlive/KeepAliveKeychainAuthorizer.swift DeepSleep/AIKeepAlive/KeepAliveKeychain.swift DeepSleep/AIKeepAlive/KeepAliveKeychainAccess.swift scripts/test-keychain-authorizer.swift
 build_and_run "code-sign-identity"  /tmp/t_sigid   scripts/test-code-sign-identity.swift
 # keychain-auth-behavior **故意不放进回归**：它要弹钥匙串授权框、要人输密码，
 # 跑一次弹一次，密码长的话每弹一次都是折磨。默认跳过，要跑得显式设
@@ -192,7 +192,7 @@ build_and_run "lsof-service"         /tmp/t_lsof    DeepSleep/Core/ExternalComma
 build_and_run "devtools-port-termination" /tmp/t_portkill \
     DeepSleep/Core/DevPortTermination.swift scripts/test-devtools-port-termination.swift
 build_and_run "toolbox-layout"       /tmp/t_tblay    DeepSleep/Views/ToolboxLayout.swift scripts/test-toolbox-layout.swift
-build_and_run "toolbox-gate"         /tmp/t_tbgate   DeepSleep/Views/ToolboxLayout.swift DeepSleep/AIKeepAlive/KeepAliveModels.swift DeepSleep/AIKeepAlive/KeepAliveError.swift DeepSleep/AIKeepAlive/KeepAliveStore.swift DeepSleep/AIKeepAlive/KeepAliveKeychain.swift DeepSleep/AIKeepAlive/KeepAliveKeychainAccess.swift scripts/test-toolbox-gate.swift
+build_and_run "toolbox-gate"         /tmp/t_tbgate   DeepSleep/Views/ToolboxLayout.swift DeepSleep/AIKeepAlive/KeepAliveModels.swift DeepSleep/AIKeepAlive/KeepAliveError.swift DeepSleep/AIKeepAlive/KeepAliveStore.swift DeepSleep/Core/KeychainVault.swift DeepSleep/AIKeepAlive/KeepAliveKeychain.swift DeepSleep/AIKeepAlive/KeepAliveKeychainAccess.swift scripts/test-toolbox-gate.swift
 build_and_run "keepalive-schedule"   /tmp/t_kasch    scripts/test-support/KeepAliveTestStubs.swift DeepSleep/AIKeepAlive/KeepAliveModels.swift DeepSleep/AIKeepAlive/KeepAliveError.swift DeepSleep/AIKeepAlive/KeepAliveStore.swift DeepSleep/AIKeepAlive/KeepAliveKeychainAccess.swift DeepSleep/AIKeepAlive/KeepAliveClient.swift DeepSleep/AIKeepAlive/KeepAliveEngine.swift scripts/test-keepalive-schedule.swift
 build_and_run "keepalive-backoff"    /tmp/t_kabk     scripts/test-support/KeepAliveTestStubs.swift DeepSleep/AIKeepAlive/KeepAliveModels.swift DeepSleep/AIKeepAlive/KeepAliveError.swift DeepSleep/AIKeepAlive/KeepAliveStore.swift DeepSleep/AIKeepAlive/KeepAliveKeychainAccess.swift DeepSleep/AIKeepAlive/KeepAliveClient.swift DeepSleep/AIKeepAlive/KeepAliveEngine.swift scripts/test-keepalive-backoff-timing.swift
 build_and_run "shell-config"         /tmp/t_shellcfg DeepSleep/Core/ShellConfigService.swift scripts/test-shell-config.swift
@@ -340,6 +340,7 @@ build_and_run "ddns" /tmp/t_ddns \
     DeepSleep/Core/DDNSProvidersExtraB.swift \
     DeepSleep/Core/DDNSPublicIP.swift \
     DeepSleep/Core/DDNSCredentials.swift \
+    DeepSleep/Core/KeychainVault.swift \
     DeepSleep/Core/DDNSPersistence.swift \
     scripts/test-ddns.swift
 
@@ -351,6 +352,7 @@ build_and_run "ddns-service" /tmp/t_ddns_service \
     DeepSleep/Core/DDNSProvidersExtraB.swift \
     DeepSleep/Core/DDNSPublicIP.swift \
     DeepSleep/Core/DDNSCredentials.swift \
+    DeepSleep/Core/KeychainVault.swift \
     DeepSleep/Core/DDNSPersistence.swift \
     DeepSleep/Core/DDNSService.swift \
     scripts/test-ddns-service.swift
@@ -408,6 +410,7 @@ build_and_run "certificate-service" /tmp/t_certificate_service \
     DeepSleep/Core/CertificateASN1.swift \
     DeepSleep/Core/X509Certificate.swift \
     DeepSleep/Core/CertificateKeychain.swift \
+    DeepSleep/Core/KeychainVault.swift \
     DeepSleep/Core/CertificatePersistence.swift \
     DeepSleep/Core/CertificateTrust.swift \
     DeepSleep/Core/CertificateService.swift \
@@ -503,6 +506,7 @@ build_and_run "devtools-adminer" /tmp/t_devtools_adminer \
     DeepSleep/Core/DevToolsLaunchPlans.swift \
     DeepSleep/Core/DevToolsAdminer.swift \
     DeepSleep/Core/DevDatabaseAccounts.swift \
+    DeepSleep/Core/KeychainVault.swift \
     scripts/test-devtools-adminer.swift
 
 # 站点目录文件浏览：列目录、读写文本、新建、重命名、导入、删除与越界拦截（临时目录）。

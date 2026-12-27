@@ -22,65 +22,41 @@ enum KeepAliveKeychain {
     /// Keychain service。固定字符串，不要改 —— 改了用户已有的 key 全部失效。
     static let service = "com.skyc8266.deepsleep.keepalive"
 
-    /// 写入 / 覆盖一条 key。
+    /// 写入 / 覆盖一条 key。存进集中条目（KeychainVault）。
     static func save(key: String, account: String) throws {
         guard let data = key.data(using: .utf8) else {
             throw KeepAliveKeychainError.dataCorrupted(account)
         }
-        // 先删旧条目（upsert 语义）。
-        try? delete(account: account)
-
-        var query: [String: Any] = [
-            kSecClass as String:           kSecClassGenericPassword,
-            kSecAttrService as String:     service,
-            kSecAttrAccount as String:     account,
-            kSecValueData as String:       data,
-            // 不设置 kSecAttrSynchronizable → 不同步到 iCloud。
-            kSecAttrAccessible as String:  kSecAttrAccessibleAfterFirstUnlock,
-        ]
-        query = query as CFDictionary as? [String: Any] ?? query
-
-        let status = SecItemAdd(query as CFDictionary, nil)
-        guard status == errSecSuccess else {
-            throw KeepAliveKeychainError.unhandled(status, account)
+        do {
+            try KeychainVault.shared.setData(data, forKey: VaultKey.keepAlive(account: account))
+        } catch let error as KeychainVaultError {
+            if case .keychain(let status) = error {
+                throw KeepAliveKeychainError.classify(status, account: account)
+            }
+            throw KeepAliveKeychainError.unhandled(errSecInternalError, account)
         }
     }
 
     /// 读一条 key；不存在返回 nil。
     static func load(account: String) throws -> String? {
-        let query: [String: Any] = [
-            kSecClass as String:           kSecClassGenericPassword,
-            kSecAttrService as String:     service,
-            kSecAttrAccount as String:     account,
-            kSecReturnData as String:      true,
-            kSecMatchLimit as String:      kSecMatchLimitOne,
-        ]
-        var item: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &item)
-        switch status {
-        case errSecSuccess:
-            guard let data = item as? Data,
-                  let key = String(data: data, encoding: .utf8) else {
-                throw KeepAliveKeychainError.dataCorrupted(account)
-            }
-            return key
-        case errSecItemNotFound:
+        guard let data = KeychainVault.shared.data(forKey: VaultKey.keepAlive(account: account)) else {
             return nil
-        default:
-            throw KeepAliveKeychainError.classify(status, account: account)
         }
+        guard let key = String(data: data, encoding: .utf8) else {
+            throw KeepAliveKeychainError.dataCorrupted(account)
+        }
+        return key
     }
 
     /// 删一条 key；不存在不报错。
     static func delete(account: String) throws {
-        let query: [String: Any] = [
-            kSecClass as String:           kSecClassGenericPassword,
-            kSecAttrService as String:     service,
-            kSecAttrAccount as String:     account,
-        ]
-        let status = SecItemDelete(query as CFDictionary)
-        guard status == errSecSuccess || status == errSecItemNotFound else {
-            throw KeepAliveKeychainError.unhandled(status, account)
+        do {
+            try KeychainVault.shared.setData(nil, forKey: VaultKey.keepAlive(account: account))
+        } catch let error as KeychainVaultError {
+            if case .keychain(let status) = error {
+                throw KeepAliveKeychainError.unhandled(status, account)
+            }
         }
     }
+
 }

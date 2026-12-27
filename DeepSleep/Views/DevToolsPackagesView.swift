@@ -52,6 +52,8 @@ struct DevToolsPackagesView: View {
     @State private var configTarget: DevInstallation?
     @State private var logTarget: DevInstallation?
     @State private var busy: Set<UUID> = []
+    @State private var showSettings = false
+    @State private var sourceToolchainAvailable: Bool?
 
     init(service: DevToolsService = .shared) { self.service = service }
 
@@ -97,6 +99,10 @@ struct DevToolsPackagesView: View {
             if selectedKind == nil {
                 selectedKind = service.installedInstallations(of: .node).isEmpty ? (kinds.first ?? .node) : .node
             }
+            sourceToolchainAvailable = DevToolsSourceBuilder.toolchainInstalled()
+        }
+        .sheet(isPresented: $showSettings) {
+            DevToolsSettingsSheet(service: service)
         }
         .sheet(item: $routeChoice) { choice in
             DownloadRouteSheet(service: service, kind: choice.kind, version: choice.version, method: choice.method) { url in
@@ -128,8 +134,19 @@ struct DevToolsPackagesView: View {
     private var listColumn: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                Text(L10n.t("软件包"))
-                    .font(.title3.bold())
+                HStack {
+                    Text(L10n.t("软件包"))
+                        .font(.title3.bold())
+                    Spacer()
+                    Button {
+                        showSettings = true
+                    } label: {
+                        Label(L10n.t("设置"), systemImage: "gearshape")
+                            .labelStyle(.iconOnly)
+                    }
+                    .buttonStyle(.borderless)
+                    .help(L10n.t("开发者工具设置（下载线路、PATH 托管、数据目录）"))
+                }
                 Text(L10n.t("点左侧工具查看状态、配置与可用版本。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -591,16 +608,49 @@ struct DevToolsPackagesView: View {
 
     @ViewBuilder
     private func sourceRequirementsSummary(_ kind: DevToolKind) -> some View {
-        let requirements = DevToolsSourceBuilder.sourceRequirements(for: kind)
-        if !requirements.isEmpty {
-            VStack(alignment: .leading, spacing: 2) {
-                ForEach(requirements) { requirement in
-                    Text("• \(requirement.title)：\(requirement.automatic ? L10n.t("安装时自动下载并编译") : L10n.t("需要本机已有（例如 Xcode 命令行工具）"))")
+        let states = DevToolsSourceBuilder.requirementStates(for: kind,
+                                                            toolchainAvailable: sourceToolchainAvailable)
+        if !states.isEmpty {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(L10n.t("源码编译依赖"))
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                ForEach(states) { state in
+                    HStack(alignment: .top, spacing: 4) {
+                        Image(systemName: requirementIcon(state.kind))
+                            .font(.caption2)
+                            .foregroundStyle(requirementColor(state.kind))
+                        Text("\(state.requirement.title)：\(state.label) · \(state.detail)")
+                            .font(.caption2)
+                            .foregroundStyle(state.kind == .missing ? Color.orange : Color.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                if states.contains(where: { $0.kind == .missing }) {
+                    Text(L10n.t("还有未安装的依赖，补齐后才能进行源码编译。"))
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.orange)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+        }
+    }
+
+    private func requirementIcon(_ kind: DevToolsSourceBuilder.RequirementStateKind) -> String {
+        switch kind {
+        case .automatic: return "shippingbox"
+        case .satisfied: return "checkmark.circle.fill"
+        case .missing: return "xmark.octagon.fill"
+        case .checking: return "clock"
+        }
+    }
+
+    private func requirementColor(_ kind: DevToolsSourceBuilder.RequirementStateKind) -> Color {
+        switch kind {
+        case .automatic: return .secondary
+        case .satisfied: return .green
+        case .missing: return .orange
+        case .checking: return .secondary
         }
     }
 
@@ -785,28 +835,29 @@ struct DownloadRouteSheet: View {
     }
 
     private var sourceRequirementsSection: some View {
-        let requirements = DevToolsSourceBuilder.sourceRequirements(for: kind)
+        let states = DevToolsSourceBuilder.requirementStates(for: kind,
+                                                            toolchainAvailable: toolchainAvailable)
         return VStack(alignment: .leading, spacing: 6) {
             Divider()
-            Text(L10n.t("源码编译要求"))
+            Text(L10n.t("源码编译依赖"))
                 .font(.callout.weight(.medium))
-            ForEach(requirements) { requirement in
+            ForEach(states) { state in
                 HStack(alignment: .top, spacing: 6) {
-                    Image(systemName: requirementSymbol(requirement))
-                        .foregroundStyle(requirementColor(requirement))
+                    Image(systemName: requirementSymbol(state.kind))
+                        .foregroundStyle(requirementColor(state.kind))
                         .font(.caption)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(requirement.title)
+                        Text("\(state.requirement.title)：\(state.label)")
                             .font(.caption)
-                        Text(requirementDetail(requirement))
+                        Text(state.detail)
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
-            if toolchainAvailable == false {
-                Text(L10n.t("未检测到 Xcode 命令行工具，源码编译无法进行。请先在终端运行 xcode-select --install。"))
+            if states.contains(where: { $0.kind == .missing }) {
+                Text(L10n.t("未安装的依赖补齐后才能开始源码编译。请先在终端运行 xcode-select --install。"))
                     .font(.caption)
                     .foregroundStyle(.red)
                     .fixedSize(horizontal: false, vertical: true)
@@ -814,30 +865,21 @@ struct DownloadRouteSheet: View {
         }
     }
 
-    private func requirementSymbol(_ requirement: DevSourceRequirement) -> String {
-        if requirement.automatic { return "shippingbox" }
-        switch toolchainAvailable {
-        case .some(true): return "checkmark.circle.fill"
-        case .some(false): return "exclamationmark.triangle.fill"
-        case .none: return "clock"
+    private func requirementSymbol(_ kind: DevToolsSourceBuilder.RequirementStateKind) -> String {
+        switch kind {
+        case .automatic: return "shippingbox"
+        case .satisfied: return "checkmark.circle.fill"
+        case .missing: return "exclamationmark.triangle.fill"
+        case .checking: return "clock"
         }
     }
 
-    private func requirementColor(_ requirement: DevSourceRequirement) -> Color {
-        if requirement.automatic { return .secondary }
-        switch toolchainAvailable {
-        case .some(true): return .green
-        case .some(false): return .orange
-        case .none: return .secondary
-        }
-    }
-
-    private func requirementDetail(_ requirement: DevSourceRequirement) -> String {
-        if requirement.automatic { return requirement.detail }
-        switch toolchainAvailable {
-        case .some(true): return L10n.t("已检测到 Xcode 命令行工具")
-        case .some(false): return L10n.t("未检测到 Xcode 命令行工具")
-        case .none: return L10n.t("正在检测 Xcode 命令行工具…")
+    private func requirementColor(_ kind: DevToolsSourceBuilder.RequirementStateKind) -> Color {
+        switch kind {
+        case .automatic: return .secondary
+        case .satisfied: return .green
+        case .missing: return .orange
+        case .checking: return .secondary
         }
     }
 

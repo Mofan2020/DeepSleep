@@ -8242,5 +8242,339 @@ Top 3：%@</string>
 	<string>保留源文件</string>
 	<key>「{0}」导入失败：{1}</key>
 	<string>「{0}」导入失败：{1}</string>
+	<key>AI 保活 API Key</key>
+	<string>AI 保活 API Key</string>
+	<key>DDNS 凭据</key>
+	<string>DDNS 凭据</string>
+	<key>Deep Sleep 凭据（集中条目）</key>
+	<string>Deep Sleep 凭据（集中条目）</string>
+	<key>PHP 扩展</key>
+	<string>PHP 扩展</string>
+	<key>bin 目录里还没有命令链接。</key>
+	<string>bin 目录里还没有命令链接。</string>
+	<key>{0} 个文件</key>
+	<string>{0} 个文件</string>
+	<key>{0} 天</key>
+	<string>{0} 天</string>
+	<key>上一页</key>
+	<string>上一页</string>
+	<key>下一页</key>
+	<string>下一页</string>
+	<key>下载文件夹</key>
+	<string>下载文件夹</string>
+	<key>主体</key>
+	<string>主体</string>
+	<key>主体与签发者</key>
+	<string>主体与签发者</string>
+	<key>主体密钥标识</key>
+	<string>主体密钥标识</string>
+	<key>主题备用名称</key>
+	<string>主题备用名称</string>
+	<key>从左侧选择一个日志文件查看内容。</key>
+	<string>从左侧选择一个日志文件查看内容。</string>
+	<key>信任状态</key>
+	<string>信任状态</string>
+	<key>公钥</key>
+	<string>公钥</string>
+	<key>共 {0} 项</key>
+	<string>共 {0} 项</string>
+	<key>到期时间</key>
+	<string>到期时间</string>
+	<key>剩余天数</key>
+	<string>剩余天数</string>
+	<key>即将过期 {0}</key>
+	<string>即将过期 {0}</string>
+	<key>可以同时监听多个文件夹。添加文件夹后会立即检查它的访问权限并做基线：文件夹里已有的图片与视频不会导入，之后新放入的才会。</key>
+	<string>可以同时监听多个文件夹。添加文件夹后会立即检查它的访问权限并做基线：文件夹里已有的图片与视频不会导入，之后新放入的才会。</string>
+	<key>可以读取受保护的系统目录。</key>
+	<string>可以读取受保护的系统目录。</string>
+	<key>可用（已保存在钥匙串）</key>
+	<string>可用（已保存在钥匙串）</string>
+	<key>可用（由签发 CA 的私钥匹配）</key>
+	<string>可用（由签发 CA 的私钥匹配）</string>
+	<key>可读写</key>
+	<string>可读写</string>
+	<key>可读取</key>
+	<string>可读取</string>
+	<key>可读取 {0} 条</key>
+	<string>可读取 {0} 条</string>
+	<key>命令行入口（bin）</key>
+	<string>命令行入口（bin）</string>
+	<key>基本约束</key>
+	<string>基本约束</string>
+	<key>完全磁盘访问权限</key>
+	<string>完全磁盘访问权限</string>
+	<key>密钥与用途</key>
+	<string>密钥与用途</string>
+	<key>密钥用途</key>
+	<string>密钥用途</string>
+	<key>尚未探测。</key>
+	<string>尚未探测。</string>
+	<key>尚未检查。</key>
+	<string>尚未检查。</string>
+	<key>尚未检查；点击「检查文件夹访问」会读取对应目录并可能弹出系统授权框。</key>
+	<string>尚未检查；点击「检查文件夹访问」会读取对应目录并可能弹出系统授权框。</string>
+	<key>尚未询问</key>
+	<string>尚未询问</string>
+	<key>尚未询问，首次使用时会弹出系统授权框。</key>
+	<string>尚未询问，首次使用时会弹出系统授权框。</string>
+	<key>屏幕与系统音频录制</key>
+	<string>屏幕与系统音频录制</string>
+	<key>屏幕与系统音频录制权限，用于需要抓取屏幕或系统声音的功能。</key>
+	<string>屏幕与系统音频录制权限，用于需要抓取屏幕或系统声音的功能。</string>
+	<key>已安装的软件包与路径</key>
+	<string>已安装的软件包与路径</string>
+	<key>已授权 {0} 项</key>
+	<string>已授权 {0} 项</string>
+	<key>已授权。</key>
+	<string>已授权。</string>
+	<key>已检测到，可以开始源码编译</key>
+	<string>已检测到，可以开始源码编译</string>
+	<key>已签发证书的证书详细信息</key>
+	<string>已签发证书的证书详细信息</string>
+	<key>已获得屏幕与系统音频录制权限。</key>
+	<string>已获得屏幕与系统音频录制权限。</string>
+	<key>已获得辅助功能授权。</key>
+	<string>已获得辅助功能授权。</string>
+	<key>已获得输入监控授权。</key>
+	<string>已获得输入监控授权。</string>
+	<key>已过期 {0}</key>
+	<string>已过期 {0}</string>
+	<key>已配置的端口</key>
+	<string>已配置的端口</string>
+	<key>序列号</key>
+	<string>序列号</string>
+	<key>序列号 {0}</key>
+	<string>序列号 {0}</string>
+	<key>开发者 数据 目录 空间 占用 文件 访达</key>
+	<string>开发者 数据 目录 空间 占用 文件 访达</string>
+	<key>开发者 日志 构建日志 服务日志 输出 排错 调试</key>
+	<string>开发者 日志 构建日志 服务日志 输出 排错 调试</string>
+	<key>开发者 端口 进程 占用 lsof 冲突 监听</key>
+	<string>开发者 端口 进程 占用 lsof 冲突 监听</string>
+	<key>开发者 运行环境 运行时 路径 PHP 扩展 命令行 bin 入口</key>
+	<string>开发者 运行环境 运行时 路径 PHP 扩展 命令行 bin 入口</string>
+	<key>开发者工具设置（下载线路、PATH 托管、数据目录）</key>
+	<string>开发者工具设置（下载线路、PATH 托管、数据目录）</string>
+	<key>待授权</key>
+	<string>待授权</string>
+	<key>总占用</key>
+	<string>总占用</string>
+	<key>所有凭据平时保存在同一个钥匙串条目里（旧版分散的条目会在授权时自动合并进去）。扫描只做不弹窗的读取探测；点「一键授权」后系统只对读不到的条目弹窗，选「始终允许」即可。</key>
+	<string>所有凭据平时保存在同一个钥匙串条目里（旧版分散的条目会在授权时自动合并进去）。扫描只做不弹窗的读取探测；点「一键授权」后系统只对读不到的条目弹窗，选「始终允许」即可。</string>
+	<key>所有条目都可以读取，无需授权</key>
+	<string>所有条目都可以读取，无需授权</string>
+	<key>手动续期（提前 {0} 天）</key>
+	<string>手动续期（提前 {0} 天）</string>
+	<key>打开系统设置</key>
+	<string>打开系统设置</string>
+	<key>扩展密钥用途</key>
+	<string>扩展密钥用途</string>
+	<key>把 Deep Sleep 用到的签名证书加进系统信任；检查钥匙串集中条目是否可读（点一次授权即可永久允许）；并列出系统音频录制、磁盘与文件夹等各类系统权限。</key>
+	<string>把 Deep Sleep 用到的签名证书加进系统信任；检查钥匙串集中条目是否可读（点一次授权即可永久允许）；并列出系统音频录制、磁盘与文件夹等各类系统权限。</string>
+	<key>指纹（SHA-256 摘要）</key>
+	<string>指纹（SHA-256 摘要）</string>
+	<key>数据与目录</key>
+	<string>数据与目录</string>
+	<key>数据库密码从钥匙串删除失败（{0}）</key>
+	<string>数据库密码从钥匙串删除失败（{0}）</string>
+	<key>数据库密码写入钥匙串失败（{0}）</key>
+	<string>数据库密码写入钥匙串失败（{0}）</string>
+	<key>数据根目录</key>
+	<string>数据根目录</string>
+	<key>数据目录还没有内容。</key>
+	<string>数据目录还没有内容。</string>
+	<key>文件夹不可用：{0}</key>
+	<string>文件夹不可用：{0}</string>
+	<key>文档签名 / 邮件签名 / 验签</key>
+	<string>文档签名 / 邮件签名 / 验签</string>
+	<key>文稿文件夹</key>
+	<string>文稿文件夹</string>
+	<key>无法确认（签发 CA 已删除）</key>
+	<string>无法确认（签发 CA 已删除）</string>
+	<key>无法解析这张证书的内容；下面保留原始 PEM 文本以便核对。</key>
+	<string>无法解析这张证书的内容；下面保留原始 PEM 文本以便核对。</string>
+	<key>无法读取公钥</key>
+	<string>无法读取公钥</string>
+	<key>无法读取受 TCC 保护的目录，部分诊断与备份功能会受限。</key>
+	<string>无法读取受 TCC 保护的目录，部分诊断与备份功能会受限。</string>
+	<key>无法读取这个身份私钥的访问控制信息，点「一键授权」会做一次签名探测</key>
+	<string>无法读取这个身份私钥的访问控制信息，点「一键授权」会做一次签名探测</string>
+	<key>无需预装：安装源码编译时会自动下载并编译</key>
+	<string>无需预装：安装源码编译时会自动下载并编译</string>
+	<key>日志文件</key>
+	<string>日志文件</string>
+	<key>日志文件是空的。</key>
+	<string>日志文件是空的。</string>
+	<key>最近一次探测全为零，说明没有授权；请到系统设置里勾选 Deep Sleep。</key>
+	<string>最近一次探测全为零，说明没有授权；请到系统设置里勾选 Deep Sleep。</string>
+	<key>最近一次探测确认音频数据有峰值，授权有效。</key>
+	<string>最近一次探测确认音频数据有峰值，授权有效。</string>
+	<key>最近错误</key>
+	<string>最近错误</string>
+	<key>有效期</key>
+	<string>有效期</string>
+	<key>服务器模式的「事件监听」空闲检测需要它来判断有没有人操作。</key>
+	<string>服务器模式的「事件监听」空闲检测需要它来判断有没有人操作。</string>
+	<key>服务日志</key>
+	<string>服务日志</string>
+	<key>服务日志 · {0}</key>
+	<string>服务日志 · {0}</string>
+	<key>未安装：需要先安装 Xcode 命令行工具（终端运行 xcode-select --install）</key>
+	<string>未安装：需要先安装 Xcode 命令行工具（终端运行 xcode-select --install）</string>
+	<key>未授权；可在系统设置中勾选 Deep Sleep。</key>
+	<string>未授权；可在系统设置中勾选 Deep Sleep。</string>
+	<key>未检查</key>
+	<string>未检查</string>
+	<key>未知类型</key>
+	<string>未知类型</string>
+	<key>未获得授权；可在系统设置中勾选 Deep Sleep。</key>
+	<string>未获得授权；可在系统设置中勾选 Deep Sleep。</string>
+	<key>未获得授权；服务器模式的事件监听空闲检测不会生效。</key>
+	<string>未获得授权；服务器模式的事件监听空闲检测不会生效。</string>
+	<key>未获得授权；监听全局键盘与鼠标事件的功能不会生效。</key>
+	<string>未获得授权；监听全局键盘与鼠标事件的功能不会生效。</string>
+	<key>条目已不存在，重新扫描即可。</key>
+	<string>条目已不存在，重新扫描即可。</string>
+	<key>构建日志 · {0}</key>
+	<string>构建日志 · {0}</string>
+	<key>查看各软件包配置的端口是否被占用、被哪个进程占用，也可以查询任意端口。</key>
+	<string>查看各软件包配置的端口是否被占用、被哪个进程占用，也可以查询任意端口。</string>
+	<key>查看开发者工具的数据目录占用，并快速在访达里打开各个目录。</key>
+	<string>查看开发者工具的数据目录占用，并快速在访达里打开各个目录。</string>
+	<key>查询端口占用</key>
+	<string>查询端口占用</string>
+	<key>标识与其他</key>
+	<string>标识与其他</string>
+	<key>桌面文件夹</key>
+	<string>桌面文件夹</string>
+	<key>检查 Deep Sleep 是否具备系统音频录制、完全磁盘访问、屏幕录制、照片写入、辅助功能等权限。除文件夹访问外均不弹窗；文件夹访问只在点「检查文件夹访问」时读取对应目录。</key>
+	<string>检查 Deep Sleep 是否具备系统音频录制、完全磁盘访问、屏幕录制、照片写入、辅助功能等权限。除文件夹访问外均不弹窗；文件夹访问只在点「检查文件夹访问」时读取对应目录。</string>
+	<key>检查于 {0}</key>
+	<string>检查于 {0}</string>
+	<key>检查文件夹访问</key>
+	<string>检查文件夹访问</string>
+	<key>检查访问</key>
+	<string>检查访问</string>
+	<key>正在检测是否已安装…</key>
+	<string>正在检测是否已安装…</string>
+	<key>正在监听 {0} 个文件夹，新放入的图片与视频会自动导入</key>
+	<string>正在监听 {0} 个文件夹，新放入的图片与视频会自动导入</string>
+	<key>没有 API 能直接读取此授权；开启音频管理并让目标应用发声后会自动探测。</key>
+	<string>没有 API 能直接读取此授权；开启音频管理并让目标应用发声后会自动探测。</string>
+	<key>没有读取到 PHP 模块信息。</key>
+	<string>没有读取到 PHP 模块信息。</string>
+	<key>添加文件夹…</key>
+	<string>添加文件夹…</string>
+	<key>源码编译依赖</key>
+	<string>源码编译依赖</string>
+	<key>照片图库写入</key>
+	<string>照片图库写入</string>
+	<key>照片管理把新图片与视频静默导入系统「照片」时用到。</key>
+	<string>照片管理把新图片与视频静默导入系统「照片」时用到。</string>
+	<key>版本</key>
+	<string>版本</string>
+	<key>生效时间</key>
+	<string>生效时间</string>
+	<key>监听一个或多个文件夹（含子文件夹），把新放入的图片与视频静默导入系统「照片」的默认图库；导入成功后按设置把源文件移到废纸篓。</key>
+	<string>监听一个或多个文件夹（含子文件夹），把新放入的图片与视频静默导入系统「照片」的默认图库；导入成功后按设置把源文件移到废纸篓。</string>
+	<key>监听全局输入事件时用到。</key>
+	<string>监听全局输入事件时用到。</string>
+	<key>相机</key>
+	<string>相机</string>
+	<key>私钥</key>
+	<string>私钥</string>
+	<key>移除</key>
+	<string>移除</string>
+	<key>端口与进程</key>
+	<string>端口与进程</string>
+	<key>第 {0} / {1} 页 · 共 {2} 条</key>
+	<string>第 {0} / {1} 页 · 共 {2} 条</string>
+	<key>签发者</key>
+	<string>签发者</string>
+	<key>签名算法</key>
+	<string>签名算法</string>
+	<key>签名身份（SecIdentity）的证书详细信息</key>
+	<string>签名身份（SecIdentity）的证书详细信息</string>
+	<key>系统权限检查</key>
+	<string>系统权限检查</string>
+	<key>系统音频录制</key>
+	<string>系统音频录制</string>
+	<key>组织</key>
+	<string>组织</string>
+	<key>自动下载</key>
+	<string>自动下载</string>
+	<key>自动续期（提前 {0} 天）</key>
+	<string>自动续期（提前 {0} 天）</string>
+	<key>自签 CA</key>
+	<string>自签 CA</string>
+	<key>自签 CA 的证书详细信息</key>
+	<string>自签 CA 的证书详细信息</string>
+	<key>访问「下载」文件夹需要此权限。</key>
+	<string>访问「下载」文件夹需要此权限。</string>
+	<key>访问「文稿」文件夹需要此权限。</key>
+	<string>访问「文稿」文件夹需要此权限。</string>
+	<key>访问「桌面」文件夹需要此权限。</key>
+	<string>访问「桌面」文件夹需要此权限。</string>
+	<key>证书 PEM</key>
+	<string>证书 PEM</string>
+	<key>证书私钥</key>
+	<string>证书私钥</string>
+	<key>诊断、备份与开发者工具需要读取受保护的系统目录时用到。</key>
+	<string>诊断、备份与开发者工具需要读取受保护的系统目录时用到。</string>
+	<key>该端口当前空闲。</key>
+	<string>该端口当前空闲。</string>
+	<key>详细信息</key>
+	<string>详细信息</string>
+	<key>请求授权</key>
+	<string>请求授权</string>
+	<key>请输入 1 到 65535 之间的端口号。</key>
+	<string>请输入 1 到 65535 之间的端口号。</string>
+	<key>读取测试失败</key>
+	<string>读取测试失败</string>
+	<key>辅助功能</key>
+	<string>辅助功能</string>
+	<key>输入监控</key>
+	<string>输入监控</string>
+	<key>还有未安装的依赖，补齐后才能进行源码编译。</key>
+	<string>还有未安装的依赖，补齐后才能进行源码编译。</string>
+	<key>还没有可查看的日志。安装或启动过软件包后，服务日志与源码构建日志会出现在这里。</key>
+	<string>还没有可查看的日志。安装或启动过软件包后，服务日志与源码构建日志会出现在这里。</string>
+	<key>还没有安装 PHP。</key>
+	<string>还没有安装 PHP。</string>
+	<key>还没有安装任何软件包。</key>
+	<string>还没有安装任何软件包。</string>
+	<key>还没有安装带端口配置的软件包。</key>
+	<string>还没有安装带端口配置的软件包。</string>
+	<key>选择要被监听的文件夹（可多选）</key>
+	<string>选择要被监听的文件夹（可多选）</string>
+	<key>邮件 SMTP 密码</key>
+	<string>邮件 SMTP 密码</string>
+	<key>重建命令链接</key>
+	<string>重建命令链接</string>
+	<key>重新统计</key>
+	<string>重新统计</string>
+	<key>钥匙串操作失败：{0}（状态码 {1}）</key>
+	<string>钥匙串操作失败：{0}（状态码 {1}）</string>
+	<key>集中查看各软件包的服务日志与源码构建日志，只读取日志文件，不会修改任何内容。</key>
+	<string>集中查看各软件包的服务日志与源码构建日志，只读取日志文件，不会修改任何内容。</string>
+	<key>集中查看已安装的软件包、PHP 扩展与 bin 目录里的命令行入口。</key>
+	<string>集中查看已安装的软件包、PHP 扩展与 bin 目录里的命令行入口。</string>
+	<key>需要录音的功能会用到麦克风；Deep Sleep 当前功能默认不使用。</key>
+	<string>需要录音的功能会用到麦克风；Deep Sleep 当前功能默认不使用。</string>
+	<key>需要拍照的功能会用到相机；Deep Sleep 当前功能默认不使用。</key>
+	<string>需要拍照的功能会用到相机；Deep Sleep 当前功能默认不使用。</string>
+	<key>需要授权：点「一键授权」后系统会弹窗，选择「始终允许」。</key>
+	<string>需要授权：点「一键授权」后系统会弹窗，选择「始终允许」。</string>
+	<key>音频管理需要它来读取应用的音频数据；没有它时音量调节不会生效。</key>
+	<string>音频管理需要它来读取应用的音频数据；没有它时音量调节不会生效。</string>
+	<key>颁发者密钥标识</key>
+	<string>颁发者密钥标识</string>
+	<key>麦克风</key>
+	<string>麦克风</string>
+	<key>这个条目不是旧式钥匙串 ACL，无法预先判断；点「一键授权」实际读取一次即可。</key>
+	<string>这个条目不是旧式钥匙串 ACL，无法预先判断；点「一键授权」实际读取一次即可。</string>
+	<key>未安装的依赖补齐后才能开始源码编译。请先在终端运行 xcode-select --install。</key>
+	<string>未安装的依赖补齐后才能开始源码编译。请先在终端运行 xcode-select --install。</string>
 </dict>
 </plist>

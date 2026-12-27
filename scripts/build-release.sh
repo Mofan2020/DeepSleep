@@ -53,6 +53,14 @@ if [ "$BUILT_VERSION" != "$VERSION" ]; then
     exit 1
 fi
 
+# nightly 构建注入 GITHUB_RUN_NUMBER：应用据此知道自己对应哪个运行号，
+# 手动从 Actions 产物安装的夜间版不会把同一版再下载一遍。
+if [ -n "${GITHUB_RUN_NUMBER:-}" ]; then
+    echo "==> 注入 nightly 运行号 $GITHUB_RUN_NUMBER"
+    /usr/libexec/PlistBuddy -c "Delete :DSNightlyRunNumber" "$APP/Contents/Info.plist" 2>/dev/null || true
+    /usr/libexec/PlistBuddy -c "Add :DSNightlyRunNumber integer $GITHUB_RUN_NUMBER" "$APP/Contents/Info.plist"
+fi
+
 echo "==> 用固定身份签名"
 #
 # 为什么必须换掉 ad-hoc：

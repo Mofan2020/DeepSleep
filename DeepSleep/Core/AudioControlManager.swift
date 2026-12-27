@@ -52,7 +52,12 @@ final class AudioControlManager: ObservableObject {
     @Published private(set) var isMenuBarEnabled: Bool = false
 
     /// 「系统音频录制」授权状态。没有 API 能读，只能靠峰值反推。
-    @Published private(set) var permission: AudioTapPermission = .unknown
+    /// 结果写进 UserDefaults，TrustMe 的权限检查直接读取，不必重新建引擎探测。
+    @Published private(set) var permission: AudioTapPermission = .unknown {
+        didSet {
+            UserDefaults.standard.set(permission.rawValue, forKey: SystemPermissionDefaults.audioTapPermissionKey)
+        }
+    }
 
     /// 最近一次错误（供 UI 展示）。
     @Published private(set) var lastError: String?
@@ -86,6 +91,10 @@ final class AudioControlManager: ObservableObject {
     // MARK: - 生命周期
 
     private init() {
+        if let stored = UserDefaults.standard.string(forKey: SystemPermissionDefaults.audioTapPermissionKey),
+           let saved = AudioTapPermission(rawValue: stored) {
+            permission = saved
+        }
         isEnabled = defaults.bool(forKey: AudioControlSupport.enabledKey)
         isMenuBarEnabled = defaults.bool(forKey: AudioControlSupport.menuBarEnabledKey)
         // 上次退出时是开着的，这次得自己接上：不接的话用户以为功能还在，

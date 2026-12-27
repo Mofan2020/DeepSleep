@@ -664,3 +664,46 @@ t= 28.9 HIDIdleTime=   35.51
 - `test-toolbox-layout`、`test-toolbox-gate` 通过；`python3 scripts/check-l10n.py` 缺译 0 / 占位符 0 / 空值 0 / 未真正翻译 0 / 多余 key 0；`python3 scripts/check-docs.py` 全部一致。
 - 未验证（需真实授权与人工操作）：真实照片图库的导入授权弹窗与实际导入结果、FSEvents 在真实文件夹上的实时触发、通过 NSOpenPanel 选择真实文件夹并移入系统废纸篓的完整流程、系统「照片」对 RAW / Live Photo 等特殊格式的处理。
 - CI（Xcode 26.6）构建失败位置在 `TrustMeService.requestIdentityKeyAccess` 的 `withCheckedContinuation` 闭包：编译器报 `failed to produce diagnostic for expression`（本地 Xcode 27.3 / Swift 6.4.4 不报）。修法是把 continuation 闭包里的 `DispatchWorkItem` 与 SecKey 表达式拆成 `performIdentityKeyProbe` / `identityKeyProbeStatus`（与 `requestReadData` 同样处理），并给 `PhotoImportService` 里的两个 `withCheckedContinuation` 显式标注 continuation 类型。重跑后错误收敛到同一函数里的 `error?.takeRetainedValue() as NSError?` 一行（Xcode 26.6 对 Unmanaged 转 NSError 的可选桥接触发编译器崩溃）；改成 `cfError as NSError` 又报 `'CFError' is not convertible to 'NSError'`，最终直接用 `CFErrorGetCode(cfError)`，不做桥接。本地编译与 `trustme-service`（10 项）通过；CI 结果待重跑确认。
+
+
+## 2026-12-27 · 钥匙串集中条目、权限检查、照片多文件夹与工具页扩充
+
+### 钥匙串集中与 TrustMe 授权
+
+- 新增 `Core/KeychainVault.swift`：所有需要保密的凭据（DDNS、证书私钥、数据库密码、AI 保活 Key、SMTP 密码）统一存放进钥匙串单一条目（service `com.skyc8266.deepsleep.vault`，account `vault`，值为 key → Data 的 JSON）。`DDNSCredentials`、`CertificateKeychain`、`DevDatabaseAccounts`、`KeepAliveKeychain`、`EmailChannel` 改为走 `KeychainVault.shared`；旧版独立 service 仍能被 `VaultKey` 的 legacy 映射读到，首次读取某个 key 时按 key 惰性并入集中条目并删除旧条目（不在加载时批量读取，避免连续弹多个授权框）。`setData(nil)` 在没有集中条目时会清掉对应旧条目，避免删除凭据后下次读取又复活。
+- `TrustMeService` 扫描仍只读属性与旧式 ACL 元数据（不读密文、不弹窗）；旧式无关判断保留，非旧式条目以「实际读取成功过」的持久化 `verifiedItems` 为准。点「一键授权」对未授权普通条目实际读一次数据、对代码签名身份私钥做一次最小签名探测；读取成功后把旧条目并入集中条目，取消（-128 / authFailed / interactionNotAllowed）立即停止后续授权。`TrustMeModels` 的 `TrustMeKeychainItem` 改为保存 `authorized: Bool`，不再把 ACL 推断结果当成可读结论。
+- `scripts/test-trustme-service.swift` 改为只测纯逻辑（命名空间筛选、目标证书、ACL 综合、`VaultKey` 规则、权限清单文案），不访问真实钥匙串、不读取 TCC 状态，避免测试触发系统授权弹窗；`test-keychain-auth-behavior.swift` 继续默认跳过（需 `DS_KEYCHAIN_AUTH_TEST=1`，运行前要告知用户）。
+
+### 系统权限检查
+
+- 新增 `Core/SystemPermissionChecks.swift`：`PermissionID` 覆盖系统音频录制、屏幕与系统音频录制、完全磁盘访问、照片图库写入、麦克风、相机、辅助功能、输入监控以及桌面 / 文稿 / 下载文件夹；无需弹窗的项目（屏幕录制预检、辅助功能、输入监控、照片/麦克风/相机状态、通过尝试打开受 TCC 保护的 TCC.db 判断完全磁盘访问）在一次检查中读取，文件夹访问只在点「检查文件夹访问」时读取对应目录，音频录制状态没有 API 可读，由 `AudioControlManager.permission` 持久化到 `SystemPermissionDefaults.audioTapPermissionKey`（`com.skyc8266.deepsleep.audioTapPermission`）后读取。
+- `TrustMeView` 增加「系统权限检查」卡片：列出每项权限的状态与说明，提供重新检查、检查文件夹访问、单项请求授权（照片、屏幕录制、输入监控、辅助功能、文件夹）与打开系统设置入口。
+
+### 照片管理：多文件夹与分页
+
+- `PhotoImportArchive` 版本升到 2，新增 `folderPaths: [String]`，旧存档只有 `folderPath` 时解码为单元素列表，编码时仍写出第一个路径作为 `folderPath` 兼容旧版；`recordsPageSize = 20`。
+- `PhotoImportService` 支持同时监听多个文件夹（`startWatching(folderPath:)` 追加并只给新文件夹做基线，不清空已有账本与记录；`removeFolder(path:)` 移除单个文件夹，剩余文件夹继续监听；`stopWatching` 保留列表）；`PhotoImportService` 遍历所有 `folderPaths` 扫描并汇总新指纹。
+- `PhotoManagerView` 的文件夹区改为列表（逐文件夹显示可读 / 可写与权限问题、可移除），`NSOpenPanel` 支持多选；导入记录按每页 20 条分页并显示页码与总数，清空记录时回到第一页。
+
+### 开发者工具页面与源码依赖
+
+- 移除 `DevToolsOverviewView` 与侧边栏 `.devOverview`；原「开发者工具」总览里的设置入口移到软件包页标题旁齿轮，打开 `DevToolsSettingsSheet`。侧边栏「开发者」组为软件包、服务、网站、服务日志、端口与进程、运行环境；「部署与数据」组为部署、内网穿透、数据库管理、数据与目录、诊断与修复。
+- 新增 `Views/DevToolsExtraViews.swift`：服务日志（列出服务日志与源码构建日志并只读查看）、端口与进程（列出已配置端口并查询占用进程，可查询任意端口）、运行环境（已安装包路径、PHP 扩展、bin 入口）、数据与目录（统计各开发者目录占用并可在访达打开）。
+- `DevToolsSourceBuilder.requirementStates(for:toolchainAvailable:)` 将源码编译依赖标成已安装 / 未安装 / 自动下载 / 检测中；软件包概要与下载线路面板都使用这套状态，未安装时提示 Xcode 命令行工具未安装并给出 `xcode-select --install`。Xcode 命令行工具是否可用由 `toolchainInstalled()` 检查 `xcode-select -p`、`/usr/bin/make`、`/usr/bin/clang`。
+
+### 证书详情与签名管理
+
+- 新增 `Core/CertificateInspector.swift`（读取 `SecCertificateCopyValues` 与 `SecCertificateCopyKey` 解析主体、签发者、序列号、版本、有效期、签名算法、公钥、密钥用途、扩展密钥用途、SAN、基本约束、主题/颁发者密钥标识、SHA-256 与 SHA-1）与 `Views/CertificateDetailSheet.swift`（分组展示并逐项复制）。
+- 证书中心每个 CA 与证书都有「详细信息」入口，概览增加已过期 / 即将过期计数；签名管理的身份列表与选择器显示组织、邮箱、序列号前缀与 SHA-256 前缀，并提供证书详细信息面板。
+
+### nightly 自动更新
+
+- `UpdateManager` 新增 `pendingNightlyRunKey`：安装前只记录待安装的运行号，只有安装结果 success 才写入已安装运行号；`installedNightlyRunNumber()` 同时参考集中记录与 Info.plist 的 `DSNightlyRunNumber`（`scripts/build-release.sh` 在 `GITHUB_RUN_NUMBER` 存在时注入）。
+- 自动检查间隔按渠道计算：nightly 30 分钟一次，其他渠道 24 小时；切换渠道清除 `lastCheckKey` 让新渠道立即检查；`SleepController` 启动后除首次检查外每 15 分钟调用一次 `autoCheckIfDue()`（由 `checkInterval` 决定是否真正发请求）。
+
+### 验证
+
+- `xcodegen generate` + `xcodebuild -configuration Debug -derivedDataPath /tmp/DeepSleepDD CODE_SIGNING_ALLOWED=NO build` → BUILD SUCCEEDED（在最终视图改动后需重跑确认）。
+- 定向回归：`trustme-service`（26 项）、`ddns`（全部通过）、`ddns-service`（全部通过）、`devtools-port-termination`（全部通过）、`photo-import-policy`（新增多文件夹存档 / 分页常量断言）、`photo-import-service`（新增多文件夹并行监听、移除文件夹后继续监听等断言）。`scripts/run-all-tests.sh` 上一轮全量跑出的三个失败（`devtools-port-termination` 因移除概览入口、`ddns` 与 `ddns-service` 因内存凭据桩被误写为访问钥匙串）已修复，最终全量待重跑。
+- `python3 scripts/check-l10n.py` 与 `python3 scripts/check-docs.py` 待最终重跑；本轮新增文案已补中英译文，仍存在历史移除页面留下的多余旧 key（不影响检查退出码）。
+- 未验证（需真实授权或人工操作）：TrustMe 点「一键授权」后的系统弹窗与钥匙串合并、系统权限检查读取真实 TCC 状态与跳转系统设置、真实照片图库多文件夹监听与分页界面交互、源码编译依赖缺失时的实际安装流程、nightly 自动更新在真实更新流程里的下载安装。

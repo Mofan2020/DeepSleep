@@ -48,16 +48,7 @@ public final class DevDatabaseKeychainStore: DevDatabaseCredentialStoring {
     }
 
     public func password(for installationID: UUID) -> String? {
-        var query = baseQuery(id: installationID)
-        query[kSecReturnData as String] = true
-        query[kSecMatchLimit as String] = kSecMatchLimitOne
-        var item: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
-              let data = item as? Data,
-              let text = String(data: data, encoding: .utf8) else {
-            return nil
-        }
-        return text
+        KeychainVault.shared.string(forKey: VaultKey.database(installationID))
     }
 
     public func savePassword(_ password: String, for installationID: UUID) throws {
@@ -65,29 +56,21 @@ public final class DevDatabaseKeychainStore: DevDatabaseCredentialStoring {
             try deletePassword(for: installationID)
             return
         }
-        let query = baseQuery(id: installationID)
-        let data = Data(password.utf8)
-        let update = SecItemUpdate(query as CFDictionary,
-                                   [kSecValueData as String: data] as CFDictionary)
-        if update == errSecSuccess { return }
-        guard update == errSecItemNotFound else {
-            throw DevDatabaseAccountError(L10n.f("数据库密码写入钥匙串失败（状态 {0}）", Int(update)))
-        }
-        var add = query
-        add[kSecValueData as String] = data
-        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-        let status = SecItemAdd(add as CFDictionary, nil)
-        guard status == errSecSuccess else {
-            throw DevDatabaseAccountError(L10n.f("数据库密码写入钥匙串失败（状态 {0}）", Int(status)))
+        do {
+            try KeychainVault.shared.setData(Data(password.utf8), forKey: VaultKey.database(installationID))
+        } catch {
+            throw DevDatabaseAccountError(L10n.f("数据库密码写入钥匙串失败（{0}）", error.localizedDescription))
         }
     }
 
     public func deletePassword(for installationID: UUID) throws {
-        let status = SecItemDelete(baseQuery(id: installationID) as CFDictionary)
-        guard status == errSecSuccess || status == errSecItemNotFound else {
-            throw DevDatabaseAccountError(L10n.f("数据库密码从钥匙串删除失败（状态 {0}）", Int(status)))
+        do {
+            try KeychainVault.shared.setData(nil, forKey: VaultKey.database(installationID))
+        } catch {
+            throw DevDatabaseAccountError(L10n.f("数据库密码从钥匙串删除失败（{0}）", error.localizedDescription))
         }
     }
+
 }
 
 /// 内存实现：测试不碰真实钥匙串。

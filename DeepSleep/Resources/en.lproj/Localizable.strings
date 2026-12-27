@@ -8596,5 +8596,339 @@ Top 3: %@</string>
 	<string>source kept</string>
 	<key>「{0}」导入失败：{1}</key>
 	<string>"{0}" import failed: {1}</string>
+	<key>AI 保活 API Key</key>
+	<string>AI Keep-Alive API Key</string>
+	<key>DDNS 凭据</key>
+	<string>DDNS credentials</string>
+	<key>Deep Sleep 凭据（集中条目）</key>
+	<string>Deep Sleep credentials (vault)</string>
+	<key>PHP 扩展</key>
+	<string>PHP extensions</string>
+	<key>bin 目录里还没有命令链接。</key>
+	<string>No command links in the bin directory yet.</string>
+	<key>{0} 个文件</key>
+	<string>{0} files</string>
+	<key>{0} 天</key>
+	<string>{0} days</string>
+	<key>上一页</key>
+	<string>Previous</string>
+	<key>下一页</key>
+	<string>Next</string>
+	<key>下载文件夹</key>
+	<string>Downloads folder</string>
+	<key>主体</key>
+	<string>Subject</string>
+	<key>主体与签发者</key>
+	<string>Subject &amp; issuer</string>
+	<key>主体密钥标识</key>
+	<string>Subject Key Identifier</string>
+	<key>主题备用名称</key>
+	<string>Subject Alternative Name</string>
+	<key>从左侧选择一个日志文件查看内容。</key>
+	<string>Select a log file on the left to view its contents.</string>
+	<key>信任状态</key>
+	<string>Trust status</string>
+	<key>公钥</key>
+	<string>Public key</string>
+	<key>共 {0} 项</key>
+	<string>{0} items</string>
+	<key>到期时间</key>
+	<string>Expires</string>
+	<key>剩余天数</key>
+	<string>Days remaining</string>
+	<key>即将过期 {0}</key>
+	<string>Expiring soon: {0}</string>
+	<key>可以同时监听多个文件夹。添加文件夹后会立即检查它的访问权限并做基线：文件夹里已有的图片与视频不会导入，之后新放入的才会。</key>
+	<string>You can watch multiple folders at once. Adding a folder checks its access permission and records a baseline immediately: existing images and videos are not imported; only new ones added afterwards are.</string>
+	<key>可以读取受保护的系统目录。</key>
+	<string>Protected system directories can be read.</string>
+	<key>可用（已保存在钥匙串）</key>
+	<string>Available (stored in Keychain)</string>
+	<key>可用（由签发 CA 的私钥匹配）</key>
+	<string>Available (matched by the issuing CA's private key)</string>
+	<key>可读写</key>
+	<string>Read &amp; write</string>
+	<key>可读取</key>
+	<string>Readable</string>
+	<key>可读取 {0} 条</key>
+	<string>{0} readable</string>
+	<key>命令行入口（bin）</key>
+	<string>Command-line entries (bin)</string>
+	<key>基本约束</key>
+	<string>Basic constraints</string>
+	<key>完全磁盘访问权限</key>
+	<string>Full Disk Access</string>
+	<key>密钥与用途</key>
+	<string>Key &amp; usage</string>
+	<key>密钥用途</key>
+	<string>Key usage</string>
+	<key>尚未探测。</key>
+	<string>Not probed yet.</string>
+	<key>尚未检查。</key>
+	<string>Not checked yet.</string>
+	<key>尚未检查；点击「检查文件夹访问」会读取对应目录并可能弹出系统授权框。</key>
+	<string>Not checked; clicking "Check Folder Access" reads the folder and may show a system authorization prompt.</string>
+	<key>尚未询问</key>
+	<string>Not asked yet</string>
+	<key>尚未询问，首次使用时会弹出系统授权框。</key>
+	<string>Not asked yet; a system prompt appears on first use.</string>
+	<key>屏幕与系统音频录制</key>
+	<string>Screen &amp; System Audio Recording</string>
+	<key>屏幕与系统音频录制权限，用于需要抓取屏幕或系统声音的功能。</key>
+	<string>Permission to capture the screen or system audio for features that need it.</string>
+	<key>已安装的软件包与路径</key>
+	<string>Installed packages &amp; paths</string>
+	<key>已授权 {0} 项</key>
+	<string>{0} authorized</string>
+	<key>已授权。</key>
+	<string>Authorized.</string>
+	<key>已检测到，可以开始源码编译</key>
+	<string>Detected; source build can proceed</string>
+	<key>已签发证书的证书详细信息</key>
+	<string>Certificate details for the issued certificate</string>
+	<key>已获得屏幕与系统音频录制权限。</key>
+	<string>Screen &amp; System Audio Recording authorized.</string>
+	<key>已获得辅助功能授权。</key>
+	<string>Accessibility authorized.</string>
+	<key>已获得输入监控授权。</key>
+	<string>Input Monitoring authorized.</string>
+	<key>已过期 {0}</key>
+	<string>Expired: {0}</string>
+	<key>已配置的端口</key>
+	<string>Configured ports</string>
+	<key>序列号</key>
+	<string>Serial number</string>
+	<key>序列号 {0}</key>
+	<string>Serial {0}</string>
+	<key>开发者 数据 目录 空间 占用 文件 访达</key>
+	<string>developer data directory disk usage files Finder</string>
+	<key>开发者 日志 构建日志 服务日志 输出 排错 调试</key>
+	<string>developer logs build log service log output troubleshooting debug</string>
+	<key>开发者 端口 进程 占用 lsof 冲突 监听</key>
+	<string>developer port process occupancy lsof conflict listen</string>
+	<key>开发者 运行环境 运行时 路径 PHP 扩展 命令行 bin 入口</key>
+	<string>developer runtime environment paths PHP extensions CLI bin entries</string>
+	<key>开发者工具设置（下载线路、PATH 托管、数据目录）</key>
+	<string>Developer tool settings (download routes, PATH integration, data directory)</string>
+	<key>待授权</key>
+	<string>Authorization needed</string>
+	<key>总占用</key>
+	<string>Total size</string>
+	<key>所有凭据平时保存在同一个钥匙串条目里（旧版分散的条目会在授权时自动合并进去）。扫描只做不弹窗的读取探测；点「一键授权」后系统只对读不到的条目弹窗，选「始终允许」即可。</key>
+	<string>All credentials are normally stored in a single Keychain item (legacy scattered items are merged automatically when you authorize). Scanning uses a non-prompting read probe; after clicking "Authorize" the system prompts only for items that can't be read yet — choose "Always Allow".</string>
+	<key>所有条目都可以读取，无需授权</key>
+	<string>All items are readable; no authorization needed</string>
+	<key>手动续期（提前 {0} 天）</key>
+	<string>Manual renewal ({0} days ahead)</string>
+	<key>打开系统设置</key>
+	<string>Open System Settings</string>
+	<key>扩展密钥用途</key>
+	<string>Extended key usage</string>
+	<key>把 Deep Sleep 用到的签名证书加进系统信任；检查钥匙串集中条目是否可读（点一次授权即可永久允许）；并列出系统音频录制、磁盘与文件夹等各类系统权限。</key>
+	<string>Add Deep Sleep's signing certificates to system trust; check whether the consolidated Keychain item is readable (authorize once to allow permanently); and list system permissions such as audio capture, disk and folder access.</string>
+	<key>指纹（SHA-256 摘要）</key>
+	<string>Fingerprint (SHA-256 digest)</string>
+	<key>数据与目录</key>
+	<string>Data &amp; Directories</string>
+	<key>数据库密码从钥匙串删除失败（{0}）</key>
+	<string>Failed to delete database password from Keychain ({0})</string>
+	<key>数据库密码写入钥匙串失败（{0}）</key>
+	<string>Failed to write database password to Keychain ({0})</string>
+	<key>数据根目录</key>
+	<string>Data root</string>
+	<key>数据目录还没有内容。</key>
+	<string>The data directory has no contents yet.</string>
+	<key>文件夹不可用：{0}</key>
+	<string>Folder unavailable: {0}</string>
+	<key>文档签名 / 邮件签名 / 验签</key>
+	<string>Document signing / Mail signing / Verification</string>
+	<key>文稿文件夹</key>
+	<string>Documents folder</string>
+	<key>无法确认（签发 CA 已删除）</key>
+	<string>Cannot confirm (issuing CA deleted)</string>
+	<key>无法解析这张证书的内容；下面保留原始 PEM 文本以便核对。</key>
+	<string>Unable to parse this certificate; the raw PEM text is kept below for reference.</string>
+	<key>无法读取公钥</key>
+	<string>Unable to read public key</string>
+	<key>无法读取受 TCC 保护的目录，部分诊断与备份功能会受限。</key>
+	<string>Unable to read TCC-protected directories; some diagnostics and backup features will be limited.</string>
+	<key>无法读取这个身份私钥的访问控制信息，点「一键授权」会做一次签名探测</key>
+	<string>Unable to read this identity key's access control info; "Authorize" performs a signing probe once.</string>
+	<key>无需预装：安装源码编译时会自动下载并编译</key>
+	<string>No pre-install needed: downloaded and built automatically during a source install</string>
+	<key>日志文件</key>
+	<string>Log files</string>
+	<key>日志文件是空的。</key>
+	<string>The log file is empty.</string>
+	<key>最近一次探测全为零，说明没有授权；请到系统设置里勾选 Deep Sleep。</key>
+	<string>The last probe saw all zeros, so permission is missing; enable Deep Sleep in System Settings.</string>
+	<key>最近一次探测确认音频数据有峰值，授权有效。</key>
+	<string>The last probe saw audio peaks, so the permission is valid.</string>
+	<key>最近错误</key>
+	<string>Last error</string>
+	<key>有效期</key>
+	<string>Validity</string>
+	<key>服务器模式的「事件监听」空闲检测需要它来判断有没有人操作。</key>
+	<string>Used by Server Mode's "Event Monitoring" idle detection to tell whether anyone is active.</string>
+	<key>服务日志</key>
+	<string>Service Logs</string>
+	<key>服务日志 · {0}</key>
+	<string>Service log · {0}</string>
+	<key>未安装：需要先安装 Xcode 命令行工具（终端运行 xcode-select --install）</key>
+	<string>Not installed: install Xcode Command Line Tools first (run xcode-select --install in Terminal)</string>
+	<key>未授权；可在系统设置中勾选 Deep Sleep。</key>
+	<string>Not authorized; enable Deep Sleep in System Settings.</string>
+	<key>未检查</key>
+	<string>Not checked</string>
+	<key>未知类型</key>
+	<string>Unknown type</string>
+	<key>未获得授权；可在系统设置中勾选 Deep Sleep。</key>
+	<string>Not authorized; enable Deep Sleep in System Settings.</string>
+	<key>未获得授权；服务器模式的事件监听空闲检测不会生效。</key>
+	<string>Not authorized; Server Mode's event-monitoring idle detection will not work.</string>
+	<key>未获得授权；监听全局键盘与鼠标事件的功能不会生效。</key>
+	<string>Not authorized; features that monitor global keyboard and mouse events will not work.</string>
+	<key>条目已不存在，重新扫描即可。</key>
+	<string>The item no longer exists; rescan to refresh.</string>
+	<key>构建日志 · {0}</key>
+	<string>Build log · {0}</string>
+	<key>查看各软件包配置的端口是否被占用、被哪个进程占用，也可以查询任意端口。</key>
+	<string>See whether the ports configured by each package are in use and by which processes; you can also look up any port.</string>
+	<key>查看开发者工具的数据目录占用，并快速在访达里打开各个目录。</key>
+	<string>View disk usage of the developer tool data directories and open them in Finder quickly.</string>
+	<key>查询端口占用</key>
+	<string>Look up port usage</string>
+	<key>标识与其他</key>
+	<string>Identifiers &amp; others</string>
+	<key>桌面文件夹</key>
+	<string>Desktop folder</string>
+	<key>检查 Deep Sleep 是否具备系统音频录制、完全磁盘访问、屏幕录制、照片写入、辅助功能等权限。除文件夹访问外均不弹窗；文件夹访问只在点「检查文件夹访问」时读取对应目录。</key>
+	<string>Check whether Deep Sleep has system audio capture, Full Disk Access, screen recording, photo library writing, accessibility, and other permissions. Nothing prompts except folder access, which is only checked when you click "Check Folder Access".</string>
+	<key>检查于 {0}</key>
+	<string>Checked at {0}</string>
+	<key>检查文件夹访问</key>
+	<string>Check folder access</string>
+	<key>检查访问</key>
+	<string>Check access</string>
+	<key>正在检测是否已安装…</key>
+	<string>Checking whether it is installed…</string>
+	<key>正在监听 {0} 个文件夹，新放入的图片与视频会自动导入</key>
+	<string>Watching {0} folders; new images and videos will be imported automatically</string>
+	<key>没有 API 能直接读取此授权；开启音频管理并让目标应用发声后会自动探测。</key>
+	<string>No API exposes this permission; it is probed automatically after enabling audio management and playing audio in a target app.</string>
+	<key>没有读取到 PHP 模块信息。</key>
+	<string>No PHP module information was read.</string>
+	<key>添加文件夹…</key>
+	<string>Add folder…</string>
+	<key>源码编译依赖</key>
+	<string>Source build dependencies</string>
+	<key>照片图库写入</key>
+	<string>Photo Library (add only)</string>
+	<key>照片管理把新图片与视频静默导入系统「照片」时用到。</key>
+	<string>Used by Photo Manager to silently import new images and videos into Photos.</string>
+	<key>版本</key>
+	<string>Version</string>
+	<key>生效时间</key>
+	<string>Valid from</string>
+	<key>监听一个或多个文件夹（含子文件夹），把新放入的图片与视频静默导入系统「照片」的默认图库；导入成功后按设置把源文件移到废纸篓。</key>
+	<string>Watch one or more folders (including subfolders) and silently import new images and videos into the default Photos library; successfully imported source files are moved to the Trash according to your setting.</string>
+	<key>监听全局输入事件时用到。</key>
+	<string>Used when monitoring global input events.</string>
+	<key>相机</key>
+	<string>Camera</string>
+	<key>私钥</key>
+	<string>Private key</string>
+	<key>移除</key>
+	<string>Remove</string>
+	<key>端口与进程</key>
+	<string>Ports &amp; Processes</string>
+	<key>第 {0} / {1} 页 · 共 {2} 条</key>
+	<string>Page {0} / {1} · {2} records</string>
+	<key>签发者</key>
+	<string>Issuer</string>
+	<key>签名算法</key>
+	<string>Signature algorithm</string>
+	<key>签名身份（SecIdentity）的证书详细信息</key>
+	<string>Certificate details for the signing identity (SecIdentity)</string>
+	<key>系统权限检查</key>
+	<string>System Permission Check</string>
+	<key>系统音频录制</key>
+	<string>System Audio Recording</string>
+	<key>组织</key>
+	<string>Organization</string>
+	<key>自动下载</key>
+	<string>Downloaded automatically</string>
+	<key>自动续期（提前 {0} 天）</key>
+	<string>Auto renewal ({0} days ahead)</string>
+	<key>自签 CA</key>
+	<string>Self-signed CA</string>
+	<key>自签 CA 的证书详细信息</key>
+	<string>Certificate details for the self-signed CA</string>
+	<key>访问「下载」文件夹需要此权限。</key>
+	<string>Required to access the Downloads folder.</string>
+	<key>访问「文稿」文件夹需要此权限。</key>
+	<string>Required to access the Documents folder.</string>
+	<key>访问「桌面」文件夹需要此权限。</key>
+	<string>Required to access the Desktop folder.</string>
+	<key>证书 PEM</key>
+	<string>Certificate PEM</string>
+	<key>证书私钥</key>
+	<string>Certificate private key</string>
+	<key>诊断、备份与开发者工具需要读取受保护的系统目录时用到。</key>
+	<string>Used by diagnostics, backup, and developer tools when reading protected system directories.</string>
+	<key>该端口当前空闲。</key>
+	<string>This port is currently free.</string>
+	<key>详细信息</key>
+	<string>Details</string>
+	<key>请求授权</key>
+	<string>Request authorization</string>
+	<key>请输入 1 到 65535 之间的端口号。</key>
+	<string>Enter a port number between 1 and 65535.</string>
+	<key>读取测试失败</key>
+	<string>Read test failed</string>
+	<key>辅助功能</key>
+	<string>Accessibility</string>
+	<key>输入监控</key>
+	<string>Input Monitoring</string>
+	<key>还有未安装的依赖，补齐后才能进行源码编译。</key>
+	<string>Some dependencies are not installed; install them before source building.</string>
+	<key>还没有可查看的日志。安装或启动过软件包后，服务日志与源码构建日志会出现在这里。</key>
+	<string>No logs to view yet. Service logs and source build logs appear here after you install or start a package.</string>
+	<key>还没有安装 PHP。</key>
+	<string>PHP is not installed yet.</string>
+	<key>还没有安装任何软件包。</key>
+	<string>No packages installed yet.</string>
+	<key>还没有安装带端口配置的软件包。</key>
+	<string>No packages with port configuration are installed yet.</string>
+	<key>选择要被监听的文件夹（可多选）</key>
+	<string>Choose folders to watch (multiple allowed)</string>
+	<key>邮件 SMTP 密码</key>
+	<string>Mail SMTP password</string>
+	<key>重建命令链接</key>
+	<string>Rebuild command links</string>
+	<key>重新统计</key>
+	<string>Recount</string>
+	<key>钥匙串操作失败：{0}（状态码 {1}）</key>
+	<string>Keychain operation failed: {0} (status {1})</string>
+	<key>集中查看各软件包的服务日志与源码构建日志，只读取日志文件，不会修改任何内容。</key>
+	<string>View service logs and source build logs for all packages in one place; logs are read-only and nothing is modified.</string>
+	<key>集中查看已安装的软件包、PHP 扩展与 bin 目录里的命令行入口。</key>
+	<string>View installed packages, PHP extensions, and command-line entries in the bin directory in one place.</string>
+	<key>需要录音的功能会用到麦克风；Deep Sleep 当前功能默认不使用。</key>
+	<string>Used by features that need audio recording; current Deep Sleep features do not use it by default.</string>
+	<key>需要拍照的功能会用到相机；Deep Sleep 当前功能默认不使用。</key>
+	<string>Used by features that need camera capture; current Deep Sleep features do not use it by default.</string>
+	<key>需要授权：点「一键授权」后系统会弹窗，选择「始终允许」。</key>
+	<string>Authorization needed: click "Authorize", then choose "Always Allow" in the system prompt.</string>
+	<key>音频管理需要它来读取应用的音频数据；没有它时音量调节不会生效。</key>
+	<string>Audio Management needs it to read app audio data; volume adjustment will not work without it.</string>
+	<key>颁发者密钥标识</key>
+	<string>Authority Key Identifier</string>
+	<key>麦克风</key>
+	<string>Microphone</string>
+	<key>这个条目不是旧式钥匙串 ACL，无法预先判断；点「一键授权」实际读取一次即可。</key>
+	<string>This item does not use legacy Keychain ACLs, so its status cannot be predicted; click "Authorize" to read it once.</string>
+	<key>未安装的依赖补齐后才能开始源码编译。请先在终端运行 xcode-select --install。</key>
+	<string>Install the missing dependencies before building from source: run xcode-select --install in Terminal.</string>
 </dict>
 </plist>

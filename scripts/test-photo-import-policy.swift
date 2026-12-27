@@ -183,6 +183,21 @@ struct PhotoImportPolicyTests {
         check("缺省记录为空", empty.records.isEmpty)
         check("缺省文件夹为空", empty.folderPath == nil)
 
+        // 多文件夹：新格式往返保留全部路径，旧格式只有 folderPath 时迁移成单元素列表。
+        let multi = PhotoImportArchive(folderPaths: ["/tmp/a", "/tmp/b"], moveToTrash: false)
+        guard let multiData = try? encoder.encode(multi),
+              let multiDecoded = try? decoder.decode(PhotoImportArchive.self, from: multiData) else {
+            check("多文件夹存档往返", false, "编码或解码失败")
+            return
+        }
+        check("多文件夹路径完整往返", multiDecoded.folderPaths == ["/tmp/a", "/tmp/b"])
+        check("多文件夹仍写出旧字段兼容旧版", multiDecoded.folderPath == "/tmp/a")
+        check("旧版单文件夹存档迁移为列表",
+              (try? decoder.decode(PhotoImportArchive.self,
+                                   from: Data("{\"version\":1,\"folderPath\":\"/tmp/legacy\"}".utf8)))?.folderPaths
+                == ["/tmp/legacy"])
+        check("导入记录分页大小为 20", PhotoImportArchive.recordsPageSize == 20)
+
         // 记录条数上限：最早的被丢掉
         var many = PhotoImportArchive()
         for i in 0..<(PhotoImportArchive.maximumRecords + 7) {

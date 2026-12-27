@@ -16,6 +16,7 @@ struct TrustMeView: View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
             header
             certCard
+            permissionsCard
             keychainCard
             if let report = trustMe.lastReport {
                 reportCard(report)
@@ -38,7 +39,7 @@ struct TrustMeView: View {
             VStack(alignment: .leading, spacing: DS.Space.xs) {
                 Text(L10n.t("TrustMe 信任修复"))
                     .font(.title2.bold())
-                Text(L10n.t("把 Deep Sleep 用到的签名证书加进系统信任，一次性检查并补齐 Deep Sleep 钥匙串条目（含证书私钥与代码签名身份私钥）的访问权限。"))
+                Text(L10n.t("把 Deep Sleep 用到的签名证书加进系统信任；检查钥匙串集中条目是否可读（点一次授权即可永久允许）；并列出系统音频录制、磁盘与文件夹等各类系统权限。"))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -171,13 +172,13 @@ struct TrustMeView: View {
         let granted = items.filter { $0.authorized }.count
         return SectionCard(
             title: L10n.t("钥匙串条目授权"),
-            subtitle: L10n.t("扫描只读条目的 ACL 元数据（包括证书私钥与 CN=Skyc8266 的代码签名身份私钥），不读取密文、不会弹窗。点击「一键授权」后系统会只对缺失权限的条目逐个询问；弹窗时选「始终允许」即可。"),
+            subtitle: L10n.t("所有凭据平时保存在同一个钥匙串条目里（旧版分散的条目会在授权时自动合并进去）。扫描只做不弹窗的读取探测；点「一键授权」后系统只对读不到的条目弹窗，选「始终允许」即可。"),
             symbol: "key"
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
                 HStack(spacing: DS.Space.sm) {
                     StatusPill(text: L10n.f("共 {0} 条", items.count), isActive: false)
-                    StatusPill(text: L10n.f("已授权 {0} 条", granted),
+                    StatusPill(text: L10n.f("可读取 {0} 条", granted),
                                isActive: granted == items.count && !items.isEmpty,
                                color: granted == items.count && !items.isEmpty ? .green : nil)
                     if items.count - granted > 0 {
@@ -228,16 +229,14 @@ struct TrustMeView: View {
                 .frame(width: 7, height: 7)
                 .padding(.top, 5)
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.service == TrustMePolicy.signingIdentityService ? L10n.t("代码签名身份私钥") : item.service)
-                    .font(.callout.monospaced())
-                HStack(spacing: 6) {
-                    Text(item.account)
-                        .font(.caption.monospaced())
-                        .foregroundStyle(.secondary)
-                    Text(aclDetail(item))
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
-                }
+                Text(TrustMeService.serviceLabel(item.service))
+                    .font(.callout.weight(.medium))
+                Text(item.service == TrustMePolicy.signingIdentityService
+                     ? item.account
+                     : "\(item.service) · \(item.account == "vault" ? L10n.t("全部凭据") : item.account)")
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
                 if let note = item.note {
                     Text(note)
                         .font(.caption2)
@@ -246,7 +245,7 @@ struct TrustMeView: View {
                 }
             }
             Spacer(minLength: DS.Space.sm)
-            StatusPill(text: item.authorized ? L10n.t("已授权") : L10n.t("待确认"),
+            StatusPill(text: item.authorized ? L10n.t("可读取") : L10n.t("待授权"),
                        isActive: item.authorized,
                        color: item.authorized ? .green : .orange)
         }
@@ -254,9 +253,114 @@ struct TrustMeView: View {
         .padding(.vertical, DS.Space.sm)
     }
 
-    private func aclDetail(_ item: TrustMeKeychainItem) -> String {
-        L10n.f("ACL {0} 条 · 命中 {1} · 不限应用 {2}",
-               item.acl.aclCount, item.acl.matchedACLCount, item.acl.openACLCount)
+    // MARK: - 系统权限检查
+
+    private var permissionsCard: some View {
+        let items = trustMe.permissions
+        let granted = items.filter { $0.state == .granted }.count
+        return SectionCard(
+            title: L10n.t("系统权限检查"),
+            subtitle: L10n.t("检查 Deep Sleep 是否具备系统音频录制、完全磁盘访问、屏幕录制、照片写入、辅助功能等权限。除文件夹访问外均不弹窗；文件夹访问只在点「检查文件夹访问」时读取对应目录。"),
+            symbol: "lock.shield"
+        ) {
+            VStack(alignment: .leading, spacing: DS.Space.md) {
+                HStack(spacing: DS.Space.sm) {
+                    StatusPill(text: L10n.f("共 {0} 项", items.count), isActive: false)
+                    StatusPill(text: L10n.f("已授权 {0} 项", granted),
+                               isActive: granted > 0, color: .green)
+                    if let at = trustMe.permissionsCheckedAt {
+                        Text(L10n.f("检查于 {0}", TrustMeTimeText.string(at)))
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                    }
+                    Spacer()
+                    if trustMe.permissionsBusy { ProgressView().controlSize(.small) }
+                    Button {
+                        trustMe.refreshPermissions()
+                    } label: {
+                        Label(L10n.t("重新检查"), systemImage: "arrow.clockwise")
+                    }
+                    .controlSize(.small)
+                    .disabled(trustMe.permissionsBusy)
+                    Button {
+                        Task { await trustMe.checkFolderPermissions() }
+                    } label: {
+                        Label(L10n.t("检查文件夹访问"), systemImage: "folder.badge.questionmark")
+                    }
+                    .controlSize(.small)
+                    .disabled(trustMe.permissionsBusy)
+                }
+
+                VStack(spacing: 0) {
+                    ForEach(items) { item in
+                        permissionRow(item)
+                        Divider()
+                    }
+                }
+                .background(RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous)
+                    .fill(Color.primary.opacity(0.03)))
+            }
+        }
+    }
+
+    private func permissionRow(_ item: SystemPermissionItem) -> some View {
+        let color: Color = item.state == .granted ? .green : (item.state == .unknown ? .secondary : .orange)
+        return HStack(alignment: .top, spacing: DS.Space.sm) {
+            Circle()
+                .fill(color)
+                .frame(width: 7, height: 7)
+                .padding(.top, 5)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.id.title)
+                    .font(.callout.weight(.medium))
+                Text(item.id.purpose)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(item.detail)
+                    .font(.caption2)
+                    .foregroundStyle(item.state == .granted ? Color.secondary : Color.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: DS.Space.sm)
+            HStack(spacing: 6) {
+                if canRequest(item.id), item.state != .granted {
+                    Button(permissionRequestTitle(item.id)) {
+                        Task { await trustMe.requestPermission(item.id) }
+                    }
+                    .controlSize(.mini)
+                    .disabled(trustMe.permissionsBusy)
+                }
+                if item.state != .granted {
+                    Button(L10n.t("打开系统设置")) {
+                        trustMe.openPermissionSettings(for: item.id)
+                    }
+                    .controlSize(.mini)
+                }
+                StatusPill(text: item.state.title, isActive: item.state == .granted, color: color)
+            }
+        }
+        .padding(.horizontal, DS.Space.md)
+        .padding(.vertical, DS.Space.sm)
+    }
+
+    private func canRequest(_ id: PermissionID) -> Bool {
+        switch id {
+        case .photosAdd, .screenRecording, .inputMonitoring, .accessibility,
+             .desktopFolder, .documentsFolder, .downloadsFolder:
+            return true
+        default:
+            return false
+        }
+    }
+
+    private func permissionRequestTitle(_ id: PermissionID) -> String {
+        switch id {
+        case .desktopFolder, .documentsFolder, .downloadsFolder:
+            return L10n.t("检查访问")
+        default:
+            return L10n.t("请求授权")
+        }
     }
 
     // MARK: - 结果
@@ -287,4 +391,13 @@ struct TrustMeView: View {
 
 private extension TrustMeService {
     var applyingChangesBusy: Bool { authorizing }
+}
+
+
+private enum TrustMeTimeText {
+    static func string(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm:ss"
+        return formatter.string(from: date)
+    }
 }

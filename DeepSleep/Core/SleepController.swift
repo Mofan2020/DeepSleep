@@ -346,6 +346,12 @@ final class SleepController: ObservableObject {
         Task {
             try? await Task.sleep(nanoseconds: 15_000_000_000)
             await UpdateManager.shared.autoCheckIfDue()
+            // 应用常驻时也要定期检查：nightly 渠道半小时一次，稳定渠道一天一次
+            // （间隔判断在 autoCheckIfDue 里，这里每 15 分钟醒来一次足够）。
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 15 * 60 * 1_000_000_000)
+                await UpdateManager.shared.autoCheckIfDue()
+            }
         }
     }
 

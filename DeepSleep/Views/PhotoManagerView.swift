@@ -14,6 +14,7 @@ import AppKit
 struct PhotoManagerView: View {
 
     @StateObject private var service = PhotoImportService.shared
+    @State private var recordPage = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
@@ -27,9 +28,13 @@ struct PhotoManagerView: View {
         .task {
             service.loadIfNeeded()
             service.refreshPhotosPermission()
-            if let path = service.folderPath {
+            for path in service.folderPaths {
                 service.checkFolder(path: path)
             }
+        }
+        .onChange(of: service.records.count) { _, _ in
+            let pages = max(1, Int(ceil(Double(service.records.count) / Double(PhotoImportArchive.recordsPageSize))))
+            if recordPage >= pages { recordPage = max(0, pages - 1) }
         }
     }
 
@@ -46,7 +51,7 @@ struct PhotoManagerView: View {
             VStack(alignment: .leading, spacing: DS.Space.xs) {
                 Text(L10n.t("照片管理"))
                     .font(.title2.bold())
-                Text(L10n.t("监听一个文件夹（含子文件夹），把新放入的图片与视频静默导入系统「照片」的默认图库；导入成功后按设置把源文件移到废纸篓。"))
+                Text(L10n.t("监听一个或多个文件夹（含子文件夹），把新放入的图片与视频静默导入系统「照片」的默认图库；导入成功后按设置把源文件移到废纸篓。"))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -96,7 +101,7 @@ struct PhotoManagerView: View {
     private var folderCard: some View {
         SectionCard(
             title: L10n.t("监听文件夹"),
-            subtitle: L10n.t("选择文件夹后会立即检查访问权限并开始监听。文件夹里已有的图片与视频不会导入，之后新放入的才会。"),
+            subtitle: L10n.t("可以同时监听多个文件夹。添加文件夹后会立即检查它的访问权限并做基线：文件夹里已有的图片与视频不会导入，之后新放入的才会。"),
             symbol: "folder"
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
@@ -104,7 +109,7 @@ struct PhotoManagerView: View {
                     Button {
                         pickFolder()
                     } label: {
-                        Label(L10n.t("选择文件夹…"), systemImage: "folder")
+                        Label(L10n.t("添加文件夹…"), systemImage: "folder.badge.plus")
                     }
                     .controlSize(.small)
 
@@ -131,41 +136,19 @@ struct PhotoManagerView: View {
                     Spacer()
                 }
 
-                if let path = service.folderPath {
-                    Text(path)
-                        .font(.system(.caption, design: .monospaced))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                        .textSelection(.enabled)
-                } else {
+                if service.folderPaths.isEmpty {
                     Text(L10n.t("还没有选择监听文件夹。"))
                         .font(.callout)
                         .foregroundStyle(.secondary)
-                }
-
-                if let access = service.folderAccess {
-                    HStack(spacing: DS.Space.sm) {
-                        StatusPill(
-                            text: access.isUsable ? L10n.t("文件夹可读写") : L10n.t("文件夹权限不足"),
-                            isActive: access.isUsable,
-                            color: access.isUsable ? DS.Tone.good : DS.Tone.critical
-                        )
-                        if access.exists && access.isDirectory {
-                            StatusPill(text: access.readable ? L10n.t("可读") : L10n.t("不可读"),
-                                       isActive: access.readable,
-                                       color: access.readable ? DS.Tone.good : DS.Tone.critical)
-                            StatusPill(text: access.writable ? L10n.t("可写") : L10n.t("不可写"),
-                                       isActive: access.writable,
-                                       color: access.writable ? DS.Tone.good : DS.Tone.critical)
+                } else {
+                    VStack(spacing: 0) {
+                        ForEach(service.folderPaths, id: \.self) { path in
+                            folderRow(path)
+                            Divider()
                         }
                     }
-                    if let message = access.message {
-                        Text(message)
-                            .font(.caption)
-                            .foregroundStyle(DS.Tone.critical)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    .background(RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous)
+                        .fill(Color.primary.opacity(0.03)))
                 }
 
                 HStack(spacing: DS.Space.sm) {
@@ -201,16 +184,71 @@ struct PhotoManagerView: View {
         }
     }
 
+    private func folderRow(_ path: String) -> some View {
+        let access = service.folderAccesses[path]
+        return HStack(alignment: .top, spacing: DS.Space.sm) {
+            Image(systemName: "folder.fill")
+                .font(.system(size: 11))
+                .foregroundStyle(DS.Tone.info)
+                .padding(.top, 2)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(path)
+                    .font(.system(.caption, design: .monospaced))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .textSelection(.enabled)
+                if let access {
+                    HStack(spacing: 6) {
+                        StatusPill(
+                            text: access.isUsable ? L10n.t("可读写") : L10n.t("权限不足"),
+                            isActive: access.isUsable,
+                            color: access.isUsable ? DS.Tone.good : DS.Tone.critical
+                        )
+                        if access.exists && access.isDirectory {
+                            Text(access.readable ? L10n.t("可读") : L10n.t("不可读"))
+                                .font(.caption2)
+                                .foregroundStyle(access.readable ? .secondary : DS.Tone.critical)
+                            Text(access.writable ? L10n.t("可写") : L10n.t("不可写"))
+                                .font(.caption2)
+                                .foregroundStyle(access.writable ? .secondary : DS.Tone.critical)
+                        }
+                    }
+                    if let message = access.message {
+                        Text(message)
+                            .font(.caption2)
+                            .foregroundStyle(DS.Tone.critical)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            Spacer(minLength: DS.Space.sm)
+            Button {
+                service.removeFolder(path: path)
+            } label: {
+                Label(L10n.t("移除"), systemImage: "minus.circle")
+            }
+            .controlSize(.mini)
+        }
+        .padding(.horizontal, DS.Space.md)
+        .padding(.vertical, DS.Space.sm)
+    }
+
     private func pickFolder() {
         let panel = NSOpenPanel()
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
-        panel.allowsMultipleSelection = false
+        panel.allowsMultipleSelection = true
         panel.canCreateDirectories = true
         panel.prompt = L10n.t("选择")
-        panel.message = L10n.t("选择要被监听的文件夹")
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        Task { await service.startWatching(folderPath: url.path) }
+        panel.message = L10n.t("选择要被监听的文件夹（可多选）")
+        guard panel.runModal() == .OK else { return }
+        let paths = panel.urls.map(\.path)
+        guard !paths.isEmpty else { return }
+        Task {
+            for path in paths {
+                _ = await service.startWatching(folderPath: path)
+            }
+        }
     }
 
     // MARK: - 导入后处理
@@ -268,20 +306,60 @@ struct PhotoManagerView: View {
                     )
                     .frame(minHeight: 160)
                 } else {
-                    ForEach(Array(service.records.prefix(50))) { record in
+                    ForEach(pageRecords) { record in
                         recordRow(record)
                         Divider()
                     }
+                    recordsPagination
                     HStack {
                         Spacer()
                         Button(L10n.t("清空记录")) {
                             service.clearRecords()
+                            recordPage = 0
                         }
                         .controlSize(.small)
                     }
                 }
             }
         }
+    }
+
+    private var pageCount: Int {
+        max(1, Int(ceil(Double(service.records.count) / Double(PhotoImportArchive.recordsPageSize))))
+    }
+
+    private var pageRecords: ArraySlice<PhotoImportRecord> {
+        let size = PhotoImportArchive.recordsPageSize
+        let start = min(recordPage * size, service.records.count)
+        let end = min(start + size, service.records.count)
+        return service.records[start..<end]
+    }
+
+    private var recordsPagination: some View {
+        HStack(spacing: DS.Space.sm) {
+            Button {
+                recordPage = max(0, recordPage - 1)
+            } label: {
+                Label(L10n.t("上一页"), systemImage: "chevron.left")
+            }
+            .controlSize(.small)
+            .disabled(recordPage <= 0)
+
+            Text(L10n.f("第 {0} / {1} 页 · 共 {2} 条", recordPage + 1, pageCount, service.records.count))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            Button {
+                recordPage = min(pageCount - 1, recordPage + 1)
+            } label: {
+                Label(L10n.t("下一页"), systemImage: "chevron.right")
+            }
+            .controlSize(.small)
+            .disabled(recordPage >= pageCount - 1)
+
+            Spacer()
+        }
+        .padding(.vertical, 4)
     }
 
     private func recordRow(_ record: PhotoImportRecord) -> some View {

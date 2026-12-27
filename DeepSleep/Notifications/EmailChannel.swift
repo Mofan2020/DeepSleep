@@ -94,55 +94,22 @@ private enum EmailKeychain {
 
     static func savePassword(_ password: String) throws {
         guard let data = password.data(using: .utf8) else { return }
-        // 先尝试删旧条目（upsert 语义）。
-        let query: [String: Any] = [
-            kSecClass as String:       kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: passwordAccount,
-        ]
-        SecItemDelete(query as CFDictionary)
-
-        var add: [String: Any] = [
-            kSecClass as String:           kSecClassGenericPassword,
-            kSecAttrService as String:     service,
-            kSecAttrAccount as String:     passwordAccount,
-            kSecValueData as String:       data,
-            kSecAttrAccessible as String:  kSecAttrAccessibleAfterFirstUnlock,
-        ]
-        add = add as CFDictionary as? [String: Any] ?? add
-        let status = SecItemAdd(add as CFDictionary, nil)
-        guard status == errSecSuccess else {
-            throw NSError(domain: "EmailKeychain", code: Int(status),
-                          userInfo: [NSLocalizedDescriptionKey: "无法写入 SMTP 密码到 Keychain（OSStatus \(status)）"])
+        do {
+            try KeychainVault.shared.setData(data, forKey: VaultKey.emailPassword)
+        } catch {
+            throw NSError(domain: "EmailKeychain", code: Int(errSecInternalError),
+                          userInfo: [NSLocalizedDescriptionKey: "无法写入 SMTP 密码到 Keychain（\(error.localizedDescription)）"])
         }
     }
 
     static func loadPassword() -> String? {
-        let query: [String: Any] = [
-            kSecClass as String:       kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: passwordAccount,
-            kSecReturnData as String:  true,
-            kSecMatchLimit as String:  kSecMatchLimitOne,
-        ]
-        var item: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &item)
-        guard status == errSecSuccess,
-              let data = item as? Data,
-              let password = String(data: data, encoding: .utf8) else {
-            return nil
-        }
-        return password
+        KeychainVault.shared.string(forKey: VaultKey.emailPassword)
     }
 
     static func deletePassword() {
-        let query: [String: Any] = [
-            kSecClass as String:       kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: passwordAccount,
-        ]
-        SecItemDelete(query as CFDictionary)
+        try? KeychainVault.shared.setData(nil, forKey: VaultKey.emailPassword)
     }
+
 }
 
 /// 单例邮件告警渠道。

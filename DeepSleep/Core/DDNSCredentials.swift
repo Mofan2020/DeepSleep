@@ -68,12 +68,13 @@ public final class DDNSMemoryCredentialStore: DDNSCredentialStoring {
         credentials.removeValue(forKey: accountID)
         deleteCount += 1
     }
+
 }
 
 public final class DDNSKeychainStore: DDNSCredentialStoring {
 
-    /// 固定 service 名。改了会让已有账户找不到凭据。
-    public static let service = "com.skyc8266.deepsleep.ddns"
+    /// 固定 service 名（旧版独立条目）。改了会让已有账户找不到凭据。
+    public static let service = KeychainVault.LegacyService.ddns
 
     public init() {}
 
@@ -84,63 +85,34 @@ public final class DDNSKeychainStore: DDNSCredentialStoring {
         } catch {
             throw DDNSCredentialStoreError.encodingFailed
         }
-        let account = accountID.uuidString
-        let baseQuery: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: Self.service,
-            kSecAttrAccount as String: account,
-        ]
-        // 先尝试更新已有条目；不存在再新增，避免先删后增出现空窗。
-        let attributes: [String: Any] = [kSecValueData as String: data]
-        let updateStatus = SecItemUpdate(baseQuery as CFDictionary,
-                                         attributes as CFDictionary)
-        if updateStatus == errSecSuccess { return }
-        guard updateStatus == errSecItemNotFound else {
-            throw DDNSCredentialStoreError.keychain(status: updateStatus)
-        }
-        var addQuery = baseQuery
-        addQuery[kSecValueData as String] = data
-        addQuery[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-        // 刻意不设 kSecAttrSynchronizable：不同步到 iCloud。
-        let addStatus = SecItemAdd(addQuery as CFDictionary, nil)
-        guard addStatus == errSecSuccess else {
-            throw DDNSCredentialStoreError.keychain(status: addStatus)
+        do {
+            try KeychainVault.shared.setData(data, forKey: VaultKey.ddns(accountID))
+        } catch {
+            if case let KeychainVaultError.keychain(status) = error {
+                throw DDNSCredentialStoreError.keychain(status: status)
+            }
+            throw DDNSCredentialStoreError.encodingFailed
         }
     }
 
     public func load(for accountID: UUID) throws -> DDNSCredential? {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: Self.service,
-            kSecAttrAccount as String: accountID.uuidString,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne,
-        ]
-        var item: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &item)
-        switch status {
-        case errSecSuccess:
-            guard let data = item as? Data,
-                  let credential = try? JSONDecoder().decode(DDNSCredential.self, from: data) else {
-                throw DDNSCredentialStoreError.corruption
-            }
-            return credential
-        case errSecItemNotFound:
+        guard let data = KeychainVault.shared.data(forKey: VaultKey.ddns(accountID)) else {
             return nil
-        default:
-            throw DDNSCredentialStoreError.keychain(status: status)
         }
+        guard let credential = try? JSONDecoder().decode(DDNSCredential.self, from: data) else {
+            throw DDNSCredentialStoreError.corruption
+        }
+        return credential
     }
 
     public func delete(for accountID: UUID) throws {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: Self.service,
-            kSecAttrAccount as String: accountID.uuidString,
-        ]
-        let status = SecItemDelete(query as CFDictionary)
-        guard status == errSecSuccess || status == errSecItemNotFound else {
-            throw DDNSCredentialStoreError.keychain(status: status)
+        do {
+            try KeychainVault.shared.setData(nil, forKey: VaultKey.ddns(accountID))
+        } catch {
+            if case let KeychainVaultError.keychain(status) = error {
+                throw DDNSCredentialStoreError.keychain(status: status)
+            }
+            throw DDNSCredentialStoreError.encodingFailed
         }
     }
 }

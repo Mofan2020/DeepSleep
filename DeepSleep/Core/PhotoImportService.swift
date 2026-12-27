@@ -111,8 +111,12 @@ public final class PhotoImportService: ObservableObject {
 
     // MARK: 对外状态
 
-    /// 当前（或上一次）监听的文件夹路径。
-    @Published public private(set) var folderPath: String?
+    /// 所有监听中的文件夹路径（可同时监听多个）。
+    @Published public private(set) var folderPaths: [String] = []
+    /// 兼容旧接口：第一个监听的文件夹。
+    public var folderPath: String? { folderPaths.first }
+    /// 每个文件夹最近一次权限检查结果。
+    @Published public private(set) var folderAccesses: [String: PhotoImportFolderAccess] = [:]
     /// 是否正在监听。
     @Published public private(set) var isWatching = false
     /// 导入成功后是否把源文件移到废纸篓。
@@ -190,18 +194,21 @@ public final class PhotoImportService: ObservableObject {
         }
         applyArchive()
         photosPermission = authorizationProvider()
-        if let path = archive.folderPath {
-            folderAccess = PhotoImportAccessCheck.check(path: path)
+        var accesses: [String: PhotoImportFolderAccess] = [:]
+        for path in archive.folderPaths {
+            accesses[path] = PhotoImportAccessCheck.check(path: path)
         }
+        folderAccesses = accesses
+        folderAccess = archive.folderPaths.first.flatMap { accesses[$0] }
     }
 
     private func applyArchive() {
-        folderPath = archive.folderPath
+        folderPaths = archive.folderPaths
         moveToTrash = archive.moveToTrash
         records = archive.records
         totalImported = archive.totalImported
         ledgerCount = archive.ledger.count
-        if archive.folderPath == nil {
+        if archive.folderPaths.isEmpty {
             statusMessage = L10n.t("还没有选择监听文件夹")
         } else if !isWatching {
             statusMessage = L10n.t("未监听")
@@ -226,7 +233,9 @@ public final class PhotoImportService: ObservableObject {
     @discardableResult
     public func checkFolder(path: String) -> PhotoImportFolderAccess {
         loadIfNeeded()
-        let access = PhotoImportAccessCheck.check(path: path)
+        let standardized = URL(fileURLWithPath: path).resolvingSymlinksInPath().standardizedFileURL.path
+        let access = PhotoImportAccessCheck.check(path: standardized)
+        folderAccesses[standardized] = access
         folderAccess = access
         return access
     }
@@ -255,26 +264,38 @@ public final class PhotoImportService: ObservableObject {
     /// 启动时恢复上次的监听（不重新做基线，应用关闭期间新增的文件也会被导入）。
     public func restoreAfterLaunch() {
         loadIfNeeded()
-        guard archive.watchingWasActive, let path = archive.folderPath else { return }
-        let access = PhotoImportAccessCheck.check(path: path)
-        folderAccess = access
-        guard access.isUsable else {
+        guard archive.watchingWasActive, !archive.folderPaths.isEmpty else { return }
+        var usable: [String] = []
+        var firstMessage: String?
+        for path in archive.folderPaths {
+            let access = PhotoImportAccessCheck.check(path: path)
+            folderAccesses[path] = access
+            if access.isUsable {
+                usable.append(path)
+            } else if firstMessage == nil {
+                firstMessage = access.message ?? L10n.f("文件夹不可用：{0}", path)
+            }
+        }
+        guard !usable.isEmpty else {
             archive.watchingWasActive = false
             _ = persist()
-            statusMessage = access.message ?? L10n.t("上次监听的文件夹不可用")
+            statusMessage = firstMessage ?? L10n.t("上次监听的文件夹不可用")
             return
         }
-        beginWatching(path: path)
+        lastError = firstMessage
+        beginWatching(paths: usable)
         // 应用关闭期间放进去的文件：扫描一遍。
         scheduleScan(delay: 0.2)
     }
 
-    /// 选择文件夹后调用：检查权限 → 记录基线 → 开始监听（必要时请求照片图库权限）。
+    /// 添加一个监听文件夹：检查权限 → 对新文件夹做基线 → 开始监听所有文件夹。
+    /// 已经监听其他文件夹时不会清空它们的账本与记录。
     @discardableResult
     public func startWatching(folderPath: String) async -> Bool {
         loadIfNeeded()
         let standardized = URL(fileURLWithPath: folderPath).resolvingSymlinksInPath().standardizedFileURL.path
         let access = PhotoImportAccessCheck.check(path: standardized)
+        folderAccesses[standardized] = access
         folderAccess = access
         guard access.isUsable else {
             lastError = access.message ?? L10n.t("无法访问所选文件夹")
@@ -284,32 +305,26 @@ public final class PhotoImportService: ObservableObject {
         }
 
         stopEventStream()
-        let folderChanged = archive.folderPath != standardized
-        if folderChanged {
-            archive.ledger = [:]
-            archive.records = []
-            archive.totalImported = 0
-            tracker.reset()
-        }
-        archive.folderPath = standardized
-        archive.moveToTrash = moveToTrash
-        self.folderPath = standardized
-
-        // 基线：开始监听时已经在文件夹里的媒体只记账、不导入。
-        let scan = await Task.detached(priority: .utility) {
-            PhotoImportDirectoryScanner.scan(folder: URL(fileURLWithPath: standardized))
-        }.value
-        let stamp = now()
-        for fp in scan.fingerprints {
-            if archive.ledger[fp.path]?.matches(fp) != true {
-                archive.ledger[fp.path] = PhotoImportLedgerEntry(fingerprint: fp, state: .existing, recordedAt: stamp)
+        let isNewFolder = !archive.folderPaths.contains(standardized)
+        if isNewFolder {
+            archive.folderPaths.append(standardized)
+            // 基线：新加入监听时已经在文件夹里的媒体只记账、不导入。
+            let scan = await Task.detached(priority: .utility) {
+                PhotoImportDirectoryScanner.scan(folder: URL(fileURLWithPath: standardized))
+            }.value
+            let stamp = now()
+            for fp in scan.fingerprints {
+                if archive.ledger[fp.path]?.matches(fp) != true {
+                    archive.ledger[fp.path] = PhotoImportLedgerEntry(fingerprint: fp, state: .existing, recordedAt: stamp)
+                }
+            }
+            if let error = scan.errorMessage {
+                lastError = L10n.f("扫描文件夹失败：{0}", error)
+            } else {
+                lastError = nil
             }
         }
-        if let error = scan.errorMessage {
-            lastError = L10n.f("扫描文件夹失败：{0}", error)
-        } else {
-            lastError = nil
-        }
+        archive.moveToTrash = moveToTrash
         isWatching = true
         archive.watchingWasActive = true
         applyArchive()
@@ -323,13 +338,36 @@ public final class PhotoImportService: ObservableObject {
             lastError = L10n.t("需要照片图库的写入权限才能导入，请在系统设置 → 隐私与安全性 → 照片中允许 Deep Sleep，然后点「请求照片图库权限」。")
         }
 
-        startEventStream(path: standardized)
-        statusMessage = L10n.t("正在监听文件夹，新放入的图片与视频会自动导入")
-        onLog?("照片管理：开始监听 \(standardized)", false)
+        startEventStream(paths: accessibleFolderPaths())
+        statusMessage = L10n.f("正在监听 {0} 个文件夹，新放入的图片与视频会自动导入", archive.folderPaths.count)
+        onLog?("照片管理：开始监听 \(standardized)（共 \(archive.folderPaths.count) 个文件夹）", false)
         return true
     }
 
-    /// 停止监听并保存状态。
+    /// 移除一个监听文件夹（不删除已导入记录与账单里的对应条目）。
+    public func removeFolder(path: String) {
+        loadIfNeeded()
+        let standardized = URL(fileURLWithPath: path).resolvingSymlinksInPath().standardizedFileURL.path
+        archive.folderPaths.removeAll { $0 == standardized }
+        folderAccesses.removeValue(forKey: standardized)
+        folderAccess = archive.folderPaths.first.flatMap { folderAccesses[$0] }
+        if archive.folderPaths.isEmpty {
+            stopEventStream()
+            scanTask?.cancel()
+            scanTask = nil
+            isWatching = false
+            archive.watchingWasActive = false
+            statusMessage = L10n.t("已停止监听")
+        } else if isWatching {
+            startEventStream(paths: accessibleFolderPaths())
+            statusMessage = L10n.f("正在监听 {0} 个文件夹，新放入的图片与视频会自动导入", archive.folderPaths.count)
+        }
+        applyArchive()
+        _ = persist()
+        onLog?("照片管理：移除监听文件夹 \(standardized)", false)
+    }
+
+    /// 停止监听（保留文件夹列表，下次可一键重新开始）。
     public func stopWatching() {
         loadIfNeeded()
         stopEventStream()
@@ -339,22 +377,21 @@ public final class PhotoImportService: ObservableObject {
         archive.watchingWasActive = false
         _ = persist()
         statusMessage = L10n.t("已停止监听")
-        if archive.folderPath != nil {
-            onLog?("照片管理：停止监听 \(archive.folderPath ?? "")", false)
+        if !archive.folderPaths.isEmpty {
+            onLog?("照片管理：停止监听 \(archive.folderPaths.joined(separator: "、"))", false)
         }
     }
 
     /// 恢复监听（只开事件流，不重做基线；存档里已有账本）。
-    private func beginWatching(path: String) {
-        archive.folderPath = path
+    private func beginWatching(paths: [String]) {
         archive.watchingWasActive = true
         archive.moveToTrash = moveToTrash
         isWatching = true
         applyArchive()
         _ = persist()
-        startEventStream(path: path)
-        statusMessage = L10n.t("正在监听文件夹，新放入的图片与视频会自动导入")
-        onLog?("照片管理：恢复监听 \(path)", false)
+        startEventStream(paths: paths)
+        statusMessage = L10n.f("正在监听 {0} 个文件夹，新放入的图片与视频会自动导入", paths.count)
+        onLog?("照片管理：恢复监听 \(paths.joined(separator: "、"))", false)
     }
 
     // MARK: 设置
@@ -377,9 +414,19 @@ public final class PhotoImportService: ObservableObject {
 
     // MARK: 事件流
 
-    private func startEventStream(path: String) {
+    private func accessibleFolderPaths() -> [String] {
+        var usable: [String] = []
+        for path in archive.folderPaths {
+            let access = PhotoImportAccessCheck.check(path: path)
+            folderAccesses[path] = access
+            if access.isUsable { usable.append(path) }
+        }
+        return usable
+    }
+
+    private func startEventStream(paths: [String]) {
         stopEventStream()
-        guard fileWatchingEnabled else { return }
+        guard fileWatchingEnabled, !paths.isEmpty else { return }
         var context = FSEventStreamContext(
             version: 0,
             info: Unmanaged.passUnretained(self).toOpaque(),
@@ -403,13 +450,13 @@ public final class PhotoImportService: ObservableObject {
             kCFAllocatorDefault,
             callback,
             &context,
-            [path] as CFArray,
+            paths as CFArray,
             FSEventStreamEventId(kFSEventStreamEventIdSinceNow),
             0.35,
             flags
         ) else {
             lastError = L10n.t("无法启动文件夹监听（FSEvents 创建失败）")
-            onLog?("照片管理：FSEvents 创建失败 \(path)", true)
+            onLog?("照片管理：FSEvents 创建失败 \(paths.joined(separator: "、"))", true)
             return
         }
         FSEventStreamSetDispatchQueue(stream, eventQueue)
@@ -447,7 +494,7 @@ public final class PhotoImportService: ObservableObject {
     /// 事件流回调与测试都走这里；也可以由界面上的「立即扫描」触发。
     public func scanAndProcess() async {
         loadIfNeeded()
-        guard isWatching, let folder = folderPath else { return }
+        guard isWatching, !folderPaths.isEmpty else { return }
         if isScanning {
             rescanPending = true
             return
@@ -461,22 +508,24 @@ public final class PhotoImportService: ObservableObject {
             }
         }
 
-        let url = URL(fileURLWithPath: folder)
-        let scan = await Task.detached(priority: .utility) {
-            PhotoImportDirectoryScanner.scan(folder: url)
-        }.value
-        let access = PhotoImportAccessCheck.check(path: folder)
-        folderAccess = access
-        if let error = scan.errorMessage {
-            lastError = L10n.f("扫描文件夹失败：{0}", error)
-            return
-        }
-
         var fresh: [PhotoImportFingerprint] = []
-        for fp in scan.fingerprints {
-            if let entry = archive.ledger[fp.path], entry.matches(fp) { continue }
-            fresh.append(fp)
+        for folder in folderPaths {
+            let url = URL(fileURLWithPath: folder)
+            let scan = await Task.detached(priority: .utility) {
+                PhotoImportDirectoryScanner.scan(folder: url)
+            }.value
+            let access = PhotoImportAccessCheck.check(path: folder)
+            folderAccesses[folder] = access
+            if let error = scan.errorMessage {
+                lastError = L10n.f("扫描文件夹失败：{0}", error)
+                continue
+            }
+            for fp in scan.fingerprints {
+                if let entry = archive.ledger[fp.path], entry.matches(fp) { continue }
+                fresh.append(fp)
+            }
         }
+        folderAccess = folderPaths.first.flatMap { folderAccesses[$0] }
 
         photosPermission = authorizationProvider()
         guard photosPermission.canImport else {
