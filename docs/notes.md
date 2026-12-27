@@ -703,7 +703,8 @@ t= 28.9 HIDIdleTime=   35.51
 
 ### 验证
 
-- `xcodegen generate` + `xcodebuild -configuration Debug -derivedDataPath /tmp/DeepSleepDD CODE_SIGNING_ALLOWED=NO build` → BUILD SUCCEEDED（在最终视图改动后需重跑确认）。
-- 定向回归：`trustme-service`（26 项）、`ddns`（全部通过）、`ddns-service`（全部通过）、`devtools-port-termination`（全部通过）、`photo-import-policy`（新增多文件夹存档 / 分页常量断言）、`photo-import-service`（新增多文件夹并行监听、移除文件夹后继续监听等断言）。`scripts/run-all-tests.sh` 上一轮全量跑出的三个失败（`devtools-port-termination` 因移除概览入口、`ddns` 与 `ddns-service` 因内存凭据桩被误写为访问钥匙串）已修复，最终全量待重跑。
-- `python3 scripts/check-l10n.py` 与 `python3 scripts/check-docs.py` 待最终重跑；本轮新增文案已补中英译文，仍存在历史移除页面留下的多余旧 key（不影响检查退出码）。
+- `xcodegen generate` + `xcodebuild -configuration Debug -derivedDataPath /tmp/DeepSleepDD CODE_SIGNING_ALLOWED=NO build` → BUILD SUCCEEDED。
+- `bash scripts/run-all-tests.sh` 全量 5558 项断言通过、0 个脚本失败（含新增的 `photo-import-policy` 多文件夹存档与分页常量断言、`photo-import-service` 多文件夹并行监听与移除文件夹后继续监听断言；`trustme-service` 26 项纯逻辑；`devtools-port-termination`、`ddns`、`ddns-service` 均通过）。
+- `python3 scripts/check-l10n.py`：缺译 0、占位符不匹配 0、空值 0、未真正翻译 0；`python3 scripts/check-docs.py` 全部一致。本轮新增文案已补中英译文；历史移除页面留下 32 条未使用旧 key（检查退出码仍为 0）。
+- CI：main 推送后 release 工作流 run `52100526553`（head `e7a4b53`）build 成功。
 - 未验证（需真实授权或人工操作）：TrustMe 点「一键授权」后的系统弹窗与钥匙串合并、系统权限检查读取真实 TCC 状态与跳转系统设置、真实照片图库多文件夹监听与分页界面交互、源码编译依赖缺失时的实际安装流程、nightly 自动更新在真实更新流程里的下载安装。
