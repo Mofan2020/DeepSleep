@@ -128,11 +128,22 @@ public final class KeychainVault: @unchecked Sendable {
 
     // MARK: - 探测（TrustMe 用）
 
-    /// 只读取条目明文，不做任何 ACL 推断。返回 errSecSuccess 就说明当前应用真的能读。
+    /// 读取条目内容，返回状态与数据（不读密钥材料以外的信息）。
+    public struct ReadResult: Sendable {
+        public let status: OSStatus
+        public let data: Data?
+
+        public init(status: OSStatus, data: Data?) {
+            self.status = status
+            self.data = data
+        }
+    }
+
+    /// 实际读取条目内容。返回 errSecSuccess 就说明当前应用真的能读。
     /// `nonInteractive` 为 true 时带上「不要弹授权框」的标记：能读则成功，需要授权则
-    /// 返回 errSecInteractionNotAllowed / errSecAuthFailed，绝不会弹窗。
+    /// 返回 errSecInteractionNotAllowed / errSecAuthFailed（旧式 ACL 可能忽略标记并等待授权）。
     @discardableResult
-    public static func probeRead(service: String, account: String, nonInteractive: Bool) -> OSStatus {
+    public static func readRaw(service: String, account: String, nonInteractive: Bool) -> ReadResult {
         var query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -145,7 +156,14 @@ public final class KeychainVault: @unchecked Sendable {
             query[kSecUseNoAuthenticationUI as String] = true
         }
         var item: CFTypeRef?
-        return SecItemCopyMatching(query as CFDictionary, &item)
+        let status = SecItemCopyMatching(query as CFDictionary, &item)
+        return ReadResult(status: status, data: item as? Data)
+    }
+
+    /// 只读内容、不保留数据；兼容旧调用点。
+    @discardableResult
+    public static func probeRead(service: String, account: String, nonInteractive: Bool) -> OSStatus {
+        readRaw(service: service, account: account, nonInteractive: nonInteractive).status
     }
 
     // MARK: - 迁移
@@ -161,15 +179,24 @@ public final class KeychainVault: @unchecked Sendable {
     }
 
     /// 把刚刚成功读出来的旧条目并入 vault（TrustMe 授权成功后调用）。
+    /// 传入 `data` 时直接使用已读出的内容，避免再次读取触发第二次系统授权。
     @discardableResult
-    public func absorbLegacyItem(service: String, account: String) -> Bool {
+    public func absorbLegacyItem(service: String, account: String, data: Data? = nil) -> Bool {
         guard let key = Self.vaultKey(forLegacyService: service, account: account) else { return false }
         lock.lock()
         defer { lock.unlock() }
         loadLocked()
-        guard let data = Self.readData(service: service, account: account) else { return false }
+        let payload: Data
+        if let data {
+            payload = data
+        } else {
+            guard let read = Self.readRaw(service: service, account: account, nonInteractive: false).data else {
+                return false
+            }
+            payload = read
+        }
         var dict = values ?? [:]
-        if dict[key] == nil { dict[key] = data }
+        if dict[key] == nil { dict[key] = payload }
         do {
             try persistLocked(dict)
         } catch {

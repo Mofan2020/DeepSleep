@@ -11,6 +11,7 @@ import SwiftUI
 struct TrustMeView: View {
 
     @StateObject private var trustMe = TrustMeService.shared
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
@@ -24,7 +25,12 @@ struct TrustMeView: View {
         }
         .pageLayout()
         .task {
-            trustMe.refreshAll()
+            await trustMe.refreshAll()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task { await trustMe.refreshAll() }
+            }
         }
     }
 
@@ -39,18 +45,33 @@ struct TrustMeView: View {
             VStack(alignment: .leading, spacing: DS.Space.xs) {
                 Text(L10n.t("TrustMe 信任修复"))
                     .font(.title2.bold())
-                Text(L10n.t("把 Deep Sleep 用到的签名证书加进系统信任；检查钥匙串集中条目是否可读（点一次授权即可永久允许）；并列出系统音频录制、磁盘与文件夹等各类系统权限。"))
+                Text(L10n.t("把 Deep Sleep 用到的签名证书加进系统信任；打开页面自动实际读取钥匙串内容并检查全部系统权限；读不到时点「开始授权」一次完成所有授权。"))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            if let message = trustMe.statusMessage {
-                Text(message)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.trailing)
-                    .frame(maxWidth: 280, alignment: .trailing)
+            VStack(alignment: .trailing, spacing: 8) {
+                if trustMe.needsAuthorization && !trustMe.checkingAll {
+                    Button {
+                        Task { await trustMe.authorizeAll() }
+                    } label: {
+                        Label(L10n.t("开始授权"), systemImage: "key.fill")
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.regular)
+                    .disabled(trustMe.isBusy)
+                }
+                if trustMe.isBusy {
+                    ProgressView().controlSize(.small)
+                }
+                if let message = trustMe.statusMessage {
+                    Text(message)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.trailing)
+                        .frame(maxWidth: 280, alignment: .trailing)
+                }
             }
         }
     }
@@ -91,12 +112,6 @@ struct TrustMeView: View {
                     .controlSize(.small)
                     .disabled(trustMe.certificates.isEmpty)
                     Spacer()
-                    Button {
-                        trustMe.refreshCertificates()
-                    } label: {
-                        Label(L10n.t("刷新"), systemImage: "arrow.clockwise")
-                    }
-                    .controlSize(.small)
                 }
 
                 if let error = trustMe.lastError {
@@ -172,7 +187,7 @@ struct TrustMeView: View {
         let granted = items.filter { $0.authorized }.count
         return SectionCard(
             title: L10n.t("钥匙串条目授权"),
-            subtitle: L10n.t("所有凭据平时保存在同一个钥匙串条目里（旧版分散的条目会在授权时自动合并进去）。扫描只做不弹窗的读取探测；点「一键授权」后系统只对读不到的条目弹窗，选「始终允许」即可。"),
+            subtitle: L10n.t("所有凭据保存在同一个钥匙串集中条目里，旧版分散条目会在授权时自动并入。打开页面会自动实际读取条目内容，确认 Deep Sleep 确实能访问；读不到时点顶部「开始授权」，系统会只对读不到的条目弹出授权框，选择「始终允许」即可。"),
             symbol: "key"
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
@@ -182,26 +197,13 @@ struct TrustMeView: View {
                                isActive: granted == items.count && !items.isEmpty,
                                color: granted == items.count && !items.isEmpty ? .green : nil)
                     if items.count - granted > 0 {
-                        StatusPill(text: L10n.f("待确认 {0} 条", items.count - granted),
+                        StatusPill(text: L10n.f("待授权 {0} 条", items.count - granted),
                                    isActive: true, color: .orange)
                     }
                     Spacer()
-                    if trustMe.applyingChangesBusy {
+                    if trustMe.scanning || trustMe.checkingAll {
                         ProgressView().controlSize(.small)
                     }
-                    Button {
-                        trustMe.refreshKeychain()
-                    } label: {
-                        Label(L10n.t("重新扫描"), systemImage: "arrow.clockwise")
-                    }
-                    .controlSize(.small)
-                    Button {
-                        Task { await trustMe.authorizeMissing() }
-                    } label: {
-                        Label(L10n.t("一键授权"), systemImage: "key.fill")
-                    }
-                    .controlSize(.small)
-                    .disabled(trustMe.applyingChangesBusy || items.isEmpty || granted == items.count)
                 }
 
                 if items.isEmpty {
@@ -260,7 +262,7 @@ struct TrustMeView: View {
         let granted = items.filter { $0.state == .granted }.count
         return SectionCard(
             title: L10n.t("系统权限检查"),
-            subtitle: L10n.t("检查 Deep Sleep 是否具备系统音频录制、完全磁盘访问、屏幕录制、照片写入、辅助功能等权限。除文件夹访问外均不弹窗；文件夹访问只在点「检查文件夹访问」时读取对应目录。"),
+            subtitle: L10n.t("打开页面会自动检查 Deep Sleep 是否具备系统音频录制、完全磁盘访问、屏幕录制、照片写入、麦克风、相机、辅助功能、输入监控以及桌面/文稿/下载文件夹访问权限。需要授权时点顶部「开始授权」一次性发起全部请求。"),
             symbol: "lock.shield"
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
@@ -274,21 +276,9 @@ struct TrustMeView: View {
                             .foregroundStyle(.tertiary)
                     }
                     Spacer()
-                    if trustMe.permissionsBusy { ProgressView().controlSize(.small) }
-                    Button {
-                        trustMe.refreshPermissions()
-                    } label: {
-                        Label(L10n.t("重新检查"), systemImage: "arrow.clockwise")
+                    if trustMe.permissionsBusy || trustMe.checkingAll {
+                        ProgressView().controlSize(.small)
                     }
-                    .controlSize(.small)
-                    .disabled(trustMe.permissionsBusy)
-                    Button {
-                        Task { await trustMe.checkFolderPermissions() }
-                    } label: {
-                        Label(L10n.t("检查文件夹访问"), systemImage: "folder.badge.questionmark")
-                    }
-                    .controlSize(.small)
-                    .disabled(trustMe.permissionsBusy)
                 }
 
                 VStack(spacing: 0) {
@@ -324,13 +314,6 @@ struct TrustMeView: View {
             }
             Spacer(minLength: DS.Space.sm)
             HStack(spacing: 6) {
-                if canRequest(item.id), item.state != .granted {
-                    Button(permissionRequestTitle(item.id)) {
-                        Task { await trustMe.requestPermission(item.id) }
-                    }
-                    .controlSize(.mini)
-                    .disabled(trustMe.permissionsBusy)
-                }
                 if item.state != .granted {
                     Button(L10n.t("打开系统设置")) {
                         trustMe.openPermissionSettings(for: item.id)
@@ -344,31 +327,12 @@ struct TrustMeView: View {
         .padding(.vertical, DS.Space.sm)
     }
 
-    private func canRequest(_ id: PermissionID) -> Bool {
-        switch id {
-        case .photosAdd, .screenRecording, .inputMonitoring, .accessibility,
-             .desktopFolder, .documentsFolder, .downloadsFolder:
-            return true
-        default:
-            return false
-        }
-    }
-
-    private func permissionRequestTitle(_ id: PermissionID) -> String {
-        switch id {
-        case .desktopFolder, .documentsFolder, .downloadsFolder:
-            return L10n.t("检查访问")
-        default:
-            return L10n.t("请求授权")
-        }
-    }
-
     // MARK: - 结果
 
     private func reportCard(_ report: TrustMeAuthorizationReport) -> some View {
         SectionCard(
             title: L10n.t("最近一次授权结果"),
-            subtitle: L10n.f("尝试 {0} 条 · 读取成功 {1} 条{2}", report.attempted, report.succeeded,
+            subtitle: L10n.f("尝试 {0} 项 · 成功 {1} 项{2}", report.attempted, report.succeeded,
                              report.cancelled ? L10n.t(" · 用户已取消") : ""),
             symbol: "list.bullet.rectangle"
         ) {
@@ -388,11 +352,6 @@ struct TrustMeView: View {
         }
     }
 }
-
-private extension TrustMeService {
-    var applyingChangesBusy: Bool { authorizing }
-}
-
 
 private enum TrustMeTimeText {
     static func string(_ date: Date) -> String {

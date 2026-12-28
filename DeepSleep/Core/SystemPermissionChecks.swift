@@ -87,6 +87,20 @@ public enum PermissionID: String, CaseIterable, Identifiable, Sendable {
     public var isFolder: Bool {
         self == .desktopFolder || self == .documentsFolder || self == .downloadsFolder
     }
+
+    /// 能否由 Deep Sleep 直接调用系统 API 发起授权请求。
+    /// 完全磁盘访问、系统音频录制没有可调用的请求 API；
+    /// 麦克风、相机当前功能不使用且未配置用途说明，不主动发起请求。
+    public var canRequestFromApp: Bool {
+        switch self {
+        case .audioCapture, .fullDiskAccess, .microphone, .camera:
+            return false
+        case .screenRecording, .photosAdd,
+             .accessibility, .inputMonitoring,
+             .desktopFolder, .documentsFolder, .downloadsFolder:
+            return true
+        }
+    }
 }
 
 public enum PermissionState: String, Equatable, Sendable {
@@ -207,7 +221,7 @@ public enum SystemPermissionChecker {
             items.append(SystemPermissionItem(
                 id: id, state: state,
                 detail: state == .unknown
-                    ? L10n.t("尚未检查；点击「检查文件夹访问」会读取对应目录并可能弹出系统授权框。")
+                    ? L10n.t("尚未检查；读取对应目录时会弹出系统授权框。")
                     : stateDetail(state)))
         }
         return SystemPermissionSnapshot(items: items)

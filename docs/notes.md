@@ -708,3 +708,14 @@ t= 28.9 HIDIdleTime=   35.51
 - `python3 scripts/check-l10n.py`：缺译 0、占位符不匹配 0、空值 0、未真正翻译 0；`python3 scripts/check-docs.py` 全部一致。本轮新增文案已补中英译文；历史移除页面留下 32 条未使用旧 key（检查退出码仍为 0）。
 - CI：main 推送后 release 工作流 run `52100526553`（head `e7a4b53`）build 成功。
 - 未验证（需真实授权或人工操作）：TrustMe 点「一键授权」后的系统弹窗与钥匙串合并、系统权限检查读取真实 TCC 状态与跳转系统设置、真实照片图库多文件夹监听与分页界面交互、源码编译依赖缺失时的实际安装流程、nightly 自动更新在真实更新流程里的下载安装。
+
+
+## 2026-12-28 · TrustMe 实际读取钥匙串内容 + 自动检查与一次性开始授权
+
+- 钥匙串状态不再以 ACL 推断为准：`TrustMeService.refreshKeychain()` 改为 `async`，对集中条目实际执行 `SecItemCopyMatching(kSecReturnData)` 读取内容（`KeychainVault.readRaw`），能读出并解码合法 JSON 才算可读取；读不到才标记待授权。`verifiedItems` 仅作为「过去实际读成功过」的提示决定是否自动探测，不再直接决定授权状态；ACL 信息仅用来避免对明确未授权的集中条目在扫描阶段触发 SecurityServer 阻塞。旧版独立条目在自动扫描时只列出、不读密文（避免打开页面连续弹多个旧 ACL 授权框），留给「开始授权」读取并合并。`KeychainVault.absorbLegacyItem(service:account:data:)` 支持直接使用已读出的内容，避免旧条目迁移时二次读取。
+- 身份私钥也在 `scanSigningIdentities()` 中实际做一次可选签名探测（ACL 允许/已授权过时），不再只看 ACL 文本。
+- TrustMe 打开页面自动完成全部检查：`refreshAll()` 为 async，依次检查证书信任、`refreshKeychain()`（实际读取内容）、`checkFolderPermissions()`（桌面/文稿/下载）。窗口 scenePhase 回到 active 时自动重跑；移除证书卡片刷新按钮、钥匙串重扫/一键授权按钮、权限区重新检查/检查文件夹访问按钮与单项请求按钮。
+- 新增全局「开始授权」按钮（只在本页检测到钥匙串待授权或可由系统弹窗授予的权限未授权时显示）：`authorizeAll()` 对未授权钥匙串条目逐个实际读取（集中条目优先，旧条目读成功后带着数据并入 vault；身份私钥做签名探测；用户取消立即停止后续），读成功但内容无法解析/合并失败会如实报错；随后 `requestAllPermissions()` 一次性请求照片追加、屏幕录制、输入监控、辅助功能与三个文件夹权限。文件夹访问一次检查三个目录，结果写入 `folderPermissionStates`；完全磁盘访问与系统音频录制没有可调用 API，麦克风、相机当前功能不使用且未配置用途说明，这四项保留「打开系统设置」按钮并在结果中提示需手动开启。`PermissionID.canRequestFromApp` 标明哪些权限能由应用请求。
+- 授权报告改为按「项」统计并汇总权限/钥匙串结果；`authorizeAll` 在全部可自动项完成后仍会列出需要手动开启的项目数量。
+- 测试 `scripts/test-trustme-service.swift` 仍不访问真实钥匙串，仅增加 `PermissionID.canRequestFromApp` 断言（共 28 项通过）。
+- 验证：`xcodegen generate` + `xcodebuild -configuration Debug ... CODE_SIGNING_ALLOWED=NO build` 通过；`check-l10n.py` 缺译 0 / 占位符 0 / 空值 0 / 未真正翻译 0；`trustme-service` 28 项通过。未在真实钥匙串上运行自动读取或「开始授权」：实际系统授权弹窗、真实钥匙串内容读取、迁移与 TCC 弹窗需人工在 App 内验证。

@@ -67,6 +67,7 @@ public final class TrustMeService: ObservableObject {
     @Published public private(set) var permissions: [SystemPermissionItem] = []
     @Published public private(set) var permissionsCheckedAt: Date?
     @Published public private(set) var permissionsBusy = false
+    @Published public private(set) var checkingAll = false
 
     private let trustManager: CertificateTrustManaging
     private let currentAppData: Data?
@@ -94,10 +95,25 @@ public final class TrustMeService: ObservableObject {
         self.verifiedItems = Set(verifiedItemsStored)
     }
 
-    public func refreshAll() {
+    /// 打开页面时一次性自动检查：证书信任状态、钥匙串内容实际可读性、全部系统权限。
+    public func refreshAll() async {
+        guard !checkingAll && !authorizing else { return }
+        checkingAll = true
+        defer { checkingAll = false }
         refreshCertificates()
-        refreshKeychain()
         refreshPermissions()
+        await refreshKeychain()
+        await checkFolderPermissions()
+    }
+
+    /// 是否有需要用户点击「开始授权」才能解决的项目。
+    public var needsAuthorization: Bool {
+        if keychainItems.contains(where: { !$0.authorized }) { return true }
+        return permissions.contains { $0.id.canRequestFromApp && $0.state != .granted }
+    }
+
+    public var isBusy: Bool {
+        checkingAll || scanning || permissionsBusy || authorizing
     }
 
     // MARK: - 权限检查
@@ -142,6 +158,74 @@ public final class TrustMeService: ObservableObject {
             break
         }
         refreshPermissions()
+    }
+
+    private struct PermissionAuthorizationResult {
+        let attempted: Int
+        let succeeded: Int
+        let messages: [String]
+    }
+
+    /// 「开始授权」：一次性请求所有可由系统弹窗授予的权限（照片、屏幕录制、
+    /// 输入监控、辅助功能、桌面/文稿/下载文件夹）。
+    private func requestAllPermissions() async -> PermissionAuthorizationResult {
+        var attempted = 0
+        var succeeded = 0
+        var messages: [String] = []
+        refreshPermissions()
+
+        // 文件夹访问一次性检查三个目录；第一次读取时系统可能逐个弹 TCC 授权框。
+        let folderIDs = permissions
+            .filter { $0.id.isFolder && $0.id.canRequestFromApp && $0.state != .granted }
+            .map(\.id)
+        if !folderIDs.isEmpty {
+            let result = await Task.detached(priority: .userInitiated) {
+                SystemPermissionChecker.checkFolders()
+            }.value
+            folderPermissionStates.merge(result) { _, new in new }
+            refreshPermissions()
+            for id in folderIDs {
+                attempted += 1
+                let state = permissions.first { $0.id == id }?.state ?? .unknown
+                if state == .granted {
+                    succeeded += 1
+                    messages.append(L10n.f("已授权：{0}", id.title))
+                } else {
+                    messages.append(L10n.f("{0}：未授权，可在系统设置里开启", id.title))
+                }
+            }
+        }
+
+        let requestables = permissions.filter {
+            !$0.id.isFolder && $0.id.canRequestFromApp && $0.state != .granted
+        }.map(\.id)
+        for id in requestables {
+            switch id {
+            case .photosAdd:
+                _ = await SystemPermissionChecker.requestPhotosAdd()
+            case .screenRecording:
+                _ = SystemPermissionChecker.requestScreenRecording()
+            case .inputMonitoring:
+                _ = SystemPermissionChecker.requestInputMonitoring()
+            case .accessibility:
+                _ = SystemPermissionChecker.requestAccessibility()
+            default:
+                break
+            }
+            attempted += 1
+            refreshPermissions()
+            let state = permissions.first { $0.id == id }?.state ?? .unknown
+            if state == .granted {
+                succeeded += 1
+                messages.append(L10n.f("已授权：{0}", id.title))
+            } else {
+                messages.append(L10n.f("{0}：未授权，可在系统设置里开启", id.title))
+            }
+        }
+
+        refreshPermissions()
+        return PermissionAuthorizationResult(attempted: attempted, succeeded: succeeded,
+                                             messages: messages)
     }
 
     public func openPermissionSettings(for id: PermissionID) {
@@ -311,9 +395,9 @@ public final class TrustMeService: ObservableObject {
         }
     }
 
-    /// 扫描 CN=Skyc8266 的代码签名身份私钥，并把私钥引用存进 identityKeys 供授权时使用。
-    private func scanSigningIdentities() -> [TrustMeKeychainItem] {
-        guard let currentAppData else { return [] }
+    /// 扫描 CN=Skyc8266 的代码签名身份私钥；对自身 ACL 信任当前应用（或已授权过）的
+    /// 身份实际做一次最小签名，确认真的能调用，而不是只看 ACL 文本。
+    private func scanSigningIdentities() async -> [TrustMeKeychainItem] {
         identityKeys = [:]
         var out: [TrustMeKeychainItem] = []
         let query: [String: Any] = [
@@ -346,28 +430,36 @@ public final class TrustMeService: ObservableObject {
             let id = "\(TrustMePolicy.signingIdentityService)|\(digest)"
             guard identityKeys[id] == nil else { continue }
             identityKeys[id] = key
-            let lists = Self.aclApplicationLists(itemRef: key)
-            let summary: TrustMeACLSummary
-            if let lists {
-                summary = TrustMePolicy.summarize(aclApplicationLists: lists,
-                                                  currentAppData: currentAppData,
-                                                  knownSelfBlobs: knownSelfBlobs)
-                out.append(TrustMeKeychainItem(id: id, service: TrustMePolicy.signingIdentityService,
-                                               account: "CN=Skyc8266 · \(digest)",
-                                               authorized: summary.authorized || verifiedIdentityIDs.contains(id),
-                                               note: nil))
-            } else {
-                out.append(TrustMeKeychainItem(id: id, service: TrustMePolicy.signingIdentityService,
-                                               account: "CN=Skyc8266 · \(digest)",
-                                               authorized: verifiedIdentityIDs.contains(id),
-                                               note: L10n.t("无法读取这个身份私钥的访问控制信息，点「一键授权」会做一次签名探测")))
+
+            let verified = verifiedIdentityIDs.contains(id)
+            var aclSummary: TrustMeACLSummary?
+            if let currentAppData, let lists = Self.aclApplicationLists(itemRef: key) {
+                aclSummary = TrustMePolicy.summarize(aclApplicationLists: lists,
+                                                     currentAppData: currentAppData,
+                                                     knownSelfBlobs: knownSelfBlobs)
             }
+            let shouldProbe = verified || (aclSummary?.authorized == true)
+            var authorized = false
+            var note: String?
+            if shouldProbe {
+                let status = await Self.requestIdentityKeyAccess(key: key)
+                authorized = status == errSecSuccess
+                if !authorized {
+                    note = Self.describe(status, prefix: L10n.t("身份私钥实际签名失败，需要重新授权"))
+                }
+            } else {
+                note = L10n.t("需要授权：点「开始授权」后会做一次签名探测。")
+            }
+            out.append(TrustMeKeychainItem(id: id, service: TrustMePolicy.signingIdentityService,
+                                           account: "CN=Skyc8266 · \(digest)",
+                                           authorized: authorized, note: note))
         }
         return out
     }
 
     /// 把某一个钥匙串条目转换为「每条 ACL 的受信任应用数据列表」。
-    /// 这个调用链只读 ACL 元数据，不涉及密文。
+    /// 这个调用链只读 ACL 元数据，不涉及密文；仅用于避免对明确未授权的旧条目
+    /// 发起会卡在 SecurityServer 的读取，最终是否可读仍以实际读取内容为准。
     private static func aclApplicationLists(itemRef: CFTypeRef) -> [[Data]?]? {
         let item = itemRef as! SecKeychainItem
         var access: SecAccess?
@@ -401,17 +493,12 @@ public final class TrustMeService: ObservableObject {
     // MARK: - 钥匙串扫描与授权
 
     /// 扫描所有 DeepSleep 命名空间下的通用密码条目 + 代码签名身份私钥。
-    /// 通用密码条目的状态用「不弹窗的读取探测」判断（能读=已授权，读不到=需授权），
-    /// 不再读旧式 ACL 元数据（数据保护钥匙串没有旧式 ACL，那条路永远判不出结果）。
-    public func refreshKeychain() {
+    /// 集中条目（vault）在扫描时实际 `kSecReturnData` 读取并解析内容：
+    /// 能读出 = 可读取；读不到 = 待授权。旧版独立条目只列出来，留给「开始授权」
+    /// 逐个实际读取并合并进 vault，避免打开页面时连续弹多个旧 ACL 授权框。
+    public func refreshKeychain() async {
         scanning = true
         defer { scanning = false }
-
-        guard let currentAppData else {
-            keychainItems = []
-            lastError = L10n.t("无法确定当前应用的钥匙串身份，跳过权限扫描")
-            return
-        }
 
         var items: [TrustMeKeychainItem] = []
         let query: [String: Any] = [
@@ -427,6 +514,18 @@ public final class TrustMeService: ObservableObject {
                       TrustMePolicy.isDeepSleepService(service) else { continue }
                 let account = (row[kSecAttrAccount as String] as? String) ?? ""
                 let id = "\(service)|\(account)"
+                let isVault = service == KeychainVault.service && account == KeychainVault.account
+
+                // 旧版独立条目一律留给「开始授权」读取并合并，自动扫描不读它们的密文，
+                // 以免多个旧 ACL 授权框在打开页面时连续弹出。
+                if !isVault {
+                    items.append(TrustMeKeychainItem(
+                        id: id, service: service, account: account, authorized: false,
+                        note: L10n.t("需要授权：点「开始授权」会实际读取这个条目的内容，成功后自动合并进集中条目。")))
+                    continue
+                }
+
+                var aclSummary: TrustMeACLSummary?
                 let refQuery: [String: Any] = [
                     kSecClass as String: kSecClassGenericPassword,
                     kSecAttrService as String: service,
@@ -435,22 +534,44 @@ public final class TrustMeService: ObservableObject {
                     kSecMatchLimit as String: kSecMatchLimitOne,
                 ]
                 var refResult: CFTypeRef?
-                let refStatus = SecItemCopyMatching(refQuery as CFDictionary, &refResult)
-                let verified = verifiedItems.contains(id)
-                if refStatus == errSecSuccess, let refResult,
+                if SecItemCopyMatching(refQuery as CFDictionary, &refResult) == errSecSuccess,
+                   let refResult, let currentAppData,
                    let lists = Self.aclApplicationLists(itemRef: refResult) {
-                    let summary = TrustMePolicy.summarize(aclApplicationLists: lists,
-                                                          currentAppData: currentAppData,
-                                                          knownSelfBlobs: knownSelfBlobs)
-                    let authorized = summary.authorized || verified
+                    aclSummary = TrustMePolicy.summarize(aclApplicationLists: lists,
+                                                         currentAppData: currentAppData,
+                                                         knownSelfBlobs: knownSelfBlobs)
+                }
+
+                let verified = verifiedItems.contains(id)
+                // 集中条目必须实际读内容；旧条目只在 ACL 表明可读、或曾经读取成功时
+                // 才自动探测，其余留给「开始授权」逐个实际读取，避免多个授权框同时弹出。
+                let shouldProbe = verified
+                    || (aclSummary?.authorized == true)
+                    || (isVault && aclSummary == nil)
+                if shouldProbe {
+                    let read = await Self.requestReadData(service: service, account: account,
+                                                          nonInteractive: true)
+                    var authorized = read.status == errSecSuccess && read.data != nil
+                    var note: String?
+                    if authorized, isVault {
+                        if let data = read.data,
+                           (try? JSONDecoder().decode([String: Data].self, from: data)) == nil {
+                            authorized = false
+                            note = L10n.t("集中条目已经读出，但内容无法解析；请重新保存凭据或联系维护者。")
+                        }
+                    }
+                    if !authorized, note == nil {
+                        note = read.status == errSecSuccess
+                            ? L10n.t("读取成功但没有返回内容；点「开始授权」再试一次。")
+                            : Self.describe(read.status,
+                                            prefix: L10n.t("实际读取失败，点「开始授权」后重新读取内容："))
+                    }
                     items.append(TrustMeKeychainItem(id: id, service: service, account: account,
-                                                     authorized: authorized,
-                                                     note: authorized ? nil : L10n.t("需要授权：点「一键授权」后系统会弹窗，选择「始终允许」。")))
+                                                     authorized: authorized, note: note))
                 } else {
-                    // 不是旧式钥匙串 ACL（或读取元数据失败）：无法预先判断，以曾经实际读取成功为准。
-                    items.append(TrustMeKeychainItem(id: id, service: service, account: account,
-                                                     authorized: verified,
-                                                     note: verified ? nil : L10n.t("这个条目不是旧式钥匙串 ACL，无法预先判断；点「一键授权」实际读取一次即可。")))
+                    items.append(TrustMeKeychainItem(
+                        id: id, service: service, account: account, authorized: false,
+                        note: L10n.t("需要授权：点「开始授权」会实际读取这个条目的内容，成功后自动合并进集中条目。")))
                 }
             }
         } else if status != errSecItemNotFound {
@@ -460,30 +581,22 @@ public final class TrustMeService: ObservableObject {
             lastError = nil
         }
 
-        // 代码签名身份（CN=Skyc8266）的私钥：不是 generic password，单独扫描。
-        items.append(contentsOf: scanSigningIdentities())
+        // 代码签名身份（CN=Skyc8266）的私钥：不是 generic password，单独扫描并实际签名探测。
+        items.append(contentsOf: await scanSigningIdentities())
         keychainItems = items.sorted {
             if $0.authorized != $1.authorized { return !$0.authorized }
             return $0.id < $1.id
         }
     }
 
-    /// 针对未授权的条目逐个触发系统授权框：普通条目实际读一次内容，
-    /// 身份私钥做一次最小签名；旧版独立条目读成功后立即并入集中条目 KeychainVault。
-    public func authorizeMissing() async -> TrustMeAuthorizationReport {
+    /// 「开始授权」：对未授权的钥匙串条目逐个实际读取内容（身份私钥做签名探测），
+    /// 旧版独立条目读成功后立即并入集中条目 KeychainVault；再一次性请求所有可由
+    /// 系统弹窗授予的权限。取消授权时停止后续请求并如实报告。
+    public func authorizeAll() async -> TrustMeAuthorizationReport {
         guard !authorizing else {
             return lastReport ?? TrustMeAuthorizationReport(attempted: 0, succeeded: 0,
                                                             cancelled: false, messages: [])
         }
-        let pending = keychainItems.filter { !$0.authorized }
-        guard !pending.isEmpty else {
-            let report = TrustMeAuthorizationReport(attempted: 0, succeeded: 0, cancelled: false,
-                                                    messages: [L10n.t("所有条目都可以读取，无需授权")])
-            lastReport = report
-            statusMessage = report.messages[0]
-            return report
-        }
-
         authorizing = true
         defer { authorizing = false }
         lastError = nil
@@ -492,11 +605,23 @@ public final class TrustMeService: ObservableObject {
         var attempted = 0
         var cancelled = false
 
+        let pending = keychainItems.filter { !$0.authorized }.sorted { lhs, rhs in
+            let lhsVault = lhs.service == KeychainVault.service && lhs.account == KeychainVault.account
+            let rhsVault = rhs.service == KeychainVault.service && rhs.account == KeychainVault.account
+            if lhsVault != rhsVault { return lhsVault }
+            return lhs.id < rhs.id
+        }
+        if pending.isEmpty {
+            messages.append(L10n.t("钥匙串条目已经可以读取，无需授权"))
+        }
+
         for (offset, entry) in pending.enumerated() {
-            statusMessage = L10n.f("正在请求授权（{0}/{1}）：{2}", offset + 1, pending.count,
+            statusMessage = L10n.f("正在请求钥匙串访问（{0}/{1}）：{2}", offset + 1, pending.count,
                                     Self.serviceLabel(entry.service))
             attempted += 1
-            let status: OSStatus
+            var status: OSStatus = errSecSuccess
+            var validationError: String?
+
             if entry.service == TrustMePolicy.signingIdentityService {
                 if let key = identityKeys[entry.id] {
                     status = await Self.requestIdentityKeyAccess(key: key)
@@ -508,34 +633,83 @@ public final class TrustMeService: ObservableObject {
                     status = errSecItemNotFound
                 }
             } else {
-                status = await Self.requestReadData(service: entry.service, account: entry.account)
+                let read = await Self.requestReadData(service: entry.service, account: entry.account,
+                                                      nonInteractive: false)
+                status = read.status
                 if status == errSecSuccess {
-                    if KeychainVault.shared.absorbLegacyItem(service: entry.service, account: entry.account) {
-                        // 旧条目已并入集中条目：标记 vault 可读、旧条目会从扫描里消失。
-                        verifiedItems.insert("\(KeychainVault.service)|\(KeychainVault.account)")
+                    if let data = read.data {
+                        if entry.service == KeychainVault.service && entry.account == KeychainVault.account {
+                            if (try? JSONDecoder().decode([String: Data].self, from: data)) == nil {
+                                validationError = L10n.t("集中条目内容无法解析，未完成授权")
+                            }
+                        } else if KeychainVault.vaultKey(forLegacyService: entry.service,
+                                                         account: entry.account) != nil {
+                            if KeychainVault.shared.absorbLegacyItem(service: entry.service,
+                                                                      account: entry.account, data: data) {
+                                let vaultID = "\(KeychainVault.service)|\(KeychainVault.account)"
+                                verifiedItems.insert(vaultID)
+                                let check = await Self.requestReadData(service: KeychainVault.service,
+                                                                       account: KeychainVault.account,
+                                                                       nonInteractive: true)
+                                if check.status != errSecSuccess {
+                                    validationError = Self.describe(check.status,
+                                                                    prefix: L10n.t("集中条目合并后仍无法读取"))
+                                }
+                            } else {
+                                validationError = L10n.t("旧条目内容无法并入集中条目")
+                            }
+                        }
+                        if validationError == nil {
+                            verifiedItems.insert(entry.id)
+                            UserDefaults.standard.set(Array(verifiedItems), forKey: verifiedItemsKey)
+                        }
+                    } else {
+                        status = errSecDecode
                     }
-                    verifiedItems.insert(entry.id)
-                    UserDefaults.standard.set(Array(verifiedItems), forKey: verifiedItemsKey)
                 }
             }
-            switch status {
-            case errSecSuccess:
-                succeeded += 1
-                messages.append(L10n.f("已读取：{0}", displayName(entry)))
-            case errSecUserCanceled, errSecAuthFailed, errSecInteractionNotAllowed:
-                cancelled = true
-                messages.append(L10n.f("用户取消：{0}", displayName(entry)))
-                lastError = L10n.t("你在系统授权框里选择了取消，已停止后续授权。")
-            default:
-                messages.append(L10n.f("{0}：{1}", displayName(entry),
-                                       Self.describe(status, prefix: L10n.t("请求失败"))))
+
+            if status == errSecSuccess, let validationError {
+                messages.append(L10n.f("{0}：{1}", displayName(entry), validationError))
+            } else {
+                switch status {
+                case errSecSuccess:
+                    succeeded += 1
+                    messages.append(L10n.f("已读取：{0}", displayName(entry)))
+                case errSecUserCanceled, errSecAuthFailed, errSecInteractionNotAllowed:
+                    cancelled = true
+                    messages.append(L10n.f("用户取消：{0}", displayName(entry)))
+                    lastError = L10n.t("你在系统授权框里选择了取消，已停止后续授权。")
+                default:
+                    messages.append(L10n.f("{0}：{1}", displayName(entry),
+                                           Self.describe(status, prefix: L10n.t("请求失败"))))
+                }
             }
             if cancelled { break }
         }
 
-        refreshKeychain()
-        // 刷新后再统计真正还缺的条目：刚授权的应该已经消失（旧条目已并入集中条目）。
+        if !cancelled {
+            statusMessage = L10n.t("正在请求系统权限…")
+            let permissionResult = await requestAllPermissions()
+            attempted += permissionResult.attempted
+            succeeded += permissionResult.succeeded
+            messages.append(contentsOf: permissionResult.messages)
+        }
+
+        await refreshKeychain()
+        refreshPermissions()
         let stillMissing = keychainItems.filter { !$0.authorized }
+        let stillMissingPermissions = permissions.filter {
+            $0.id.canRequestFromApp && $0.state != .granted
+        }
+        let manualMissing = permissions.filter {
+            !$0.id.canRequestFromApp && $0.state != .granted
+        }
+        if !cancelled {
+            for item in manualMissing {
+                messages.append(L10n.f("{0}：需在系统设置中手动开启", item.id.title))
+            }
+        }
         let report = TrustMeAuthorizationReport(attempted: attempted,
                                                 succeeded: succeeded,
                                                 cancelled: cancelled,
@@ -543,10 +717,13 @@ public final class TrustMeService: ObservableObject {
         lastReport = report
         if cancelled {
             statusMessage = L10n.t("授权已停止")
-        } else if stillMissing.isEmpty {
-            statusMessage = L10n.t("全部条目已获得访问权限")
+        } else if stillMissing.isEmpty && stillMissingPermissions.isEmpty {
+            statusMessage = manualMissing.isEmpty
+                ? L10n.t("所有授权已完成")
+                : L10n.f("可自动授权的项目已完成；还有 {0} 项需在系统设置中手动开启", manualMissing.count)
         } else {
-            statusMessage = L10n.f("还有 {0} 个条目需要确认", stillMissing.count)
+            let remaining = stillMissing.count + stillMissingPermissions.count
+            statusMessage = L10n.f("{0} 项授权还需要确认", remaining)
         }
         return report
     }
@@ -614,18 +791,22 @@ public final class TrustMeService: ObservableObject {
         return errSecInternalError
     }
 
-    private static func requestReadData(service: String, account: String) async -> OSStatus {
-        await withCheckedContinuation { (continuation: CheckedContinuation<OSStatus, Never>) in
-            performReadData(service: service, account: account) { status in
-                continuation.resume(returning: status)
+    private static func requestReadData(service: String, account: String,
+                                        nonInteractive: Bool) async -> KeychainVault.ReadResult {
+        await withCheckedContinuation { (continuation: CheckedContinuation<KeychainVault.ReadResult, Never>) in
+            performReadData(service: service, account: account,
+                            nonInteractive: nonInteractive) { result in
+                continuation.resume(returning: result)
             }
         }
     }
 
     private static func performReadData(service: String, account: String,
-                                        completion: @escaping (OSStatus) -> Void) {
+                                        nonInteractive: Bool,
+                                        completion: @escaping (KeychainVault.ReadResult) -> Void) {
         let work = DispatchWorkItem(block: {
-            completion(KeychainVault.probeRead(service: service, account: account, nonInteractive: false))
+            completion(KeychainVault.readRaw(service: service, account: account,
+                                             nonInteractive: nonInteractive))
         })
         DispatchQueue.global(qos: .userInitiated).async(execute: work)
     }

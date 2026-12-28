@@ -8930,5 +8930,63 @@ Top 3: %@</string>
 	<string>This item does not use legacy Keychain ACLs, so its status cannot be predicted; click "Authorize" to read it once.</string>
 	<key>未安装的依赖补齐后才能开始源码编译。请先在终端运行 xcode-select --install。</key>
 	<string>Install the missing dependencies before building from source: run xcode-select --install in Terminal.</string>
+	<key>把 Deep Sleep 用到的签名证书加进系统信任；打开页面自动实际读取钥匙串内容并检查全部系统权限；读不到时点「开始授权」一次完成所有授权。</key>
+	<string>Add Deep Sleep's signing certificates to system trust; opening this page automatically reads the keychain contents and checks all system permissions; if access fails, click “Start Authorization” to complete every authorization in one go.</string>
+	<key>开始授权</key>
+	<string>Start Authorization</string>
+	<key>所有凭据保存在同一个钥匙串集中条目里，旧版分散条目会在授权时自动并入。打开页面会自动实际读取条目内容，确认 Deep Sleep 确实能访问；读不到时点顶部「开始授权」，系统会只对读不到的条目弹出授权框，选择「始终允许」即可。</key>
+	<string>All credentials live in one consolidated keychain item, and legacy per-service items are merged in automatically during authorization. Opening this page actually reads the item contents to confirm Deep Sleep can access them; if it cannot, click “Start Authorization” at the top and choose “Always Allow” in the system prompt for only the unreadable items.</string>
+	<key>待授权 {0} 条</key>
+	<string>Needs authorization: {0}</string>
+	<key>打开页面会自动检查 Deep Sleep 是否具备系统音频录制、完全磁盘访问、屏幕录制、照片写入、麦克风、相机、辅助功能、输入监控以及桌面/文稿/下载文件夹访问权限。需要授权时点顶部「开始授权」一次性发起全部请求。</key>
+	<string>Opening this page automatically checks whether Deep Sleep has system audio capture, Full Disk Access, screen recording, Photos add, microphone, camera, Accessibility, Input Monitoring, and Desktop/Documents/Downloads access. If authorization is needed, click “Start Authorization” at the top to request everything at once.</string>
+	<key>尝试 {0} 项 · 成功 {1} 项{2}</key>
+	<string>Attempted {0} items · Succeeded {1}{2}</string>
+	<key>尚未检查；读取对应目录时会弹出系统授权框。</key>
+	<string>Not checked yet; reading the folder will trigger the system permission prompt.</string>
+	<key>已授权：{0}</key>
+	<string>Authorized: {0}</string>
+	<key>{0}：未授权，可在系统设置里开启</key>
+	<string>{0}: not authorized; you can enable it in System Settings</string>
+	<key>身份私钥实际签名失败，需要重新授权</key>
+	<string>The signing identity key failed an actual signature test; authorization is needed again</string>
+	<key>需要授权：点「开始授权」后会做一次签名探测。</key>
+	<string>Needs authorization: click “Start Authorization” to run a signing probe.</string>
+	<key>集中条目已经读出，但内容无法解析；请重新保存凭据或联系维护者。</key>
+	<string>The consolidated item was read, but its contents could not be parsed; save the credentials again or contact the maintainer.</string>
+	<key>读取成功但没有返回内容；点「开始授权」再试一次。</key>
+	<string>The read succeeded but returned no data; click “Start Authorization” to try again.</string>
+	<key>实际读取失败，点「开始授权」后重新读取内容：</key>
+	<string>Actual content read failed; click “Start Authorization” to read it again: </string>
+	<key>需要授权：点「开始授权」会实际读取这个条目的内容，成功后自动合并进集中条目。</key>
+	<string>Needs authorization: click “Start Authorization” to actually read this item; once it succeeds, it will be merged into the consolidated item.</string>
+	<key>钥匙串条目已经可以读取，无需授权</key>
+	<string>The keychain items are already readable; no authorization is needed</string>
+	<key>正在请求钥匙串访问（{0}/{1}）：{2}</key>
+	<string>Requesting keychain access ({0}/{1}): {2}</string>
+	<key>集中条目内容无法解析，未完成授权</key>
+	<string>The consolidated item contents could not be parsed; authorization did not complete</string>
+	<key>集中条目合并后仍无法读取</key>
+	<string>The consolidated item still cannot be read after merging</string>
+	<key>旧条目内容无法并入集中条目</key>
+	<string>The legacy item contents could not be merged into the consolidated item</string>
+	<key>正在请求系统权限…</key>
+	<string>Requesting system permissions…</string>
+	<key>所有授权已完成</key>
+	<string>All authorizations are complete</string>
+	<key>还有 {0} 个钥匙串条目、{1} 项权限需要确认</key>
+	<string>{0} keychain items and {1} permissions still need confirmation</string>
+	<key>{0}：需在系统设置中手动开启</key>
+	<string>{0}: must be enabled manually in System Settings</string>
+	<key>可自动授权的项目已完成；还有 {0} 项需在系统设置中手动开启</key>
+	<string>All items that can be authorized automatically are done; {0} items still need to be enabled manually in System Settings</string>
+	<key>正在把证书加入系统信任：{0}</key>
+	<string>Adding certificate to system trust: {0}</string>
+	<key>已加入系统信任：{0}</key>
+	<string>Added to system trust: {0}</string>
+	<key>{0}：加入系统信任失败（{1}）</key>
+	<string>{0}: failed to add to system trust ({1})</string>
+	<key>{0} 项授权还需要确认</key>
+	<string>{0} authorizations still need confirmation</string>
 </dict>
 </plist>

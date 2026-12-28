@@ -146,6 +146,19 @@ struct TrustMeServiceTests {
         check("权限 id 唯一", Set(ids.map(\.id)).count == ids.count)
         check("权限标题非空", ids.allSatisfy { !$0.title.isEmpty })
         check("权限用途说明非空", ids.allSatisfy { !$0.purpose.isEmpty })
+        check("权限可由应用主动请求",
+              PermissionID.photosAdd.canRequestFromApp
+                && PermissionID.screenRecording.canRequestFromApp
+                && PermissionID.inputMonitoring.canRequestFromApp
+                && PermissionID.accessibility.canRequestFromApp
+                && PermissionID.desktopFolder.canRequestFromApp
+                && PermissionID.documentsFolder.canRequestFromApp
+                && PermissionID.downloadsFolder.canRequestFromApp)
+        check("完全磁盘访问、系统音频录制、麦克风、相机只能到系统设置开启",
+              !PermissionID.fullDiskAccess.canRequestFromApp
+                && !PermissionID.audioCapture.canRequestFromApp
+                && !PermissionID.microphone.canRequestFromApp
+                && !PermissionID.camera.canRequestFromApp)
         check("音频录制持久化键稳定",
               SystemPermissionDefaults.audioTapPermissionKey == "com.skyc8266.deepsleep.audioTapPermission")
 
