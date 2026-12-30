@@ -114,6 +114,11 @@ python3 scripts/check-docs.py
 工具箱里的工具**不出现在侧边栏**：侧边栏只有「工具箱」一项，点卡片才切过去。
 所以 `SidebarItem` 里那个 case 只用来路由，别顺手把它塞进侧边栏分组。
 
+开发者工具的子页面也**不在侧边栏逐项列出**：侧边栏只有「开发者工具」（`SidebarItem.devTools`）
+一项，子页面的 case 列在 `SidebarItem.devToolPages` 里，由 `DevToolsHubView` 顶部页签切换。
+新加一个开发者子页面时把它加进 `devToolPages`、在 `DevToolsHubView.content` 里补上视图；
+页面自己的 `ScrollView` 要自带（聚合页不再在外面包一层滚动视图）。
+
 **别忘了跑 `python3 scripts/check-l10n.py`。** 新页面的每一条中文都要有译文，
 漏一条它就会报「缺译」。它也会拦「译文和原文一样」和「英文里还留着中文」——
 这两种在英文界面下都是「冒中文」，但只查 key 存不存在的检查抓不到。

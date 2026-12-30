@@ -8634,5 +8634,21 @@ Top 3：%@</string>
 	<string>{0}：加入系统信任失败（{1}）</string>
 	<key>{0} 项授权还需要确认</key>
 	<string>{0} 项授权还需要确认</string>
+	<key>开发者 工具 软件包 服务 网站 日志 端口 运行环境 部署 内网穿透 数据库 数据 诊断</key>
+	<string>开发者 工具 软件包 服务 网站 日志 端口 运行环境 部署 内网穿透 数据库 数据 诊断</string>
+	<key>界面语言：{0}</key>
+	<string>界面语言：{0}</string>
+	<key>开始监听</key>
+	<string>开始监听</string>
+	<key>重新开始监听这些文件夹</key>
+	<string>重新开始监听这些文件夹</string>
+	<key>刷新证书列表</key>
+	<string>刷新证书列表</string>
+	<key>重新检查权限</key>
+	<string>重新检查权限</string>
+	<key>没有可用的监听文件夹</key>
+	<string>没有可用的监听文件夹</string>
+	<key>所有工具都已被移除。点右上角的恢复按钮把它们放回来。</key>
+	<string>所有工具都已被移除。点右上角的恢复按钮把它们放回来。</string>
 </dict>
 </plist>

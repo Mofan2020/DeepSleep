@@ -7,7 +7,8 @@
 //  设计约束（改动前先读）：
 //  - 侧边栏是**数据驱动**的：分组与顺序集中在 `sidebarGroups` 一处，
 //    改导航只改这一个数组，不要在 List 里散着写 Section。
-//  - 每组最多 4 项。塞不下的功能走工具箱（`ToolboxView`），
+//  - 每组最多 4 项。塞不下的功能走工具箱（`ToolboxView`）或收进聚合页
+//    （开发者工具的子页面在 `DevToolsHubView` 里，不在侧边栏逐项列出），
 //    不要为了塞下把侧边栏撑成长到需要滚动。
 //  - 搜索框自己实现（不用 `.searchable`）：`.searchable` 依赖 SwiftUI
 //    自己的行过滤行为，遇到 Section + selection 行为不稳定；
@@ -92,6 +93,9 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case trustMe
     /// 照片管理：监听文件夹，把新图片与视频静默导入系统「照片」。从工具箱进入。
     case photoManager
+    /// 开发者工具：软件包、服务、网站、日志、端口、运行环境、部署、穿透、数据库、数据、诊断的聚合入口。
+    /// 侧边栏只露出这一项，子页面在 `DevToolsHubView` 顶部用页签切换。
+    case devTools
     /// 开发者工具：软件包、服务、站点、日志、端口、运行环境、部署与诊断。
     case devPackages
     case devServices
@@ -148,6 +152,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .certificates:   return L10n.t("证书中心")
         case .trustMe:        return "TrustMe"
         case .photoManager:   return L10n.t("照片管理")
+        case .devTools:       return L10n.t("开发者工具")
         case .devPackages:    return L10n.t("软件包")
         case .devServices:    return L10n.t("服务")
         case .devSites:       return L10n.t("网站")
@@ -203,6 +208,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .certificates:   return "checkmark.seal.fill"
         case .trustMe:        return "checkmark.shield"
         case .photoManager:   return "photo.on.rectangle.angled"
+        case .devTools:       return "hammer"
         case .devPackages:    return "shippingbox"
         case .devServices:    return "play.square.stack"
         case .devSites:       return "globe"
@@ -263,6 +269,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .devPorts:       return L10n.t("开发者 端口 进程 占用 lsof 冲突 监听")
         case .devRuntime:     return L10n.t("开发者 运行环境 运行时 路径 PHP 扩展 命令行 bin 入口")
         case .devData:        return L10n.t("开发者 数据 目录 空间 占用 文件 访达")
+        case .devTools:       return L10n.t("开发者 工具 软件包 服务 网站 日志 端口 运行环境 部署 内网穿透 数据库 数据 诊断")
         case .devPackages:    return L10n.t("开发者 软件包 下载 安装 卸载 版本 node go python php dotnet postgres mysql redis nginx caddy apache")
         case .devServices:    return L10n.t("开发者 服务 启动 停止 重启 配置 日志")
         case .devSites:       return L10n.t("开发者 网站 站点 域名 hosts https 证书 本地")
@@ -299,11 +306,20 @@ extension ContentView {
         SidebarGroup(id: "schedule", title: L10n.t("计划"), items: [.schedule, .automation, .serverMode]),
         SidebarGroup(id: "thermal", title: L10n.t("散热"), items: [.thermal, .fan, .alertRules]),
         SidebarGroup(id: "system", title: L10n.t("系统"), items: [.systemMonitor, .hangDetection, .external, .quickQuit]),
-        SidebarGroup(id: "tools", title: L10n.t("工具"), items: [.toolbox]),
-        SidebarGroup(id: "developer", title: L10n.t("开发者"), items: [.devPackages, .devServices, .devSites, .devLogs, .devPorts, .devRuntime]),
-        SidebarGroup(id: "database", title: L10n.t("部署与数据"), items: [.devDeploy, .devTunnel, .devDatabases, .devData, .devDiagnostics]),
+        SidebarGroup(id: "tools", title: L10n.t("工具"), items: [.toolbox, .devTools]),
         SidebarGroup(id: "maintenance", title: L10n.t("维护"), items: [.backup, .update, .uninstall])
     ]
+}
+
+extension SidebarItem {
+    /// 开发者工具的各个子页面。侧边栏只露出「开发者工具」一项，
+    /// 选中任意子页面时侧边栏高亮的都是「开发者工具」那一行。
+    static let devToolPages: [SidebarItem] = [
+        .devPackages, .devServices, .devSites, .devLogs, .devPorts, .devRuntime,
+        .devDeploy, .devTunnel, .devDatabases, .devData, .devDiagnostics
+    ]
+
+    var isDevToolPage: Bool { Self.devToolPages.contains(self) }
 }
 
 // MARK: - 主窗口
@@ -313,6 +329,8 @@ struct ContentView: View {
     @EnvironmentObject private var controller: SleepController
     @State private var selection: SidebarItem = .dashboard
     @State private var searchText: String = ""
+    /// 开发者工具最近打开的子页面。侧边栏点「开发者工具」时回到这一页。
+    @State private var lastDevToolPage: SidebarItem = .devPackages
 
     /// 页面路由。菜单栏在视图之外，切页只能靠它中转。
     ///
@@ -347,6 +365,7 @@ struct ContentView: View {
         .onChange(of: selection) { _, newValue in
             // 界面内部换页同步回路由：菜单栏下次「快速跳转」要知道当前在哪。
             router.noteLocalNavigation(newValue)
+            if newValue.isDevToolPage { lastDevToolPage = newValue }
         }
     }
 
@@ -356,7 +375,7 @@ struct ContentView: View {
         VStack(spacing: 0) {
             SidebarSearchField(text: $searchText)
 
-            List(selection: $selection) {
+            List(selection: sidebarSelection) {
                 ForEach(filteredStandaloneItems) { item in
                     Label(item.title, systemImage: item.symbol).tag(item)
                 }
@@ -375,6 +394,21 @@ struct ContentView: View {
             }
         }
         .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 260)
+    }
+
+    /// 侧边栏当前高亮的行。开发者工具的子页面共用「开发者工具」一行；
+    /// 点这一行时保持当前子页面（从别的页面进来则回到上次打开的子页面）。
+    private var sidebarSelection: Binding<SidebarItem> {
+        Binding(
+            get: { selection.isDevToolPage ? .devTools : selection },
+            set: { newValue in
+                if newValue == .devTools {
+                    if !selection.isDevToolPage { selection = lastDevToolPage }
+                } else {
+                    selection = newValue
+                }
+            }
+        )
     }
 
     /// 独立入口（总览）按搜索词过滤。
@@ -411,14 +445,20 @@ struct ContentView: View {
     // MARK: 详情列
 
     private var detail: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: DS.Space.lg) {
-                if let banner = controller.banner {
-                    BannerView(banner: banner) { controller.banner = nil }
+        Group {
+            if selection == .devTools || selection.isDevToolPage {
+                DevToolsHubView(page: devToolsPage)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: DS.Space.lg) {
+                        if let banner = controller.banner {
+                            BannerView(banner: banner) { controller.banner = nil }
+                        }
+                        detailContent
+                    }
+                    .pageLayout()
                 }
-                detailContent
             }
-            .pageLayout()
         }
         .navigationTitle(selection.title)
         .frame(minWidth: 620)
@@ -436,6 +476,14 @@ struct ContentView: View {
                 }
             }
         }
+    }
+
+    /// 开发者工具当前子页面。`selection` 停在 `.devTools` 本身时用最近打开的子页面。
+    private var devToolsPage: Binding<SidebarItem> {
+        Binding(
+            get: { selection.isDevToolPage ? selection : lastDevToolPage },
+            set: { selection = $0 }
+        )
     }
 
     /// 当前页是不是「从工具箱进来的工具页」。
@@ -499,6 +547,7 @@ struct ContentView: View {
         case .certificates:   CertificateView()
         case .trustMe:        TrustMeView()
         case .photoManager:   PhotoManagerView()
+        case .devTools:       DevToolsHubView(page: devToolsPage)
         case .devPackages:    DevToolsPackagesView()
         case .devServices:    DevToolsServicesView()
         case .devSites:       DevToolsSitesView()
@@ -558,8 +607,9 @@ struct SidebarSearchField: View {
 
 /// 侧边栏底部的状态摘要。
 ///
-/// 只保留**一眼要判断的那件事**：现在是否在阻止睡眠、助手是否就绪。
-/// 其余状态（各项生效数、服务器模式）都在总览页说，这里不重复。
+/// 只保留一眼要判断的那件事：现在是否在阻止睡眠、助手是否就绪。
+/// 其余状态（完全禁止睡眠、服务器模式、语言）用小图标 + 悬浮提示收在同一行里；
+/// 底部整块带材质底，滚到下面的列表条目不会和这里的状态字叠在一起。
 struct SidebarFooter: View {
     @EnvironmentObject private var controller: SleepController
     @ObservedObject private var l10n = L10n.shared
@@ -567,7 +617,7 @@ struct SidebarFooter: View {
     private var isHolding: Bool { !controller.activeAssertions.isEmpty }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DS.Space.sm) {
+        VStack(spacing: 0) {
             Divider()
 
             HStack(spacing: DS.Space.sm) {
@@ -577,38 +627,36 @@ struct SidebarFooter: View {
                 Text(isHolding ? L10n.t("保持清醒中") : L10n.t("允许正常睡眠"))
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
-                Spacer(minLength: 0)
+                    .lineLimit(1)
+                Spacer(minLength: DS.Space.xs)
+                if controller.sleepDisabled {
+                    Image(systemName: "exclamationmark.octagon.fill")
+                        .font(.caption2)
+                        .foregroundStyle(DS.Tone.caution)
+                        .help(L10n.t("已完全禁止睡眠"))
+                }
+                if controller.isServerModeActive {
+                    Image(systemName: "powersleep")
+                        .font(.caption2)
+                        .foregroundStyle(DS.Tone.caution)
+                        .help(L10n.t("服务器模式运行中"))
+                }
                 Image(systemName: controller.helperState.isReady ? "lock.shield.fill" : "lock.shield")
                     .font(.caption2)
                     .foregroundStyle(controller.helperState.isReady ? DS.Tone.good : Color.secondary)
                     .help(L10n.f("完全控制：{0}", controller.helperState.title))
+                // 语言切换放在侧边栏底部：它是个「全局设置」，不属于任何一页，
+                // 而用户找它的时候多半是「整个界面看不懂了」，得随手够得着。
+                languagePicker
             }
-
-            if controller.sleepDisabled {
-                Label("已完全禁止睡眠", systemImage: "exclamationmark.octagon.fill")
-                    .font(.caption2)
-                    .foregroundStyle(DS.Tone.caution)
-            }
-            if controller.isServerModeActive {
-                Label("服务器模式运行中", systemImage: "powersleep")
-                    .font(.caption2)
-                    .foregroundStyle(DS.Tone.caution)
-            }
-
-            // 语言切换放在侧边栏底部：它是个「全局设置」，不属于任何一页，
-            // 而用户找它的时候多半是「整个界面看不懂了」，得随手够得着。
-            languagePicker
+            .padding(.horizontal, DS.Space.md)
+            .padding(.vertical, DS.Space.sm)
         }
-        .padding(.horizontal, DS.Space.md)
-        .padding(.bottom, DS.Space.md)
-        .padding(.top, DS.Space.xs)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
+        .background(.bar)
     }
 
-    /// 语言选择。
-    ///
-    /// 用 Menu 而不是 Picker：侧边栏底部只有一行高，
-    /// 两个语言并排放会把「保持清醒中」那行挤掉。
+    /// 语言选择。只显示地球图标，点开是语言列表；当前语言打勾，提示里写出当前语言。
     private var languagePicker: some View {
         Menu {
             ForEach(AppLanguage.allCases) { language in
@@ -623,19 +671,15 @@ struct SidebarFooter: View {
                 }
             }
         } label: {
-            HStack(spacing: DS.Space.xs) {
-                Image(systemName: "globe")
-                    .font(.caption2)
-                Text(l10n.language.selfName)
-                    .font(.caption2)
-                Spacer(minLength: 0)
-            }
-            .foregroundStyle(.secondary)
-            .contentShape(Rectangle())
+            Image(systemName: "globe")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .frame(width: 18, height: 18)
+                .contentShape(Rectangle())
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
-        .fixedSize(horizontal: false, vertical: true)
-        .help("界面语言")
+        .fixedSize()
+        .help(L10n.f("界面语言：{0}", l10n.language.selfName))
     }
 }

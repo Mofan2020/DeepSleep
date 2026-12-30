@@ -382,6 +382,39 @@ public final class PhotoImportService: ObservableObject {
         }
     }
 
+    /// 停止监听后重新开始监听已有文件夹（不重做基线，沿用已记录的账本）。
+    /// 停止期间放进文件夹的文件也会被扫描导入。界面上的「开始监听」按钮走这里。
+    @discardableResult
+    public func resumeWatching() -> Bool {
+        loadIfNeeded()
+        guard !archive.folderPaths.isEmpty else { return false }
+        var usable: [String] = []
+        var firstMessage: String?
+        for path in archive.folderPaths {
+            let access = PhotoImportAccessCheck.check(path: path)
+            folderAccesses[path] = access
+            if access.isUsable {
+                usable.append(path)
+            } else if firstMessage == nil {
+                firstMessage = access.message ?? L10n.f("文件夹不可用：{0}", path)
+            }
+        }
+        guard !usable.isEmpty else {
+            lastError = firstMessage ?? L10n.t("没有可用的监听文件夹")
+            statusMessage = lastError ?? ""
+            return false
+        }
+        lastError = firstMessage
+        photosPermission = authorizationProvider()
+        beginWatching(paths: usable)
+        if firstMessage == nil && !photosPermission.canImport {
+            lastError = L10n.t("需要照片图库的写入权限才能导入，请在系统设置 → 隐私与安全性 → 照片中允许 Deep Sleep，然后点「请求照片图库权限」。")
+        }
+        // 停止监听期间放入的文件：扫描一遍。
+        scheduleScan(delay: 0.2)
+        return true
+    }
+
     /// 恢复监听（只开事件流，不重做基线；存档里已有账本）。
     private func beginWatching(paths: [String]) {
         archive.watchingWasActive = true

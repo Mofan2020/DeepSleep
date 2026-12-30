@@ -215,6 +215,22 @@ struct PhotoImportServiceTests {
         check("停止监听生效", !service2.isWatching)
         check("停止监听写入存档", store2.archive?.watchingWasActive == false)
 
+        // MARK: 停止监听后点「开始监听」：重新开始监听已有文件夹，停止期间放入的文件也被导入
+        let ledgerBeforeResume = store2.archive?.ledger.count ?? -1
+        place("while-stopped.jpg", in: watch)
+        let resumed = service2.resumeWatching()
+        check("开始监听恢复监听状态", resumed && service2.isWatching)
+        check("开始监听写回存档", store2.archive?.watchingWasActive == true)
+        check("开始监听没有重做基线", store2.archive?.ledger.count == ledgerBeforeResume, "\(ledgerBeforeResume) → \(store2.archive?.ledger.count ?? -99)")
+        await service2.scanAndProcess()
+        await service2.scanAndProcess()
+        try? await Task.sleep(nanoseconds: 350_000_000)
+        await service2.scanAndProcess()
+        check("停止期间放入的文件被导入",
+              env2.calls.map(\.name) == ["after.jpg", "while-stopped.jpg"],
+              env2.calls.map(\.name).joined(separator: ","))
+        check("开始监听沿用原设置", store2.archive?.moveToTrash == false)
+
         // MARK: 照片图库权限被拒绝后恢复
 
         let watch3 = makeDir("watch3")

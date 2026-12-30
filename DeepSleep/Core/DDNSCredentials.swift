@@ -5,8 +5,9 @@
 //  DDNS 的 API Key 存储。**凭据只进 Keychain，不进 JSON 存档、不进 UserDefaults、
 //  不进日志。**
 //
-//  - Keychain service 固定 `com.skyc8266.deepsleep.ddns`；account = 账户 UUID。
-//    独立 service 是为了不跟网关 / 保活 / 邮箱渠道的凭据混在一起。
+//  - 新写入保存在钥匙串集中条目（KeychainVault）里，按账户 UUID 分键
+//    （`VaultKey.ddns`）。`DDNSKeychainStore.service` 留着旧版独立条目的
+//    service 名，只在迁移旧条目时用来认领。
 //  - `kSecAttrAccessibleAfterFirstUnlock` 且不设 `kSecAttrSynchronizable`，
 //    不同步到 iCloud。
 //  - 错误只带 OSStatus，不带凭据内容。

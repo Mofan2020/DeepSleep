@@ -72,7 +72,7 @@ struct DashboardView: View {
                     showingLayoutEditor = true
                 } label: {
                     Label(L10n.t("编辑布局"), systemImage: "rectangle.3.group")
-                        .labelStyle(.titleAndIcon)
+                        .labelStyle(.iconOnly)
                 }
                 .help(L10n.t("编辑布局"))
 
@@ -81,7 +81,7 @@ struct DashboardView: View {
                     DashboardLayoutStore.save(layout)
                 } label: {
                     Label(L10n.t("恢复默认布局"), systemImage: "arrow.counterclockwise")
-                        .labelStyle(.titleAndIcon)
+                        .labelStyle(.iconOnly)
                 }
                 .disabled(layout.isDefault)
                 .help(L10n.t("恢复默认布局"))

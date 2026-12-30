@@ -75,7 +75,7 @@ struct ToolboxView: View {
             if tools.isEmpty {
                 EmptyStateView(
                     title: L10n.t("当前没有可用的工具"),
-                    message: L10n.t("所有工具都已被移除。点右上角「恢复默认顺序」把它们放回来。"),
+                    message: L10n.t("所有工具都已被移除。点右上角的恢复按钮把它们放回来。"),
                     systemImage: "wrench.and.screwdriver"
                 )
                 .frame(minHeight: 260)
@@ -97,11 +97,11 @@ struct ToolboxView: View {
                 layout = .default
                 ToolboxStore.save(layout)
             } label: {
-                Label("恢复默认顺序", systemImage: "arrow.counterclockwise")
+                Image(systemName: "arrow.counterclockwise")
             }
             .controlSize(.small)
             .disabled(layout.isDefault)
-            .help("恢复默认顺序并清空置顶")
+            .help(L10n.t("恢复默认顺序并清空置顶"))
         }
         .frame(height: 24)
     }
@@ -406,6 +406,7 @@ struct ToolCard: View {
                         .lineLimit(2)
                         .lineSpacing(2)
                         .frame(minHeight: 32, alignment: .top)
+                        .help(desc)
                 }
 
                 Spacer(minLength: 28)

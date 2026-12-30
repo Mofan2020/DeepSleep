@@ -82,7 +82,16 @@ struct TrustMeView: View {
         SectionCard(
             title: L10n.t("证书与系统信任"),
             subtitle: L10n.t("代码签名证书（CN=Skyc8266）与 Deep Sleep 本地自签 CA。加入系统级信任时由系统弹出管理员密码框。"),
-            symbol: "checkmark.seal"
+            symbol: "checkmark.seal",
+            accessory: AnyView(
+                Button {
+                    trustMe.refreshCertificates()
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                }
+                .controlSize(.small)
+                .help(L10n.t("刷新证书列表"))
+            )
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
                 if trustMe.certificates.isEmpty {
@@ -153,31 +162,43 @@ struct TrustMeView: View {
                     .truncationMode(.middle)
             }
             Spacer(minLength: DS.Space.sm)
-            VStack(alignment: .trailing, spacing: 4) {
-                if !cert.adminTrusted {
-                    Button(L10n.t("加入系统信任")) {
-                        Task { await trustMe.addTrust(certificateID: cert.id, domain: .admin) }
+            HStack(spacing: DS.Space.xs) {
+                trustButton(isTrusted: cert.adminTrusted,
+                            on: "lock.shield.fill", off: "lock.shield",
+                            onHelp: L10n.t("移除系统信任"), offHelp: L10n.t("加入系统信任")) {
+                    if cert.adminTrusted {
+                        await trustMe.removeTrust(certificateID: cert.id, domain: .admin)
+                    } else {
+                        await trustMe.addTrust(certificateID: cert.id, domain: .admin)
                     }
-                    .controlSize(.small)
-                } else {
-                    Button(L10n.t("移除系统信任")) {
-                        Task { await trustMe.removeTrust(certificateID: cert.id, domain: .admin) }
-                    }
-                    .controlSize(.small)
                 }
-                if !cert.userTrusted {
-                    Button(L10n.t("加入当前用户信任")) {
-                        Task { await trustMe.addTrust(certificateID: cert.id, domain: .user) }
+                trustButton(isTrusted: cert.userTrusted,
+                            on: "person.crop.circle.fill", off: "person.crop.circle",
+                            onHelp: L10n.t("移除当前用户信任"), offHelp: L10n.t("加入当前用户信任")) {
+                    if cert.userTrusted {
+                        await trustMe.removeTrust(certificateID: cert.id, domain: .user)
+                    } else {
+                        await trustMe.addTrust(certificateID: cert.id, domain: .user)
                     }
-                    .controlSize(.small)
-                } else {
-                    Button(L10n.t("移除当前用户信任")) {
-                        Task { await trustMe.removeTrust(certificateID: cert.id, domain: .user) }
-                    }
-                    .controlSize(.small)
                 }
             }
         }
+    }
+
+    /// 证书行右侧的信任开关按钮：图标 + 悬浮提示，已信任时实心并用绿色区分。
+    private func trustButton(isTrusted: Bool, on: String, off: String,
+                             onHelp: String, offHelp: String,
+                             action: @escaping () async -> Void) -> some View {
+        Button {
+            Task { await action() }
+        } label: {
+            Image(systemName: isTrusted ? on : off)
+                .foregroundStyle(isTrusted ? DS.Tone.good : Color.secondary)
+                .frame(width: 22, height: 22)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .help(isTrusted ? onHelp : offHelp)
     }
 
     // MARK: - 钥匙串授权
@@ -263,7 +284,25 @@ struct TrustMeView: View {
         return SectionCard(
             title: L10n.t("系统权限检查"),
             subtitle: L10n.t("打开页面会自动检查 Deep Sleep 是否具备系统音频录制、完全磁盘访问、屏幕录制、照片写入、麦克风、相机、辅助功能、输入监控以及桌面/文稿/下载文件夹访问权限。需要授权时点顶部「开始授权」一次性发起全部请求。"),
-            symbol: "lock.shield"
+            symbol: "lock.shield",
+            accessory: AnyView(
+                HStack(spacing: DS.Space.xs) {
+                    Button {
+                        Task { await trustMe.checkFolderPermissions() }
+                    } label: {
+                        Image(systemName: "folder.badge.questionmark")
+                    }
+                    .controlSize(.small)
+                    .help(L10n.t("检查文件夹访问"))
+                    Button {
+                        trustMe.refreshPermissions()
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                    }
+                    .controlSize(.small)
+                    .help(L10n.t("重新检查权限"))
+                }
+            )
         ) {
             VStack(alignment: .leading, spacing: DS.Space.md) {
                 HStack(spacing: DS.Space.sm) {
@@ -315,10 +354,15 @@ struct TrustMeView: View {
             Spacer(minLength: DS.Space.sm)
             HStack(spacing: 6) {
                 if item.state != .granted {
-                    Button(L10n.t("打开系统设置")) {
+                    Button {
                         trustMe.openPermissionSettings(for: item.id)
+                    } label: {
+                        Image(systemName: "gearshape")
+                            .frame(width: 20, height: 20)
+                            .contentShape(Rectangle())
                     }
-                    .controlSize(.mini)
+                    .buttonStyle(.borderless)
+                    .help(L10n.t("打开系统设置"))
                 }
                 StatusPill(text: item.state.title, isActive: item.state == .granted, color: color)
             }

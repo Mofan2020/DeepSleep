@@ -120,18 +120,28 @@ struct PhotoManagerView: View {
                             if service.isScanning {
                                 ProgressView().controlSize(.small)
                             } else {
-                                Label(L10n.t("立即扫描"), systemImage: "arrow.clockwise")
+                                Image(systemName: "arrow.clockwise")
                             }
                         }
                         .controlSize(.small)
                         .disabled(service.isScanning)
+                        .help(L10n.t("立即扫描"))
 
                         Button {
                             service.stopWatching()
                         } label: {
-                            Label(L10n.t("停止监听"), systemImage: "stop.circle")
+                            Image(systemName: "stop.circle")
                         }
                         .controlSize(.small)
+                        .help(L10n.t("停止监听"))
+                    } else if !service.folderPaths.isEmpty {
+                        Button {
+                            service.resumeWatching()
+                        } label: {
+                            Label(L10n.t("开始监听"), systemImage: "play.circle")
+                        }
+                        .controlSize(.small)
+                        .help(L10n.t("重新开始监听这些文件夹"))
                     }
                     Spacer()
                 }
@@ -204,7 +214,7 @@ struct PhotoManagerView: View {
                             isActive: access.isUsable,
                             color: access.isUsable ? DS.Tone.good : DS.Tone.critical
                         )
-                        if access.exists && access.isDirectory {
+                        if !access.isUsable && access.exists && access.isDirectory {
                             Text(access.readable ? L10n.t("可读") : L10n.t("不可读"))
                                 .font(.caption2)
                                 .foregroundStyle(access.readable ? .secondary : DS.Tone.critical)
@@ -225,9 +235,12 @@ struct PhotoManagerView: View {
             Button {
                 service.removeFolder(path: path)
             } label: {
-                Label(L10n.t("移除"), systemImage: "minus.circle")
+                Image(systemName: "minus.circle")
+                    .frame(width: 20, height: 20)
+                    .contentShape(Rectangle())
             }
-            .controlSize(.mini)
+            .buttonStyle(.borderless)
+            .help(L10n.t("移除"))
         }
         .padding(.horizontal, DS.Space.md)
         .padding(.vertical, DS.Space.sm)
@@ -340,10 +353,11 @@ struct PhotoManagerView: View {
             Button {
                 recordPage = max(0, recordPage - 1)
             } label: {
-                Label(L10n.t("上一页"), systemImage: "chevron.left")
+                Image(systemName: "chevron.left")
             }
             .controlSize(.small)
             .disabled(recordPage <= 0)
+            .help(L10n.t("上一页"))
 
             Text(L10n.f("第 {0} / {1} 页 · 共 {2} 条", recordPage + 1, pageCount, service.records.count))
                 .font(.caption)
@@ -352,10 +366,11 @@ struct PhotoManagerView: View {
             Button {
                 recordPage = min(pageCount - 1, recordPage + 1)
             } label: {
-                Label(L10n.t("下一页"), systemImage: "chevron.right")
+                Image(systemName: "chevron.right")
             }
             .controlSize(.small)
             .disabled(recordPage >= pageCount - 1)
+            .help(L10n.t("下一页"))
 
             Spacer()
         }

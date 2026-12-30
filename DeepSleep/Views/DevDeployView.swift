@@ -35,31 +35,33 @@ struct DevDeployView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DS.Space.lg) {
-            header
-            prerequisiteSummary
-            filterBar
-            if filteredApps.isEmpty {
-                SectionCard(title: L10n.t("没有匹配的部署项"), symbol: "magnifyingglass") {
-                    Text(L10n.t("换一个关键词，或者点上面的「全部」查看所有可部署的网页应用。"))
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                }
-            } else {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), spacing: DS.Space.md)],
-                          spacing: DS.Space.md) {
-                    ForEach(filteredApps) { app in
-                        DeployAppCard(app: app,
-                                      records: deploy.records(for: app.id),
-                                      requirementsOK: requirementStatus.ok(for: app.requirements),
-                                      missingRequirements: requirementStatus.missing(app.requirements)) {
-                            selectedApp = app
+        ScrollView {
+            VStack(alignment: .leading, spacing: DS.Space.lg) {
+                header
+                prerequisiteSummary
+                filterBar
+                if filteredApps.isEmpty {
+                    SectionCard(title: L10n.t("没有匹配的部署项"), symbol: "magnifyingglass") {
+                        Text(L10n.t("换一个关键词，或者点上面的「全部」查看所有可部署的网页应用。"))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
+                } else {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), spacing: DS.Space.md)],
+                              spacing: DS.Space.md) {
+                        ForEach(filteredApps) { app in
+                            DeployAppCard(app: app,
+                                          records: deploy.records(for: app.id),
+                                          requirementsOK: requirementStatus.ok(for: app.requirements),
+                                          missingRequirements: requirementStatus.missing(app.requirements)) {
+                                selectedApp = app
+                            }
                         }
                     }
                 }
             }
+            .pageLayout()
         }
-        .pageLayout()
         .onAppear { deploy.refreshHexoSites() }
         .sheet(item: $selectedApp) { app in
             DeployAppDetailSheet(app: app)

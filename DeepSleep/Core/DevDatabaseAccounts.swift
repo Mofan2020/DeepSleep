@@ -3,7 +3,7 @@
 //  Deep Sleep
 //
 //  数据库账号安全操作：
-//  - root / postgres 密码只保存在 macOS 钥匙串（独立 service，不写 JSON 与日志）；
+//  - root / postgres 密码只保存在 macOS 钥匙串的集中条目（KeychainVault，不写 JSON 与日志）；
 //  - 查看密码、修改 root 密码、MySQL 用户与权限管理在服务层先要求生物识别确认；
 //  - MySQL / PostgreSQL 的 SQL 构造与命令行执行集中在这里，便于测试与审计。
 //
@@ -32,20 +32,13 @@ public protocol DevDatabaseCredentialStoring: AnyObject {
     func deletePassword(for installationID: UUID) throws
 }
 
-/// 数据库密码存 macOS 钥匙串的独立 service，不写 devtools.json 与日志。
+/// 数据库密码保存在钥匙串集中条目（KeychainVault），不写 devtools.json 与日志。
 public final class DevDatabaseKeychainStore: DevDatabaseCredentialStoring {
 
+    /// 旧版独立条目的 service 名，迁移时用来认领旧条目；新写入一律进集中条目。
     public static let service = "com.skyc8266.deepsleep.database-credential"
 
     public init() {}
-
-    private func baseQuery(id: UUID) -> [String: Any] {
-        [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: Self.service,
-            kSecAttrAccount as String: id.uuidString
-        ]
-    }
 
     public func password(for installationID: UUID) -> String? {
         KeychainVault.shared.string(forKey: VaultKey.database(installationID))

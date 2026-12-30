@@ -40,7 +40,8 @@ public final class CertificateTrustManager: CertificateTrustManaging {
             throw CertificateError.invalidCertificate(L10n.t("找不到 PEM 证书内容"))
         }
         let secDomain: SecTrustSettingsDomain = domain == .user ? .user : .admin
-        let status = SecTrustSettingsSetTrustSettings(certificate, secDomain, nil)
+        let status = SecTrustSettingsSetTrustSettings(certificate, secDomain,
+                                                      Self.trustSettings(for: certificate))
         guard status == errSecSuccess else {
             throw CertificateError.trustFailed(Self.message(status))
         }
@@ -55,6 +56,32 @@ public final class CertificateTrustManager: CertificateTrustManaging {
         guard status == errSecSuccess || status == errSecItemNotFound else {
             throw CertificateError.trustFailed(Self.message(status))
         }
+    }
+
+    // MARK: - 信任设置字典
+
+    /// 写入信任时附带的设置字典。
+    ///
+    /// 自签根证书传 `nil` 时系统按「信任根」写入；CA 签发的叶证书传 `nil` 同样
+    /// 被当成「信任根」，对非根证书不成立，直接返回 errSecParam (-50)。
+    /// 这类证书必须显式写 `kSecTrustSettingsResult = kSecTrustSettingsResultTrustAsRoot`，
+    /// 系统才会接受并用它取代证书链判断。
+    static func trustSettings(for certificate: SecCertificate) -> CFDictionary? {
+        guard !isSelfSigned(certificate) else { return nil }
+        return [
+            kSecTrustSettingsResult as String:
+                NSNumber(value: SecTrustSettingsResult.trustAsRoot.rawValue)
+        ] as CFDictionary
+    }
+
+    /// 主体与签发者是否相同（自签）。
+    static func isSelfSigned(_ certificate: SecCertificate) -> Bool {
+        guard let subject = SecCertificateCopyNormalizedSubjectSequence(certificate) as Data?,
+              let issuer = SecCertificateCopyNormalizedIssuerSequence(certificate) as Data? else {
+            // 读不出发证信息时退回旧路径（nil），让系统自己判断。
+            return true
+        }
+        return subject == issuer
     }
 
     // MARK: - 私有

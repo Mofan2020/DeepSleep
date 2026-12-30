@@ -400,6 +400,13 @@ build_and_run "certificates" /tmp/t_certificates \
     DeepSleep/Core/X509Certificate.swift \
     scripts/test-certificates.swift
 
+build_and_run "certificate-trust" /tmp/t_certificate_trust \
+    DeepSleep/Core/CertificateModels.swift \
+    DeepSleep/Core/CertificateASN1.swift \
+    DeepSleep/Core/X509Certificate.swift \
+    DeepSleep/Core/CertificateTrust.swift \
+    scripts/test-certificate-trust.swift
+
 # 服务层：签发与校验、信任自动回退、自动与手动续期、导出备份、导入与删除。
 # 引擎、钥匙串、存档、信任全部是内存假实现，不碰系统设置。
 build_and_run "certificate-service" /tmp/t_certificate_service \

@@ -21,7 +21,9 @@ struct DeepSleepApp: App {
                 .background(WindowEnvironmentBridge())
         }
         .windowResizability(.contentMinSize)
-        .defaultSize(width: 1000, height: 700)
+        // 默认尺寸要能放下整个侧边栏（总览 + 6 组 18 项 + 底部状态行），
+        // 窗口更小时侧边栏可以滚动，底部状态行有不透明底不会压住列表条目。
+        .defaultSize(width: 1080, height: 860)
         .commands {
             CommandGroup(after: .appInfo) {
                 Button("刷新状态") {

@@ -719,3 +719,34 @@ t= 28.9 HIDIdleTime=   35.51
 - 授权报告改为按「项」统计并汇总权限/钥匙串结果；`authorizeAll` 在全部可自动项完成后仍会列出需要手动开启的项目数量。
 - 测试 `scripts/test-trustme-service.swift` 仍不访问真实钥匙串，仅增加 `PermissionID.canRequestFromApp` 断言（共 28 项通过）。
 - 验证：`xcodegen generate` + `xcodebuild -configuration Debug ... CODE_SIGNING_ALLOWED=NO build` 通过；`check-l10n.py` 缺译 0 / 占位符 0 / 空值 0 / 未真正翻译 0；`trustme-service` 28 项通过。未在真实钥匙串上运行自动读取或「开始授权」：实际系统授权弹窗、真实钥匙串内容读取、迁移与 TCC 弹窗需人工在 App 内验证。
+
+## 2026-12-30 · 审阅问题修复：叶证书信任、侧边栏与页签、照片管理开始监听
+
+### 证书信任
+
+- `CertificateTrustManager.add` 之前对任何证书都传 `nil` 信任设置。`nil` 只对自签根有效（按 TrustRoot 解释），CA 签发的叶证书 `SecTrustSettingsSetTrustSettings` 返回 errSecParam (-50)，TrustMe 的「加入系统信任」对叶证书必然失败。现在 `trustSettings(for:)` 对非自签证书传 `kSecTrustSettingsResult = kSecTrustSettingsResultTrustAsRoot` 的设置字典，自签根沿用 `nil`；`isSelfSigned` 用 `SecCertificateCopyNormalizedSubjectSequence` 与 `SecCertificateCopyNormalizedIssuerSequence` 比较。`scripts/test-certificate-trust.swift` 用引擎生成的 CA 与叶证书验证两种形状（不写系统信任设置）。
+- `TrustMeService.refreshKeychain()` 以前在列出条目成功后把 `lastError` 一律置 nil；`authorizeAll()` 里用户取消时设下的取消提示会被紧接着的 `refreshKeychain()` 清掉，界面只闪一下。现在只清自己设置过的「列出钥匙串条目失败」文案（`keychainListingError`），其它操作留下的 `lastError` 保留。
+
+### 侧边栏
+
+- 开发者 11 个子页面不再占侧边栏条目，收进新的 `DevToolsHubView`（顶部页签切换）；侧边栏「工具」组两项：工具箱、开发者工具（`SidebarItem.devTools`）。侧边栏分组从 8 组 28 项减到 6 组 18 项。选中任何开发者子页面时侧边栏高亮「开发者工具」一行（`sidebarSelection` 绑定把子页面映射成 `.devTools`），`PageRouter` 跳转仍落到具体子页面。`DevDeployView` 改成自带 `ScrollView`（聚合页不再在外面包滚动视图）。
+- 底部状态区从最多 4 行压成一行：睡眠状态 + 完全禁止睡眠 / 服务器模式 / 完全控制图标（文案放悬浮提示）+ 地球图标语言菜单；整块加 `.bar` 材质底，列表滚到下面的条目不会透出来和状态字叠在一起。
+- 默认窗口从 1000×700 改为 1080×860，能放下整个侧边栏；窗口更小时侧边栏可以滚动，底部状态区不透明、不会压字或被窗口底裁掉。
+
+### 照片管理
+
+- `PhotoImportService.resumeWatching()`：停止监听后按现有 `folderPaths` 重新开始监听（不重做基线，沿用账本，扫一遍停止期间放入的文件；文件夹不可用或照片权限缺失时写 `lastError`）。`PhotoManagerView` 在未监听且已有文件夹时显示「开始监听」按钮。
+- 文件夹行移除、扫描 / 停止监听、记录分页改成图标按钮 + 悬浮提示；文件夹可用时不再重复显示「可读 可写」（「可读写」胶囊已说明），不可用时才展开。
+
+### 其它界面与清理
+
+- TrustMeView 证书行的两枚长文本按钮改为盾牌 / 人像图标按钮（实心 + 绿色表示已信任，`.help` 说明加入或移除哪个信任域）；证书卡与权限卡标题栏加刷新 / 检查文件夹图标按钮；权限行的「打开系统设置」改齿轮图标。
+- 总览工具栏的编辑布局 / 恢复默认布局、工具箱的恢复默认顺序改为纯图标 + 悬浮提示；工具箱卡片描述加 `.help` 显示被两行截断的全文，空态文案改成「点右上角的恢复按钮」。
+- 过期注释：`SystemPermissionChecks.swift` 文件夹访问改为页面打开时自动检查；`DDNSCredentials.swift`、`DevDatabaseAccounts.swift` 改为集中条目 KeychainVault 的说法；删掉 `DevDatabaseKeychainStore.baseQuery`（已无人使用）。
+
+### 验证
+
+- `xcodegen generate`（新增 DevToolsHubView.swift 进工程）+ `xcodebuild -configuration Debug -derivedDataPath /tmp/DeepSleepFixDD CODE_SIGNING_ALLOWED=NO build` → BUILD SUCCEEDED。
+- `bash scripts/run-all-tests.sh`：5571 项断言通过、0 个脚本失败（新增 `certificate-trust` 6 项；`photo-import-service` 由 67 项增到 87 项，含开始监听的恢复与不重做基线断言）。
+- `python3 scripts/check-l10n.py` 缺译 0 / 占位符 0 / 空值 0 / 未真正翻译 0（多余旧 key 57，退出 0）；`python3 scripts/check-docs.py` 全部一致。
+- 未验证：新侧边栏与底部状态行在真实窗口各尺寸（1080×860 / 1440×869 / 1000×700）下的实际显示、TrustMe 页在叶证书加入信任成功后状态是否刷新为已信任、照片管理「开始监听」按钮的真实点击（需要打开 GUI 窗口，不能自动进行）。`TrustAsRoot` 设置字典对叶证书返回 0、`nil` 返回 -50 由审查阶段的临时证书探针实测。

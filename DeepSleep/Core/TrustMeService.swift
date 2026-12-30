@@ -83,6 +83,9 @@ public final class TrustMeService: ObservableObject {
     private let verifiedItemsKey = "com.skyc8266.deepsleep.trustMe.verifiedItems"
     private var verifiedItems: Set<String> = []
     private var folderPermissionStates: [PermissionID: PermissionState] = [:]
+    /// refreshKeychain 自己设置的「列出条目失败」文案。成功时只清这一条，
+    /// 不顺手清掉别的操作留下的 lastError（例如用户取消授权的提示）。
+    private var keychainListingError: String?
 
     public init(trustManager: CertificateTrustManaging = CertificateTrustManager()) {
         self.trustManager = trustManager
@@ -575,10 +578,14 @@ public final class TrustMeService: ObservableObject {
                 }
             }
         } else if status != errSecItemNotFound {
-            lastError = Self.describe(status, prefix: L10n.t("列出钥匙串条目失败"))
+            let message = Self.describe(status, prefix: L10n.t("列出钥匙串条目失败"))
+            keychainListingError = message
+            lastError = message
         }
-        if status == errSecSuccess || status == errSecItemNotFound {
-            lastError = nil
+        if status == errSecSuccess || status == errSecItemNotFound,
+           let previous = keychainListingError {
+            if lastError == previous { lastError = nil }
+            keychainListingError = nil
         }
 
         // 代码签名身份（CN=Skyc8266）的私钥：不是 generic password，单独扫描并实际签名探测。
