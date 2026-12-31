@@ -220,6 +220,15 @@ public final class DevToolsCatalogUpdater: @unchecked Sendable {
         case .imagemagick: return try await refreshImageMagick(template: template)
         case .sqlite:      return try await refreshSQLite(template: template)
         case .wpCli:       return try await refreshWPCli(template: template)
+        case .deno:        return try await refreshGitHubPattern(template: template, repo: "denoland/deno", stripV: true)
+        case .bun:         return try await refreshGitHubPattern(template: template, repo: "oven-sh/bun", stripV: false, stripPrefix: "bun-v")
+        case .pnpm:        return try await refreshGitHubPattern(template: template, repo: "pnpm/pnpm", stripV: true)
+        case .gh:          return try await refreshGitHubPattern(template: template, repo: "cli/cli", stripV: true)
+        case .ripgrep:     return try await refreshGitHubPattern(template: template, repo: "BurntSushi/ripgrep", stripV: false)
+        case .fd:          return try await refreshGitHubPattern(template: template, repo: "sharkdp/fd", stripV: true)
+        case .bat:         return try await refreshGitHubPattern(template: template, repo: "sharkdp/bat", stripV: true)
+        case .zoxide:      return try await refreshGitHubPattern(template: template, repo: "ajeetdsouza/zoxide", stripV: true)
+        case .fzf:         return try await refreshGitHubPattern(template: template, repo: "junegunn/fzf", stripV: true)
         }
     }
 
@@ -696,7 +705,8 @@ public final class DevToolsCatalogUpdater: @unchecked Sendable {
     }
 
     private func refreshGitHubPattern(template: DevToolRelease, repo: String, stripV: Bool,
-                                      allowPrerelease: Bool = false) async throws -> [DevToolRelease] {
+                                      allowPrerelease: Bool = false,
+                                      stripPrefix: String? = nil) async throws -> [DevToolRelease] {
         let list = try await githubReleases(repo: repo)
         var result: [DevToolRelease] = []
         for release in list {
@@ -709,7 +719,11 @@ public final class DevToolsCatalogUpdater: @unchecked Sendable {
                 if loweredTag.contains("rc") || loweredTag.contains("beta") || loweredTag.contains("alpha") { continue }
             }
             var version = release.tag
-            if stripV, version.hasPrefix("v") { version.removeFirst() }
+            if let stripPrefix, version.hasPrefix(stripPrefix) {
+                version.removeFirst(stripPrefix.count)
+            } else if stripV, version.hasPrefix("v") {
+                version.removeFirst()
+            }
             let lowered = version.lowercased()
             if lowered.contains("alpha") || lowered.contains("beta") || lowered.contains("rc") { continue }
             var options: [DevInstallOption] = []

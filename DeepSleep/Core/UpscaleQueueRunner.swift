@@ -21,6 +21,9 @@ import AppKit
 @MainActor
 final class UpscaleQueueRunner: ObservableObject {
 
+    /// 应用里共用的队列。界面切走再回来任务还在，控制接口看到的也是同一份。
+    static let shared = UpscaleQueueRunner()
+
     /// 任务列表。界面直接读它渲染。
     @Published private(set) var jobs: [UpscaleJob] = []
 

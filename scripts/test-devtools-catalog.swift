@@ -35,7 +35,7 @@ struct DevToolsCatalogTests {
     static func main() {
         let catalog = (try? DevToolsCatalog.load(from: catalogURL())) ?? DevToolsCatalog(entries: [])
         check("目录可以加载", !catalog.entries.isEmpty)
-        checkEqual("目录包含 22 种工具", 22, catalog.entries.count)
+        checkEqual("目录包含全部工具", DevToolKind.allCases.count, catalog.entries.count)
 
         var missingKinds: [String] = []
         for kind in DevToolKind.allCases where catalog.entry(for: kind) == nil {

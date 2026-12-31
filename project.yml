@@ -48,6 +48,23 @@ targets:
         SKIP_INSTALL: "YES"
         GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) HELPER_BUILD=1"
 
+  # MCP 服务器（stdio 命令行）。由各 AI agent 拉起，把工具调用通过本地
+  # control socket 转给正在运行的应用（见 Shared/ControlProtocol.swift）。
+  DeepSleepMCP:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Shared/ControlProtocol.swift
+      - path: Shared/UnixSocket.swift
+      - path: Shared/L10n.swift
+      - path: DeepSleepMCP
+    settings:
+      base:
+        PRODUCT_NAME: deepsleep-mcp
+        PRODUCT_BUNDLE_IDENTIFIER: com.skyc8266.deepsleep.mcp
+        SKIP_INSTALL: "YES"
+        GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) MCP_BUILD=1"
+
   DeepSleep:
     type: application
     platform: macOS
@@ -98,7 +115,28 @@ targets:
       - target: DeepSleepHelper
         embed: false
         codeSign: false
+      - target: DeepSleepMCP
+        embed: false
+        codeSign: false
     postBuildScripts:
+      - name: Embed MCP Server
+        basedOnDependencyAnalysis: false
+        script: |
+          set -euo pipefail
+          DEST="${BUILT_PRODUCTS_DIR}/${CONTENTS_FOLDER_PATH}/MacOS"
+          mkdir -p "${DEST}"
+          SRC=""
+          for cand in "${BUILT_PRODUCTS_DIR}/deepsleep-mcp" \
+                      "${BUILT_PRODUCTS_DIR}/${CONFIGURATION}/deepsleep-mcp"; do
+            if [ -f "${cand}" ]; then SRC="${cand}"; break; fi
+          done
+          if [ -z "${SRC}" ]; then
+            echo "error: deepsleep-mcp binary not found in ${BUILT_PRODUCTS_DIR}" >&2
+            exit 1
+          fi
+          cp -f "${SRC}" "${DEST}/deepsleep-mcp"
+          chmod 755 "${DEST}/deepsleep-mcp"
+          echo "embedded mcp server: ${DEST}/deepsleep-mcp"
       - name: Embed Privileged Helper
         basedOnDependencyAnalysis: false
         script: |

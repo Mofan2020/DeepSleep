@@ -38,6 +38,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // bootstrap 跑完之前就把请求送到，`ensureReady()` 是它们的安全阀。
         SleepController.shared.beginBootstrap()
 
+        // 本地控制接口：deepsleep-mcp 通过它执行界面上的操作。
+        // 请求进来后 ControlRouter 会先等 ensureReady()，和 URL 命令是同一套安全阀。
+        ControlServer.shared.start()
+
         Task { @MainActor in
             await SleepController.shared.ensureReady()
             // 菜单栏手动搭：需要区分左键（打开主界面）与右键（快速设置），
@@ -90,6 +94,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // 不用先打开开发者工具页面；单独放一个任务，不挡住 URL 命令处理。
             Task { @MainActor in
                 await DevToolsService.shared.restoreServicesAfterLaunch()
+            }
+            // 版本目录过期（或从未刷新过）时自动从上游刷新，设置里可以关闭。
+            Task { @MainActor in
+                await DevToolsService.shared.refreshCatalogIfStale()
             }
             await Self.handleLaunchArguments()
         }

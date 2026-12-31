@@ -133,6 +133,26 @@ Keychain 存取与错误类型，不 import 也不引用网关的任何类型。
 `scripts/check-keepalive-isolation.py` 会扫 `AIKeepAlive/` 下的源码，
 一旦出现网关类型名就失败并指出位置。改保活代码时别把网关的类型引回来。
 
+### 3.5 加一个控制接口方法（MCP 工具）
+
+MCP 服务器 `deepsleep-mcp`（`DeepSleepMCP/main.swift`，由 `Embed MCP Server` 构建阶段打进 `Contents/MacOS/`）不直接碰应用状态，而是把工具调用通过本地 Unix socket 发给应用里的控制服务：
+
+- `Shared/ControlProtocol.swift`：`JSONValue`、`ControlRequest` / `ControlResponse`、4 字节大端长度前缀分帧，应用与 MCP 编译同一份。
+- `DeepSleep/Core/ControlServer.swift`：监听 `~/Library/Application Support/DeepSleep/control.sock`（0600，`getpeereid` 只认同 uid 的对端），每个连接一帧请求一帧响应；socket 读写在 worker 队列，handler 主线程执行。
+- `DeepSleep/Core/ControlRouter.swift`：`@MainActor` 方法路由与错误码（`invalid_params` / `unsupported` / `needs_user_presence` / `failed`）。需要用户在界面操作或生物识别的，返回 `needs_user_presence` 并在 `message` 写清楚去哪个页面点。
+- `Control*Handlers.swift`：按领域拆开的处理器，每个方法用 `register("name") { params in ... }` 注册。
+
+加方法的步骤：
+
+1. 在对应 handler 文件里 `register("method_name")`，用 `params.reqString` / `optString` / `reqInt` / `optInt` / `boolValue` 等取参数，返回 `JSONValue`。
+2. 跑 `python3 scripts/gen-control-catalog.py` 重新生成 `DeepSleepMCP/ControlCatalog.swift`（从 handler 源码抓 `register("…")` 生成工具清单，工具的 `inputSchema` 由清单里的 `params` 生成）。
+3. `bash scripts/run-all-tests.sh`：`control-catalog` 比对注册名与清单一一对应；`control-server` 覆盖 socket 往返与权限；`mcp-agent-installer` 覆盖 12 个 agent 的配置写入与移除（全部在临时目录）。
+4. 给新文案补译文（`python3 scripts/check-l10n.py`）。
+
+MCP 接入器的 agent 清单在 `DeepSleep/Core/MCPAgentInstaller.swift` 的 `agents(home:environment:)`，加一个 agent 就是在那里加一条 `MCPAgentDescriptor` 并（按需）在 `jsonEntryPath` / `jsonEntryValue` 里给它的 JSON 键路径和条目形状。界面在 `DeepSleep/Views/MCPView.swift`。
+
+**软件包目录自动刷新**：`DevToolsSettings.autoRefreshCatalog`（默认开，间隔 `autoRefreshCatalogIntervalHours = 24`）由 `DevToolsService.refreshCatalogIfStale()` 在应用启动和打开软件包页时调用；上次刷新时间从用户目录 `catalog.json` 的 `generatedAt` 读回。新增一种工具要改 `DevToolKind` 的几处 switch（`DevToolsModels.swift` 的显示名 / 分类 / 图标 / 简介 / 主页 / `hasService` / `defaultPort`，`DevToolsSpecs.swift` 的 schema / 二进制候选 / 暴露的命令，`DevToolsLaunchPlans.swift` 的非服务分支），在 `DevToolsCatalogUpdater.refreshKind` 加刷新分支，并在 `Resources/devtools-catalog.json` 放一条模板条目（版本、文件名、大小、sha256、地址）。
+
 网关若恢复编译，它已有的 14 家 Provider（Anthropic / OpenAI / MiniMax /
 DeepSeek / 智谱 / DashScope / Moonshot / Doubao / Qianfan / Gemini / Grok /
 Mistral / Cohere / Ollama）可再加新平台：

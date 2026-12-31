@@ -9004,5 +9004,227 @@ Top 3: %@</string>
 	<string>No usable watched folder</string>
 	<key>所有工具都已被移除。点右上角的恢复按钮把它们放回来。</key>
 	<string>All tools have been removed. Click the restore button at the top right to bring them back.</string>
+	<key>Cloudflare 登录授权要打开浏览器完成授权，请在开发者工具 → 内网穿透页点「登录授权」。</key>
+	<string>Cloudflare login requires authorization in a browser. Open Developer Tools → Tunnels and click "Sign in".</string>
+	<key>GitHub 官方命令行工具</key>
+	<string>Official GitHub command line tool</string>
+	<key>JavaScript 运行时、打包器与测试器</key>
+	<string>JavaScript runtime, bundler and test runner</string>
+	<key>MCP 服务</key>
+	<string>MCP Service</string>
+	<key>MCP 服务器</key>
+	<string>MCP Server</string>
+	<key>action 只能是 notification / email / both</key>
+	<string>action must be notification, email or both</string>
+	<key>address_family 只能是 automatic / ipv4 / ipv6</key>
+	<string>address_family must be automatic, ipv4 or ipv6</string>
+	<key>agent 通过 stdio 启动它，它再把请求转给正在运行的 Deep Sleep；Deep Sleep 没在运行时第一次调用会自动拉起。</key>
+	<string>The agent launches it over stdio, and it forwards requests to the running Deep Sleep app; if Deep Sleep is not running, the first call starts it automatically.</string>
+	<key>ca_id 不是合法的 UUID</key>
+	<string>ca_id is not a valid UUID</string>
+	<key>certificate_mode 只能是 automatic / custom</key>
+	<string>certificate_mode must be automatic or custom</string>
+	<key>channel 只能是 stable / prerelease / nightly</key>
+	<string>channel must be stable, prerelease or nightly</string>
+	<key>content 不能为空</key>
+	<string>content must not be empty</string>
+	<key>domain 只能是 user / admin</key>
+	<string>domain must be user or admin</string>
+	<key>download_policy 只能是 automatic / chinaFirst / officialOnly</key>
+	<string>download_policy must be automatic, chinaFirst or officialOnly</string>
+	<key>ends_at 必须晚于 starts_at</key>
+	<string>ends_at must be later than starts_at</string>
+	<key>format 只能是 openai / anthropic</key>
+	<string>format must be openai or anthropic</string>
+	<key>frequency 只能是 daily / weekly</key>
+	<string>frequency must be daily or weekly</string>
+	<key>hour 只能是 0 到 23</key>
+	<string>hour must be between 0 and 23</string>
+	<key>id 不是合法的 UUID</key>
+	<string>id is not a valid UUID</string>
+	<key>idle_detection_mode 只能是 kernelIdle 或 eventTap</key>
+	<string>idle_detection_mode must be kernelIdle or eventTap</string>
+	<key>idle_threshold_minutes 需要在 1 到 60 之间</key>
+	<string>idle_threshold_minutes must be between 1 and 60</string>
+	<key>key_algorithm 只能是 rsa2048 / rsa3072 / rsa4096</key>
+	<string>key_algorithm must be rsa2048, rsa3072 or rsa4096</string>
+	<key>kind 只能是 authority / certificate</key>
+	<string>kind must be authority or certificate</string>
+	<key>kind 只能是 authority / certificate / backup</key>
+	<string>kind must be authority, certificate or backup</string>
+	<key>kind 只能是 http / tcp / ping / dns</key>
+	<string>kind must be http, tcp, ping or dns</string>
+	<key>match 只能是 processName / executablePath / bundleIdentifier</key>
+	<string>match must be processName, executablePath or bundleIdentifier</string>
+	<key>max_temp_c 必须大于 min_temp_c</key>
+	<string>max_temp_c must be greater than min_temp_c</string>
+	<key>max_temp_c 需要在 21 到 89 之间</key>
+	<string>max_temp_c must be between 21 and 89</string>
+	<key>mcp 模型上下文协议 agent claude codex cursor openclaw hermes 接入 工具</key>
+	<string>mcp model context protocol agent claude codex cursor openclaw hermes integration tools</string>
+	<key>method 只能是 prebuilt / sourceBuild / pythonVenv</key>
+	<string>method must be prebuilt, sourceBuild or pythonVenv</string>
+	<key>min_temp_c 需要在 20 到 88 之间</key>
+	<string>min_temp_c must be between 20 and 88</string>
+	<key>minute 只能是 0 到 59</key>
+	<string>minute must be between 0 and 59</string>
+	<key>minutes 需要在 1 到 1440 之间</key>
+	<string>minutes must be between 1 and 1440</string>
+	<key>mode 只能是 automatic / fixed / rule</key>
+	<string>mode must be automatic, fixed or rule</string>
+	<key>mode 需要在 0 到 07777 之间（例如 755 写 493 或用 octal 参数）</key>
+	<string>mode must be between 0 and 07777 (write 755 as 493, or use the octal parameter)</string>
+	<key>operator 只能是 greaterThan / lessThan（或 greater_than / less_than）</key>
+	<string>operator must be greaterThan or lessThan (or greater_than / less_than)</string>
+	<key>params 必须是 JSON 对象</key>
+	<string>params must be a JSON object</string>
+	<key>path 必须是绝对路径</key>
+	<string>path must be an absolute path</string>
+	<key>pid 不合法</key>
+	<string>invalid pid</string>
+	<key>port 不合法</key>
+	<string>invalid port</string>
+	<key>port 需要在 1 到 65535 之间</key>
+	<string>port must be between 1 and 65535</string>
+	<key>protocol_mode 只能是 http / https / both</key>
+	<string>protocol_mode must be http, https or both</string>
+	<key>seconds 不能小于 5</key>
+	<string>seconds must not be less than 5</string>
+	<key>server_installation_id 不是合法的 UUID</key>
+	<string>server_installation_id is not a valid UUID</string>
+	<key>site_type 只能是 static / php / reverse-proxy / redirect</key>
+	<string>site_type must be static, php, reverse-proxy or redirect</string>
+	<key>timestamp 只能是 none / secure / noneExplicit</key>
+	<string>timestamp must be none, secure or noneExplicit</string>
+	<key>trust_scope 只能是 automatic / userOnly / systemOnly</key>
+	<string>trust_scope must be automatic, userOnly or systemOnly</string>
+	<key>type 只能是 A / AAAA / MX / TXT / NS</key>
+	<string>type must be A, AAAA, MX, TXT or NS</string>
+	<key>value 需要在 -20 到 19 之间</key>
+	<string>value must be between -20 and 19</string>
+	<key>volume 需要在 0 到 1 之间</key>
+	<string>volume must be between 0 and 1</string>
+	<key>weekday 只能是 0 到 6（0=周日）</key>
+	<string>weekday must be between 0 and 6 (0 = Sunday)</string>
+	<key>weekday 需要在 1 到 7 之间</key>
+	<string>weekday must be between 1 and 7</string>
+	<key>weekdays 只能包含 0 到 6（0=周日 … 6=周六）</key>
+	<string>weekdays may only contain 0 to 6 (0 = Sunday … 6 = Saturday)</string>
+	<key>weekdays 只能是 1 到 7（1=周日）</key>
+	<string>weekdays must be between 1 and 7 (1 = Sunday)</string>
+	<key>一键接入</key>
+	<string>One-click Setup</string>
+	<key>会强制结束占用端口的进程，请传 confirm=true 确认</key>
+	<string>This force-quits the processes using the port; pass confirm=true to proceed</string>
+	<key>停用完全控制会弹出管理员密码窗口并清掉助手持有的断言，请在「保持清醒」页操作。</key>
+	<string>Disabling Full Control prompts for an admin password and clears the assertions held by the helper. Do it on the Stay Awake page.</string>
+	<key>内部错误：没有生成响应</key>
+	<string>Internal error: no response was produced</string>
+	<key>写入配置失败：{0}</key>
+	<string>Failed to write configuration: {0}</string>
+	<key>卸载会删掉应用、配置和助手。请在参数里传 confirm="UNINSTALL" 确认执行。</key>
+	<string>Uninstalling removes the app, its configuration and the helper. Pass confirm="UNINSTALL" to proceed.</string>
+	<key>命令行模糊查找器</key>
+	<string>Command line fuzzy finder</string>
+	<key>备份失败</key>
+	<string>Backup failed</string>
+	<key>复制这个 agent 的配置片段</key>
+	<string>Copy this agent's config snippet</string>
+	<key>复制配置</key>
+	<string>Copy config</string>
+	<key>安全的 TypeScript / JavaScript 运行时</key>
+	<string>Secure TypeScript / JavaScript runtime</string>
+	<key>安装助手会弹出管理员密码窗口，请在「保持清醒」页点「启用完全控制」完成。</key>
+	<string>Installing the helper prompts for an admin password. Do it on the Stay Awake page with "Enable Full Control".</string>
+	<key>完全禁止系统睡眠没有生效，需要先在应用里启用完全控制</key>
+	<string>System sleep could not be disabled; enable Full Control in the app first</string>
+	<key>定时唤醒失败</key>
+	<string>Scheduled wake failed</string>
+	<key>已从 {0} 移除</key>
+	<string>Removed from {0}</string>
+	<key>已开启「每次提权操作都要求确认」，此操作会弹出 Touch ID 确认。请在 Deep Sleep 界面里完成，或先在设置里关闭该选项。</key>
+	<string>"Confirm every privileged action" is enabled, so this action requires Touch ID. Do it in the Deep Sleep window, or turn that option off in Settings first.</string>
+	<key>已接入 {0} 个</key>
+	<string>{0} connected</string>
+	<key>已检测到</key>
+	<string>Detected</string>
+	<key>布尔值</key>
+	<string>boolean</string>
+	<key>带语法高亮的 cat 替代品</key>
+	<string>A cat replacement with syntax highlighting</string>
+	<key>打开软件包页或启动应用时，距上次刷新超过 {0} 小时才自动刷新；关闭后只能手动刷新。</key>
+	<string>When opening the Packages page or launching the app, the list refreshes automatically if it is older than {0} hours; turn this off to refresh manually only.</string>
+	<key>把 Deep Sleep 的 MCP 服务器接到 AI agent 上，让 agent 调用 Deep Sleep 的全部操作（保持清醒、电源与计划、散热、监控、开发者工具、证书、DDNS、Mini Uptime 等）。</key>
+	<string>Connect Deep Sleep's MCP server to AI agents so they can perform every Deep Sleep action (stay awake, power and schedules, cooling, monitoring, developer tools, certificates, DDNS, Mini Uptime and more).</string>
+	<key>把下面这段放进任何支持 MCP 的客户端的 mcpServers 配置里（不同客户端的位置和字段名略有差异，上面每个 agent 的复制按钮给的是对应格式）。</key>
+	<string>Paste the snippet below into the mcpServers configuration of any MCP-capable client (paths and field names vary slightly between clients; the copy button on each agent above gives the matching format).</string>
+	<key>操作超过 180 秒仍未返回，已放弃等待</key>
+	<string>The operation did not return within 180 seconds; gave up waiting</string>
+	<key>无法识别的 JSON 值</key>
+	<string>Unrecognized JSON value</string>
+	<key>更聪明的 cd 替代品</key>
+	<string>A smarter cd replacement</string>
+	<key>服务器模式没有关闭</key>
+	<string>Server mode was not turned off</string>
+	<key>服务器模式没有开启：需要完全控制，或系统拒绝</key>
+	<string>Server mode was not turned on: Full Control is required, or the system refused</string>
+	<key>没有关闭成功：需要先在应用里启用完全控制</key>
+	<string>Failed to turn off: enable Full Control in the app first</string>
+	<key>没有开启成功：需要先在应用里启用完全控制</key>
+	<string>Failed to turn on: enable Full Control in the app first</string>
+	<key>没有开始安装（可能同一个版本正在安装，或者不支持这种安装方式）</key>
+	<string>Installation did not start (this version may already be installing, or this method is not supported)</string>
+	<key>添加映射失败</key>
+	<string>Failed to add the route</string>
+	<key>由 MCP 指定</key>
+	<string>Set by MCP</string>
+	<key>端口没有被占用</key>
+	<string>The port is not in use</string>
+	<key>简单快速的 find 替代品</key>
+	<string>A simple, fast find replacement</string>
+	<key>自动从官方获取版本列表</key>
+	<string>Fetch the version list from upstream automatically</string>
+	<key>读取配置失败：{0}</key>
+	<string>Failed to read configuration: {0}</string>
+	<key>配置文件不是有效的 JSON：{0}</key>
+	<string>Configuration file is not valid JSON: {0}</string>
+	<key>配置文件顶层不是对象：{0}</key>
+	<string>Configuration file top level is not an object: {0}</string>
+	<key>钥匙串授权会逐个弹出系统授权框，请在 TrustMe 页点「开始授权」完成。</key>
+	<string>Keychain authorization shows a system prompt for each item. Do it on the TrustMe page with "Start Authorization".</string>
+	<key>需要 base_url</key>
+	<string>base_url is required</string>
+	<key>需要 kinds（要执行的修复项 stable id 数组，例如 ["repair-directories"]）</key>
+	<string>kinds is required (array of repair stable ids to run, e.g. ["repair-directories"])</string>
+	<key>需要 max_concurrent 整数，或 automatic=true</key>
+	<string>max_concurrent (integer) is required, or automatic=true</string>
+	<key>需要 metric（cpuPercent / ramPercent / singleProcessRAMGB / cpuTemperature / diskUsagePercent）</key>
+	<string>metric is required (cpuPercent / ramPercent / singleProcessRAMGB / cpuTemperature / diskUsagePercent)</string>
+	<key>需要 paths 数组</key>
+	<string>paths array is required</string>
+	<key>需要 paths（图片路径数组）</key>
+	<string>paths is required (array of image paths)</string>
+	<key>需要 server_installation_id（nginx / caddy / apache 的安装 id）</key>
+	<string>server_installation_id is required (the installation id of nginx / caddy / apache)</string>
+	<key>需要 time（HH:mm）</key>
+	<string>time (HH:mm) is required</string>
+	<key>需要 trigger 对象，type 为 time_window / power_source / app_running</key>
+	<string>trigger object is required, with type time_window / power_source / app_running</string>
+	<key>需要 values 对象（键是配置项名，值是字符串 / 数字 / 布尔）</key>
+	<string>values object is required (keys are config field names, values are strings / numbers / booleans)</string>
+	<key>需要 value（字符串、数字或布尔）</key>
+	<string>value is required (string, number or boolean)</string>
+	<key>需要 weekdays（1=周日 … 7=周六 的整数数组）</key>
+	<string>weekdays is required (integer array, 1 = Sunday … 7 = Saturday)</string>
+	<key>风扇控制没有关闭</key>
+	<string>Fan control was not turned off</string>
+	<key>风扇控制没有开启：需要完全控制，且已接受免责声明</key>
+	<string>Fan control was not turned on: Full Control is required and the disclaimer must be accepted</string>
+	<key>高效的 Node.js 包管理器</key>
+	<string>Fast, disk-space efficient Node.js package manager</string>
+	<key>高速递归文本搜索</key>
+	<string>Fast recursive text search</string>
+	<key>在浏览器打开</key>
+	<string>Open in Browser</string>
 </dict>
 </plist>

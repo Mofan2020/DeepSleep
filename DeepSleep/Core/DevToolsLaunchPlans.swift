@@ -534,7 +534,8 @@ public enum DevToolsLaunchPlans {
                 logFile: logDir.appendingPathComponent("dnsmasq.log"),
                 readiness: .immediate)
 
-        case .node, .go, .dotnet, .python, .git, .composer, .imagemagick, .sqlite, .wpCli:
+        case .node, .go, .dotnet, .python, .git, .composer, .imagemagick, .sqlite, .wpCli,
+             .deno, .bun, .pnpm, .gh, .ripgrep, .fd, .bat, .zoxide, .fzf:
             throw DevToolsError.unsupported(L10n.f("{0} 不是常驻服务", installation.kind.displayName))
         }
     }

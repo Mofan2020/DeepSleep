@@ -39,6 +39,13 @@ struct DevToolsHubView: View {
     private var tabBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: DS.Space.xs) {
+                Label(L10n.t("开发者工具"), systemImage: "hammer")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.trailing, DS.Space.xs)
+                Divider()
+                    .frame(height: 16)
+                    .padding(.trailing, DS.Space.xs)
                 ForEach(tabs) { item in
                     tabButton(item)
                 }
@@ -52,7 +59,7 @@ struct DevToolsHubView: View {
     private func tabButton(_ item: SidebarItem) -> some View {
         let selected = page == item
         return Button {
-            page = item
+            withAnimation(.easeOut(duration: 0.16)) { page = item }
         } label: {
             Label(item.title, systemImage: item.symbol)
                 .font(.caption.weight(selected ? .semibold : .regular))
@@ -60,11 +67,15 @@ struct DevToolsHubView: View {
                 .padding(.horizontal, DS.Space.sm)
                 .padding(.vertical, DS.Space.xs + 2)
                 .background(
-                    Capsule().fill(selected ? Color.accentColor.opacity(0.16) : Color.clear))
+                    Capsule().fill(selected ? Color.accentColor.opacity(0.14) : Color.clear))
+                .overlay(
+                    Capsule().strokeBorder(selected ? Color.accentColor.opacity(0.28) : Color.clear, lineWidth: 1))
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .help(item.title)
+        .accessibilityLabel(item.title)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     // MARK: - 子页面

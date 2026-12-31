@@ -82,6 +82,15 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
     case imagemagick
     case sqlite
     case wpCli = "wp-cli"
+    case deno
+    case bun
+    case pnpm
+    case gh
+    case ripgrep
+    case fd
+    case bat
+    case zoxide
+    case fzf
 
     public var id: String { rawValue }
 
@@ -109,6 +118,15 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .imagemagick: return "ImageMagick"
         case .sqlite:      return "SQLite"
         case .wpCli:       return "WP-CLI"
+        case .deno:        return "Deno"
+        case .bun:         return "Bun"
+        case .pnpm:        return "pnpm"
+        case .gh:          return "GitHub CLI"
+        case .ripgrep:     return "ripgrep"
+        case .fd:          return "fd"
+        case .bat:         return "bat"
+        case .zoxide:      return "zoxide"
+        case .fzf:         return "fzf"
         }
     }
 
@@ -128,7 +146,8 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
             return .network
         case .dnsmasq:
             return .dns
-        case .git, .composer, .imagemagick, .sqlite, .wpCli:
+        case .git, .composer, .imagemagick, .sqlite, .wpCli,
+             .deno, .bun, .pnpm, .gh, .ripgrep, .fd, .bat, .zoxide, .fzf:
             return .cli
         }
     }
@@ -157,6 +176,15 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .imagemagick: return "photo.stack"
         case .sqlite:      return "cylinder"
         case .wpCli:       return "w.circle"
+        case .deno:        return "flame"
+        case .bun:         return "cup.and.saucer"
+        case .pnpm:        return "shippingbox"
+        case .gh:          return "cat"
+        case .ripgrep:     return "magnifyingglass"
+        case .fd:          return "folder"
+        case .bat:         return "doc.text"
+        case .zoxide:      return "location.north.line"
+        case .fzf:         return "list.bullet"
         }
     }
 
@@ -184,6 +212,15 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .imagemagick: return L10n.t("命令行图片处理套件")
         case .sqlite:      return L10n.t("单文件 SQL 数据库命令行")
         case .wpCli:       return L10n.t("WordPress 命令行管理工具")
+        case .deno:        return L10n.t("安全的 TypeScript / JavaScript 运行时")
+        case .bun:         return L10n.t("JavaScript 运行时、打包器与测试器")
+        case .pnpm:        return L10n.t("高效的 Node.js 包管理器")
+        case .gh:          return L10n.t("GitHub 官方命令行工具")
+        case .ripgrep:     return L10n.t("高速递归文本搜索")
+        case .fd:          return L10n.t("简单快速的 find 替代品")
+        case .bat:         return L10n.t("带语法高亮的 cat 替代品")
+        case .zoxide:      return L10n.t("更聪明的 cd 替代品")
+        case .fzf:         return L10n.t("命令行模糊查找器")
         }
     }
 
@@ -211,6 +248,15 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .imagemagick: return "https://imagemagick.org/"
         case .sqlite:      return "https://sqlite.org/"
         case .wpCli:       return "https://wp-cli.org/"
+        case .deno:        return "https://deno.com/"
+        case .bun:         return "https://bun.sh/"
+        case .pnpm:        return "https://pnpm.io/"
+        case .gh:          return "https://cli.github.com/"
+        case .ripgrep:     return "https://github.com/BurntSushi/ripgrep"
+        case .fd:          return "https://github.com/sharkdp/fd"
+        case .bat:         return "https://github.com/sharkdp/bat"
+        case .zoxide:      return "https://github.com/ajeetdsouza/zoxide"
+        case .fzf:         return "https://github.com/junegunn/fzf"
         }
     }
 
@@ -221,7 +267,8 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
     /// 隧道与 DNS。
     public var hasService: Bool {
         switch self {
-        case .node, .go, .dotnet, .python, .git, .composer, .imagemagick, .sqlite, .wpCli:
+        case .node, .go, .dotnet, .python, .git, .composer, .imagemagick, .sqlite, .wpCli,
+             .deno, .bun, .pnpm, .gh, .ripgrep, .fd, .bat, .zoxide, .fzf:
             return false
         default:
             return true
@@ -243,6 +290,7 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .frp:         return nil
         case .php:         return 9000
         case .node, .go, .dotnet, .python, .git, .composer, .imagemagick, .sqlite, .wpCli: return nil
+        case .deno, .bun, .pnpm, .gh, .ripgrep, .fd, .bat, .zoxide, .fzf: return nil
         case .redis:       return 6379
         case .dnsmasq:     return 5353
         }
@@ -1129,24 +1177,32 @@ public struct DevToolsSettings: Codable, Hashable, Sendable {
     public var helperPortForwardEnabled: Bool
     /// Adminer 数据库管理页面监听的端口。
     public var adminerPort: Int
+    /// 是否自动从官方获取版本列表（软件包页打开与软件启动时，过期才刷新）。
+    public var autoRefreshCatalog: Bool
+
+    /// 自动刷新的最短间隔（小时）。
+    public static let autoRefreshCatalogIntervalHours = 24
 
     public init(downloadPolicy: DevDownloadPolicy = .automatic,
                 customGitHubProxyPrefix: String = "",
                 zshBlockEnabled: Bool = false,
                 confirmQuitWithServices: Bool = true,
                 helperPortForwardEnabled: Bool = true,
-                adminerPort: Int = 8090) {
+                adminerPort: Int = 8090,
+                autoRefreshCatalog: Bool = true) {
         self.downloadPolicy = downloadPolicy
         self.customGitHubProxyPrefix = customGitHubProxyPrefix
         self.zshBlockEnabled = zshBlockEnabled
         self.confirmQuitWithServices = confirmQuitWithServices
         self.helperPortForwardEnabled = helperPortForwardEnabled
         self.adminerPort = adminerPort
+        self.autoRefreshCatalog = autoRefreshCatalog
     }
 
     private enum CodingKeys: String, CodingKey {
         case downloadPolicy, customGitHubProxyPrefix, zshBlockEnabled
         case confirmQuitWithServices, helperPortForwardEnabled, adminerPort
+        case autoRefreshCatalog
     }
 
     public init(from decoder: Decoder) throws {
@@ -1157,6 +1213,7 @@ public struct DevToolsSettings: Codable, Hashable, Sendable {
         confirmQuitWithServices = try c.decodeIfPresent(Bool.self, forKey: .confirmQuitWithServices) ?? true
         helperPortForwardEnabled = try c.decodeIfPresent(Bool.self, forKey: .helperPortForwardEnabled) ?? true
         adminerPort = try c.decodeIfPresent(Int.self, forKey: .adminerPort) ?? 8090
+        autoRefreshCatalog = try c.decodeIfPresent(Bool.self, forKey: .autoRefreshCatalog) ?? true
     }
 }
 

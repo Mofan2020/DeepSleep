@@ -275,7 +275,8 @@ public enum DevToolSpec {
                 DevConfigField(key: "cacheSize", title: L10n.t("缓存条数"), type: .integer(min: 0, max: 100000),
                                defaultValue: .int(1000))
             ])
-        case .node, .go, .dotnet, .python, .git, .composer, .imagemagick, .sqlite, .wpCli:
+        case .node, .go, .dotnet, .python, .git, .composer, .imagemagick, .sqlite, .wpCli,
+             .deno, .bun, .pnpm, .gh, .ripgrep, .fd, .bat, .zoxide, .fzf:
             return DevConfigSchema(fields: [])
         }
     }
@@ -299,6 +300,7 @@ public enum DevToolSpec {
         case .frp:         return ["bin/frpc", "frpc"]
         case .dnsmasq:     return ["sbin/dnsmasq", "bin/dnsmasq", "dnsmasq"]
         case .node, .go, .dotnet, .python, .git, .composer, .imagemagick, .sqlite, .wpCli: return []
+        case .deno, .bun, .pnpm, .gh, .ripgrep, .fd, .bat, .zoxide, .fzf: return []
         }
     }
 
@@ -332,6 +334,15 @@ public enum DevToolSpec {
         case .imagemagick: return ["bin/magick"]
         case .sqlite:      return ["bin/sqlite3", "bin/sqldiff", "bin/sqlite3_rsync"]
         case .wpCli:       return ["bin/wp-cli"]
+        case .deno:        return ["bin/deno"]
+        case .bun:         return ["bin/bun"]
+        case .pnpm:        return ["bin/pnpm"]
+        case .gh:          return ["bin/gh"]
+        case .ripgrep:     return ["bin/rg"]
+        case .fd:          return ["bin/fd"]
+        case .bat:         return ["bin/bat"]
+        case .zoxide:      return ["bin/zoxide"]
+        case .fzf:            return ["bin/fzf"]
         }
     }
 
@@ -396,7 +407,8 @@ public enum DevToolSpec {
             return []
         case .php:
             return []
-        case .node, .go, .dotnet, .python, .git, .composer, .imagemagick, .sqlite, .wpCli:
+        case .node, .go, .dotnet, .python, .git, .composer, .imagemagick, .sqlite, .wpCli,
+             .deno, .bun, .pnpm, .gh, .ripgrep, .fd, .bat, .zoxide, .fzf:
             return []
         }
     }

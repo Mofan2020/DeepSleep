@@ -540,6 +540,25 @@ build_and_run "devtools-process-tree" /tmp/t_devtools_process_tree \
     DeepSleep/Core/DevProcessTree.swift \
     scripts/test-devtools-process-tree.swift
 
+# MCP 工具清单与 ControlRouter 注册的方法一一对应（从 handler 源码抓 register 名字比对）。
+build_and_run "control-catalog" /tmp/t_control_catalog \
+    Shared/ControlProtocol.swift \
+    DeepSleepMCP/ControlCatalog.swift \
+    scripts/test-control-catalog.swift
+
+# 本地控制服务的 socket 往返：权限、分帧、失败响应、连续连接、stop 清理。
+build_and_run "control-server" /tmp/t_control_server \
+    Shared/ControlProtocol.swift \
+    Shared/UnixSocket.swift \
+    DeepSleep/Core/ControlServer.swift \
+    scripts/test-control-server.swift
+
+# MCP 接入器：12 个 agent 的 JSON / JSON5 / YAML / TOML 配置写入与移除（临时目录）。
+build_and_run "mcp-agent-installer" /tmp/t_mcp_agent_installer \
+    Shared/ControlProtocol.swift \
+    DeepSleep/Core/MCPAgentInstaller.swift \
+    scripts/test-mcp-agent-installer.swift
+
 echo
 echo "=== 结果 ==="
 echo "  断言通过: $PASS"

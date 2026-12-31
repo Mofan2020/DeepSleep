@@ -127,6 +127,13 @@ public final class DevToolsService: ObservableObject {
             states[installation.id] = DevServiceState(status: .stopped)
         }
         self.adminerVersion = DevAdminerManager(paths: paths).installedVersion()
+        // 上次刷新时间从用户目录里的目录文件读（generatedAt），没有就保持 nil（表示从未刷新过）。
+        if let data = try? Data(contentsOf: DevToolsCatalog.userCatalogURL(paths: paths)),
+           let file = try? JSONDecoder().decode(DevToolsCatalogFile.self, from: data),
+           let stamp = file.generatedAt,
+           let date = ISO8601DateFormatter().date(from: stamp) {
+            self.catalogLastRefreshedAt = date
+        }
         supervisor.onUnexpectedExit = { [weak self] id, code in
             guard let self else { return }
             let message = L10n.f("进程意外退出（退出码 {0}）", Int(code))
@@ -250,6 +257,20 @@ public final class DevToolsService: ObservableObject {
             catalogRefreshSummary = L10n.f("已刷新 {0} 个工具，{1} 个失败：{2}",
                                            result.updatedKinds.count, result.failedKinds.count, failedNames)
         }
+    }
+
+    /// 自动刷新：开关开着且从未刷新过、或者距上次刷新超过间隔时刷新一次。
+    /// 用户关闭自动刷新后，只有手动刷新按钮会触发目录更新。
+    /// 返回是否真的发起了刷新。
+    @discardableResult
+    public func refreshCatalogIfStale(now: Date = Date()) async -> Bool {
+        guard settings.autoRefreshCatalog else { return false }
+        let interval = TimeInterval(DevToolsSettings.autoRefreshCatalogIntervalHours * 3600)
+        if let last = catalogLastRefreshedAt, now.timeIntervalSince(last) < interval {
+            return false
+        }
+        await refreshCatalog()
+        return true
     }
 
     // MARK: 查询

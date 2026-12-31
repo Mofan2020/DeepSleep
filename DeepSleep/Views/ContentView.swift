@@ -96,6 +96,8 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     /// 开发者工具：软件包、服务、网站、日志、端口、运行环境、部署、穿透、数据库、数据、诊断的聚合入口。
     /// 侧边栏只露出这一项，子页面在 `DevToolsHubView` 顶部用页签切换。
     case devTools
+    /// MCP 服务：把 Deep Sleep 的 MCP 服务器接到各个 AI agent。
+    case mcp
     /// 开发者工具：软件包、服务、站点、日志、端口、运行环境、部署与诊断。
     case devPackages
     case devServices
@@ -153,6 +155,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .trustMe:        return "TrustMe"
         case .photoManager:   return L10n.t("照片管理")
         case .devTools:       return L10n.t("开发者工具")
+        case .mcp:            return L10n.t("MCP 服务")
         case .devPackages:    return L10n.t("软件包")
         case .devServices:    return L10n.t("服务")
         case .devSites:       return L10n.t("网站")
@@ -209,6 +212,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .trustMe:        return "checkmark.shield"
         case .photoManager:   return "photo.on.rectangle.angled"
         case .devTools:       return "hammer"
+        case .mcp:            return "puzzlepiece.extension"
         case .devPackages:    return "shippingbox"
         case .devServices:    return "play.square.stack"
         case .devSites:       return "globe"
@@ -270,6 +274,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .devRuntime:     return L10n.t("开发者 运行环境 运行时 路径 PHP 扩展 命令行 bin 入口")
         case .devData:        return L10n.t("开发者 数据 目录 空间 占用 文件 访达")
         case .devTools:       return L10n.t("开发者 工具 软件包 服务 网站 日志 端口 运行环境 部署 内网穿透 数据库 数据 诊断")
+        case .mcp:            return L10n.t("mcp 模型上下文协议 agent claude codex cursor openclaw hermes 接入 工具")
         case .devPackages:    return L10n.t("开发者 软件包 下载 安装 卸载 版本 node go python php dotnet postgres mysql redis nginx caddy apache")
         case .devServices:    return L10n.t("开发者 服务 启动 停止 重启 配置 日志")
         case .devSites:       return L10n.t("开发者 网站 站点 域名 hosts https 证书 本地")
@@ -306,7 +311,7 @@ extension ContentView {
         SidebarGroup(id: "schedule", title: L10n.t("计划"), items: [.schedule, .automation, .serverMode]),
         SidebarGroup(id: "thermal", title: L10n.t("散热"), items: [.thermal, .fan, .alertRules]),
         SidebarGroup(id: "system", title: L10n.t("系统"), items: [.systemMonitor, .hangDetection, .external, .quickQuit]),
-        SidebarGroup(id: "tools", title: L10n.t("工具"), items: [.toolbox, .devTools]),
+        SidebarGroup(id: "tools", title: L10n.t("工具"), items: [.toolbox, .mcp, .devTools]),
         SidebarGroup(id: "maintenance", title: L10n.t("维护"), items: [.backup, .update, .uninstall])
     ]
 }
@@ -548,6 +553,7 @@ struct ContentView: View {
         case .trustMe:        TrustMeView()
         case .photoManager:   PhotoManagerView()
         case .devTools:       DevToolsHubView(page: devToolsPage)
+        case .mcp:            MCPView()
         case .devPackages:    DevToolsPackagesView()
         case .devServices:    DevToolsServicesView()
         case .devSites:       DevToolsSitesView()

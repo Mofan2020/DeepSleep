@@ -95,6 +95,20 @@ struct DevToolsServicesView: View {
         }
     }
 
+    /// 行尾的小图标按钮：提示（.help）同时作为辅助功能标签。
+    private func serviceIconButton(_ symbol: String, help: String, disabled: Bool = false,
+                                   action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .frame(width: 24, height: 22)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .disabled(disabled)
+        .help(help)
+        .accessibilityLabel(help)
+    }
+
     @ViewBuilder
     private func serviceRow(_ item: DevInstallation) -> some View {
         let state = service.state(for: item.id)
@@ -131,42 +145,39 @@ struct DevToolsServicesView: View {
                     Spacer()
 
                     if state.status == .running {
-                        Button(L10n.t("停止")) {
+                        serviceIconButton("stop.fill", help: L10n.t("停止"), disabled: isBusy) {
                             Task {
                                 busy.insert(item.id)
                                 await service.stop(item.id)
                                 busy.remove(item.id)
                             }
                         }
-                        .disabled(isBusy)
-                        Button(L10n.t("重启")) {
+                        serviceIconButton("arrow.clockwise", help: L10n.t("重启"), disabled: isBusy) {
                             Task {
                                 busy.insert(item.id)
                                 await service.restart(item.id)
                                 busy.remove(item.id)
                             }
                         }
-                        .disabled(isBusy)
                     } else {
-                        Button(L10n.t("启动")) {
+                        serviceIconButton("play.fill", help: L10n.t("启动"), disabled: isBusy) {
                             Task {
                                 busy.insert(item.id)
                                 await service.start(item.id)
                                 busy.remove(item.id)
                             }
                         }
-                        .disabled(isBusy)
                     }
 
                     if item.kind == .cloudflared {
-                        Button(L10n.t("内网穿透")) {
+                        serviceIconButton("network", help: L10n.t("内网穿透")) {
                             configTarget = nil
                             PageRouter.shared.request(.devTunnel)
                         }
                     } else {
-                        Button(L10n.t("配置")) { configTarget = item }
+                        serviceIconButton("gearshape", help: L10n.t("配置")) { configTarget = item }
                     }
-                    Button(L10n.t("日志")) { logTarget = item }
+                    serviceIconButton("doc.text", help: L10n.t("日志")) { logTarget = item }
                 }
 
                 if let error = state.lastError {
@@ -696,14 +707,13 @@ struct DevToolsSitesView: View {
                     }
                     Spacer()
                     if site.siteType == .staticSite || site.siteType == .php {
-                        Button(L10n.t("文件")) { browsingSite = site }
-                            .help(L10n.t("浏览并管理站点目录里的文件和文件夹"))
+                        siteIconButton("folder", help: L10n.t("浏览并管理站点目录里的文件和文件夹")) { browsingSite = site }
                     }
-                    Button(L10n.t("打开")) {
+                    siteIconButton("safari", help: L10n.t("在浏览器打开")) {
                         if let url = siteURL(site) { NSWorkspace.shared.open(url) }
                     }
-                    Button(L10n.t("编辑")) { editing = site }
-                    Button(L10n.t("删除")) {
+                    siteIconButton("pencil", help: L10n.t("编辑")) { editing = site }
+                    siteIconButton("trash", help: L10n.t("删除")) {
                         Task { await service.deleteSite(site.id) }
                     }
                 }
@@ -715,6 +725,17 @@ struct DevToolsSitesView: View {
                     .lineLimit(2)
             }
         }
+    }
+
+    private func siteIconButton(_ symbol: String, help: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .frame(width: 24, height: 22)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .help(help)
+        .accessibilityLabel(help)
     }
 
     private func tag(_ text: String, color: Color) -> some View {
@@ -1884,6 +1905,14 @@ struct DevToolsSettingsSheet: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+
+                    Toggle(L10n.t("自动从官方获取版本列表"), isOn: Binding(
+                        get: { service.settings.autoRefreshCatalog },
+                        set: { value in service.updateSettings { $0.autoRefreshCatalog = value } }))
+                    Text(L10n.f("打开软件包页或启动应用时，距上次刷新超过 {0} 小时才自动刷新；关闭后只能手动刷新。",
+                                DevToolsSettings.autoRefreshCatalogIntervalHours))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
 
                     Divider()
 

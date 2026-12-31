@@ -750,3 +750,32 @@ t= 28.9 HIDIdleTime=   35.51
 - `bash scripts/run-all-tests.sh`：5571 项断言通过、0 个脚本失败（新增 `certificate-trust` 6 项；`photo-import-service` 由 67 项增到 87 项，含开始监听的恢复与不重做基线断言）。
 - `python3 scripts/check-l10n.py` 缺译 0 / 占位符 0 / 空值 0 / 未真正翻译 0（多余旧 key 57，退出 0）；`python3 scripts/check-docs.py` 全部一致。
 - 未验证：新侧边栏与底部状态行在真实窗口各尺寸（1080×860 / 1440×869 / 1000×700）下的实际显示、TrustMe 页在叶证书加入信任成功后状态是否刷新为已信任、照片管理「开始监听」按钮的真实点击（需要打开 GUI 窗口，不能自动进行）。`TrustAsRoot` 设置字典对叶证书返回 0、`nil` 返回 -50 由审查阶段的临时证书探针实测。
+
+## 2026-12-31 · MCP 服务、软件包目录自动刷新与更多工具、开发者工具界面
+
+### MCP 服务（新）
+
+- 结构：`deepsleep-mcp` 是独立命令行目标（`DeepSleepMCP/`，`project.yml` 里 `type: tool`），由 `Embed MCP Server` 构建阶段拷进 `Deep Sleep.app/Contents/MacOS/deepsleep-mcp`。它走 stdio 的 newline-delimited JSON-RPC 2.0（`initialize` / `ping` / `tools/list` / `tools/call`；stdout 只写 JSON-RPC，诊断日志走 stderr 且要 `DEEPSLEEP_MCP_DEBUG`），自己不碰应用状态，把工具调用通过本地 Unix socket `~/Library/Application Support/DeepSleep/control.sock` 转给应用。应用没在运行时自动用 `open -g` 拉起，最多等 20 秒。
+- 应用侧：`ControlServer` 监听 control.sock（0600、`getpeereid` 校验 uid、每连接一帧请求一帧响应、worker 队列负责 socket 读写，handler 派到主线程执行）；`ControlRouter` 是 `@MainActor` 的方法路由，错误码 `invalid_params` / `unsupported` / `needs_user_presence` / `failed` / `unknown_method`。需要管理员密码、Touch ID 或在界面点按钮的操作（安装助手、开关完全控制/服务器模式、钥匙串授权、Cloudflare 登录、全部信任）返回 `needs_user_presence`，并在 message 写清去哪个页面操作；不静默假装成功。请求进来先 `await SleepController.shared.ensureReady()`，与 URL/CLI 同一套安全阀。
+- 方法：288 个，按领域拆在 `ControlSystemHandlers` / `ControlAutomationHandlers` / `ControlMonitorHandlers` / `ControlToolboxHandlers` / `ControlUtilityHandlers` / `ControlCertificateHandlers` / `ControlDevToolsHandlers` / `ControlDevToolsSiteHandlers` / `ControlDDNSUptimeHandlers`（含照片管理）。工具箱卡片排序、窗口布局这类纯界面偏好没有对应方法（用户明确排除）。
+- MCP 工具清单 `DeepSleepMCP/ControlCatalog.swift` 由 `scripts/gen-control-catalog.py` 从 handler 源码的 `register("…")` 生成（标题按动词+领域词拼），改 handler 后重新跑脚本；`scripts/test-control-catalog.swift` 比对 handler 注册名与清单名字一一对应。
+- 接入：`MCPAgentInstaller`（`DeepSleep/Core/MCPAgentInstaller.swift`）支持 12 个 agent，顺序 Hermes Agent（YAML，`$HERMES_HOME` 或 `~/.hermes/config.yaml`）、OpenClaw（JSON5，`~/.openclaw/openclaw.json`，先剥注释与尾逗号再按 JSON 解析，写回标准 JSON）、Claude Code、Claude Desktop、Cursor、Windsurf、Codex CLI（TOML `[mcp_servers.deepsleep]`）、Gemini CLI、VS Code（`servers`）、Cline、Zed（`context_servers`）、opencode（`mcp`，type local、command 为数组）。安装只合并 `deepsleep` 一条并保留其它键，重复安装幂等；卸载只删这一条；`manualConfigJSON` / `manualSnippet(for:)` 给手动复制。界面在 `DeepSleep/Views/MCPView.swift`，侧边栏「工具」组新增「MCP 服务」（`.mcp`）。
+- 已知边界：OpenClaw 的 JSON5 只剥注释和尾逗号，**未加引号的键不支持**（解析失败会报「配置文件不是有效的 JSON」并不写入）；Hermes YAML 按行在 `mcp_servers` 下插 2 空格条目，复杂锚点/流式写法不在支持范围。
+
+### 软件包目录：更多工具 + 自动刷新
+
+- `DevToolKind` 新增 deno、bun、pnpm、gh、ripgrep、fd、bat、zoxide、fzf（共 31 种），全部是 CLI（`hasService == false`，无默认端口，不需要配置 schema）；`DevToolsModels` / `DevToolsSpecs` / `DevToolsLaunchPlans` 的 switch 全部补齐；`DevToolsCatalogUpdater.refreshKind` 给每个加了 GitHub Releases 刷新（`refreshGitHubPattern` 新增 `stripPrefix` 以支持 bun 的 `bun-v` 标签，ripgrep 用 `stripV: false`）。
+- `Resources/devtools-catalog.json` 给 9 个新工具各放一条模板（版本、文件名、大小、sha256、官方 + 三个 gh-proxy 地址，取自各自最新 release）。首次自动刷新后由上游接管。
+- 自动获取 + 手动刷新：`DevToolsSettings.autoRefreshCatalog`（默认开）与 `autoRefreshCatalogIntervalHours = 24`；`DevToolsService.refreshCatalogIfStale(now:)` 在开关打开且（从未刷新过或距上次刷新超过 24 小时）时调用 `refreshCatalog()`，由 AppDelegate 启动任务与 `DevToolsPackagesView.onAppear` 触发；上次刷新时间启动时从用户目录 `catalog.json` 的 `generatedAt` 读回。关掉开关后只有「刷新版本目录」按钮会刷新。设置页新增开关与说明文案。
+
+### 开发者工具界面
+
+- `DevToolsHubView` 页签栏加左侧「开发者工具」标题与分隔线，选中态改「accent 14% 填充 + 28% 描边」，切换加 0.16s 动画与 `.accessibilityAddTraits(.isSelected)`。
+- 三处行尾操作从文本按钮改为纯图标按钮（`.borderless` + `.help` 作悬浮提示与辅助功能标签）：软件包已安装行与「服务」页的启动/停止/重启/配置/日志/内网穿透、卸载；网站行的文件（folder）/ 在浏览器打开（safari，新文案）/ 编辑（pencil）/ 删除（trash）。
+
+### 验证
+
+- `xcodegen generate` + `xcodebuild -configuration Debug -derivedDataPath /tmp/DeepSleepFixDD CODE_SIGNING_ALLOWED=NO build` → BUILD SUCCEEDED；`Deep Sleep.app/Contents/MacOS/deepsleep-mcp` 已嵌入。
+- `bash scripts/run-all-tests.sh`：5645 项断言通过、0 个脚本失败（新增 `control-catalog` 11、`control-server` 13、`mcp-agent-installer` 50；`devtools-catalog` 的 22 固定数改为 `DevToolKind.allCases.count`）。
+- `python3 scripts/check-l10n.py` 缺译 0 / 占位符 0 / 空值 0 / 未真正翻译 0（新补 111 条：handler 报错文案、MCP 页、自动刷新开关、9 个新工具说明等）；`python3 scripts/check-docs.py` 全部一致。
+- 未验证：真实 agent 读入并调用 `deepsleep-mcp`（本机没有 OpenClaw/Cursor 等客户端，只有 Claude Code 与 opencode 的配置文件存在），`deepsleep-mcp` 在真实编辑器会话中的握手与工具调用；被 `needs_user_presence` 挡住的操作在界面上完成后的表现；新图标按钮在真实窗口里的观感与悬浮提示。以上需要打开应用或真实 agent 客户端手动验证。

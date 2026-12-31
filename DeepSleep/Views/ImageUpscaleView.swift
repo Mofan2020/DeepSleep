@@ -28,7 +28,7 @@ import AppKit
 
 struct ImageUpscaleView: View {
 
-    @StateObject private var runner = UpscaleQueueRunner()
+    @StateObject private var runner = UpscaleQueueRunner.shared
 
     @State private var method: UpscaleMethod = .lanczos
     @State private var factor: Int = 2

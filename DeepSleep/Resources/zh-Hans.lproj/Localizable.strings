@@ -8650,5 +8650,227 @@ Top 3：%@</string>
 	<string>没有可用的监听文件夹</string>
 	<key>所有工具都已被移除。点右上角的恢复按钮把它们放回来。</key>
 	<string>所有工具都已被移除。点右上角的恢复按钮把它们放回来。</string>
+	<key>Cloudflare 登录授权要打开浏览器完成授权，请在开发者工具 → 内网穿透页点「登录授权」。</key>
+	<string>Cloudflare 登录授权要打开浏览器完成授权，请在开发者工具 → 内网穿透页点「登录授权」。</string>
+	<key>GitHub 官方命令行工具</key>
+	<string>GitHub 官方命令行工具</string>
+	<key>JavaScript 运行时、打包器与测试器</key>
+	<string>JavaScript 运行时、打包器与测试器</string>
+	<key>MCP 服务</key>
+	<string>MCP 服务</string>
+	<key>MCP 服务器</key>
+	<string>MCP 服务器</string>
+	<key>action 只能是 notification / email / both</key>
+	<string>action 只能是 notification / email / both</string>
+	<key>address_family 只能是 automatic / ipv4 / ipv6</key>
+	<string>address_family 只能是 automatic / ipv4 / ipv6</string>
+	<key>agent 通过 stdio 启动它，它再把请求转给正在运行的 Deep Sleep；Deep Sleep 没在运行时第一次调用会自动拉起。</key>
+	<string>agent 通过 stdio 启动它，它再把请求转给正在运行的 Deep Sleep；Deep Sleep 没在运行时第一次调用会自动拉起。</string>
+	<key>ca_id 不是合法的 UUID</key>
+	<string>ca_id 不是合法的 UUID</string>
+	<key>certificate_mode 只能是 automatic / custom</key>
+	<string>certificate_mode 只能是 automatic / custom</string>
+	<key>channel 只能是 stable / prerelease / nightly</key>
+	<string>channel 只能是 stable / prerelease / nightly</string>
+	<key>content 不能为空</key>
+	<string>content 不能为空</string>
+	<key>domain 只能是 user / admin</key>
+	<string>domain 只能是 user / admin</string>
+	<key>download_policy 只能是 automatic / chinaFirst / officialOnly</key>
+	<string>download_policy 只能是 automatic / chinaFirst / officialOnly</string>
+	<key>ends_at 必须晚于 starts_at</key>
+	<string>ends_at 必须晚于 starts_at</string>
+	<key>format 只能是 openai / anthropic</key>
+	<string>format 只能是 openai / anthropic</string>
+	<key>frequency 只能是 daily / weekly</key>
+	<string>frequency 只能是 daily / weekly</string>
+	<key>hour 只能是 0 到 23</key>
+	<string>hour 只能是 0 到 23</string>
+	<key>id 不是合法的 UUID</key>
+	<string>id 不是合法的 UUID</string>
+	<key>idle_detection_mode 只能是 kernelIdle 或 eventTap</key>
+	<string>idle_detection_mode 只能是 kernelIdle 或 eventTap</string>
+	<key>idle_threshold_minutes 需要在 1 到 60 之间</key>
+	<string>idle_threshold_minutes 需要在 1 到 60 之间</string>
+	<key>key_algorithm 只能是 rsa2048 / rsa3072 / rsa4096</key>
+	<string>key_algorithm 只能是 rsa2048 / rsa3072 / rsa4096</string>
+	<key>kind 只能是 authority / certificate</key>
+	<string>kind 只能是 authority / certificate</string>
+	<key>kind 只能是 authority / certificate / backup</key>
+	<string>kind 只能是 authority / certificate / backup</string>
+	<key>kind 只能是 http / tcp / ping / dns</key>
+	<string>kind 只能是 http / tcp / ping / dns</string>
+	<key>match 只能是 processName / executablePath / bundleIdentifier</key>
+	<string>match 只能是 processName / executablePath / bundleIdentifier</string>
+	<key>max_temp_c 必须大于 min_temp_c</key>
+	<string>max_temp_c 必须大于 min_temp_c</string>
+	<key>max_temp_c 需要在 21 到 89 之间</key>
+	<string>max_temp_c 需要在 21 到 89 之间</string>
+	<key>mcp 模型上下文协议 agent claude codex cursor openclaw hermes 接入 工具</key>
+	<string>mcp 模型上下文协议 agent claude codex cursor openclaw hermes 接入 工具</string>
+	<key>method 只能是 prebuilt / sourceBuild / pythonVenv</key>
+	<string>method 只能是 prebuilt / sourceBuild / pythonVenv</string>
+	<key>min_temp_c 需要在 20 到 88 之间</key>
+	<string>min_temp_c 需要在 20 到 88 之间</string>
+	<key>minute 只能是 0 到 59</key>
+	<string>minute 只能是 0 到 59</string>
+	<key>minutes 需要在 1 到 1440 之间</key>
+	<string>minutes 需要在 1 到 1440 之间</string>
+	<key>mode 只能是 automatic / fixed / rule</key>
+	<string>mode 只能是 automatic / fixed / rule</string>
+	<key>mode 需要在 0 到 07777 之间（例如 755 写 493 或用 octal 参数）</key>
+	<string>mode 需要在 0 到 07777 之间（例如 755 写 493 或用 octal 参数）</string>
+	<key>operator 只能是 greaterThan / lessThan（或 greater_than / less_than）</key>
+	<string>operator 只能是 greaterThan / lessThan（或 greater_than / less_than）</string>
+	<key>params 必须是 JSON 对象</key>
+	<string>params 必须是 JSON 对象</string>
+	<key>path 必须是绝对路径</key>
+	<string>path 必须是绝对路径</string>
+	<key>pid 不合法</key>
+	<string>pid 不合法</string>
+	<key>port 不合法</key>
+	<string>port 不合法</string>
+	<key>port 需要在 1 到 65535 之间</key>
+	<string>port 需要在 1 到 65535 之间</string>
+	<key>protocol_mode 只能是 http / https / both</key>
+	<string>protocol_mode 只能是 http / https / both</string>
+	<key>seconds 不能小于 5</key>
+	<string>seconds 不能小于 5</string>
+	<key>server_installation_id 不是合法的 UUID</key>
+	<string>server_installation_id 不是合法的 UUID</string>
+	<key>site_type 只能是 static / php / reverse-proxy / redirect</key>
+	<string>site_type 只能是 static / php / reverse-proxy / redirect</string>
+	<key>timestamp 只能是 none / secure / noneExplicit</key>
+	<string>timestamp 只能是 none / secure / noneExplicit</string>
+	<key>trust_scope 只能是 automatic / userOnly / systemOnly</key>
+	<string>trust_scope 只能是 automatic / userOnly / systemOnly</string>
+	<key>type 只能是 A / AAAA / MX / TXT / NS</key>
+	<string>type 只能是 A / AAAA / MX / TXT / NS</string>
+	<key>value 需要在 -20 到 19 之间</key>
+	<string>value 需要在 -20 到 19 之间</string>
+	<key>volume 需要在 0 到 1 之间</key>
+	<string>volume 需要在 0 到 1 之间</string>
+	<key>weekday 只能是 0 到 6（0=周日）</key>
+	<string>weekday 只能是 0 到 6（0=周日）</string>
+	<key>weekday 需要在 1 到 7 之间</key>
+	<string>weekday 需要在 1 到 7 之间</string>
+	<key>weekdays 只能包含 0 到 6（0=周日 … 6=周六）</key>
+	<string>weekdays 只能包含 0 到 6（0=周日 … 6=周六）</string>
+	<key>weekdays 只能是 1 到 7（1=周日）</key>
+	<string>weekdays 只能是 1 到 7（1=周日）</string>
+	<key>一键接入</key>
+	<string>一键接入</string>
+	<key>会强制结束占用端口的进程，请传 confirm=true 确认</key>
+	<string>会强制结束占用端口的进程，请传 confirm=true 确认</string>
+	<key>停用完全控制会弹出管理员密码窗口并清掉助手持有的断言，请在「保持清醒」页操作。</key>
+	<string>停用完全控制会弹出管理员密码窗口并清掉助手持有的断言，请在「保持清醒」页操作。</string>
+	<key>内部错误：没有生成响应</key>
+	<string>内部错误：没有生成响应</string>
+	<key>写入配置失败：{0}</key>
+	<string>写入配置失败：{0}</string>
+	<key>卸载会删掉应用、配置和助手。请在参数里传 confirm="UNINSTALL" 确认执行。</key>
+	<string>卸载会删掉应用、配置和助手。请在参数里传 confirm="UNINSTALL" 确认执行。</string>
+	<key>命令行模糊查找器</key>
+	<string>命令行模糊查找器</string>
+	<key>备份失败</key>
+	<string>备份失败</string>
+	<key>复制这个 agent 的配置片段</key>
+	<string>复制这个 agent 的配置片段</string>
+	<key>复制配置</key>
+	<string>复制配置</string>
+	<key>安全的 TypeScript / JavaScript 运行时</key>
+	<string>安全的 TypeScript / JavaScript 运行时</string>
+	<key>安装助手会弹出管理员密码窗口，请在「保持清醒」页点「启用完全控制」完成。</key>
+	<string>安装助手会弹出管理员密码窗口，请在「保持清醒」页点「启用完全控制」完成。</string>
+	<key>完全禁止系统睡眠没有生效，需要先在应用里启用完全控制</key>
+	<string>完全禁止系统睡眠没有生效，需要先在应用里启用完全控制</string>
+	<key>定时唤醒失败</key>
+	<string>定时唤醒失败</string>
+	<key>已从 {0} 移除</key>
+	<string>已从 {0} 移除</string>
+	<key>已开启「每次提权操作都要求确认」，此操作会弹出 Touch ID 确认。请在 Deep Sleep 界面里完成，或先在设置里关闭该选项。</key>
+	<string>已开启「每次提权操作都要求确认」，此操作会弹出 Touch ID 确认。请在 Deep Sleep 界面里完成，或先在设置里关闭该选项。</string>
+	<key>已接入 {0} 个</key>
+	<string>已接入 {0} 个</string>
+	<key>已检测到</key>
+	<string>已检测到</string>
+	<key>布尔值</key>
+	<string>布尔值</string>
+	<key>带语法高亮的 cat 替代品</key>
+	<string>带语法高亮的 cat 替代品</string>
+	<key>打开软件包页或启动应用时，距上次刷新超过 {0} 小时才自动刷新；关闭后只能手动刷新。</key>
+	<string>打开软件包页或启动应用时，距上次刷新超过 {0} 小时才自动刷新；关闭后只能手动刷新。</string>
+	<key>把 Deep Sleep 的 MCP 服务器接到 AI agent 上，让 agent 调用 Deep Sleep 的全部操作（保持清醒、电源与计划、散热、监控、开发者工具、证书、DDNS、Mini Uptime 等）。</key>
+	<string>把 Deep Sleep 的 MCP 服务器接到 AI agent 上，让 agent 调用 Deep Sleep 的全部操作（保持清醒、电源与计划、散热、监控、开发者工具、证书、DDNS、Mini Uptime 等）。</string>
+	<key>把下面这段放进任何支持 MCP 的客户端的 mcpServers 配置里（不同客户端的位置和字段名略有差异，上面每个 agent 的复制按钮给的是对应格式）。</key>
+	<string>把下面这段放进任何支持 MCP 的客户端的 mcpServers 配置里（不同客户端的位置和字段名略有差异，上面每个 agent 的复制按钮给的是对应格式）。</string>
+	<key>操作超过 180 秒仍未返回，已放弃等待</key>
+	<string>操作超过 180 秒仍未返回，已放弃等待</string>
+	<key>无法识别的 JSON 值</key>
+	<string>无法识别的 JSON 值</string>
+	<key>更聪明的 cd 替代品</key>
+	<string>更聪明的 cd 替代品</string>
+	<key>服务器模式没有关闭</key>
+	<string>服务器模式没有关闭</string>
+	<key>服务器模式没有开启：需要完全控制，或系统拒绝</key>
+	<string>服务器模式没有开启：需要完全控制，或系统拒绝</string>
+	<key>没有关闭成功：需要先在应用里启用完全控制</key>
+	<string>没有关闭成功：需要先在应用里启用完全控制</string>
+	<key>没有开启成功：需要先在应用里启用完全控制</key>
+	<string>没有开启成功：需要先在应用里启用完全控制</string>
+	<key>没有开始安装（可能同一个版本正在安装，或者不支持这种安装方式）</key>
+	<string>没有开始安装（可能同一个版本正在安装，或者不支持这种安装方式）</string>
+	<key>添加映射失败</key>
+	<string>添加映射失败</string>
+	<key>由 MCP 指定</key>
+	<string>由 MCP 指定</string>
+	<key>端口没有被占用</key>
+	<string>端口没有被占用</string>
+	<key>简单快速的 find 替代品</key>
+	<string>简单快速的 find 替代品</string>
+	<key>自动从官方获取版本列表</key>
+	<string>自动从官方获取版本列表</string>
+	<key>读取配置失败：{0}</key>
+	<string>读取配置失败：{0}</string>
+	<key>配置文件不是有效的 JSON：{0}</key>
+	<string>配置文件不是有效的 JSON：{0}</string>
+	<key>配置文件顶层不是对象：{0}</key>
+	<string>配置文件顶层不是对象：{0}</string>
+	<key>钥匙串授权会逐个弹出系统授权框，请在 TrustMe 页点「开始授权」完成。</key>
+	<string>钥匙串授权会逐个弹出系统授权框，请在 TrustMe 页点「开始授权」完成。</string>
+	<key>需要 base_url</key>
+	<string>需要 base_url</string>
+	<key>需要 kinds（要执行的修复项 stable id 数组，例如 ["repair-directories"]）</key>
+	<string>需要 kinds（要执行的修复项 stable id 数组，例如 ["repair-directories"]）</string>
+	<key>需要 max_concurrent 整数，或 automatic=true</key>
+	<string>需要 max_concurrent 整数，或 automatic=true</string>
+	<key>需要 metric（cpuPercent / ramPercent / singleProcessRAMGB / cpuTemperature / diskUsagePercent）</key>
+	<string>需要 metric（cpuPercent / ramPercent / singleProcessRAMGB / cpuTemperature / diskUsagePercent）</string>
+	<key>需要 paths 数组</key>
+	<string>需要 paths 数组</string>
+	<key>需要 paths（图片路径数组）</key>
+	<string>需要 paths（图片路径数组）</string>
+	<key>需要 server_installation_id（nginx / caddy / apache 的安装 id）</key>
+	<string>需要 server_installation_id（nginx / caddy / apache 的安装 id）</string>
+	<key>需要 time（HH:mm）</key>
+	<string>需要 time（HH:mm）</string>
+	<key>需要 trigger 对象，type 为 time_window / power_source / app_running</key>
+	<string>需要 trigger 对象，type 为 time_window / power_source / app_running</string>
+	<key>需要 values 对象（键是配置项名，值是字符串 / 数字 / 布尔）</key>
+	<string>需要 values 对象（键是配置项名，值是字符串 / 数字 / 布尔）</string>
+	<key>需要 value（字符串、数字或布尔）</key>
+	<string>需要 value（字符串、数字或布尔）</string>
+	<key>需要 weekdays（1=周日 … 7=周六 的整数数组）</key>
+	<string>需要 weekdays（1=周日 … 7=周六 的整数数组）</string>
+	<key>风扇控制没有关闭</key>
+	<string>风扇控制没有关闭</string>
+	<key>风扇控制没有开启：需要完全控制，且已接受免责声明</key>
+	<string>风扇控制没有开启：需要完全控制，且已接受免责声明</string>
+	<key>高效的 Node.js 包管理器</key>
+	<string>高效的 Node.js 包管理器</string>
+	<key>高速递归文本搜索</key>
+	<string>高速递归文本搜索</string>
+	<key>在浏览器打开</key>
+	<string>在浏览器打开</string>
 </dict>
 </plist>

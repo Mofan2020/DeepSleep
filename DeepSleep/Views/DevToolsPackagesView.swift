@@ -100,6 +100,7 @@ struct DevToolsPackagesView: View {
                 selectedKind = service.installedInstallations(of: .node).isEmpty ? (kinds.first ?? .node) : .node
             }
             sourceToolchainAvailable = DevToolsSourceBuilder.toolchainInstalled()
+            Task { await service.refreshCatalogIfStale() }
         }
         .sheet(isPresented: $showSettings) {
             DevToolsSettingsSheet(service: service)
@@ -422,24 +423,20 @@ struct DevToolsPackagesView: View {
                         serviceButtons(item, state: state, busy: isBusy)
                     }
                     if item.kind == .cloudflared {
-                        Button(L10n.t("内网穿透")) {
+                        rowIconButton("network", help: L10n.t("内网穿透")) {
                             PageRouter.shared.request(.devTunnel)
                         }
-                        .controlSize(.small)
                     } else {
-                        Button(L10n.t("配置")) { configTarget = item }
-                            .controlSize(.small)
+                        rowIconButton("gearshape", help: L10n.t("配置")) { configTarget = item }
                     }
                     if item.kind.hasService {
-                        Button(L10n.t("日志")) { logTarget = item }
-                            .controlSize(.small)
+                        rowIconButton("doc.text", help: L10n.t("日志")) { logTarget = item }
                     }
-                    Button(L10n.t("卸载")) {
+                    rowIconButton("trash",
+                                  help: state.status == .running ? L10n.t("请先停止服务再卸载") : L10n.t("删除这个版本的安装目录"),
+                                  disabled: state.status == .running) {
                         Task { await service.uninstall(item.id) }
                     }
-                    .controlSize(.small)
-                    .disabled(state.status == .running)
-                    .help(state.status == .running ? L10n.t("请先停止服务再卸载") : L10n.t("删除这个版本的安装目录"))
                 }
                 if let error = state.lastError {
                     HStack(alignment: .top, spacing: 6) {
@@ -463,37 +460,46 @@ struct DevToolsPackagesView: View {
         }
     }
 
+    /// 行尾的小图标按钮：提示（.help）同时作为辅助功能标签。
+    private func rowIconButton(_ symbol: String, help: String, disabled: Bool = false,
+                               action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .frame(width: 22, height: 20)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .controlSize(.small)
+        .disabled(disabled)
+        .help(help)
+        .accessibilityLabel(help)
+    }
+
     @ViewBuilder
     private func serviceButtons(_ item: DevInstallation, state: DevServiceState, busy: Bool) -> some View {
         if state.status == .running {
-            Button(L10n.t("停止")) {
+            rowIconButton("stop.fill", help: L10n.t("停止"), disabled: busy) {
                 Task {
                     busySet(item.id, true)
                     await service.stop(item.id)
                     busySet(item.id, false)
                 }
             }
-            .controlSize(.small)
-            .disabled(busy)
-            Button(L10n.t("重启")) {
+            rowIconButton("arrow.clockwise", help: L10n.t("重启"), disabled: busy) {
                 Task {
                     busySet(item.id, true)
                     await service.restart(item.id)
                     busySet(item.id, false)
                 }
             }
-            .controlSize(.small)
-            .disabled(busy)
         } else {
-            Button(L10n.t("启动")) {
+            rowIconButton("play.fill", help: L10n.t("启动"), disabled: busy) {
                 Task {
                     busySet(item.id, true)
                     await service.start(item.id)
                     busySet(item.id, false)
                 }
             }
-            .controlSize(.small)
-            .disabled(busy)
         }
     }
 
