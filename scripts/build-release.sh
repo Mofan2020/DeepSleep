@@ -37,12 +37,12 @@ if [ -n "$NIGHTLY_VERSION" ]; then
     case "$NIGHTLY_VERSION" in
         N*) ;;
         *)
-            echo "DEEPSLEEP_NIGHTLY_VERSION 形状不对：$NIGHTLY_VERSION（应为 NYYYYMMDD_X）" >&2
+            echo "DEEPSLEEP_NIGHTLY_VERSION 形状不对：${NIGHTLY_VERSION}（应为 NYYYYMMDD_X）" >&2
             exit 1
             ;;
     esac
     if ! printf '%s' "$NIGHTLY_VERSION" | /usr/bin/grep -Eq '^N[0-9]{8}_[0-9]+$'; then
-        echo "DEEPSLEEP_NIGHTLY_VERSION 形状不对：$NIGHTLY_VERSION（应为 NYYYYMMDD_X）" >&2
+        echo "DEEPSLEEP_NIGHTLY_VERSION 形状不对：${NIGHTLY_VERSION}（应为 NYYYYMMDD_X）" >&2
         exit 1
     fi
     VERSION="$NIGHTLY_VERSION"
@@ -77,7 +77,7 @@ fi
 # 与声称的版本不符而拒绝安装 —— 与其等到用户那边才发现，不如这里就拦下。
 BUILT_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist")
 if [ "$BUILT_VERSION" != "$VERSION" ]; then
-    echo "版本不一致：预期 $VERSION，产物是 $BUILT_VERSION" >&2
+    echo "版本不一致：预期 ${VERSION}，产物是 ${BUILT_VERSION}" >&2
     exit 1
 fi
 
@@ -122,7 +122,7 @@ echo "产物："
 /bin/ls -lh DeepSleep.zip DeepSleep.zip.sha256
 echo
 if [ -n "$NIGHTLY_VERSION" ]; then
-    echo "nightly 版本：v$VERSION（不创建 Release）"
+    echo "nightly 版本：v${VERSION}（不创建 Release）"
 else
     echo "发 Release 用："
     echo "  gh release create v$VERSION '$OUT/DeepSleep.zip' '$OUT/DeepSleep.zip.sha256' \\"
