@@ -79,7 +79,7 @@ jobs:
           NIGHTLY_VERSION="N${DATE_KEY}_${COUNT}"
           echo "nightly_version=$NIGHTLY_VERSION" >> "$GITHUB_OUTPUT"
           echo "DEEPSLEEP_NIGHTLY_VERSION=$NIGHTLY_VERSION" >> "$GITHUB_ENV"
-          echo "nightly 版本：$NIGHTLY_VERSION（UTC $DAY 的第 $COUNT 个构建）"
+          echo "nightly 版本：${NIGHTLY_VERSION}（UTC ${DAY} 的第 ${COUNT} 个构建）"
 
       - name: 构建并打包
         run: bash scripts/build-release.sh
