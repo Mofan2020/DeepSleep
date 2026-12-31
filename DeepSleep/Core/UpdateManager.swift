@@ -51,13 +51,8 @@ final class UpdateManager: ObservableObject {
     private static let skipPrereleaseKey = "com.skyc8266.deepsleep.skipPrereleaseUpdates"
     /// 更新渠道（stable / prerelease / nightly）。
     private static let channelKey = "com.skyc8266.deepsleep.updateChannel"
-    /// 上一次装上的 nightly 工作流运行号；同号不重复装。
-    private static let nightlyRunNumberKey = "com.skyc8266.deepsleep.lastInstalledNightlyRunNumber"
     /// 「上一轮真的动过手」的标记。应用下次启动时看到它，就去读结果文件。
     private static let pendingInstallKey = "com.skyc8266.deepsleep.pendingUpdateInstall"
-    /// 本轮正在安装的 nightly 运行号：只有安装结果 success 才写进 nightlyRunNumberKey，
-    /// 安装失败不会把运行号记成「已安装」，下次仍会提示这个 nightly。
-    private static let pendingNightlyRunKey = "com.skyc8266.deepsleep.pendingNightlyRunNumber"
     /// 上一次安装结果（结果文件的原文）。存一份是为了跨重启还在。
     private static let lastResultKey = "com.skyc8266.deepsleep.lastUpdateResult"
     /// 自动重试退避：网络 / 临时错误按指数退避（5s / 30s / 5min），非临时错误不再试。
@@ -168,8 +163,7 @@ final class UpdateManager: ObservableObject {
     }
 
     /// 已下载并校验通过、等待安装的新版本。
-    /// `runNumber` 只有 nightly 渠道才会有值。
-    private var prepared: (version: String, appPath: String, workDirectory: String, runNumber: Int?)?
+    private var prepared: (version: String, appPath: String, workDirectory: String)?
 
     /// 上一次更新的结果。启动时读一次 —— 用户只有重启之后才知道更新成没成。
     @Published private(set) var lastUpdateOutcome: UpdateFlow.LastOutcome = .never
@@ -177,6 +171,18 @@ final class UpdateManager: ObservableObject {
     /// 当前应用版本。取自 bundle，保证与「关于」里显示的一致。
     var currentVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
+    }
+
+    /// 界面显示用的当前版本：nightly 版本带 v 前缀（`vN20261231_4`），其余原样。
+    var currentVersionDisplay: String {
+        UpdateNightly.parse(currentVersion)?.display ?? currentVersion
+    }
+
+    /// 正在运行 nightly 时用来比较 Release 的基准版本：构建时写进 Info.plist 的
+    /// `DSNightlyBaseVersion`（构建时的 MARKETING_VERSION）。没有就退回当前版本。
+    private var nightlyBaseVersion: String {
+        let base = Bundle.main.object(forInfoDictionaryKey: "DSNightlyBaseVersion") as? String ?? ""
+        return base.isEmpty ? currentVersion : base
     }
 
     /// 替换应用本体时需不需要管理员权限。
@@ -226,13 +232,17 @@ final class UpdateManager: ObservableObject {
     /// 没下载过任何东西**，而界面上写着「会自动下载并校验」。承诺与代码不一致，
     /// 这句 guard 就是根因。现在没有提前 return 的地方了。
     ///
-    /// - Parameter automaticallyInstall: 这一次调用是不是**自动触发**的
-    ///   （自动检查 = true，界面上手点「立即检查」= false）。
-    ///   它只影响日志措辞与重试行为，**不决定要不要直接装** ——
-    ///   装不装由「安装前先询问」这个开关决定：用户的显式选择优先于调用方。
-    func checkForUpdates(automaticallyInstall: Bool = false) async {
+    /// - Parameters:
+    ///   - automaticallyInstall: 这一次调用是不是**自动触发**的
+    ///     （自动检查 = true，界面上手点「立即检查」= false）。
+    ///     它只影响日志措辞与重试行为，**不决定要不要直接装** ——
+    ///     装不装由「安装前先询问」这个开关决定：用户的显式选择优先于调用方。
+    ///   - isRetry: 是不是退避重试的递归调用。只有全新一轮检查才重置退避计数；
+    ///     重试沿用上一轮累计的次数，才能真正走到 5s / 30s / 5min 的后两级。
+    func checkForUpdates(automaticallyInstall: Bool = false, isRetry: Bool = false) async {
         guard !phase.isBusy else { return }
         phase = .checking
+        if !isRetry { retryCount = 0 }
 
         if updateChannel == .nightly {
             await checkNightly(automaticallyInstall: automaticallyInstall)
@@ -256,23 +266,37 @@ final class UpdateManager: ObservableObject {
             return
         }
 
-        // 版本判断全压在 isUpgrade 上：它只在「严格更新」时返回 true，
-        // 版本号解析不了时返回 false。这样即使 GitHub 那边 tag 写错了，
-        // 也只会「不更新」，不会陷入反复安装。
-        switch UpdateFlow.action(afterCheck: currentVersion, releaseVersion: release.version) {
+        // 正在跑 nightly 时，bundle 里的版本号是 N20261231_4 这种 nightly 写法，
+        // 不能和 1.18.2 直接比。拿构建时的基准版本（DSNightlyBaseVersion）去比：
+        // 正式版高于基准照常升级，等于基准也允许（从当天的 nightly 回到同版本正式版），
+        // 低于基准不降级。
+        let action: UpdateFlow.Action
+        if UpdateNightly.parse(currentVersion) != nil {
+            action = UpdateFlow.action(afterNightlyCheck: nightlyBaseVersion,
+                                       releaseVersion: release.version)
+        } else {
+            // 版本判断全压在 isUpgrade 上：它只在「严格更新」时返回 true，
+            // 版本号解析不了时返回 false。这样即使 GitHub 那边 tag 写错了，
+            // 也只会「不更新」，不会陷入反复安装。
+            action = UpdateFlow.action(afterCheck: currentVersion,
+                                       releaseVersion: release.version)
+        }
+
+        switch action {
         case .none:
             let note = SemanticVersion.parse(release.version) == nil
                 ? "最新 Release 的版本号「\(release.version)」无法解析，已忽略"
-                : "已是最新版本（\(currentVersion)）"
-            phase = .upToDate(current: currentVersion)
+                : "已是最新版本（\(currentVersionDisplay)）"
+            phase = .upToDate(current: currentVersionDisplay)
             updateLog(note)
             retryCount = 0  // 「无更新」也是成功路径，重置退避计数
             return
         case .download(let version):
             phase = .available(version: version)
             updateLog("\(automaticallyInstall ? "自动检查" : "手动检查")："
-                    + "发现新版本 \(version)（当前 \(currentVersion)），开始下载")
-            retryCount = 0
+                    + "发现新版本 \(version)（当前 \(currentVersionDisplay)），开始下载")
+            // 这里不再重置 retryCount：下载失败后的重试沿用上一轮次数，
+            // 否则每次都从 5 秒重来，退避表后两档永远走不到。
         case .awaitConfirmation, .install:
             return  // 走不到：这两个分支只在校验之后才出现
         }
@@ -289,16 +313,10 @@ final class UpdateManager: ObservableObject {
         }
     }
 
-    /// nightly 渠道：取 main 分支最近一次成功的 release.yml 构建，按运行号判断是否要装。
-    /// 当前已安装的 nightly 运行号：优先用成功安装后记下的运行号；手动从 Actions
-    /// 产物装进来的 nightly 没有记录时，退回到构建时注入 Info.plist 的 GITHUB_RUN_NUMBER。
-    private func installedNightlyRunNumber() -> Int? {
-        let stored = UserDefaults.standard.object(forKey: Self.nightlyRunNumberKey) as? Int ?? 0
-        let bundled = Bundle.main.object(forInfoDictionaryKey: "DSNightlyRunNumber") as? Int ?? 0
-        let value = max(stored, bundled)
-        return value > 0 ? value : nil
-    }
-
+    /// nightly 渠道：取 main 分支最近一次成功的 release.yml 构建，
+    /// 按 `NYYYYMMDD_序号` 版本号判断是否要装。
+    /// 已安装的版本直接读 bundle 的 CFBundleShortVersionString（nightly 构建注入的
+    /// 就是分配好的 nightly 版本号）；不是 nightly 写法时视为需要装最新一次。
     private func checkNightly(automaticallyInstall: Bool) async {
         let run: NightlyRunInfo
         do {
@@ -313,27 +331,38 @@ final class UpdateManager: ObservableObject {
             return
         }
 
-        let last = installedNightlyRunNumber()
+        let latest: String
+        do {
+            latest = try await fetchNightlyVersion(for: run)
+        } catch let error as UpdateError {
+            await handleFailure(error, prefix: "检查 nightly 失败",
+                               automaticallyInstall: automaticallyInstall)
+            return
+        } catch {
+            phase = .failed(error.localizedDescription)
+            updateLog("检查 nightly 失败：\(error.localizedDescription)")
+            return
+        }
+
         UserDefaults.standard.set(Date(), forKey: Self.lastCheckKey)
 
-        guard UpdateNightly.isNewer(runNumber: run.runNumber, lastInstalled: last) else {
-            phase = .upToDate(current: currentVersion)
-            updateLog("nightly 已是最新（运行 #\(run.runNumber)）")
+        let display = UpdateNightly.displayVersion(latest, shortSHA: String(run.headSHA.prefix(7)))
+        guard UpdateNightly.isNewer(version: latest, installed: currentVersion) else {
+            phase = .upToDate(current: UpdateNightly.displayVersion(latest))
+            updateLog("nightly 已是最新（\(display)）")
             retryCount = 0
             return
         }
 
-        let display = UpdateNightly.displayVersion(runNumber: run.runNumber,
-                                                   shortSHA: String(run.headSHA.prefix(7)))
-        phase = .available(version: display)
+        phase = .available(version: UpdateNightly.displayVersion(latest))
         updateLog("\(automaticallyInstall ? "自动检查" : "手动检查")：发现 \(display)，开始下载")
-        retryCount = 0
 
-        let release = ReleaseInfo(version: display,
-                                  downloadURL: UpdateNightly.downloadURL(),
+        let release = ReleaseInfo(version: UpdateNightly.displayVersion(latest),
+                                  downloadURL: UpdateNightly.downloadURL(runID: run.id),
+                                  fallbackDownloadURL: UpdateNightly.fallbackDownloadURL(),
                                   checksumURL: nil,
                                   isNightly: true,
-                                  runNumber: run.runNumber)
+                                  nightlyVersion: latest)
         do {
             try await downloadAndPrepare(release)
         } catch let error as UpdateError {
@@ -356,7 +385,7 @@ final class UpdateManager: ObservableObject {
             updateLog("\(prefix)：\(detail)。\(Int(delay))s 后自动重试。")
             Task {
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
-                await checkForUpdates(automaticallyInstall: automaticallyInstall)
+                await checkForUpdates(automaticallyInstall: automaticallyInstall, isRetry: true)
             }
         } else {
             phase = .failed(error.errorDescription ?? "未知错误")
@@ -380,12 +409,20 @@ final class UpdateManager: ObservableObject {
             try FileManager.default.createDirectory(
                 atPath: work, withIntermediateDirectories: true)
 
-            // 1) 下载 zip（带进度）
-            let zipData = try await fetch(release.downloadURL, onProgress: { progress in
+            // 1) 下载 zip（带进度）；nightly 主地址失败时换备用地址再试一次
+            let progressHandler: (Double) -> Void = { progress in
                 Task { @MainActor in
                     self.phase = .downloading(version: release.version, progress: progress)
                 }
-            })
+            }
+            let zipData: Data
+            do {
+                zipData = try await fetch(release.downloadURL, onProgress: progressHandler)
+            } catch let primary as UpdateError {
+                guard let fallback = release.fallbackDownloadURL else { throw primary }
+                updateLog("nightly 主下载地址失败（\(primary.errorDescription ?? "未知")），改用备用地址")
+                zipData = try await fetch(fallback, onProgress: progressHandler)
+            }
             guard zipData.count > 0 else { throw UpdateError.emptyDownload }
             let zipPath = work + "/\(release.isNightly ? "artifact.zip" : Self.assetName)"
             try zipData.write(to: URL(fileURLWithPath: zipPath))
@@ -448,10 +485,17 @@ final class UpdateManager: ObservableObject {
                 throw UpdateError.wrongBundleIdentifier
             }
 
-            // 5) 版本号必须与 Release 声称的一致 —— 防止下到的包与 tag 不是一回事。
-            // nightly 的 "nightly #N" 不是真实版本号，跳过这项；仍校验签名与包结构。
-            if !release.isNightly {
-                let archiveVersion = bundle.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+            // 5) 版本号必须与预期的版本一致 —— 防止下到的包与声称的不是一回事。
+            //    stable/prerelease 比 Release tag；nightly 比分配好的 nightly 版本号
+            //    （`NYYYYMMDD_序号`，两边都按解析后的日期 + 序号比）。
+            let archiveVersion = bundle.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+            if release.isNightly {
+                let expected = release.nightlyVersion ?? release.version
+                guard let got = UpdateNightly.parse(archiveVersion),
+                      let want = UpdateNightly.parse(expected), got == want else {
+                    throw UpdateError.versionMismatch(archive: archiveVersion, release: expected)
+                }
+            } else {
                 guard SemanticVersion.compare(archiveVersion, release.version) == 0 else {
                     throw UpdateError.versionMismatch(archive: archiveVersion, release: release.version)
                 }
@@ -463,8 +507,7 @@ final class UpdateManager: ObservableObject {
             // 7) 清掉互联网下载标记，否则每次重启都会弹「来自互联网」提示
             try? run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", appPath])
 
-            prepared = (version: release.version, appPath: appPath, workDirectory: work,
-                        runNumber: release.runNumber)
+            prepared = (version: release.version, appPath: appPath, workDirectory: work)
             phase = .ready(version: release.version)
             updateLog("\(release.version) 已下载并校验通过")
 
@@ -673,11 +716,6 @@ final class UpdateManager: ObservableObject {
     /// 那一行才是「上一次更新到底成没成」的答案。
     private func markInstallPending() {
         UserDefaults.standard.set(true, forKey: Self.pendingInstallKey)
-        if let run = prepared?.runNumber {
-            UserDefaults.standard.set(run, forKey: Self.pendingNightlyRunKey)
-        } else {
-            UserDefaults.standard.removeObject(forKey: Self.pendingNightlyRunKey)
-        }
     }
 
     /// 给日志与 banner 一点落盘时间，然后退出。更新器会负责重启。
@@ -723,12 +761,6 @@ final class UpdateManager: ObservableObject {
             UserDefaults.standard.set(false, forKey: pendingInstallKey)
             if let result = UpdateFlow.InstallResult.parse(text) {
                 UserDefaults.standard.set(text, forKey: lastResultKey)
-                if result.status == .success,
-                   let pendingRun = UserDefaults.standard.object(forKey: Self.pendingNightlyRunKey) as? Int {
-                    // 只有安装真的成功，nightly 运行号才记为已安装；失败时下次还会提示同一版。
-                    UserDefaults.standard.set(pendingRun, forKey: Self.nightlyRunNumberKey)
-                }
-                UserDefaults.standard.removeObject(forKey: Self.pendingNightlyRunKey)
                 return UpdateFlow.LastOutcome(result)
             }
             // 没拿到结果：如实说「没成」，但别编一个原因出来。
@@ -826,9 +858,11 @@ final class UpdateManager: ObservableObject {
     private struct ReleaseInfo {
         let version: String
         let downloadURL: URL
+        var fallbackDownloadURL: URL? = nil
         let checksumURL: URL?
         var isNightly: Bool = false
-        var runNumber: Int? = nil
+        /// nightly 的规范版本号（`NYYYYMMDD_序号`），用于校验下载包与比较。
+        var nightlyVersion: String? = nil
     }
 
     /// main 分支上某一次 release.yml 工作流运行（只取 nightly 判断需要的字段）。
@@ -836,6 +870,7 @@ final class UpdateManager: ObservableObject {
         let id: Int
         let runNumber: Int
         let headSHA: String
+        let createdAt: String
     }
 
     private struct GitHubWorkflowRuns: Decodable {
@@ -843,10 +878,12 @@ final class UpdateManager: ObservableObject {
             let id: Int
             let runNumber: Int
             let headSHA: String
+            let createdAt: String
             enum CodingKeys: String, CodingKey {
                 case id
                 case runNumber = "run_number"
                 case headSHA = "head_sha"
+                case createdAt = "created_at"
             }
         }
         let workflowRuns: [Run]
@@ -944,7 +981,31 @@ final class UpdateManager: ObservableObject {
         guard let run = decoded.workflowRuns.first(where: { $0.runNumber > 0 }) else {
             throw UpdateError.noUsableRelease
         }
-        return NightlyRunInfo(id: run.id, runNumber: run.runNumber, headSHA: run.headSHA)
+        return NightlyRunInfo(id: run.id, runNumber: run.runNumber,
+                              headSHA: run.headSHA, createdAt: run.createdAt)
+    }
+
+    /// 给一次运行算 nightly 版本号：运行创建时间（UTC）的日期 + 当天 main push 运行的序号。
+    private func fetchNightlyVersion(for run: NightlyRunInfo) async throws -> String {
+        guard let day = UpdateNightly.utcDate(fromCreatedAt: run.createdAt) else {
+            throw UpdateError.malformedRelease
+        }
+        guard let url = URL(string: UpdateNightly.runsForDayURLString(utcDate: day.iso)) else {
+            throw UpdateError.network("nightly 地址无效")
+        }
+        let data = try await fetch(url)
+        let decoded: GitHubWorkflowRuns
+        do {
+            decoded = try JSONDecoder().decode(GitHubWorkflowRuns.self, from: data)
+        } catch {
+            throw UpdateError.malformedRelease
+        }
+        let ids = decoded.workflowRuns.map(\.id)
+        guard let version = UpdateNightly.version(runID: run.id, utcDayKey: day.compact,
+                                                 sameDayRunIDs: ids) else {
+            throw UpdateError.malformedRelease
+        }
+        return version
     }
 
     /// 在目录树里按文件名找第一个匹配的文件（nightly artifact 解包后找内层 zip / sha）。

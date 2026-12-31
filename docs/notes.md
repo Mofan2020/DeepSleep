@@ -3,15 +3,15 @@
 > 本文件只留当前状态、实测证据与设计决策；v1.2.0 ~ v1.12.0 与 2026-11-16 ~ 2026-12-20
 > 的逐版实施记录都在 [notes-history.md](notes-history.md)，要查当时的取舍去那儿翻。
 
-## 当前状态（2026-12-21）
+## 当前状态（2026-12-31）
 
-- 版本：1.18.2（build 32）。**升级期间发布冻结**：确认完成前不打发布 tag、不发任何 release（含 prerelease）；正常提交与推送照常。
+- 版本：2.0.0（build 33）。发布冻结已解除（Apple Developer Program 签名计划取消，沿用自签证书签名链路），2026-12-31 发布 2.0.0 正式版；nightly 渠道启用专用版本号 `vNYYYYMMDD_X`（UTC 日期 + 当天序号），由 GitHub Actions 在 main 分支 push 构建时自动分配。
 - 工具链：软件包（数据库 / PHP / Web 服务器 / Mailpit）、网站与数据库管理、证书中心、DDNS、备份中心、Mini Uptime（监控循环 + 本机 WebUI + 桌面通知，故障与恢复写入运行日志）。
 - 运行日志：应用日志落盘到 `~/Library/Application Support/DeepSleep/logs/app.log`，重启读回、按条数与天数裁剪；开发者工具、DDNS、Mini Uptime、证书中心、备份中心的成败都写进同一条日志。
 - 启动恢复：DDNS 循环、证书续期循环、Mini Uptime 监控与本机 WebUI 在应用启动时恢复，不依赖打开页面；Mini Uptime 的故障通知与 WebUI 实时状态源也在启动时接好。
 - UI 规范：换新期规则与设计令牌见 `docs/ui-spec-2026-refresh.md`；新增用户可见文案必须同时补 `Resources/en.lproj` 与 `Resources/zh-Hans.lproj`，并跑 `python3 scripts/check-l10n.py`。
 - 开发者工具新增「诊断与修复」页：检查目录权限、软件包、服务配置（含配置漂移）、端口占用、残留服务进程、root 遗留文件、站点证书与 hosts/DNS；确认弹窗中可逐项勾选要执行的修复，只修选中的几项。
-- 更新页改为三档更新渠道（正式版 / 预发布 / 每日构建 nightly），旧「只装正式版」开关迁移为渠道设置；nightly 取 main 分支最近一次成功的 push 构建 artifact（`DeepSleep-nightly`），经 nightly.link 下载。
+- 更新页改为三档更新渠道（正式版 / 预发布 / 每日构建 nightly），旧「只装正式版」开关迁移为渠道设置；nightly 取 main 分支最近一次成功的 push 构建 artifact（`DeepSleep-nightly`），经 nightly.link 下载。2026-12-31 起 nightly 版本号改为 `NYYYYMMDD_X`（界面显示 `vNYYYYMMDD_X`），由 Actions 按 UTC 日期与当天序号分配，应用按版本号比较是否需要更新；下载按运行 id 取对应那一次构建。
 - 软件包页改为 ServBay 风格左右分栏（分类 + 状态点 + 详情/可用版本）；新增 Git、Composer、ImageMagick、SQLite、WP-CLI 五类命令行工具（目录扩到 22 种）。
 - 新增「部署」页：WordPress / Typecho 一键部署（自动建库、写配置、建站点），Hexo 项目接入（识别、生成、本地预览、Git 推送）。
 - 「代码签名」改为多分区「签名管理」：代码签名、签名身份（含 .p12 导入）、文档签名（.p7s/.p7m）、邮件签名（S/MIME）、验签。
@@ -779,3 +779,26 @@ t= 28.9 HIDIdleTime=   35.51
 - `bash scripts/run-all-tests.sh`：5645 项断言通过、0 个脚本失败（新增 `control-catalog` 11、`control-server` 13、`mcp-agent-installer` 50；`devtools-catalog` 的 22 固定数改为 `DevToolKind.allCases.count`）。
 - `python3 scripts/check-l10n.py` 缺译 0 / 占位符 0 / 空值 0 / 未真正翻译 0（新补 111 条：handler 报错文案、MCP 页、自动刷新开关、9 个新工具说明等）；`python3 scripts/check-docs.py` 全部一致。
 - 未验证：真实 agent 读入并调用 `deepsleep-mcp`（本机没有 OpenClaw/Cursor 等客户端，只有 Claude Code 与 opencode 的配置文件存在），`deepsleep-mcp` 在真实编辑器会话中的握手与工具调用；被 `needs_user_presence` 挡住的操作在界面上完成后的表现；新图标按钮在真实窗口里的观感与悬浮提示。以上需要打开应用或真实 agent 客户端手动验证。
+
+## 2026-12-31 · nightly 版本号 vNYYYYMMDD_X、每日构建修复与 2.0.0 正式版
+
+### nightly 版本号规则
+
+- 稳定版与预发布版仍用 `vX.Y.Z`（如 `v3.1.5`）；nightly 用 `vNYYYYMMDD_X`，例如 `vN20261231_4` 是 2026-12-31（UTC）当天第 4 个 nightly 构建。应用包里的 `CFBundleShortVersionString` 写不带 v 的原始形式 `NYYYYMMDD_X`，界面与日志显示 `vNYYYYMMDD_X`；`UpdateNightly.parse` 两种都接受。
+- 当天序号定义：同一 UTC 日里 `branch=main&event=push` 的 release.yml 运行按运行 id 升序，本次运行的位次（只数 id 不大于自己的运行）。只看自己之前的运行，结果不随查询时刻变化，并行触发的构建也不会撞号。
+- Actions 侧（release.yml「计算 nightly 版本号」步骤，只在 main 分支 push 时执行）：从 `GET /actions/runs/<run_id>` 取 `created_at` 的 UTC 日期（按运行创建时间算，构建排队跨过 UTC 零点仍归创建那天），再用 `.../workflows/release.yml/runs?branch=main&event=push&created=YYYY-MM-DD` 取当天全部运行 id 数出序号，写入 `DEEPSLEEP_NIGHTLY_VERSION` 与步骤输出。`workflow_dispatch` 不分配 nightly 版本号，也不上传 `DeepSleep-nightly` artifact。
+- `scripts/build-release.sh`：有 `DEEPSLEEP_NIGHTLY_VERSION` 时把它作为 `MARKETING_VERSION` 传给 xcodebuild（覆盖 project.yml，源码里不需要每次改 nightly 版本），校验产物版本一致后给 Info.plist 写 `DSNightlyBaseVersion`（= project.yml 的 MARKETING_VERSION，用于从 nightly 切回正式版渠道时比较）；不再注入旧的 `DSNightlyRunNumber`。tag 构建与本地构建不设这个变量，仍用 project.yml 的版本号。
+- 应用侧（`Core/UpdateChannel.swift` 的 `UpdateNightly`）：`NightlyVersion`（day + sequence，Comparable）、`parse`、`version(runID:utcDayKey:sameDayRunIDs:)`、`utcDate(fromCreatedAt:)`、`isNewer(version:installed:)`。`UpdateManager.checkNightly` 取最近一次成功的 main push 运行，再取它创建当天的全部运行，算出最新 nightly 版本号，与 bundle 里的当前版本比较；当前版本不是 nightly 写法时（没装过 nightly，或还在普通版本上）视为可装。`ReleaseInfo.nightlyVersion` 校验下载包里的 CFBundleShortVersionString 与算出的版本一致。
+- 从 nightly 切回正式版 / 预发布版：`UpdateFlow.action(afterNightlyCheck:releaseVersion:)` 用 `DSNightlyBaseVersion` 比较，正式版高于或等于基准都提供安装（等于基准 = 当天的 nightly 回到同版本正式版），低于基准不降级。旧 nightly（1.18.2 + `DSNightlyRunNumber`）没有 `DSNightlyBaseVersion`，回退用当前版本号比较不了时按 `action(afterCheck:)` 处理，切换到 nightly 渠道会直接装最新 nightly 换成新版本号。
+
+### 每日构建更新失败的原因与修复
+
+- 原因 1：`checkNightly` 与正式版下载分支在开始下载前都 `retryCount = 0`，下载失败后 `handleFailure` 的退避表 `[5s, 30s, 5min]` 永远停在第一档，于是 5 秒重试一次、无限循环。日志实测 nightly.link 连续返回 HTTP 500 时每 5 秒重试十几次。修法：`checkForUpdates(automaticallyInstall:isRetry:)` 只在全新一轮检查（`isRetry == false`）重置 `retryCount`，退避重试递归传 `isRetry: true`；成功路径照常清零。
+- 原因 2：nightly.link 的 workflow/branch 地址返回「当前最新一次成功构建」，与查询到的 run 可能错位（查询后又有新构建），缓存未就绪时也会返回 500。修法：主下载地址改为按运行 id 的 `.../actions/runs/<run_id>/DeepSleep-nightly.zip`，失败时退回 workflow/branch 备用地址；下载包仍校验内部版本号等于算出的 nightly 版本，新旧包不会弄混。
+- 原因 3：正在运行 nightly 版本（版本号 N…）时切到正式版渠道，`SemanticVersion.isUpgrade` 解析不了 nightly 版本号，永远判成无更新。按上面 `action(afterNightlyCheck:releaseVersion:)` 与 `DSNightlyBaseVersion` 修复。
+
+### 2.0.0 正式版
+
+- Apple Developer Program 签名计划取消，沿用现有自签证书签名链路（仓库 Secrets 不变）；解除 12 月起的发布冻结，版本号升到 2.0.0（build 33），README、release-notes.md、本文件与 docs/release.md 同步更新。
+- `scripts/test-update-channel.swift` 重写为 nightly 版本规则（61 项）；`scripts/test-update-flow.swift` 增加切回正式版的四条判定；Debug 构建通过；本地以 `DEEPSLEEP_NIGHTLY_VERSION=N20261231_9` 跑 `scripts/build-release.sh`，产物 Info.plist 确认 `CFBundleShortVersionString=N20261231_9`、`DSNightlyBaseVersion=2.0.0`（本机钥匙串的自签证书没导入 CA，签名步骤在本地失败，签名由 CI 的临时钥匙串完成）；`bash scripts/run-all-tests.sh` 5683 项断言全过、0 个脚本失败；`check-l10n.py`、`check-docs.py` 一致。`scripts/test-check-docs.py` 的 awk 提取改成不跨单引号匹配，否则 nightly 步骤里新增的 `awk -v id=` 会被当成发布说明那段 awk。
+- 未验证：GitHub Actions 真实跑出的 nightly 版本号与 artifact（需要在 main 推送后看 workflow 日志与 artifact 内 Info.plist）；应用在真实 nightly 渠道下自动发现并安装新版的完整链路（需要一台装着 nightly 的机器等下一次构建）。

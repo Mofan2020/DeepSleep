@@ -232,8 +232,12 @@ def _extract_release_body_awk(work):
     path = os.path.join(work, ".github/workflows/release.yml")
     with open(path, encoding="utf-8") as handle:
         text = handle.read()
-    match = re.search(r"awk\s+(?:-v\s+\w+=\"[^\"]*\"\s+)*'(.*?)'\s*release-notes\.md",
-                       text, re.DOTALL)
+    # 程序体里不能出现单引号（awk 程序本身用单引号包起来），这样 `'…' release-notes.md`
+    # 只可能落在真正读 release-notes.md 的那段 awk 上 —— 用 DOTALL 的 .*? 会从
+    # workflow 里更早出现的别的 awk（比如 nightly 版本号步骤的 `awk -v id=`）一路
+    # 跨到这一步，把整段 shell 都当成程序体。
+    match = re.search(r"awk\s+(?:-v\s+\w+=\"[^\"]*\"\s+)*'([^']*)'\s*release-notes\.md",
+                      text)
     if not match:
         return None
     return match.group(1)
@@ -244,6 +248,11 @@ def _awk_variable_names(work):
     path = os.path.join(work, ".github/workflows/release.yml")
     with open(path, encoding="utf-8") as handle:
         text = handle.read()
+    block = re.search(r"awk\s+((?:-v\s+\w+=\"[^\"]*\"\s+)*)'[^']*'\s*release-notes\.md", text)
+    if block:
+        match = re.search(r"-v\s+(\w+)=", block.group(1))
+        if match:
+            return match.group(1)
     match = re.search(r"awk\s+-v\s+(\w+)=", text)
     return match.group(1) if match else "ver"
 

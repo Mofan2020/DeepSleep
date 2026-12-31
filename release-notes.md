@@ -1,3 +1,21 @@
+## DeepSleep v2.0.0 - Stable
+
+### 本次更新中添加了下列功能：
+
+- MCP 服务：内置 MCP 服务器，一键接入 Hermes Agent、OpenClaw、Claude Code、Claude Desktop、Cursor、Windsurf、Codex CLI、Gemini CLI、VS Code、Cline、Zed 与 opencode，也可以复制配置片段手动接入；agent 可以调用 Deep Sleep 界面上的全部操作，需要管理员密码或 Touch ID 的操作会提示去对应页面完成
+- 软件包新增 Deno、Bun、pnpm、GitHub CLI、ripgrep、fd、bat、zoxide、fzf 九种命令行工具，共 31 种；版本列表从官方自动获取并组合，默认每 24 小时自动刷新一次，可在设置里关闭，也可手动刷新
+- 每日构建（nightly）改用专用版本号 vNYYYYMMDD_X（UTC 日期加当天序号），由 GitHub Actions 自动分配，自动更新按这个版本号识别新构建
+
+### 本次更新中做出了下列优化：
+
+- 开发者工具页签栏更紧凑，选中项有明确高亮；软件包、服务与网站页的操作改成图标按钮，悬停能看到提示
+
+### 本次更新中修复了下列问题：
+
+- 每日构建渠道下载失败后每 5 秒重试一次并无限循环。现在按 5 秒、30 秒、5 分钟退避，重试次数用完就停
+- 每日构建下载改为按运行号取对应那一次构建，主地址失败自动换备用地址；下载的包会核对包里的版本号与算出的 nightly 版本一致
+- 从每日构建切回正式版渠道时，正式版更新不再被误判成无法比较而不提示安装
+
 ## DeepSleep v1.18.2 - Beta
 
 ### 本次更新中做出了下列优化：

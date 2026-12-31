@@ -49,6 +49,21 @@ public enum UpdateFlow {
         return .download(version: releaseVersion)
     }
 
+    /// 正在运行 nightly 构建时，「切回稳定版 / 预发布版」的下一步。
+    ///
+    /// nightly 的版本号（`N20261231_4`）与 Release 的 `X.Y.Z` 不能直接比，改比
+    /// 构建时的基准版本（nightly 包里的 `DSNightlyBaseVersion`）：
+    ///   - 正式版比基准高：照常升级；
+    ///   - 等于基准：也提供安装（当天的 nightly 回到同版本正式版，正式版为准）；
+    ///   - 比基准低：不降级。
+    public static func action(afterNightlyCheck baseVersion: String,
+                              releaseVersion: String) -> Action {
+        guard let cmp = SemanticVersion.compare(releaseVersion, baseVersion) else {
+            return .none
+        }
+        return cmp >= 0 ? .download(version: releaseVersion) : .none
+    }
+
     /// 校验通过之后的下一步。
     ///
     /// **装不装由「安装前先询问」这个开关决定**，不由调用方决定 ——

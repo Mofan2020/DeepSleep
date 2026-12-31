@@ -57,6 +57,30 @@ jobs:
           echo "DEEPSLEEP_SIGN_KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
           echo "签名身份已就绪：$IDENTITY"
 
+      - name: 计算 nightly 版本号
+        id: nightly
+        # main 分支的 push 构建（不是 tag、也不是手动触发）才有 nightly 版本号：
+        # vNYYYYMMDD_X，日期用这次运行的创建时间（UTC），X 是当天第几个构建。
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          RUN_ID="${{ github.run_id }}"
+          CREATED=$(gh api "repos/${{ github.repository }}/actions/runs/$RUN_ID" --jq .created_at)
+          DAY="${CREATED%%T*}"
+          DATE_KEY="${DAY//-/}"
+          # 当天所有 main push 构建里，运行 id 不大于本次的数量 = 本次的序号。
+          # 只看 id 不大于自己的运行，并行触发的构建也不会撞号。
+          COUNT=$(gh api --paginate \
+            "repos/${{ github.repository }}/actions/workflows/release.yml/runs?branch=main&event=push&created=${DAY}&per_page=100" \
+            --jq '.workflow_runs[].id' \
+            | awk -v id="$RUN_ID" '$1 <= id' | wc -l | tr -d ' ')
+          NIGHTLY_VERSION="N${DATE_KEY}_${COUNT}"
+          echo "nightly_version=$NIGHTLY_VERSION" >> "$GITHUB_OUTPUT"
+          echo "DEEPSLEEP_NIGHTLY_VERSION=$NIGHTLY_VERSION" >> "$GITHUB_ENV"
+          echo "nightly 版本：$NIGHTLY_VERSION（UTC $DAY 的第 $COUNT 个构建）"
+
       - name: 构建并打包
         run: bash scripts/build-release.sh
 
@@ -74,7 +98,7 @@ jobs:
           path: build/release/
 
       - name: 上传 main 分支夜间构建产物
-        if: github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: DeepSleep-nightly

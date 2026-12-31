@@ -11,6 +11,12 @@
 #  用法：scripts/build-release.sh
 #  产物：build/release/ 下
 #
+#  版本号：
+#    · 默认用 project.yml 的 MARKETING_VERSION（正式版 / 预发布版，vX.Y.Z）；
+#    · 设置环境变量 DEEPSLEEP_NIGHTLY_VERSION=NYYYYMMDD_X（GitHub Actions 的
+#      main 分支构建会自动算好）时，改用这个 nightly 版本号，并把基准版本写进
+#      Info.plist 的 DSNightlyBaseVersion，供应用切回正式版渠道时比较。
+#
 #  注意 zip 内必须是「Deep Sleep.app」这一层，而不是它的内容 ——
 #  ditto 的 --keepParent 正是为此。少了它，自动更新解出来的会是一堆
 #  散文件而不是一个可替换的 .app。
@@ -20,16 +26,37 @@ set -eu
 
 cd "$(dirname "$0")/.."
 
-VERSION=$(/usr/bin/sed -n 's/^ *MARKETING_VERSION: *"\(.*\)"/\1/p' project.yml | head -1)
-if [ -z "$VERSION" ]; then
+BASE_VERSION=$(/usr/bin/sed -n 's/^ *MARKETING_VERSION: *"\(.*\)"/\1/p' project.yml | head -1)
+if [ -z "$BASE_VERSION" ]; then
     echo "无法从 project.yml 读出 MARKETING_VERSION" >&2
     exit 1
+fi
+
+NIGHTLY_VERSION="${DEEPSLEEP_NIGHTLY_VERSION:-}"
+if [ -n "$NIGHTLY_VERSION" ]; then
+    case "$NIGHTLY_VERSION" in
+        N*) ;;
+        *)
+            echo "DEEPSLEEP_NIGHTLY_VERSION 形状不对：$NIGHTLY_VERSION（应为 NYYYYMMDD_X）" >&2
+            exit 1
+            ;;
+    esac
+    if ! printf '%s' "$NIGHTLY_VERSION" | /usr/bin/grep -Eq '^N[0-9]{8}_[0-9]+$'; then
+        echo "DEEPSLEEP_NIGHTLY_VERSION 形状不对：$NIGHTLY_VERSION（应为 NYYYYMMDD_X）" >&2
+        exit 1
+    fi
+    VERSION="$NIGHTLY_VERSION"
+else
+    VERSION="$BASE_VERSION"
 fi
 
 OUT="build/release"
 APP="build/Build/Products/Release/Deep Sleep.app"
 
 echo "==> 版本 $VERSION"
+if [ -n "$NIGHTLY_VERSION" ]; then
+    echo "==> nightly 构建：基准版本 $BASE_VERSION"
+fi
 echo "==> 生成工程"
 /usr/local/bin/xcodegen generate >/dev/null 2>&1 || xcodegen generate >/dev/null
 
@@ -38,6 +65,7 @@ xcodebuild -project DeepSleep.xcodeproj \
            -scheme DeepSleep \
            -configuration Release \
            -derivedDataPath build \
+           MARKETING_VERSION="$VERSION" \
            build -quiet
 
 if [ ! -d "$APP" ]; then
@@ -45,20 +73,20 @@ if [ ! -d "$APP" ]; then
     exit 1
 fi
 
-# 产物里的版本号必须与 project.yml 一致，否则自动更新会认为下载的包
-# 与 Release 声称的版本不符而拒绝安装 —— 与其等到用户那边才发现，不如这里就拦下。
+# 产物里的版本号必须与预期的一致，否则自动更新会认为下载的包
+# 与声称的版本不符而拒绝安装 —— 与其等到用户那边才发现，不如这里就拦下。
 BUILT_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist")
 if [ "$BUILT_VERSION" != "$VERSION" ]; then
-    echo "版本不一致：project.yml 是 $VERSION，产物是 $BUILT_VERSION" >&2
+    echo "版本不一致：预期 $VERSION，产物是 $BUILT_VERSION" >&2
     exit 1
 fi
 
-# nightly 构建注入 GITHUB_RUN_NUMBER：应用据此知道自己对应哪个运行号，
-# 手动从 Actions 产物安装的夜间版不会把同一版再下载一遍。
-if [ -n "${GITHUB_RUN_NUMBER:-}" ]; then
-    echo "==> 注入 nightly 运行号 $GITHUB_RUN_NUMBER"
+if [ -n "$NIGHTLY_VERSION" ]; then
+    # 基准版本用来在「切回正式版渠道」时比较：nightly 版本号不能与 X.Y.Z 直接比。
+    echo "==> 写入 nightly 基准版本 $BASE_VERSION"
+    /usr/libexec/PlistBuddy -c "Delete :DSNightlyBaseVersion" "$APP/Contents/Info.plist" 2>/dev/null || true
+    /usr/libexec/PlistBuddy -c "Add :DSNightlyBaseVersion string $BASE_VERSION" "$APP/Contents/Info.plist"
     /usr/libexec/PlistBuddy -c "Delete :DSNightlyRunNumber" "$APP/Contents/Info.plist" 2>/dev/null || true
-    /usr/libexec/PlistBuddy -c "Add :DSNightlyRunNumber integer $GITHUB_RUN_NUMBER" "$APP/Contents/Info.plist"
 fi
 
 echo "==> 用固定身份签名"
@@ -93,6 +121,10 @@ echo
 echo "产物："
 /bin/ls -lh DeepSleep.zip DeepSleep.zip.sha256
 echo
-echo "发 Release 用："
-echo "  gh release create v$VERSION '$OUT/DeepSleep.zip' '$OUT/DeepSleep.zip.sha256' \\"
-echo "     --title 'v$VERSION' --notes '...'"
+if [ -n "$NIGHTLY_VERSION" ]; then
+    echo "nightly 版本：v$VERSION（不创建 Release）"
+else
+    echo "发 Release 用："
+    echo "  gh release create v$VERSION '$OUT/DeepSleep.zip' '$OUT/DeepSleep.zip.sha256' \\"
+    echo "     --title 'v$VERSION' --notes '...'"
+fi

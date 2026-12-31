@@ -53,7 +53,7 @@ struct UpdateView: View {
                 HStack(spacing: DS.Space.md) {
                     MetricTile(
                         title: L10n.t("当前版本"),
-                        value: updates.currentVersion,
+                        value: updates.currentVersionDisplay,
                         status: L10n.t("已安装"),
                         tint: .primary
                     )
