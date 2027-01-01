@@ -3,9 +3,9 @@
 > 本文件只留当前状态、实测证据与设计决策；v1.2.0 ~ v1.12.0 与 2026-11-16 ~ 2026-12-20
 > 的逐版实施记录都在 [notes-history.md](notes-history.md)，要查当时的取舍去那儿翻。
 
-## 当前状态（2026-12-31）
+## 当前状态（2027-01-01）
 
-- 版本：2.0.0（build 33）。发布冻结已解除（Apple Developer Program 签名计划取消，沿用自签证书签名链路），2026-12-31 发布 2.0.0 正式版；nightly 渠道启用专用版本号 `vNYYYYMMDD_X`（UTC 日期 + 当天序号），由 GitHub Actions 在 main 分支 push 构建时自动分配。
+- 版本：2.0.1（build 34）。2027-01-01 基于 main 的更新检查、开发者工具诊断与助手修复发布 2.0.1 预发布（tag v2.0.1）；2.0.0 正式版于 2026-12-31 发布；nightly 渠道启用专用版本号 `vNYYYYMMDD_X`（UTC 日期 + 当天序号），由 GitHub Actions 在 main 分支 push 构建时自动分配。
 - 工具链：软件包（数据库 / PHP / Web 服务器 / Mailpit）、网站与数据库管理、证书中心、DDNS、备份中心、Mini Uptime（监控循环 + 本机 WebUI + 桌面通知，故障与恢复写入运行日志）。
 - 运行日志：应用日志落盘到 `~/Library/Application Support/DeepSleep/logs/app.log`，重启读回、按条数与天数裁剪；开发者工具、DDNS、Mini Uptime、证书中心、备份中心的成败都写进同一条日志。
 - 启动恢复：DDNS 循环、证书续期循环、Mini Uptime 监控与本机 WebUI 在应用启动时恢复，不依赖打开页面；Mini Uptime 的故障通知与 WebUI 实时状态源也在启动时接好。
@@ -838,3 +838,4 @@ t= 28.9 HIDIdleTime=   35.51
 - `bash scripts/run-all-tests.sh`：5687 项断言通过，0 个脚本失败。
 - `python3 scripts/check-l10n.py`：缺译 0、占位符 0、空值 0、未真正翻译 0（多余旧 key 58，退出 0）；`python3 scripts/check-docs.py` 全部一致。
 - 未验证：真实窗口里的侧边栏红点与「下载更新」按钮、实际下载更新流程（不连网自动测试只覆盖纯逻辑）；已安装的特权助手需要重新安装/更新后才能带上 SIGPIPE 与进程接管修复，直接监听 80/443 的真实启动与助手重启后的接管需要用户在真机上复测。
+- 2027-01-01 将版本号升到 2.0.1（build 34），README 两份、release-notes.md（v2.0.1 - Beta）与 docs/release.md 同步，打 tag v2.0.1 发布预发布；正式版待用户实测确认。
