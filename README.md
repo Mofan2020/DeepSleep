@@ -13,8 +13,9 @@ macOS has never had a real answer to: *"I want my Mac to stay awake until this d
 ![License](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![Release](https://img.shields.io/github/v/release/Mofan2020/DeepSleep)
 ![Downloads](https://img.shields.io/github/downloads/Mofan2020/DeepSleep/total)
+![Stars](https://img.shields.io/github/stars/Mofan2020/DeepSleep)
 
-[中文文档](./README.zh-CN.md) · [Releases](https://github.com/Mofan2020/DeepSleep/releases)
+[中文文档](./README.zh-CN.md) · [Releases](https://github.com/Mofan2020/DeepSleep/releases) · [Tweet this project](https://twitter.com/intent/tweet?text=Deep%20Sleep%3A%20a%20native%20macOS%20sleep%20and%20power%20manager%20in%20Swift&url=https%3A%2F%2Fgithub.com%2FMofan2020%2FDeepSleep)
 
 - **Bundle ID**: `com.skyc8266.deepsleep`
 - **App name**: Deep Sleep
@@ -263,6 +264,10 @@ python3 scripts/check-docs.py
 ```
 
 It compares the CLI flag table, protocol command table, URL command table, Siri phrases, protection list, version numbers, and file references.
+
+## Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=Mofan2020/DeepSleep&type=Date)](https://star-history.com/#Mofan2020/DeepSleep&Date)
 
 ## License
 

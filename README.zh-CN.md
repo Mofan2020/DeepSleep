@@ -11,6 +11,9 @@
 ![License](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![Release](https://img.shields.io/github/v/release/Mofan2020/DeepSleep)
 ![Downloads](https://img.shields.io/github/downloads/Mofan2020/DeepSleep/total)
+![Stars](https://img.shields.io/github/stars/Mofan2020/DeepSleep)
+
+[在 X 上分享这个项目](https://twitter.com/intent/tweet?text=Deep%20Sleep%3A%20a%20native%20macOS%20sleep%20and%20power%20manager%20in%20Swift&url=https%3A%2F%2Fgithub.com%2FMofan2020%2FDeepSleep)
 
 原生 Swift 写的 macOS 睡眠管理器。用来保持清醒、彻底禁止休眠，也能定时睡眠与计划唤醒。
 
@@ -528,6 +531,10 @@ python3 scripts/check-docs.py
 ```
 
 它会比对命令行参数表、协议命令表、URL 命令表、Siri 短语、保护名单、版本号与文件引用。
+
+## Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=Mofan2020/DeepSleep&type=Date)](https://star-history.com/#Mofan2020/DeepSleep&Date)
 
 ## 许可证
 
