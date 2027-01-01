@@ -610,8 +610,6 @@ Top 3: %@</string>
 	<string>Don't run</string>
 	<key>不阻止系统睡眠，也不能阻止电池耗尽时关机。</key>
 	<string>Doesn’t prevent system sleep, and won’t stop a shutdown when the battery runs out.</string>
-	<key>不需要你点任何按钮。</key>
-	<string>no button presses needed.</string>
 	<key>不需要更新</key>
 	<string>No update needed</string>
 	<key>与 90°C 风扇兜底同一份数据。
@@ -2452,8 +2450,6 @@ Top 3: %@</string>
 	<string>More</string>
 	<key>更新</key>
 	<string>Updates</string>
-	<key>更新准备失败</key>
-	<string>Update preparation failed</string>
 	<key>更新失败</key>
 	<string>Update failed</string>
 	<key>更新失败：{0}</key>
@@ -2862,8 +2858,6 @@ Top 3: %@</string>
 	<string>{0} times a day</string>
 	<key>每天定时给订阅制 AI 服务发一条极短请求。能否延长使用窗口由服务方决定，需要自己实测。</key>
 	<string>Sends a very short request to subscription AI services on a daily schedule. Whether it extends your usage window is up to the provider; test it yourself.</string>
-	<key>每天检查一次。发现新版本会自动把安装包下载下来并校验，</key>
-	<string>Checks once a day. When a new version shows up, it downloads and verifies the installer,</string>
 	<key>每小时整点</key>
 	<string>Hourly on the hour</string>
 	<key>每月 1 号 4:00</key>
@@ -6068,10 +6062,6 @@ Top 3: %@</string>
 	<string>Adds a managed block marked # &gt;&gt;&gt; DeepSleep DevTools &gt;&gt;&gt; to ~/.zshrc; you can turn it off at any time.</string>
 	<key>有服务运行时，退出前先确认</key>
 	<string>Confirm before quitting while services are running</string>
-	<key>使用特权助手转发 80/443 端口</key>
-	<string>Forward ports 80/443 via the privileged helper</string>
-	<key>Web 服务器以普通用户运行在高端口，助手下发给它监听 80/443 并原样转发。</key>
-	<string>Web servers run as your user on high ports; the helper listens on 80/443 and forwards traffic untouched.</string>
 	<key>数据目录</key>
 	<string>Data Directory</string>
 	<key>目录布局：packages/ 安装的软件包，data/ 数据，config/ 配置，logs/ 日志，bin/ 命令软链接。</key>
@@ -9226,5 +9216,15 @@ Top 3: %@</string>
 	<string>Fast recursive text search</string>
 	<key>在浏览器打开</key>
 	<string>Open in Browser</string>
+	<key>每天检查一次。发现新版本时不会自动下载，只在左侧「更新」旁显示一个红点，点进这一页再手动下载。</key>
+	<string>Checks once a day. When an update is found it is not downloaded automatically; a red dot appears next to "Updates" in the sidebar, and you can download it from this page.</string>
+	<key>重试下载</key>
+	<string>Retry download</string>
+	<key>下载更新</key>
+	<string>Download update</string>
+	<key>有新版本可用</key>
+	<string>Update available</string>
+	<key>在左侧「更新」显示红点，等待手动下载</key>
+	<string>A red dot is shown next to "Updates" in the sidebar; waiting for manual download</string>
 </dict>
 </plist>

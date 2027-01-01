@@ -83,9 +83,6 @@ extension ControlRouter {
                 if let value = params["confirm_quit_with_services"]?.boolValue {
                     settings.confirmQuitWithServices = value
                 }
-                if let value = params["helper_port_forward_enabled"]?.boolValue {
-                    settings.helperPortForwardEnabled = value
-                }
                 if let value = params.optInt("adminer_port") {
                     settings.adminerPort = max(1, min(value, 65535))
                 }

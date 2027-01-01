@@ -342,6 +342,7 @@ struct ContentView: View {
     /// 订阅 `revision` 而不是 `page`：连续两次请求同一个页面时
     /// 目标值没变，订阅 `page` 不会被唤醒。
     @ObservedObject private var router = PageRouter.shared
+    @ObservedObject private var updates = UpdateManager.shared
     /// 语言设置。切语言时整个界面重建（见 body 上的 `.id`）。
     @ObservedObject private var l10n = L10n.shared
 
@@ -387,7 +388,7 @@ struct ContentView: View {
                 ForEach(filteredGroups) { group in
                     Section(group.title) {
                         ForEach(group.items) { item in
-                            Label(item.title, systemImage: item.symbol).tag(item)
+                            sidebarRow(item)
                         }
                     }
                 }
@@ -414,6 +415,22 @@ struct ContentView: View {
                 }
             }
         )
+    }
+
+    /// 侧边栏的一行。发现新版本时只在「更新」这一行右侧放一个红点。
+    @ViewBuilder
+    private func sidebarRow(_ item: SidebarItem) -> some View {
+        HStack(spacing: 6) {
+            Label(item.title, systemImage: item.symbol)
+            if item == .update && updates.hasAvailableUpdate {
+                Spacer(minLength: 0)
+                Circle()
+                    .fill(Color.red)
+                    .frame(width: 7, height: 7)
+                    .accessibilityLabel(L10n.t("有新版本可用"))
+            }
+        }
+        .tag(item)
     }
 
     /// 独立入口（总览）按搜索词过滤。

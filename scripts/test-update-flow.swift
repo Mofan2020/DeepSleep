@@ -54,9 +54,9 @@ struct UpdateFlowTests {
     static func testCheckDecision() {
         print("== 检查结果 → 下一步 ==")
 
-        check("版本更高 → 去下载",
+        check("版本更高 → 标记为可更新",
               UpdateFlow.action(afterCheck: "1.11.0", releaseVersion: "1.11.1")
-                == .download(version: "1.11.1"))
+                == .available(version: "1.11.1"))
         check("同版本 → 什么都不做（不能反复装同一个版本）",
               UpdateFlow.action(afterCheck: "1.11.0", releaseVersion: "1.11.0")
                 == .none)
@@ -68,26 +68,26 @@ struct UpdateFlowTests {
                 == .none)
         check("\"1.10.0\" 比 \"1.9.0\" 新（数字段比较，不是字符串比较）",
               UpdateFlow.action(afterCheck: "1.9.0", releaseVersion: "1.10.0")
-                == .download(version: "1.10.0"))
+                == .available(version: "1.10.0"))
 
         // 从 nightly 切回正式版渠道：nightly 版本号不能与 X.Y.Z 直接比，按构建时的基准版本判断。
         check("nightly 切正式版：正式版比基准高 → 下载",
               UpdateFlow.action(afterNightlyCheck: "1.18.2", releaseVersion: "2.0.0")
-                == .download(version: "2.0.0"))
+                == .available(version: "2.0.0"))
         check("nightly 切正式版：等于基准也下载（回到同版本正式版）",
               UpdateFlow.action(afterNightlyCheck: "2.0.0", releaseVersion: "2.0.0")
-                == .download(version: "2.0.0"))
+                == .available(version: "2.0.0"))
         check("nightly 切正式版：低于基准 → 不降级",
               UpdateFlow.action(afterNightlyCheck: "2.0.0", releaseVersion: "1.18.2") == .none)
         check("nightly 切正式版：版本号解析不了 → 不动作",
               UpdateFlow.action(afterNightlyCheck: "2.0.0", releaseVersion: "banana") == .none)
 
-        // 关键回归：以前自动检查在这之前就 return 了，包根本没下过。
-        // 现在「发现新版本」之后的动作只能是下载，不存在「停在发现」这个出口。
+        // 关键回归：发现新版本只标记可更新（侧边栏红点 + 手动下载按钮），
+        // 不在检查阶段自动下载。
         for release in ["1.11.1", "1.12.0", "2.0.0"] {
             let action = UpdateFlow.action(afterCheck: "1.11.0", releaseVersion: release)
-            check("发现 \(release) 之后必定进入下载",
-                  action == .download(version: release), "\(action)")
+            check("发现 \(release) 之后标记为可更新（不自动下载）",
+                  action == .available(version: release), "\(action)")
         }
     }
 

@@ -28,8 +28,8 @@ public enum UpdateFlow {
     public enum Action: Equatable {
         /// 没什么可做的：已是最新，或者版本号解析不了。
         case none
-        /// 需要下载并校验。
-        case download(version: String)
+        /// 发现新版本，标记为可下载；由用户手动点「下载更新」再开始下载。
+        case available(version: String)
         /// 已校验通过，等用户点「立即更新并重启」。
         case awaitConfirmation(version: String)
         /// 直接安装并重启。
@@ -46,7 +46,7 @@ public enum UpdateFlow {
         guard SemanticVersion.isUpgrade(from: currentVersion, to: releaseVersion) else {
             return .none
         }
-        return .download(version: releaseVersion)
+        return .available(version: releaseVersion)
     }
 
     /// 正在运行 nightly 构建时，「切回稳定版 / 预发布版」的下一步。
@@ -61,7 +61,7 @@ public enum UpdateFlow {
         guard let cmp = SemanticVersion.compare(releaseVersion, baseVersion) else {
             return .none
         }
-        return cmp >= 0 ? .download(version: releaseVersion) : .none
+        return cmp >= 0 ? .available(version: releaseVersion) : .none
     }
 
     /// 校验通过之后的下一步。

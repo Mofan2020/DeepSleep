@@ -610,8 +610,6 @@ Top 3：%@</string>
 	<string>不运行</string>
 	<key>不阻止系统睡眠，也不能阻止电池耗尽时关机。</key>
 	<string>不阻止系统睡眠，也不能阻止电池耗尽时关机。</string>
-	<key>不需要你点任何按钮。</key>
-	<string>不需要你点任何按钮。</string>
 	<key>不需要更新</key>
 	<string>不需要更新</string>
 	<key>与 90°C 风扇兜底同一份数据。
@@ -2472,8 +2470,6 @@ Top 3：%@</string>
 	<string>更多操作</string>
 	<key>更新</key>
 	<string>更新</string>
-	<key>更新准备失败</key>
-	<string>更新准备失败</string>
 	<key>更新失败</key>
 	<string>更新失败</string>
 	<key>更新失败：{0}</key>
@@ -2886,8 +2882,6 @@ Top 3：%@</string>
 	<string>每天 {0} 次</string>
 	<key>每天定时给订阅制 AI 服务发一条极短请求。能否延长使用窗口由服务方决定，需要自己实测。</key>
 	<string>每天定时给订阅制 AI 服务发一条极短请求。能否延长使用窗口由服务方决定，需要自己实测。</string>
-	<key>每天检查一次。发现新版本会自动把安装包下载下来并校验，</key>
-	<string>每天检查一次。发现新版本会自动把安装包下载下来并校验，</string>
 	<key>每小时整点</key>
 	<string>每小时整点</string>
 	<key>每月 1 号 4:00</key>
@@ -5716,10 +5710,6 @@ Top 3：%@</string>
 	<string>在 ~/.zshrc 里用 # &gt;&gt;&gt; DeepSleep DevTools &gt;&gt;&gt; 注释圈出一块托管区域，随时可以取消。</string>
 	<key>有服务运行时，退出前先确认</key>
 	<string>有服务运行时，退出前先确认</string>
-	<key>使用特权助手转发 80/443 端口</key>
-	<string>使用特权助手转发 80/443 端口</string>
-	<key>Web 服务器以普通用户运行在高端口，助手下发给它监听 80/443 并原样转发。</key>
-	<string>Web 服务器以普通用户运行在高端口，助手下发给它监听 80/443 并原样转发。</string>
 	<key>数据目录</key>
 	<string>数据目录</string>
 	<key>目录布局：packages/ 安装的软件包，data/ 数据，config/ 配置，logs/ 日志，bin/ 命令软链接。</key>
@@ -8872,5 +8862,15 @@ Top 3：%@</string>
 	<string>高速递归文本搜索</string>
 	<key>在浏览器打开</key>
 	<string>在浏览器打开</string>
+	<key>每天检查一次。发现新版本时不会自动下载，只在左侧「更新」旁显示一个红点，点进这一页再手动下载。</key>
+	<string>每天检查一次。发现新版本时不会自动下载，只在左侧「更新」旁显示一个红点，点进这一页再手动下载。</string>
+	<key>重试下载</key>
+	<string>重试下载</string>
+	<key>下载更新</key>
+	<string>下载更新</string>
+	<key>有新版本可用</key>
+	<string>有新版本可用</string>
+	<key>在左侧「更新」显示红点，等待手动下载</key>
+	<string>在左侧「更新」显示红点，等待手动下载</string>
 </dict>
 </plist>

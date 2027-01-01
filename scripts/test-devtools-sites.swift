@@ -62,6 +62,14 @@ struct DevToolsSitesTests {
                    DevToolsPortPlanner.internalPort(external: 443, used: [], externals: [443], occupied: []) ?? -1)
         check("低端口偏移超出 65535 返回 nil", DevToolsPortPlanner.internalPort(external: 65000, used: [], externals: [], occupied: []) == nil)
 
+        // 诊断重算配置时必须沿用运行中服务已分配的端口，而不是因为自己的 worker
+        // 正监听着 8080 就顺延到 8083（那会误报配置漂移和“端口没有在监听”）。
+        checkEqual("已有生效规则 80→8080 时沿用 8080，即使 8080 正被自己占用", 8080,
+                   DevToolsPortPlanner.reusableInternalPort(active: 8080, used: [], externals: [80]) ?? -1)
+        check("已有规则与其它内部端口冲突时不沿用", DevToolsPortPlanner.reusableInternalPort(active: 8080, used: [8080], externals: [80]) == nil)
+        check("已有规则非法时不沿用", DevToolsPortPlanner.reusableInternalPort(active: 0, used: [], externals: [80]) == nil)
+        check("已有规则与外部端口冲突时不沿用", DevToolsPortPlanner.reusableInternalPort(active: 80, used: [], externals: [80]) == nil)
+
         // Nginx 静态站点（HTTP + HTTPS）
         let nginx = (try? DevToolsLaunchPlans.renderSiteFile(for: site, serverKind: .nginx,
                                                               defaultHTTPPort: 80, defaultHTTPSPort: 443,

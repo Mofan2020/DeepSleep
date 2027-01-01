@@ -1909,6 +1909,7 @@ private final class HelperServer {
     private func installSignalHandlers() {
         signal(SIGTERM, SIG_IGN)
         signal(SIGINT, SIG_IGN)
+        signal(SIGPIPE, SIG_IGN)
 
         let termSource = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
         termSource.setEventHandler { [weak self] in
@@ -2042,6 +2043,11 @@ guard geteuid() == 0 else {
     FileHandle.standardError.write(Data("deepsleep-helper 必须以 root 身份运行\n".utf8))
     exit(1)
 }
+
+// 助手处理客户端连接与子进程管道时都可能碰到对端已关闭的情况。
+// 默认 SIGPIPE 会直接杀死整个守护进程（把这台机器上的 root nginx 变成孤儿），
+// 这里在启动任何线程前就忽略它，配合 UnixSocket.sendFrame 的 SO_NOSIGPIPE。
+signal(SIGPIPE, SIG_IGN)
 
 // 测试模式：--test-cputemp 触发一次 SMC 读并打印结果后退出。
 // 仅供 sudo 手工跑验证,不参与 launchd 启动路径。

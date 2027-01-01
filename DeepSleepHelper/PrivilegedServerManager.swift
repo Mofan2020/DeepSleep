@@ -5,6 +5,10 @@
 //  以 root 身份直接启动 Web 服务器（nginx 直接监听 80/443）。
 //  只允许启动调用方 DevTools 目录下的 nginx/httpd/caddy，并且参数里的绝对路径必须落在该目录内。
 //
+//  运行的进程记录会以 root-only JSON 存在 /var/run，助手重启（更新、被 launchd
+//  重新拉起）后会按 PID + 可执行文件路径接管仍在运行的子进程。否则旧 nginx
+//  master 会成为无人认领的 root 进程，继续占着 80/443，而新助手对它一无所知。
+//
 
 import Foundation
 #if canImport(Darwin)
@@ -21,22 +25,52 @@ final class PrivilegedServerManager {
 
     static let shared = PrivilegedServerManager()
 
+    private struct PersistedRecord: Codable {
+        let id: String
+        let pid: Int32
+        let executablePath: String
+        let label: String
+    }
+
     private final class Entry {
-        let process: Process
+        let pid: Int32
+        let process: Process?
         let logHandle: FileHandle?
         let label: String
-        init(process: Process, logHandle: FileHandle?, label: String) {
+        let executablePath: String
+
+        init(process: Process, logHandle: FileHandle?, label: String, executablePath: String) {
+            self.pid = process.processIdentifier
             self.process = process
             self.logHandle = logHandle
             self.label = label
+            self.executablePath = executablePath
+        }
+
+        init(adoptedPID: Int32, logHandle: FileHandle?, label: String, executablePath: String) {
+            self.pid = adoptedPID
+            self.process = nil
+            self.logHandle = logHandle
+            self.label = label
+            self.executablePath = executablePath
+        }
+
+        var isRunning: Bool {
+            if let process { return process.isRunning }
+            return PrivilegedServerManager.processIsAlive(pid)
         }
     }
+
+    private static let statePath = "/var/run/com.skyc8266.deepsleep.privilegedservers.json"
+    private static let allowedNames = ["nginx", "httpd", "caddy"]
 
     private let lock = NSLock()
     private var running: [String: Entry] = [:]
     private var lastExit: [String: Int32] = [:]
 
-    private init() {}
+    private init() {
+        restorePersisted()
+    }
 
     /// 启动一个特权 Web 服务器；返回 (pid, label)。
     func start(id: String,
@@ -52,8 +86,7 @@ final class PrivilegedServerManager {
         guard let executable = validateExistingPath(executablePath, root: devToolsRoot) else {
             return fail("可执行文件必须位于 DevTools 目录内")
         }
-        let allowedNames = ["nginx", "httpd", "caddy"]
-        guard allowedNames.contains(executable.lastPathComponent) else {
+        guard Self.allowedNames.contains(executable.lastPathComponent) else {
             return fail("只允许启动 nginx、httpd 或 caddy")
         }
         guard FileManager.default.isExecutableFile(atPath: executable.path) else {
@@ -81,9 +114,13 @@ final class PrivilegedServerManager {
         }
 
         lock.lock()
-        if let existing = running[id], existing.process.isRunning {
-            lock.unlock()
-            return .success((existing.process.processIdentifier, existing.label))
+        if let existing = running[id] {
+            if existing.isRunning {
+                lock.unlock()
+                return .success((existing.pid, existing.label))
+            }
+            running.removeValue(forKey: id)
+            persistLocked()
         }
         lock.unlock()
 
@@ -104,30 +141,25 @@ final class PrivilegedServerManager {
         } catch {
             logHandle = nil
         }
-        // 兼容 Swift 的错误处理：上面 do/catch 里如果打开失败就不重定向输出
-        let outputHandle: FileHandle
-        if let logHandle {
-            outputHandle = logHandle
-        } else {
-            outputHandle = FileHandle.nullDevice
-        }
 
         let process = Process()
         process.executableURL = executable
         process.arguments = arguments
         process.currentDirectoryURL = working
         process.standardInput = FileHandle.nullDevice
-        process.standardOutput = outputHandle
-        process.standardError = outputHandle
+        process.standardOutput = logHandle ?? FileHandle.nullDevice
+        process.standardError = logHandle ?? FileHandle.nullDevice
         let serviceID = id
         process.terminationHandler = { [weak self] finished in
-            let code = finished.terminationStatus
-            self?.lock.lock()
-            if let entry = self?.running.removeValue(forKey: serviceID) {
+            guard let self else { return }
+            self.lock.lock()
+            if let entry = self.running[serviceID], entry.process === finished {
+                self.running.removeValue(forKey: serviceID)
                 try? entry.logHandle?.close()
-                self?.lastExit[serviceID] = code
+                self.lastExit[serviceID] = finished.terminationStatus
+                self.persistLocked()
             }
-            self?.lock.unlock()
+            self.lock.unlock()
         }
         do {
             try process.run()
@@ -135,11 +167,15 @@ final class PrivilegedServerManager {
             try? logHandle?.close()
             return fail("启动失败：\(error.localizedDescription)")
         }
+        let entry = Entry(process: process, logHandle: logHandle,
+                          label: executable.lastPathComponent,
+                          executablePath: executable.path)
         lock.lock()
-        running[id] = Entry(process: process, logHandle: logHandle, label: executable.lastPathComponent)
+        running[id] = entry
         lastExit.removeValue(forKey: id)
+        persistLocked()
         lock.unlock()
-        return .success((process.processIdentifier, executable.lastPathComponent))
+        return .success((entry.pid, entry.label))
     }
 
     /// 停止指定进程：SIGTERM，等待 grace 秒后 SIGKILL。
@@ -149,29 +185,44 @@ final class PrivilegedServerManager {
             lock.unlock()
             return .success(())
         }
-        let process = entry.process
         lock.unlock()
-        if process.isRunning {
-            process.terminate()
-            let deadline = Date().addingTimeInterval(max(0.1, min(grace, 30)))
-            while process.isRunning && Date() < deadline {
-                usleep(80_000)
-            }
+        var finalCode: Int32 = 0
+        let waitLimit = max(0.1, min(grace, 30))
+        if let process = entry.process {
             if process.isRunning {
-                kill(process.processIdentifier, SIGKILL)
-                var waited = 0.0
-                while process.isRunning && waited < 2.0 {
-                    usleep(50_000)
-                    waited += 0.05
+                process.terminate()
+                let deadline = Date().addingTimeInterval(waitLimit)
+                while process.isRunning && Date() < deadline {
+                    usleep(80_000)
+                }
+                if process.isRunning {
+                    kill(process.processIdentifier, SIGKILL)
+                    var waited = 0.0
+                    while process.isRunning && waited < 2.0 {
+                        usleep(50_000)
+                        waited += 0.05
+                    }
+                }
+            }
+            finalCode = process.isRunning ? -9 : process.terminationStatus
+        } else {
+            if Self.processIsAlive(entry.pid) {
+                kill(entry.pid, SIGTERM)
+                if !waitUntilGone(entry.pid, timeout: waitLimit) {
+                    kill(entry.pid, SIGKILL)
+                    if !waitUntilGone(entry.pid, timeout: 2.0) {
+                        finalCode = -9
+                    }
                 }
             }
         }
         lock.lock()
-        if let current = running[id], current.process === process {
+        if let current = running[id], current.pid == entry.pid {
             running.removeValue(forKey: id)
-            lastExit[id] = process.isRunning ? -9 : process.terminationStatus
+            lastExit[id] = finalCode
         }
         try? entry.logHandle?.close()
+        persistLocked()
         lock.unlock()
         return .success(())
     }
@@ -181,10 +232,14 @@ final class PrivilegedServerManager {
         lock.lock()
         defer { lock.unlock() }
         if let entry = running[id] {
-            if entry.process.isRunning {
-                return .success((true, entry.process.processIdentifier, nil))
+            if entry.isRunning {
+                return .success((true, entry.pid, nil))
             }
-            return .success((false, nil, entry.process.terminationStatus))
+            let code = entry.process.map { $0.isRunning ? -1 : $0.terminationStatus } ?? -1
+            running.removeValue(forKey: id)
+            lastExit[id] = code
+            persistLocked()
+            return .success((false, nil, code))
         }
         if let code = lastExit[id] {
             return .success((false, nil, code))
@@ -195,11 +250,85 @@ final class PrivilegedServerManager {
     /// 停止全部（助手退出 / 卸载时调用）。
     func stopAll() {
         lock.lock()
-        let entries = Array(running.values)
+        let ids = Array(running.keys)
         lock.unlock()
-        for entry in entries where entry.process.isRunning {
-            entry.process.terminate()
+        for id in ids {
+            _ = stop(id: id, grace: 2)
         }
+    }
+
+    // MARK: - 运行中进程的持久化与接管
+
+    private func restorePersisted() {
+        let url = URL(fileURLWithPath: Self.statePath)
+        guard let data = try? Data(contentsOf: url),
+              let records = try? JSONDecoder().decode([PersistedRecord].self, from: data) else {
+            return
+        }
+        for record in records {
+            guard let normalized = Self.normalizedExecutable(record.executablePath),
+                  Self.looksLikeAllowedExecutable(normalized),
+                  Self.processIsAlive(record.pid),
+                  let actual = Self.executablePath(of: record.pid),
+                  actual == normalized else {
+                continue
+            }
+            running[record.id] = Entry(adoptedPID: record.pid, logHandle: nil,
+                                       label: record.label, executablePath: normalized)
+        }
+        persistLocked()
+    }
+
+    private func persistLocked() {
+        let records = running.map { key, entry in
+            PersistedRecord(id: key, pid: entry.pid,
+                            executablePath: entry.executablePath, label: entry.label)
+        }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        guard let data = try? encoder.encode(records) else { return }
+        let url = URL(fileURLWithPath: Self.statePath)
+        do {
+            try data.write(to: url, options: .atomic)
+            try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+        } catch {
+            // 记录写失败不阻止服务运行；下次助手重启只是无法接管这个进程。
+        }
+    }
+
+    private static func normalizedExecutable(_ path: String) -> String? {
+        guard path.hasPrefix("/"), !path.contains("..") else { return nil }
+        return URL(fileURLWithPath: path).standardizedFileURL
+            .resolvingSymlinksInPath().path
+    }
+
+    private static func looksLikeAllowedExecutable(_ path: String) -> Bool {
+        let name = (path as NSString).lastPathComponent
+        guard allowedNames.contains(name) else { return false }
+        return path.contains("/Library/Application Support/DeepSleep/DevTools/")
+    }
+
+    private static func executablePath(of pid: Int32) -> String? {
+        var buffer = [CChar](repeating: 0, count: 4096)
+        let length = buffer.withUnsafeMutableBytes { raw in
+            proc_pidpath(pid, raw.baseAddress, UInt32(raw.count))
+        }
+        guard length > 0 else { return nil }
+        return normalizedExecutable(String(cString: buffer))
+    }
+
+    private static func processIsAlive(_ pid: Int32) -> Bool {
+        guard pid > 1 else { return false }
+        if kill(pid, 0) == 0 { return true }
+        return errno == EPERM
+    }
+
+    private func waitUntilGone(_ pid: Int32, timeout: TimeInterval) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Self.processIsAlive(pid) && Date() < deadline {
+            usleep(80_000)
+        }
+        return !Self.processIsAlive(pid)
     }
 
     private func expectedDevToolsRoot(uid: uid_t) -> URL? {

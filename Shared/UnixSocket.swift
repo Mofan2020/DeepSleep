@@ -174,6 +174,12 @@ public enum UnixSocket {
 
     /// 发送一帧：4 字节大端长度 + JSON 负载。
     public static func sendFrame<T: Encodable>(_ fd: Int32, _ value: T) throws {
+        // 对端在超时后关掉连接时，write 会收到 EPIPE。默认动作是 SIGPIPE 终止
+        // 整个进程 —— 助手绝不能因为一次客户端断开而死（会把它拉起的 root
+        // nginx 变成无人认领的孤儿）。SO_NOSIGPIPE 让 write 只返回 -1。
+        var noSIGPIPE: Int32 = 1
+        setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &noSIGPIPE,
+                   socklen_t(MemoryLayout<Int32>.size))
         let payload: Data
         do {
             payload = try JSONEncoder().encode(value)

@@ -79,8 +79,7 @@ struct UpdateView: View {
                 .toggleStyle(.switch)
 
                 Text(updates.automaticallyChecks
-                     ? L10n.t("每天检查一次。发现新版本会自动把安装包下载下来并校验，")
-                       + L10n.t("不需要你点任何按钮。")
+                     ? L10n.t("每天检查一次。发现新版本时不会自动下载，只在左侧「更新」旁显示一个红点，点进这一页再手动下载。")
                      : L10n.t("关掉之后只有你在下面点「立即检查」才会去看有没有新版本。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -153,6 +152,15 @@ struct UpdateView: View {
                     }
                     .disabled(updates.phase.isBusy)
 
+                    if updates.canDownloadAvailableUpdate {
+                        Button {
+                            Task { await updates.downloadAvailableUpdate() }
+                        } label: {
+                            Label(downloadButtonTitle, systemImage: "arrow.down.circle")
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+
                     if updates.phase.readyVersion != nil {
                         Button {
                             Task { await updates.installAndRelaunch() }
@@ -168,6 +176,11 @@ struct UpdateView: View {
                 }
             }
         }
+    }
+
+    private var downloadButtonTitle: String {
+        if case .failed = updates.phase { return L10n.t("重试下载") }
+        return L10n.t("下载更新")
     }
 
     /// 上一次更新的结果。

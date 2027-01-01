@@ -804,3 +804,37 @@ t= 28.9 HIDIdleTime=   35.51
 - GitHub Actions 实测：main 推送（commit 8563f52，run 52982262681）的「计算 nightly 版本号」得到 N20261231_4（当天第 4 个 main push 构建），构建日志确认 `nightly 版本：N20261231_4`、`==> 版本 N20261231_4`、`nightly 版本：vN20261231_4（不创建 Release）`，run 成功并上传 `DeepSleep-nightly` artifact。
 - 踩坑：workflow 与 build-release.sh 的 shell 里，`$VAR` 紧贴中文全角标点（如 `$VERSION（`）时 GNU bash 会把多字节字符并进变量名，`set -u` 下报 `unbound variable`；统一写 `${VAR}`。这处让前两次 main 构建在最后一行 echo 失败（产物与签名都已完成，run 失败）。
 - 未验证：用 `gh run download` 或 nightly.link 下载这次 artifact 解包核对 Info.plist（本机到 GitHub artifact 存储的下载只有 ~10KB/s，几次都在中途断开）；应用在真实 nightly 渠道下自动发现并安装新版的完整链路（需要一台装着 nightly 的机器等下一次构建）。v2.0.0 Release 的资产已下载核对：sha256 与 `DeepSleep.zip.sha256` 一致，CFBundleShortVersionString=2.0.0、build 33，app 内含 `deepsleep-mcp`；release 已从 prerelease 翻为正式版并用 `--latest` 标为 Latest。
+
+## 2027-01-01 · 更新检查只亮红点、诊断沿用生效端口、助手 SIGPIPE 与进程接管、端口设置合并
+
+### 自动更新不再自动下载
+
+- `UpdateFlow.action(afterCheck:)` / `action(afterNightlyCheck:)` 发现新版本返回 `.available(version:)`（原 `.download` 改名）；`UpdateManager.checkForUpdates` / `checkNightly` 只记录 `pendingRelease` 并进入 `.available`，不再调用 `downloadAndPrepare`。
+- 更新页显示「下载更新」按钮（`downloadAvailableUpdate()`）；下载失败停在 `.failed` 并保留 `pendingRelease`，按钮变成「重试下载」。下载校验通过后仍按「装之前先问我一句」决定停在 `.ready` 还是直接安装。
+- 侧边栏「更新」行：`UpdateManager.hasAvailableUpdate` 为真（有已发现未装上的版本）时在行尾显示 7pt 红色圆点；`ContentView.sidebarRow(_:)` 负责渲染，替代原来的 `Label(...).tag(item)` 行。
+- 文案：自动检查说明改为「发现新版本时不会自动下载，只在左侧『更新』旁显示一个红点」；新增/删除对应中英翻译条目。
+
+### 误报诊断：端口 8083 未监听 / 配置文件不一致
+
+- 根因：`DevToolsService.planForwarding` 每次都会探测候选内部端口是否被占用；诊断在 nginx 已运行（worker 正监听 8080）时重新计算，把自己监听的 8080 当成占用，顺延到 8083，于是生成配置与磁盘上的 8080 不一致（报配置漂移），又去探测从未监听过的 8083（报「显示运行中但端口没有在监听」）。
+- 修复：`planForwarding` 读取 `portForwards[installation.id]` 中已生效的规则，`DevToolsPortPlanner.reusableInternalPort` 直接沿用已分配且未被其它服务占用的内部端口，跳过占用探测；配置对比与端口存活检查都用这份结果。`performRegenerateConfigs` 重启后 `stop` 会清空 `portForwards`，下一次 `start` 重新分配。
+- 测试：`scripts/test-devtools-sites.swift` 增加 4 条 `reusableInternalPort` 断言。
+
+### nginx 直接监听 80/443：助手被 SIGPIPE 杀死 + 进程接管
+
+- 日志证据：旧助手在直接启动 nginx 后因 `SIGPIPE` 退出（launchd 记 `exited due to SIGPIPE | sent by com.skyc8266.deepsleep.helper`），新助手内存里没有这个进程，查询返回「没有这个进程」→ 应用记为意外退出（-1），旧 root nginx 仍占着 80/443，下一次启动报端口被占用。
+- 修复 1：助手入口与信号安装处都 `signal(SIGPIPE, SIG_IGN)`；`UnixSocket.sendFrame` 对写 socket 设置 `SO_NOSIGPIPE`，客户端超时关闭连接不再杀死助手。
+- 修复 2：`PrivilegedServerManager` 把运行中的 id/pid/可执行文件/标签以 root-only JSON 写到 `/var/run/com.skyc8266.deepsleep.privilegedservers.json`；助手重启时在 `restorePersisted()` 里用 `proc_pidpath` + `kill(pid, 0)` 校验 PID 与可执行文件，接管仍在运行的进程（`status` 继续返回运行中、`stop` 用 SIGTERM→SIGKILL）。`stop` 与 `status` 都支持接管条目（`Entry.process == nil`）。
+- 测试：Debug 构建通过；SIGPIPE/接管逻辑属于 root 助手运行时，尚未在真实安装的助手上复测（需要重新安装助手并由用户实测直接监听）。
+
+### 端口转发设置合并
+
+- 删除全局 `DevToolsSettings.helperPortForwardEnabled` 开关（`DevToolsView` 的「使用特权助手转发 80/443 端口」一行、`DevToolsModels` 字段与编解码、`ControlDevToolsHandlers` 的 `helper_port_forward_enabled` 参数）；旧存档里残留的该键解码时忽略。
+- 保留唯一入口：nginx 配置里的「端口监听方式」（`listenMode`：助手转发 / 直接监听 80/443）。`planForwarding` 的低端口转发只要求助手已安装，不再读取这个被删的全局开关。删除两条旧文案及其翻译。
+
+### 验证
+
+- `xcodebuild -project DeepSleep.xcodeproj -scheme DeepSleep -configuration Debug -derivedDataPath /tmp/DeepSleepFixDD CODE_SIGNING_ALLOWED=NO build`：BUILD SUCCEEDED（含 DeepSleepHelper target）。
+- `bash scripts/run-all-tests.sh`：5687 项断言通过，0 个脚本失败。
+- `python3 scripts/check-l10n.py`：缺译 0、占位符 0、空值 0、未真正翻译 0（多余旧 key 58，退出 0）；`python3 scripts/check-docs.py` 全部一致。
+- 未验证：真实窗口里的侧边栏红点与「下载更新」按钮、实际下载更新流程（不连网自动测试只覆盖纯逻辑）；已安装的特权助手需要重新安装/更新后才能带上 SIGPIPE 与进程接管修复，直接监听 80/443 的真实启动与助手重启后的接管需要用户在真机上复测。

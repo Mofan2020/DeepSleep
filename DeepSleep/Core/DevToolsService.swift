@@ -988,6 +988,9 @@ public final class DevToolsService: ObservableObject {
             usedInternal.insert(port)
         }
         let helperReady = HelperInstaller.isInstalled
+        let activeInternal = Dictionary(
+            (portForwards[installation.id] ?? []).map { ($0.external, $0.internal) },
+            uniquingKeysWith: { _, latest in latest })
         var rules: [(external: Int, internal: Int)] = []
         // 其它运行中的 Web 服务器已占用的内部端口也算占用，不能把新服务映射过去。
         var occupiedInternal = Set<Int>()
@@ -997,8 +1000,20 @@ public final class DevToolsService: ObservableObject {
             }
         }
         for port in externals.sorted() where port < 1024 {
-            guard helperReady, settings.helperPortForwardEnabled else {
+            guard helperReady else {
                 throw DevToolsError.unsupported(L10n.f("端口 {0} 需要管理员权限：请先在「完全控制」安装助手，或把端口改到 1024 以上", port))
+            }
+            // 正在运行的服务器已经有一条生效的转发规则时沿用它的内部端口。
+            // 不能重新做占用探测：服务器自己的 worker 正监听着那个端口，探测会把
+            // 它当成“被占用”，于是诊断算出一个不同的端口，既误报配置漂移，
+            // 又拿没在监听的候选端口去检查“是否在监听”。
+            if let active = DevToolsPortPlanner.reusableInternalPort(active: activeInternal[port],
+                                                                    used: usedInternal,
+                                                                    externals: externals) {
+                portMap[port] = active
+                usedInternal.insert(active)
+                rules.append((port, active))
+                continue
             }
             // 候选内部端口被别的程序占用时（比如 8080 被本机其它服务监听了），
             // 顺延到下一个空闲端口；不能因为 8080 被占就让用户配置的 80 端口起不来。

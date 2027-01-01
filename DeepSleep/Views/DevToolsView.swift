@@ -1927,13 +1927,6 @@ struct DevToolsSettingsSheet: View {
                         get: { service.settings.confirmQuitWithServices },
                         set: { value in service.updateSettings { $0.confirmQuitWithServices = value } }))
 
-                    Toggle(L10n.t("使用特权助手转发 80/443 端口"), isOn: Binding(
-                        get: { service.settings.helperPortForwardEnabled },
-                        set: { value in service.updateSettings { $0.helperPortForwardEnabled = value } }))
-                    Text(L10n.t("Web 服务器以普通用户运行在高端口，助手下发给它监听 80/443 并原样转发。"))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-
                     Divider()
                     VStack(alignment: .leading, spacing: 4) {
                         Text(L10n.t("数据目录"))

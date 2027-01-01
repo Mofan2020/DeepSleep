@@ -1173,8 +1173,6 @@ public struct DevToolsSettings: Codable, Hashable, Sendable {
     public var zshBlockEnabled: Bool
     /// 有服务运行时退出 DeepSleep 是否先弹确认。
     public var confirmQuitWithServices: Bool
-    /// 是否使用特权助手的 80/443 端口转发。
-    public var helperPortForwardEnabled: Bool
     /// Adminer 数据库管理页面监听的端口。
     public var adminerPort: Int
     /// 是否自动从官方获取版本列表（软件包页打开与软件启动时，过期才刷新）。
@@ -1187,21 +1185,19 @@ public struct DevToolsSettings: Codable, Hashable, Sendable {
                 customGitHubProxyPrefix: String = "",
                 zshBlockEnabled: Bool = false,
                 confirmQuitWithServices: Bool = true,
-                helperPortForwardEnabled: Bool = true,
                 adminerPort: Int = 8090,
                 autoRefreshCatalog: Bool = true) {
         self.downloadPolicy = downloadPolicy
         self.customGitHubProxyPrefix = customGitHubProxyPrefix
         self.zshBlockEnabled = zshBlockEnabled
         self.confirmQuitWithServices = confirmQuitWithServices
-        self.helperPortForwardEnabled = helperPortForwardEnabled
         self.adminerPort = adminerPort
         self.autoRefreshCatalog = autoRefreshCatalog
     }
 
     private enum CodingKeys: String, CodingKey {
         case downloadPolicy, customGitHubProxyPrefix, zshBlockEnabled
-        case confirmQuitWithServices, helperPortForwardEnabled, adminerPort
+        case confirmQuitWithServices, adminerPort
         case autoRefreshCatalog
     }
 
@@ -1211,7 +1207,6 @@ public struct DevToolsSettings: Codable, Hashable, Sendable {
         customGitHubProxyPrefix = try c.decodeIfPresent(String.self, forKey: .customGitHubProxyPrefix) ?? ""
         zshBlockEnabled = try c.decodeIfPresent(Bool.self, forKey: .zshBlockEnabled) ?? false
         confirmQuitWithServices = try c.decodeIfPresent(Bool.self, forKey: .confirmQuitWithServices) ?? true
-        helperPortForwardEnabled = try c.decodeIfPresent(Bool.self, forKey: .helperPortForwardEnabled) ?? true
         adminerPort = try c.decodeIfPresent(Int.self, forKey: .adminerPort) ?? 8090
         autoRefreshCatalog = try c.decodeIfPresent(Bool.self, forKey: .autoRefreshCatalog) ?? true
     }
@@ -1371,6 +1366,16 @@ public enum DevToolPathSanitizer {
 /// 空闲端口，而不是让 Web 服务器启动失败。
 public enum DevToolsPortPlanner {
     public static let lowPortOffset = 8000
+
+    /// 正在运行的服务已经分配好的内部端口：只要格式合法、没被别的服务占用就沿用。
+    /// 诊断重算配置时不能再拿「端口是否被占用」去筛它 —— 占着它的正是这个服务自己的 worker。
+    public static func reusableInternalPort(active: Int?,
+                                            used: Set<Int>,
+                                            externals: Set<Int>) -> Int? {
+        guard let active, (1...65535).contains(active),
+              !used.contains(active), !externals.contains(active) else { return nil }
+        return active
+    }
 
     public static func internalPort(external: Int,
                                     used: Set<Int>,

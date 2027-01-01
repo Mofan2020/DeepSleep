@@ -19,10 +19,10 @@
 //    6. Release 若附带 DeepSleep.zip.sha256，则比对摘要。
 //
 //  链路上每一步都必须是用户看得见的（v1.11.1 修的就是这件事）：
-//    检查 → 发现新版本 → **自动下载** → 校验 → （按开关）安装 → 重启
-//  以前「自动检查」在下载之前就 return 了 —— 界面上写着「会自动下载」，
-//  代码里根本没下过包。这条链路现在由 UpdateFlow（纯逻辑，可离线回归）
-//  判定下一步该做什么，UpdateManager 只负责执行。
+//    检查 → 发现新版本（侧边栏红点）→ 用户点下载 → 校验 → （按开关）安装 → 重启
+//  自动检查只负责发现新版本并在侧边栏「更新」旁显示红点；下载由用户在
+//  更新页手动触发。这条链路由 UpdateFlow（纯逻辑，可离线回归）判定下一步
+//  该做什么，UpdateManager 只负责执行。
 //
 
 import AppKit
@@ -165,6 +165,29 @@ final class UpdateManager: ObservableObject {
     /// 已下载并校验通过、等待安装的新版本。
     private var prepared: (version: String, appPath: String, workDirectory: String)?
 
+    /// 检查发现、还没下载的新版本信息。只有用户点「下载更新」才会下载。
+    private var pendingRelease: ReleaseInfo?
+
+    /// 侧边栏「更新」旁的红点：有已发现但还没装上的新版本。
+    var hasAvailableUpdate: Bool {
+        if pendingRelease != nil { return true }
+        switch phase {
+        case .available, .downloading, .verifying, .ready, .installing,
+             .awaitingAuthorization, .relaunching, .installFailed:
+            return true
+        default:
+            return false
+        }
+    }
+
+    /// 有没有等待用户点击下载的版本（含下载失败后可重试）。
+    var canDownloadAvailableUpdate: Bool {
+        guard pendingRelease != nil else { return false }
+        if case .available = phase { return true }
+        if case .failed = phase { return true }
+        return false
+    }
+
     /// 上一次更新的结果。启动时读一次 —— 用户只有重启之后才知道更新成没成。
     @Published private(set) var lastUpdateOutcome: UpdateFlow.LastOutcome = .never
 
@@ -224,13 +247,8 @@ final class UpdateManager: ObservableObject {
         await checkForUpdates(automaticallyInstall: true)
     }
 
-    /// 检查是否有新版本可用；发现有就**继续往下走**。
-    ///
-    /// 完整链路：检查 → 发现新版本 → 自动下载 → 校验 → （按开关）安装。
-    /// 以前这里有一句 `guard automaticallyInstall || !asksBeforeInstalling else { return }`
-    /// 挡在下载之前 —— 默认参数是 false、开关默认又是 true，于是**自动检查从来
-    /// 没下载过任何东西**，而界面上写着「会自动下载并校验」。承诺与代码不一致，
-    /// 这句 guard 就是根因。现在没有提前 return 的地方了。
+    /// 检查是否有新版本可用。发现新版本只设置 `.available`（侧边栏红点），
+    /// 不自动下载；用户点「下载更新」后才调用 `downloadAvailableUpdate()`。
     ///
     /// - Parameters:
     ///   - automaticallyInstall: 这一次调用是不是**自动触发**的
@@ -284,6 +302,7 @@ final class UpdateManager: ObservableObject {
 
         switch action {
         case .none:
+            pendingRelease = nil
             let note = SemanticVersion.parse(release.version) == nil
                 ? "最新 Release 的版本号「\(release.version)」无法解析，已忽略"
                 : "已是最新版本（\(currentVersionDisplay)）"
@@ -291,25 +310,30 @@ final class UpdateManager: ObservableObject {
             updateLog(note)
             retryCount = 0  // 「无更新」也是成功路径，重置退避计数
             return
-        case .download(let version):
+        case .available(let version):
+            pendingRelease = release
             phase = .available(version: version)
+            retryCount = 0
             updateLog("\(automaticallyInstall ? "自动检查" : "手动检查")："
-                    + "发现新版本 \(version)（当前 \(currentVersionDisplay)），开始下载")
-            // 这里不再重置 retryCount：下载失败后的重试沿用上一轮次数，
-            // 否则每次都从 5 秒重来，退避表后两档永远走不到。
+                    + "发现新版本 \(version)（当前 \(currentVersionDisplay)），"
+                    + "在左侧「更新」显示红点，等待手动下载")
+            return
         case .awaitConfirmation, .install:
             return  // 走不到：这两个分支只在校验之后才出现
         }
+    }
 
-        // 发现新版本 → 直接进入下载与校验，不等用户点任何按钮。
+    /// 用户点「下载更新」之后才真正下载并校验新版本。
+    func downloadAvailableUpdate() async {
+        guard !phase.isBusy, let release = pendingRelease else { return }
         do {
             try await downloadAndPrepare(release)
         } catch let error as UpdateError {
-            await handleFailure(error, prefix: "更新准备失败",
-                               automaticallyInstall: automaticallyInstall)
+            phase = .failed(error.errorDescription ?? "未知错误")
+            updateLog("下载更新失败：\(error.errorDescription ?? "未知错误")")
         } catch {
             phase = .failed(error.localizedDescription)
-            updateLog("更新准备失败：\(error.localizedDescription)")
+            updateLog("下载更新失败：\(error.localizedDescription)")
         }
     }
 
@@ -348,30 +372,24 @@ final class UpdateManager: ObservableObject {
 
         let display = UpdateNightly.displayVersion(latest, shortSHA: String(run.headSHA.prefix(7)))
         guard UpdateNightly.isNewer(version: latest, installed: currentVersion) else {
+            pendingRelease = nil
             phase = .upToDate(current: UpdateNightly.displayVersion(latest))
             updateLog("nightly 已是最新（\(display)）")
             retryCount = 0
             return
         }
 
-        phase = .available(version: UpdateNightly.displayVersion(latest))
-        updateLog("\(automaticallyInstall ? "自动检查" : "手动检查")：发现 \(display)，开始下载")
-
-        let release = ReleaseInfo(version: UpdateNightly.displayVersion(latest),
+        let release = ReleaseInfo(version: display,
                                   downloadURL: UpdateNightly.downloadURL(runID: run.id),
                                   fallbackDownloadURL: UpdateNightly.fallbackDownloadURL(),
                                   checksumURL: nil,
                                   isNightly: true,
                                   nightlyVersion: latest)
-        do {
-            try await downloadAndPrepare(release)
-        } catch let error as UpdateError {
-            await handleFailure(error, prefix: "nightly 更新准备失败",
-                               automaticallyInstall: automaticallyInstall)
-        } catch {
-            phase = .failed(error.localizedDescription)
-            updateLog("nightly 更新准备失败：\(error.localizedDescription)")
-        }
+        pendingRelease = release
+        phase = .available(version: display)
+        retryCount = 0
+        updateLog("\(automaticallyInstall ? "自动检查" : "手动检查")："
+                + "发现 \(display)，在左侧「更新」显示红点，等待手动下载")
     }
 
     /// 失败处理：可重试的按指数退避重试，不可重试的就如实说。
@@ -508,6 +526,7 @@ final class UpdateManager: ObservableObject {
             try? run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", appPath])
 
             prepared = (version: release.version, appPath: appPath, workDirectory: work)
+            pendingRelease = nil
             phase = .ready(version: release.version)
             updateLog("\(release.version) 已下载并校验通过")
 
@@ -521,7 +540,7 @@ final class UpdateManager: ObservableObject {
                 await installAndRelaunch()
             case .awaitConfirmation:
                 updateLog("等你确认后安装 \(release.version)")
-            case .none, .download:
+            case .none, .available:
                 break
             }
         } catch {
