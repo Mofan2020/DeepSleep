@@ -77,6 +77,7 @@ public final class DevToolsInstaller {
                         preferredRouteURL: URL? = nil,
                         pythonExecutable: URL? = nil,
                         phpExtensions: [DevPHPExtension]? = nil,
+                        sourceArguments: String? = nil,
                         progress: ProgressHandler? = nil) async throws -> DevInstallation {
         try checkCancelled()
         try paths.ensureDirectories()
@@ -96,7 +97,9 @@ public final class DevToolsInstaller {
             try await installFromSource(kind: kind, version: version, option: option, staging: staging,
                                         policy: policy, customProxyPrefix: customProxyPrefix,
                                         preferredRouteURL: preferredRouteURL,
-                                        phpExtensions: phpExtensions, progress: progress)
+                                        phpExtensions: phpExtensions,
+                                        sourceArguments: sourceArguments,
+                                        progress: progress)
         case .pythonVenv:
             try await installPythonVenv(kind: kind, version: version, staging: staging,
                                         pythonExecutable: pythonExecutable, progress: progress)
@@ -257,8 +260,9 @@ public final class DevToolsInstaller {
                                    staging: URL,
                                    policy: DevDownloadPolicy,
                                    customProxyPrefix: String?,
-                                   preferredRouteURL: URL? = nil,
-                                   phpExtensions: [DevPHPExtension]? = nil,
+                                   preferredRouteURL: URL?,
+                                   phpExtensions: [DevPHPExtension]?,
+                                   sourceArguments: String?,
                                    progress: ProgressHandler?) async throws {
         guard FileManager.default.isExecutableFile(atPath: "/usr/bin/xcrun") else {
             throw DevToolsError.missingXcode
@@ -310,9 +314,12 @@ public final class DevToolsInstaller {
         let depsPrefix = buildRoot.appendingPathComponent("deps", isDirectory: true)
         try manager.createDirectory(at: depsPrefix, withIntermediateDirectories: true)
 
+        let customArguments = DevToolsSourceBuilder.parseArguments(
+            sourceArguments ?? "", expandExtensionNames: kind == .php)
         let plan = try DevToolsSourceBuilder.plan(kind: kind, depsPrefix: depsPrefix,
                                                   installDir: installRoot, sourceDir: sourceDir,
-                                                  phpExtensions: phpExtensions)
+                                                  phpExtensions: phpExtensions,
+                                                  customArguments: customArguments)
 
         // 2. 依赖
         let depsAreSourcesOnly = (kind == .nginx)
@@ -377,11 +384,19 @@ public final class DevToolsInstaller {
                                  workingDirectory: URL,
                                  logFile: URL,
                                  extraEnvironment: [String: String]) async throws {
+        var commandDirectory = workingDirectory
+        if let relative = command.workingDirectory {
+            if relative.hasPrefix("/") {
+                commandDirectory = URL(fileURLWithPath: relative)
+            } else {
+                commandDirectory = workingDirectory.appendingPathComponent(relative)
+            }
+        }
         let executable: URL
         if command.executable.hasPrefix("/") {
             executable = URL(fileURLWithPath: command.executable)
         } else {
-            executable = workingDirectory.appendingPathComponent(command.executable)
+            executable = commandDirectory.appendingPathComponent(command.executable)
         }
         var env: [String: String] = [
             "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
@@ -396,7 +411,7 @@ public final class DevToolsInstaller {
         try checkCancelled()
         let result = await DevToolsProcessRunner.run(executable: executable,
                                                      arguments: command.arguments,
-                                                     workingDirectory: workingDirectory,
+                                                     workingDirectory: commandDirectory,
                                                      environment: env,
                                                      timeout: 3600,
                                                      logFile: logFile,

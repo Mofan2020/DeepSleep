@@ -345,14 +345,15 @@ public final class DevToolsService: ObservableObject {
         cancellingKeys.remove(key)
         await performInstall(kind: kind, version: version, method: method,
                              preferredRouteURL: preferredRouteURL,
-                             phpExtensions: nil, key: key)
+                             phpExtensions: nil, sourceArguments: nil, key: key)
     }
 
     /// 从界面启动安装并把 Task 记录在服务里，便于之后取消。
     @discardableResult
     public func startInstall(kind: DevToolKind, version: String, method: DevInstallMethod,
                              preferredRouteURL: URL? = nil,
-                             phpExtensions: [DevPHPExtension]? = nil) -> Task<Void, Never>? {
+                             phpExtensions: [DevPHPExtension]? = nil,
+                             sourceArguments: String? = nil) -> Task<Void, Never>? {
         let key = installKey(kind, version)
         guard !installingKeys.contains(key), !isInstalled(kind: kind, version: version) else { return nil }
         installingKeys.insert(key)
@@ -361,7 +362,8 @@ public final class DevToolsService: ObservableObject {
             guard let self else { return }
             await self.performInstall(kind: kind, version: version, method: method,
                                       preferredRouteURL: preferredRouteURL,
-                                      phpExtensions: phpExtensions, key: key)
+                                      phpExtensions: phpExtensions,
+                                      sourceArguments: sourceArguments, key: key)
         }
         installTasks[key] = task
         return task
@@ -378,7 +380,7 @@ public final class DevToolsService: ObservableObject {
 
     private func performInstall(kind: DevToolKind, version: String, method: DevInstallMethod,
                                 preferredRouteURL: URL?, phpExtensions: [DevPHPExtension]?,
-                                key: String) async {
+                                sourceArguments: String?, key: String) async {
         defer {
             installingKeys.remove(key)
             cancellingKeys.remove(key)
@@ -407,7 +409,8 @@ public final class DevToolsService: ObservableObject {
                 customProxyPrefix: settings.customGitHubProxyPrefix.isEmpty ? nil : settings.customGitHubProxyPrefix,
                 preferredRouteURL: preferredRouteURL,
                 pythonExecutable: pythonURL,
-                phpExtensions: phpExtensions
+                phpExtensions: phpExtensions,
+                sourceArguments: sourceArguments
             ) { [weak self] progress in
                 Task { @MainActor [weak self] in
                     guard let self, self.installingKeys.contains(key),

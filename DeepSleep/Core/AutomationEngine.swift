@@ -12,6 +12,7 @@
 import Foundation
 import AppKit
 import IOKit.ps
+import UserNotifications
 
 @MainActor
 final class AutomationEngine: ObservableObject {
@@ -80,6 +81,7 @@ final class AutomationEngine: ObservableObject {
         if !newlySatisfied.isEmpty {
             sendSatisfiedEmails(for: newlySatisfied)
             runSchedulingIfRequested(for: newlySatisfied)
+            performEdgeActions(for: newlySatisfied)
         }
 
         if satisfied != satisfiedRuleIDs {
@@ -109,6 +111,86 @@ final class AutomationEngine: ObservableObject {
                 "自动化规则触发智能调度：\(matched.map(\.name).joined(separator: "、"))"
             )
             await ProcessScheduler.shared.runOnce()
+        }
+    }
+
+    /// 规则从「未满足」变为「满足」时执行一次性动作：通知、定时命令、开发者工具服务、
+    /// 立即睡眠、打开链接。与邮件和智能调度一样只在边沿上跑一次。
+    private func performEdgeActions(for ids: Set<UUID>) {
+        let matched = rules.filter { ids.contains($0.id) }
+        guard !matched.isEmpty else { return }
+        for rule in matched {
+            if rule.runsNotify {
+                postNotification(for: rule)
+            }
+            if let commandID = rule.actionScheduledCommandID {
+                let exists = ScheduledCommand.shared.allEntries.contains { $0.id == commandID }
+                if exists {
+                    SleepController.shared.appendLog("自动化规则触发定时命令：\(rule.name)")
+                    ScheduledCommand.shared.runNow(id: commandID)
+                } else {
+                    SleepController.shared.appendLog(
+                        "自动化规则「\(rule.name)」要执行的定时命令已不存在，已跳过", isError: true
+                    )
+                }
+            }
+            if let serviceID = rule.actionDevToolServiceID {
+                let operation = rule.devToolServiceOperation
+                let ruleName = rule.name
+                Task { @MainActor in
+                    SleepController.shared.appendLog(
+                        "自动化规则「\(ruleName)」请求\(operation == "stop" ? "停止" : "启动")开发者工具服务"
+                    )
+                    if operation == "stop" {
+                        await DevToolsService.shared.stop(serviceID)
+                    } else {
+                        await DevToolsService.shared.start(serviceID)
+                    }
+                }
+            }
+            if rule.runsSleepNow {
+                let ruleName = rule.name
+                Task { @MainActor in
+                    SleepController.shared.appendLog("自动化规则「\(ruleName)」触发立即睡眠")
+                    await SleepController.shared.sleepNow()
+                }
+            }
+            let urlString = rule.openURLString
+            if !urlString.isEmpty {
+                let url: URL?
+                if urlString.hasPrefix("/") {
+                    url = URL(fileURLWithPath: urlString)
+                } else {
+                    url = URL(string: urlString)
+                }
+                if let url {
+                    NSWorkspace.shared.open(url)
+                    SleepController.shared.appendLog("自动化规则「\(rule.name)」打开：\(urlString)")
+                } else {
+                    SleepController.shared.appendLog(
+                        "自动化规则「\(rule.name)」的链接无效：\(urlString)", isError: true
+                    )
+                }
+            }
+        }
+    }
+
+    private func postNotification(for rule: AutomationRule) {
+        let content = UNMutableNotificationContent()
+        content.title = L10n.f("自动化规则：{0}", rule.name)
+        content.body = "\(rule.trigger.displayName) → \(rule.summary)"
+        content.sound = .default
+        let request = UNNotificationRequest(identifier: "deepsleep.automation.\(rule.id.uuidString).\(UUID().uuidString)",
+                                            content: content, trigger: nil)
+        SystemNotifier.shared.requestAuthorization()
+        UNUserNotificationCenter.current().add(request) { error in
+            if let error {
+                Task { @MainActor in
+                    SleepController.shared.appendLog(
+                        "自动化规则系统通知发送失败（\(rule.name)）：\(error.localizedDescription)", isError: true
+                    )
+                }
+            }
         }
     }
 
@@ -167,6 +249,23 @@ final class AutomationEngine: ObservableObject {
             return NSWorkspace.shared.runningApplications.contains {
                 $0.bundleIdentifier == bundleIdentifier && !$0.isTerminated
             }
+
+        case .batteryBelow(let percent):
+            guard let current = Self.batteryPercent() else { return false }
+            return current < percent
+
+        case .lowPowerMode(let enabled):
+            return ProcessInfo.processInfo.isLowPowerModeEnabled == enabled
+
+        case .externalDisplay(let connected):
+            return (NSScreen.screens.count > 1) == connected
+
+        case .frontmostApp(let bundleIdentifier, _):
+            guard !bundleIdentifier.isEmpty else { return false }
+            return NSWorkspace.shared.frontmostApplication?.bundleIdentifier == bundleIdentifier
+
+        case .cpuLoadAbove(let percent):
+            return Self.cpuLoadPercent() >= Double(max(1, percent))
         }
     }
 
@@ -203,6 +302,34 @@ final class AutomationEngine: ObservableObject {
             }
             return false
         }
+    }
+
+    /// 当前电池电量百分比；没有电池（台式机或读不到）时返回 nil。
+    static func batteryPercent() -> Int? {
+        guard let snapshot = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
+              let sources = IOPSCopyPowerSourcesList(snapshot)?.takeRetainedValue() as? [CFTypeRef] else {
+            return nil
+        }
+        for source in sources {
+            guard let description = IOPSGetPowerSourceDescription(snapshot, source)?
+                .takeUnretainedValue() as? [String: Any] else { continue }
+            if let type = description[kIOPSTypeKey] as? String,
+               type != kIOPSInternalBatteryType { continue }
+            guard let current = description[kIOPSCurrentCapacityKey] as? Int,
+                  let maximum = description[kIOPSMaxCapacityKey] as? Int,
+                  maximum > 0 else { continue }
+            return Int((Double(current) / Double(maximum) * 100).rounded())
+        }
+        return nil
+    }
+
+    /// 1 分钟平均负载折算成 CPU 百分比（按活动核心数归一化）。
+    static func cpuLoadPercent() -> Double {
+        var loads = [Double](repeating: 0, count: 3)
+        let count = getloadavg(&loads, 3)
+        guard count > 0 else { return 0 }
+        let cores = max(1, ProcessInfo.processInfo.activeProcessorCount)
+        return loads[0] / Double(cores) * 100
     }
 
     static func isOnACPower() -> Bool {

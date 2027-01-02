@@ -63,9 +63,20 @@ struct DevToolsCatalogTests {
         check("每个下载项都有候选地址", noParts.isEmpty, noParts.prefix(3).joined(separator: ","))
         check("所有下载地址都是 https", badURL.isEmpty, badURL.prefix(2).joined(separator: ","))
 
+        let totalVersions = catalog.entries.reduce(0) { $0 + $1.releases.count }
+        check("版本总数不少于 200", totalVersions >= 200, "共 \(totalVersions) 个版本")
+        let missingSource = catalog.entries.flatMap { entry in
+            entry.releases
+                .filter { !$0.options.contains { $0.method == .sourceBuild } }
+                .map { "\(entry.kind.rawValue) \($0.version)" }
+        }
+        check("每一种、每一个版本都有源码编译选项", missingSource.isEmpty,
+              missingSource.prefix(3).joined(separator: ","))
+
         if let nodeRelease = catalog.releases(for: .node).first {
             let methods = catalog.availableMethods(kind: .node, version: nodeRelease.version)
-            check("Node 使用预编译安装", methods == [.prebuilt], "\(methods)")
+            check("Node 使用预编译安装", methods.contains(.prebuilt), "\(methods)")
+            check("Node 同时提供源码编译", methods.contains(.sourceBuild), "\(methods)")
         } else {
             check("Node 有可用版本", false)
         }
@@ -79,7 +90,8 @@ struct DevToolsCatalogTests {
 
         if let mlxRelease = catalog.releases(for: .mlx).first {
             let methods = catalog.availableMethods(kind: .mlx, version: mlxRelease.version)
-            check("MLX 使用 Python 虚拟环境", methods == [.pythonVenv], "\(methods)")
+            check("MLX 使用 Python 虚拟环境", methods.contains(.pythonVenv), "\(methods)")
+            check("MLX 同时提供源码编译", methods.contains(.sourceBuild), "\(methods)")
         } else {
             check("MLX 有可用版本", false)
         }

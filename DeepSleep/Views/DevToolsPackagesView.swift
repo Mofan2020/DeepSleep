@@ -54,6 +54,8 @@ struct DevToolsPackagesView: View {
     @State private var busy: Set<UUID> = []
     @State private var showSettings = false
     @State private var sourceToolchainAvailable: Bool?
+    /// 点击垃圾桶后等待确认的安装实例；非 nil 时弹确认框。
+    @State private var pendingUninstall: DevInstallation?
 
     init(service: DevToolsService = .shared) { self.service = service }
 
@@ -106,13 +108,32 @@ struct DevToolsPackagesView: View {
             DevToolsSettingsSheet(service: service)
         }
         .sheet(item: $routeChoice) { choice in
-            DownloadRouteSheet(service: service, kind: choice.kind, version: choice.version, method: choice.method) { url, extensions in
+            DownloadRouteSheet(service: service, kind: choice.kind, version: choice.version, method: choice.method) { url, extensions, arguments in
                 Task { @MainActor in
                     _ = service.startInstall(kind: choice.kind, version: choice.version,
                                              method: choice.method, preferredRouteURL: url,
-                                             phpExtensions: choice.kind == .php && choice.method == .sourceBuild ? extensions : nil)
+                                             phpExtensions: choice.kind == .php && choice.method == .sourceBuild ? extensions : nil,
+                                             sourceArguments: choice.method == .sourceBuild ? arguments : nil)
                 }
             }
+        }
+        .confirmationDialog(L10n.t("卸载软件包"),
+                            isPresented: Binding(
+                                get: { pendingUninstall != nil },
+                                set: { if !$0 { pendingUninstall = nil } }
+                            ),
+                            titleVisibility: .visible,
+                            presenting: pendingUninstall) { item in
+            Button(L10n.t("卸载"), role: .destructive) {
+                pendingUninstall = nil
+                Task { await service.uninstall(item.id) }
+            }
+            Button(L10n.t("取消"), role: .cancel) {
+                pendingUninstall = nil
+            }
+        } message: { item in
+            Text(L10n.f("将删除 {0} {1} 的安装目录与配置，其他版本不受影响。",
+                        item.kind.displayName, item.version))
         }
         .sheet(item: $buildLogChoice) { choice in
             DevToolsLogSheet(
@@ -436,7 +457,7 @@ struct DevToolsPackagesView: View {
                     rowIconButton("trash",
                                   help: state.status == .running ? L10n.t("请先停止服务再卸载") : L10n.t("删除这个版本的安装目录"),
                                   disabled: state.status == .running) {
-                        Task { await service.uninstall(item.id) }
+                        pendingUninstall = item
                     }
                 }
                 if let error = state.lastError {
@@ -735,7 +756,7 @@ struct DownloadRouteSheet: View {
     let kind: DevToolKind
     let version: String
     let method: DevInstallMethod
-    let onConfirm: (URL?, [DevPHPExtension]) -> Void
+    let onConfirm: (URL?, [DevPHPExtension], String) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var routes: [DevRouteCandidate] = []
@@ -743,66 +764,92 @@ struct DownloadRouteSheet: View {
     @State private var loading = true
     @State private var toolchainAvailable: Bool?
     @State private var selectedExtensions: Set<DevPHPExtension> = Set(DevPHPExtension.defaultSelection)
+    @State private var sourceArguments: String = ""
 
     private var orderedExtensions: [DevPHPExtension] {
         DevPHPExtension.allCases.filter { selectedExtensions.contains($0) }
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(L10n.f("选择下载线路 · {0} {1}", kind.displayName, version))
-                    .font(.headline)
-                Text(L10n.t("推荐线路按当前网络实测速度排序。你也可以改选其他线路；所选线路失败时会自动切换到下一条。"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        VStack(spacing: 0) {
+            // 内容可能很长（依赖列表、25 个 PHP 扩展、自定义参数），统一放进 ScrollView，
+            // 底部按钮固定在窗口下方，避免长内容被裁掉又无法滚动。
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(L10n.f("选择下载线路 · {0} {1}", kind.displayName, version))
+                            .font(.headline)
+                        Text(L10n.t("推荐线路按当前网络实测速度排序。你也可以改选其他线路；所选线路失败时会自动切换到下一条。"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
 
-            if loading {
-                HStack(spacing: 8) {
-                    ProgressView()
-                        .controlSize(.small)
-                    Text(L10n.t("正在测试各线路速度…"))
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            } else if routes.isEmpty {
-                Text(L10n.t("没有可用的下载线路。"))
-                    .font(.callout)
-                    .foregroundStyle(.red)
-            } else {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 6) {
-                        ForEach(routes.indices, id: \.self) { index in
-                            routeRow(routes[index], index: index)
+                    if loading {
+                        HStack(spacing: 8) {
+                            ProgressView()
+                                .controlSize(.small)
+                            Text(L10n.t("正在测试各线路速度…"))
+                                .font(.callout)
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    } else if routes.isEmpty {
+                        Text(L10n.t("没有可用的下载线路。"))
+                            .font(.callout)
+                            .foregroundStyle(.red)
+                    } else {
+                        VStack(alignment: .leading, spacing: 6) {
+                            ForEach(routes.indices, id: \.self) { index in
+                                routeRow(routes[index], index: index)
+                            }
                         }
                     }
+
+                    if method == .sourceBuild {
+                        sourceRequirementsSection
+                        phpExtensionsSection
+                        customArgumentsSection
+                    }
                 }
-                .frame(maxHeight: 260)
+                .padding(20)
             }
 
-            if method == .sourceBuild {
-                sourceRequirementsSection
-                phpExtensionsSection
-            }
+            Divider()
 
             HStack {
                 Spacer()
                 Button(L10n.t("取消")) { dismiss() }
                     .keyboardShortcut(.cancelAction)
                 Button(L10n.t("开始安装")) {
-                    if let selectedURL { onConfirm(selectedURL, orderedExtensions) }
+                    if let selectedURL { onConfirm(selectedURL, orderedExtensions, sourceArguments) }
                     dismiss()
                 }
                 .keyboardShortcut(.defaultAction)
                 .disabled(loading || selectedURL == nil)
             }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
         }
-        .padding(20)
-        .frame(minWidth: 580, maxWidth: 680)
+        .frame(minWidth: 580, idealWidth: 680, maxWidth: 760, minHeight: 420, maxHeight: 680)
         .task { await loadRoutes() }
+    }
+
+    private var customArgumentsSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Divider()
+            Text(L10n.t("自定义编译参数"))
+                .font(.callout.weight(.medium))
+            Text(kind == .php
+                 ? L10n.t("用空格分隔；不带 -- 的名称会作为扩展名自动加上 --enable-，其余参数原样追加到 configure。例如：soap calendar --with-foo=/path")
+                 : L10n.t("用空格分隔，参数会追加到 configure 或构建命令。支持单双引号包裹带空格的值。"))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            TextField(L10n.t("可选，例如：soap calendar --with-foo=/path"), text: $sourceArguments)
+                .textFieldStyle(.roundedBorder)
+                .font(.caption.monospaced())
+        }
     }
 
     private func routeRow(_ candidate: DevRouteCandidate, index: Int) -> some View {
@@ -886,7 +933,7 @@ struct DownloadRouteSheet: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(L10n.t("PHP 扩展"))
                     .font(.callout.weight(.medium))
-                Text(L10n.t("选择要编译进 PHP 的扩展；需要第三方库的扩展会自动下载并编译依赖。"))
+                Text(L10n.t("选择要编译进 PHP 的扩展；需要第三方库的扩展会自动下载并编译依赖。列表之外的扩展可以在下方「自定义编译参数」里直接填写名称。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -914,7 +961,7 @@ struct DownloadRouteSheet: View {
                     }
                     .padding(.vertical, 2)
                 }
-                .frame(maxHeight: 190)
+
             }
         }
     }

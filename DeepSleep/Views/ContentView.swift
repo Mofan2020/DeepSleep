@@ -44,6 +44,8 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case alertRules
     /// 卸载 Deep Sleep：二级确认 + 全流程清理。
     case uninstall
+    /// 诊断与修复：设备体检与开发者工具诊断的合并入口，放在「维护」分组。
+    case diagnostics
     /// 服务器模式：永不睡眠 + 定时关屏锁屏。
     case serverMode
     /// 进程优先级（nice）：查看 / 调整任何非系统进程的 nice。
@@ -105,7 +107,6 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case devServices
     case devSites
     case devLogs
-    case devPorts
     case devRuntime
     case devDeploy
     case devTunnel
@@ -133,6 +134,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .fan:            return L10n.t("风扇控制")
         case .alertRules:     return L10n.t("告警规则")
         case .uninstall:      return L10n.t("卸载 Deep Sleep")
+        case .diagnostics:    return L10n.t("诊断与修复")
         case .serverMode:     return L10n.t("服务器模式")
         case .nice:           return L10n.t("进程优先级")
         case .hosts:          return L10n.t("Hosts 编辑")
@@ -163,7 +165,6 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .devServices:    return L10n.t("服务")
         case .devSites:       return L10n.t("网站")
         case .devLogs:        return L10n.t("服务日志")
-        case .devPorts:       return L10n.t("端口与进程")
         case .devRuntime:     return L10n.t("运行环境")
         case .devDeploy:      return L10n.t("部署")
         case .devTunnel:      return L10n.t("内网穿透")
@@ -191,6 +192,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .fan:            return "fan"
         case .alertRules:     return "bell.badge"
         case .uninstall:      return "trash"
+        case .diagnostics:    return "stethoscope"
         case .serverMode:     return "powersleep"
         case .nice:           return "gauge.with.dots.needle.bottom.50percent"
         case .hosts:          return "doc.text.fill"
@@ -221,7 +223,6 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .devServices:    return "play.square.stack"
         case .devSites:       return "globe"
         case .devLogs:        return "doc.text.magnifyingglass"
-        case .devPorts:       return "point.3.connected.trianglepath.dotted"
         case .devRuntime:     return "cpu"
         case .devDeploy:      return "arrow.down.app"
         case .devTunnel:      return "network"
@@ -250,6 +251,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .fan:            return L10n.t("风扇 转速 rpm 散热 降温")
         case .alertRules:     return L10n.t("告警 规则 阈值 提醒")
         case .uninstall:      return L10n.t("卸载 清理 移除")
+        case .diagnostics:    return L10n.t("诊断 体检 修复 硬件 开发者 权限 端口 网络 hosts nginx 证书 日志")
         case .serverMode:     return L10n.t("服务器 常驻 永不睡眠 锁屏")
         case .nice:           return L10n.t("优先级 nice 进程 调度")
         case .hosts:          return L10n.t("hosts 域名 屏蔽 改写")
@@ -275,7 +277,6 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .ddns:           return L10n.t("ddns 动态域名 dns ipv4 ipv6 自动更新 域名")
         case .certificates:   return L10n.t("证书 证书中心 ca 自签 根证书 ssl tls 电邮 文档 代码 签名 信任 续期 导出 备份 导入")
         case .devLogs:        return L10n.t("开发者 日志 构建日志 服务日志 输出 排错 调试")
-        case .devPorts:       return L10n.t("开发者 端口 进程 占用 lsof 冲突 监听")
         case .devRuntime:     return L10n.t("开发者 运行环境 运行时 路径 PHP 扩展 命令行 bin 入口")
         case .devData:        return L10n.t("开发者 数据 目录 空间 占用 文件 访达")
         case .devTools:       return L10n.t("开发者 工具 软件包 服务 网站 日志 端口 运行环境 部署 内网穿透 数据库 数据 诊断")
@@ -315,9 +316,9 @@ extension ContentView {
         SidebarGroup(id: "awake", title: L10n.t("保持清醒"), items: [.control, .power]),
         SidebarGroup(id: "schedule", title: L10n.t("计划"), items: [.schedule, .automation, .serverMode]),
         SidebarGroup(id: "thermal", title: L10n.t("散热"), items: [.thermal, .fan, .alertRules]),
-        SidebarGroup(id: "system", title: L10n.t("系统"), items: [.systemMonitor, .hangDetection, .quickQuit]),
+        SidebarGroup(id: "system", title: L10n.t("系统"), items: [.systemMonitor, .hangDetection, .quickQuit, .activity]),
         SidebarGroup(id: "tools", title: L10n.t("工具"), items: [.toolbox, .mcp, .devTools]),
-        SidebarGroup(id: "maintenance", title: L10n.t("维护"), items: [.activity, .backup, .update, .uninstall])
+        SidebarGroup(id: "maintenance", title: L10n.t("维护"), items: [.diagnostics, .backup, .update, .uninstall])
     ]
 }
 
@@ -325,8 +326,8 @@ extension SidebarItem {
     /// 开发者工具的各个子页面。侧边栏只露出「开发者工具」一项，
     /// 选中任意子页面时侧边栏高亮的都是「开发者工具」那一行。
     static let devToolPages: [SidebarItem] = [
-        .devPackages, .devServices, .devSites, .devPorts, .devRuntime,
-        .devDeploy, .devTunnel, .devDatabases, .devData, .devDiagnostics
+        .devPackages, .devServices, .devSites, .devRuntime,
+        .devDeploy, .devTunnel, .devDatabases, .devData
     ]
 
     var isDevToolPage: Bool { Self.devToolPages.contains(self) }
@@ -569,6 +570,7 @@ struct ContentView: View {
         case .fan:            FanControlView(controller: FanController.shared)
         case .alertRules:     AlertRulesView(engine: AlertRuleEngine.shared)
         case .uninstall:      UninstallView()
+        case .diagnostics:    DiagnosticsHubView()
         case .serverMode:     ServerModeView()
         case .nice:           NiceView()
         case .hosts:          HostsView()
@@ -604,7 +606,6 @@ struct ContentView: View {
         case .devDeploy:      DevDeployView()
         case .devTunnel:      CloudflareTunnelView()
         case .devLogs:        DevLogsView()
-        case .devPorts:       DevPortsView()
         case .devRuntime:     DevRuntimeView()
         case .devDiagnostics: DevToolsDiagnosticsView()
         case .devDatabases:   DevToolsDatabaseView()

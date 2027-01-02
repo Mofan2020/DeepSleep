@@ -116,6 +116,7 @@ extension ControlRouter {
             let version = try params.reqString("version")
             let method = try controlDevInstallMethod(params)
             let routeURL = params.optString("preferred_route_url").flatMap { URL(string: $0) }
+            let sourceArguments = params.optString("source_arguments")
             let phpExtensions = try controlDevPHPExtensions(params)
             if phpExtensions != nil && kind != .php {
                 throw ControlError.invalidParams("extensions 只适用于 php")
@@ -128,7 +129,8 @@ extension ControlRouter {
                 throw ControlError.unsupported("\(kind.rawValue) \(version) 已经安装")
             }
             let task = service.startInstall(kind: kind, version: version, method: method,
-                                            preferredRouteURL: routeURL, phpExtensions: phpExtensions)
+                                            preferredRouteURL: routeURL, phpExtensions: phpExtensions,
+                                            sourceArguments: sourceArguments)
             guard task != nil else {
                 throw ControlError.failed("没有开始安装（可能同一个版本正在安装，或者不支持这种安装方式）")
             }

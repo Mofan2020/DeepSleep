@@ -34,7 +34,6 @@ extension ToolboxTool {
         case .codeSign:       return .codeSign
         case .lsof:           return .lsof
         case .shellConfig:    return .shellConfig
-        case .deviceDiagnostics: return .deviceDiagnostics
         case .wakeOnLAN:      return .wakeOnLAN
         case .processScheduling: return .processScheduling
         case .plistEditor:    return .plistEditor
@@ -184,7 +183,7 @@ struct ToolboxView: View {
             return ToolCard.Status(text: L10n.t("可用"), isActive: true, color: DS.Tone.good)
         case .audioControl:
             return ToolCard.Status(text: L10n.t("实验性"), isActive: true, color: DS.Tone.info)
-        case .imageUpscale, .shellConfig, .deviceDiagnostics, .plistEditor, .hermesWeb, .networkTools:
+        case .imageUpscale, .shellConfig, .plistEditor, .hermesWeb, .networkTools:
             // 纯本地能力：不依赖助手，也不依赖网络。
             return ToolCard.Status(text: L10n.t("可用"), isActive: true, color: DS.Tone.good)
         case .miniUptime:
@@ -267,7 +266,7 @@ struct ToolboxView: View {
             return L10n.f("共 {0} 个进程", ToolboxProcessCounter.count)
         case .hosts, .quarantine, .audioControl:
             return nil
-        case .imageUpscale, .lsof, .shellConfig, .deviceDiagnostics, .wakeOnLAN, .plistEditor, .hermesWeb, .networkTools:
+        case .imageUpscale, .lsof, .shellConfig, .wakeOnLAN, .plistEditor, .hermesWeb, .networkTools:
             // 这几个工具不做常驻采样，卡片上不放数字（工具箱页不触发任何重 IO）。
             return nil
         case .miniUptime:

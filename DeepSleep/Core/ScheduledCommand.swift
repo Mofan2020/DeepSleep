@@ -138,6 +138,37 @@ final class ScheduledCommand {
         }
     }
 
+    /// 立即执行一条已配置的命令（自动化规则触发时调用）。不阻塞主线程，退出码写日志。
+    func runNow(id: UUID) {
+        guard let idx = entries.firstIndex(where: { $0.id == id }) else { return }
+        let entry = entries[idx]
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/sh")
+        process.arguments = ["-c", entry.command]
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        let name = entry.name
+        process.terminationHandler = { finished in
+            Task { @MainActor in
+                if finished.terminationStatus != 0 {
+                    SleepController.shared.appendLog(
+                        "定时命令「\(name)」退出码 \(finished.terminationStatus)", isError: true
+                    )
+                } else {
+                    SleepController.shared.appendLog("定时命令「\(name)」已执行")
+                }
+            }
+        }
+        do {
+            try process.run()
+            entries[idx].lastRunAt = Date()
+        } catch {
+            SleepController.shared.appendLog(
+                "定时命令「\(entry.name)」启动失败：\(error.localizedDescription)", isError: true
+            )
+        }
+    }
+
     /// 跑一条命令。失败只写日志，不抛错。
     private func runEntry(_ entry: Entry, at now: Date) {
         let process = Process()

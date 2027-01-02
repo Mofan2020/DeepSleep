@@ -268,7 +268,8 @@ struct CatalogRefreshTests {
             let updater = DevToolsCatalogUpdater(fetcher: stub, maxReleasesPerKind: 4)
             let result = await updater.refresh(current: base, kinds: [.mlx])
             check("mlx 从 PyPI 取到新版本", result.catalogFile.entries.first { $0.kind == .mlx }?.releases.first?.version == "0.34.0")
-            checkEqual("mlx 合并后条目不超过上限", 2, result.catalogFile.entries.first { $0.kind == .mlx }?.releases.count ?? -1)
+            // 内置目录里 mlx 现在带多个历史版本；刷新后按 maxReleasesPerKind=4 截断。
+            checkEqual("mlx 合并后条目不超过上限", 4, result.catalogFile.entries.first { $0.kind == .mlx }?.releases.count ?? -1)
             check("mlx 旧版本仍然保留", result.catalogFile.entries.first { $0.kind == .mlx }?.releases.contains { $0.version == base.entries.first { $0.kind == .mlx }!.releases[0].version } == true)
         }
         do {

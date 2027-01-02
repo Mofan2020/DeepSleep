@@ -85,13 +85,11 @@ struct DevToolsHubView: View {
         switch page {
         case .devServices:    DevToolsServicesView()
         case .devSites:       DevToolsSitesView()
-        case .devPorts:       DevPortsView()
         case .devRuntime:     DevRuntimeView()
         case .devDeploy:      DevDeployView()
         case .devTunnel:      CloudflareTunnelView()
         case .devDatabases:   DevToolsDatabaseView()
         case .devData:        DevDataView()
-        case .devDiagnostics: DevToolsDiagnosticsView()
         default:              DevToolsPackagesView()
         }
     }

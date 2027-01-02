@@ -580,9 +580,6 @@ struct RuleRow: View {
         if rule.notifyOnSatisfied {
             text += L10n.t("（触发时发邮件）")
         }
-        if rule.runsScheduling {
-            text += L10n.t("（触发时跑智能调度）")
-        }
         return text
     }
 
@@ -725,13 +722,18 @@ struct RuleEditorView: View {
     let onCancel: () -> Void
 
     private enum TriggerType: String, CaseIterable, Identifiable {
-        case time, power, app
+        case time, power, app, battery, lowPower, externalDisplay, frontmostApp, cpuLoad
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .time:  return L10n.t("时间段")
-            case .power: return L10n.t("电源状态")
-            case .app:   return L10n.t("应用运行中")
+            case .time:            return L10n.t("时间段")
+            case .power:           return L10n.t("电源状态")
+            case .app:             return L10n.t("应用运行中")
+            case .battery:         return L10n.t("电池电量低")
+            case .lowPower:        return L10n.t("低电量模式")
+            case .externalDisplay: return L10n.t("外接显示器")
+            case .frontmostApp:    return L10n.t("应用在前台")
+            case .cpuLoad:         return L10n.t("CPU 负载高")
             }
         }
     }
@@ -743,15 +745,48 @@ struct RuleEditorView: View {
     @State private var weekdays: Set<Int> = [2, 3, 4, 5, 6]
     @State private var onAC: Bool = true
     @State private var selectedApp: String = ""
+    @State private var selectedFrontmostApp: String = ""
+    @State private var batteryPercent: Int = 20
+    @State private var lowPowerEnabled: Bool = true
+    @State private var externalDisplayConnected: Bool = true
+    @State private var cpuLoadPercent: Int = 80
     @State private var selectedAssertions: Set<AssertionKind> = [.preventIdleSystemSleep]
     @State private var notifyOnSatisfied: Bool = false
     @State private var triggerScheduling: Bool = false
+    @State private var actionNotify: Bool = false
+    @State private var actionSleepNow: Bool = false
+    @State private var actionOpenURL: String = ""
+    @State private var runScheduledCommand: Bool = false
+    @State private var scheduledCommandID: UUID?
+    @State private var devToolServiceAction: Bool = false
+    @State private var devToolServiceID: UUID?
+    @State private var devToolServiceOperation: String = "start"
+
+    private var scheduledCommands: [ScheduledCommand.Entry] {
+        ScheduledCommand.shared.allEntries
+    }
+
+    private var devToolInstallations: [DevInstallation] {
+        DevToolsService.shared.installations
+    }
+
+    private var draftHasAnyAction: Bool {
+        !selectedAssertions.isEmpty
+            || notifyOnSatisfied
+            || triggerScheduling
+            || actionNotify
+            || actionSleepNow
+            || !actionOpenURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            || (runScheduledCommand && scheduledCommandID != nil)
+            || (devToolServiceAction && devToolServiceID != nil)
+    }
 
     private var applications: [(bundleIdentifier: String, name: String)] {
         AutomationEngine.runningApplications()
     }
 
     var body: some View {
+        ScrollView {
         VStack(alignment: .leading, spacing: DS.Space.md) {
             Text(rule == nil ? L10n.t("新建自动化规则") : L10n.t("编辑自动化规则"))
                 .font(.title3.weight(.semibold))
@@ -768,7 +803,7 @@ struct RuleEditorView: View {
                         Text(type.title).tag(type)
                     }
                 }
-                .pickerStyle(.segmented)
+                .pickerStyle(.menu)
                 .labelsHidden()
             }
 
@@ -823,6 +858,78 @@ struct RuleEditorView: View {
             .toggleStyle(.switch)
             .controlSize(.small)
 
+            Divider()
+
+            VStack(alignment: .leading, spacing: DS.Space.sm) {
+                SubsectionHeader(title: L10n.t("一次性动作（触发时执行）"), symbol: "wand.and.rays")
+                VStack(alignment: .leading, spacing: DS.Space.sm) {
+                    Toggle(isOn: $actionNotify) {
+                        VStack(alignment: .leading, spacing: DS.Space.xxs) {
+                            Text("触发时发系统通知").font(.body)
+                            Text("规则从未满足变为满足时，弹出一条 macOS 通知。")
+                                .font(.caption2).foregroundStyle(.secondary)
+                        }
+                    }
+                    Toggle(isOn: $actionSleepNow) {
+                        VStack(alignment: .leading, spacing: DS.Space.xxs) {
+                            Text("触发时立即睡眠").font(.body)
+                            Text("会先释放 Deep Sleep 持有的保持状态，再让 Mac 进入睡眠。需要助手已就绪。")
+                                .font(.caption2).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    Toggle(isOn: $runScheduledCommand) {
+                        Text("触发时立即执行一条定时命令").font(.body)
+                    }
+                    if runScheduledCommand {
+                        if scheduledCommands.isEmpty {
+                            Text("还没有定时命令，先在页面下方「定时命令」里新建一条。")
+                                .font(.caption2).foregroundStyle(.secondary)
+                        } else {
+                            Picker("定时命令", selection: $scheduledCommandID) {
+                                Text("请选择").tag(UUID?.none)
+                                ForEach(scheduledCommands) { entry in
+                                    Text(entry.name.isEmpty ? entry.command : entry.name)
+                                        .tag(UUID?.some(entry.id))
+                                }
+                            }
+                            .labelsHidden()
+                        }
+                    }
+                    Toggle(isOn: $devToolServiceAction) {
+                        Text("触发时启动或停止开发者工具服务").font(.body)
+                    }
+                    if devToolServiceAction {
+                        if devToolInstallations.isEmpty {
+                            Text("还没有安装开发者工具软件包，先在「开发者工具 → 软件包」安装。")
+                                .font(.caption2).foregroundStyle(.secondary)
+                        } else {
+                            Picker("服务", selection: $devToolServiceID) {
+                                Text("请选择").tag(UUID?.none)
+                                ForEach(devToolInstallations) { item in
+                                    Text("\(item.kind.displayName) \(item.version)")
+                                        .tag(UUID?.some(item.id))
+                                }
+                            }
+                            .labelsHidden()
+                            Picker("操作", selection: $devToolServiceOperation) {
+                                Text("启动").tag("start")
+                                Text("停止").tag("stop")
+                            }
+                            .pickerStyle(.segmented)
+                            .labelsHidden()
+                        }
+                    }
+                    LabeledContent("打开链接或应用路径") {
+                        TextField("例如：https://example.com", text: $actionOpenURL)
+                            .textFieldStyle(.roundedBorder)
+                    }
+                }
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .insetPanel()
+            }
+
             HStack {
                 Spacer()
                 Button("取消") { onCancel() }
@@ -831,12 +938,14 @@ struct RuleEditorView: View {
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty
-                              || selectedAssertions.isEmpty
-                              || (triggerType == .app && selectedApp.isEmpty))
+                              || !draftHasAnyAction
+                              || (triggerType == .app && selectedApp.isEmpty)
+                              || (triggerType == .frontmostApp && selectedFrontmostApp.isEmpty))
             }
         }
         .padding(DS.Space.xl)
-        .frame(width: 520)
+        }
+        .frame(width: 560, height: 640)
         .onAppear(perform: loadExisting)
     }
 
@@ -894,6 +1003,60 @@ struct RuleEditorView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+        case .battery:
+            VStack(alignment: .leading, spacing: DS.Space.sm) {
+                LabeledContent("电量低于") {
+                    Stepper(value: $batteryPercent, in: 5...100, step: 5) {
+                        Text("\(batteryPercent)%")
+                            .monospacedDigit()
+                    }
+                }
+                Text("使用内置电池的 Mac 才有电量读数；插着电源时也可能触发。")
+                    .font(.caption2).foregroundStyle(.secondary)
+            }
+        case .lowPower:
+            Picker("", selection: $lowPowerEnabled) {
+                Text("低电量模式已开启时").tag(true)
+                Text("低电量模式已关闭时").tag(false)
+            }
+            .pickerStyle(.radioGroup)
+            .labelsHidden()
+        case .externalDisplay:
+            Picker("", selection: $externalDisplayConnected) {
+                Text("连接外接显示器时").tag(true)
+                Text("未连接外接显示器时").tag(false)
+            }
+            .pickerStyle(.radioGroup)
+            .labelsHidden()
+        case .frontmostApp:
+            VStack(alignment: .leading, spacing: DS.Space.sm) {
+                if applications.isEmpty {
+                    Text("没有检测到正在运行的常规应用")
+                        .font(.caption).foregroundStyle(.secondary)
+                } else {
+                    Picker("", selection: $selectedFrontmostApp) {
+                        Text("请选择应用").tag("")
+                        ForEach(applications, id: \.bundleIdentifier) { app in
+                            Text(app.name).tag(app.bundleIdentifier)
+                        }
+                    }
+                    .labelsHidden()
+                }
+                Text("规则在选中的应用处于前台（当前获得焦点）时成立。")
+                    .font(.caption2).foregroundStyle(.secondary)
+            }
+        case .cpuLoad:
+            VStack(alignment: .leading, spacing: DS.Space.sm) {
+                LabeledContent("负载高于") {
+                    Stepper(value: $cpuLoadPercent, in: 10...100, step: 5) {
+                        Text("\(cpuLoadPercent)%")
+                            .monospacedDigit()
+                    }
+                }
+                Text("按 1 分钟平均负载除以实际 CPU 核心数估算；高负载持续期间规则保持成立。")
+                    .font(.caption2).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -906,6 +1069,18 @@ struct RuleEditorView: View {
         selectedAssertions = rule.assertions
         notifyOnSatisfied = rule.notifyOnSatisfied
         triggerScheduling = rule.runsScheduling
+        actionNotify = rule.runsNotify
+        actionSleepNow = rule.runsSleepNow
+        actionOpenURL = rule.actionOpenURL ?? ""
+        if let commandID = rule.actionScheduledCommandID {
+            runScheduledCommand = true
+            scheduledCommandID = commandID
+        }
+        if let serviceID = rule.actionDevToolServiceID {
+            devToolServiceAction = true
+            devToolServiceID = serviceID
+            devToolServiceOperation = rule.devToolServiceOperation
+        }
         switch rule.trigger {
         case .timeWindow(let start, let end, let days):
             triggerType = .time
@@ -918,6 +1093,21 @@ struct RuleEditorView: View {
         case .appRunning(let bundleIdentifier, _):
             triggerType = .app
             selectedApp = bundleIdentifier
+        case .batteryBelow(let percent):
+            triggerType = .battery
+            batteryPercent = percent
+        case .lowPowerMode(let enabled):
+            triggerType = .lowPower
+            lowPowerEnabled = enabled
+        case .externalDisplay(let connected):
+            triggerType = .externalDisplay
+            externalDisplayConnected = connected
+        case .frontmostApp(let bundleIdentifier, _):
+            triggerType = .frontmostApp
+            selectedFrontmostApp = bundleIdentifier
+        case .cpuLoadAbove(let percent):
+            triggerType = .cpuLoad
+            cpuLoadPercent = percent
         }
     }
 
@@ -926,6 +1116,11 @@ struct RuleEditorView: View {
         case .time:  return L10n.t("时间段保持")
         case .power: return onAC ? L10n.t("接电源时保持") : L10n.t("电池时保持")
         case .app:   return L10n.t("应用运行时保持")
+        case .battery: return L10n.t("低电量提醒")
+        case .lowPower: return L10n.t("低电量模式规则")
+        case .externalDisplay: return L10n.t("外接显示器规则")
+        case .frontmostApp: return L10n.t("前台应用规则")
+        case .cpuLoad: return L10n.t("高负载规则")
         }
     }
 
@@ -943,9 +1138,20 @@ struct RuleEditorView: View {
         case .app:
             let display = applications.first { $0.bundleIdentifier == selectedApp }?.name ?? selectedApp
             trigger = .appRunning(bundleIdentifier: selectedApp, displayName: display)
+        case .battery:
+            trigger = .batteryBelow(percent: batteryPercent)
+        case .lowPower:
+            trigger = .lowPowerMode(enabled: lowPowerEnabled)
+        case .externalDisplay:
+            trigger = .externalDisplay(connected: externalDisplayConnected)
+        case .frontmostApp:
+            let display = applications.first { $0.bundleIdentifier == selectedFrontmostApp }?.name ?? selectedFrontmostApp
+            trigger = .frontmostApp(bundleIdentifier: selectedFrontmostApp, displayName: display)
+        case .cpuLoad:
+            trigger = .cpuLoadAbove(percent: cpuLoadPercent)
         }
 
-        let result = AutomationRule(
+        var result = AutomationRule(
             id: rule?.id ?? UUID(),
             name: name.trimmingCharacters(in: .whitespaces),
             isEnabled: rule?.isEnabled ?? true,
@@ -954,6 +1160,14 @@ struct RuleEditorView: View {
             notifyOnSatisfied: notifyOnSatisfied,
             triggerScheduling: triggerScheduling
         )
+        result.actionNotify = actionNotify ? true : nil
+        result.actionSleepNow = actionSleepNow ? true : nil
+        result.actionOpenURL = actionOpenURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? nil : actionOpenURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        result.actionScheduledCommandID = runScheduledCommand ? scheduledCommandID : nil
+        result.actionDevToolServiceID = devToolServiceAction ? devToolServiceID : nil
+        result.actionDevToolServiceOperation = devToolServiceAction && devToolServiceID != nil
+            ? devToolServiceOperation : nil
         onSave(result)
     }
 

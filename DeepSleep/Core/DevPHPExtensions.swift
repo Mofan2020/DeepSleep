@@ -28,6 +28,13 @@ public enum DevPHPExtension: String, CaseIterable, Identifiable, Codable, Sendab
     case gd
     case zip
     case intl
+    case pgsql
+    case soap
+    case calendar
+    case shmop
+    case sysvmsg
+    case sysvsem
+    case sysvshm
 
     public var id: String { rawValue }
 
@@ -54,6 +61,13 @@ public enum DevPHPExtension: String, CaseIterable, Identifiable, Codable, Sendab
         case .gd:        return L10n.t("图像处理（自动编译 libpng、libjpeg-turbo 与 FreeType）")
         case .zip:       return L10n.t("ZIP 压缩包读写（自动编译 libzip）")
         case .intl:      return L10n.t("国际化与本地化（自动编译 ICU）")
+        case .pgsql:     return L10n.t("PostgreSQL 原生扩展（自动编译 libpq 与 OpenSSL）")
+        case .soap:      return L10n.t("SOAP 协议支持（依赖 libxml2）")
+        case .calendar:  return L10n.t("日历转换")
+        case .shmop:     return L10n.t("共享内存操作")
+        case .sysvmsg:   return L10n.t("System V 消息队列")
+        case .sysvsem:   return L10n.t("System V 信号量")
+        case .sysvshm:   return L10n.t("System V 共享内存")
         }
     }
 

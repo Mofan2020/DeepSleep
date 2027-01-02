@@ -9308,5 +9308,143 @@ Top 3: %@</string>
 	<string>ZIP archive read/write (libzip compiled automatically)</string>
 	<key>国际化与本地化（自动编译 ICU）</key>
 	<string>Internationalization and localization (ICU compiled automatically)</string>
+	<key>电池电量低</key>
+	<string>Battery Low</string>
+	<key>外接显示器</key>
+	<string>External Display</string>
+	<key>应用在前台</key>
+	<string>App in Foreground</string>
+	<key>CPU 负载高</key>
+	<string>High CPU Load</string>
+	<key>一次性动作（触发时执行）</key>
+	<string>One-time Actions (run when triggered)</string>
+	<key>触发时发系统通知</key>
+	<string>Send a system notification when triggered</string>
+	<key>规则从未满足变为满足时，弹出一条 macOS 通知。</key>
+	<string>Shows a macOS notification when the rule becomes satisfied.</string>
+	<key>触发时立即睡眠</key>
+	<string>Sleep immediately when triggered</string>
+	<key>会先释放 Deep Sleep 持有的保持状态，再让 Mac 进入睡眠。需要助手已就绪。</key>
+	<string>Releases any keep-awake assertions held by Deep Sleep before putting the Mac to sleep. Requires the helper to be ready.</string>
+	<key>触发时立即执行一条定时命令</key>
+	<string>Run a scheduled command immediately when triggered</string>
+	<key>还没有定时命令，先在页面下方「定时命令」里新建一条。</key>
+	<string>No scheduled commands yet. Create one in the Scheduled Commands section below first.</string>
+	<key>定时命令</key>
+	<string>Scheduled Command</string>
+	<key>触发时启动或停止开发者工具服务</key>
+	<string>Start or stop a developer tool service when triggered</string>
+	<key>还没有安装开发者工具软件包，先在「开发者工具 → 软件包」安装。</key>
+	<string>No developer tool packages are installed. Install one in Developer Tools → Packages first.</string>
+	<key>打开链接或应用路径</key>
+	<string>Open URL or app path</string>
+	<key>例如：https://example.com</key>
+	<string>e.g. https://example.com</string>
+	<key>电量低于</key>
+	<string>Battery below</string>
+	<key>使用内置电池的 Mac 才有电量读数；插着电源时也可能触发。</key>
+	<string>Only Macs with a built-in battery report a battery level; the rule may also trigger while plugged in.</string>
+	<key>低电量模式已开启时</key>
+	<string>When Low Power Mode is on</string>
+	<key>低电量模式已关闭时</key>
+	<string>When Low Power Mode is off</string>
+	<key>连接外接显示器时</key>
+	<string>When an external display is connected</string>
+	<key>未连接外接显示器时</key>
+	<string>When no external display is connected</string>
+	<key>规则在选中的应用处于前台（当前获得焦点）时成立。</key>
+	<string>The rule matches when the selected app is in the foreground (has focus).</string>
+	<key>负载高于</key>
+	<string>Load above</string>
+	<key>按 1 分钟平均负载除以实际 CPU 核心数估算；高负载持续期间规则保持成立。</key>
+	<string>Estimated from the 1-minute load average divided by the active CPU core count; the rule stays satisfied while load remains high.</string>
+	<key>低电量提醒</key>
+	<string>Low Battery Alert</string>
+	<key>低电量模式规则</key>
+	<string>Low Power Mode Rule</string>
+	<key>外接显示器规则</key>
+	<string>External Display Rule</string>
+	<key>前台应用规则</key>
+	<string>Foreground App Rule</string>
+	<key>高负载规则</key>
+	<string>High Load Rule</string>
+	<key>诊断 体检 修复 硬件 开发者 权限 端口 网络 hosts nginx 证书 日志</key>
+	<string>diagnostics checkup repair hardware developer permissions ports network hosts nginx certificates logs</string>
+	<key>卸载软件包</key>
+	<string>Uninstall Package</string>
+	<key>将删除 {0} {1} 的安装目录与配置，其他版本不受影响。</key>
+	<string>This removes the installation directory and configuration for {0} {1}; other versions are unaffected.</string>
+	<key>自定义编译参数</key>
+	<string>Custom build arguments</string>
+	<key>用空格分隔；不带 -- 的名称会作为扩展名自动加上 --enable-，其余参数原样追加到 configure。例如：soap calendar --with-foo=/path</key>
+	<string>Space-separated. Names without -- are treated as extension names and prefixed with --enable-; other arguments are appended to configure as-is. Example: soap calendar --with-foo=/path</string>
+	<key>用空格分隔，参数会追加到 configure 或构建命令。支持单双引号包裹带空格的值。</key>
+	<string>Space-separated arguments appended to configure or the build command. Use single or double quotes for values containing spaces.</string>
+	<key>可选，例如：soap calendar --with-foo=/path</key>
+	<string>Optional, e.g. soap calendar --with-foo=/path</string>
+	<key>选择要编译进 PHP 的扩展；需要第三方库的扩展会自动下载并编译依赖。列表之外的扩展可以在下方「自定义编译参数」里直接填写名称。</key>
+	<string>Choose extensions to compile into PHP; extensions that need third-party libraries automatically download and build their dependencies. Extensions not listed can be entered by name under Custom build arguments below.</string>
+	<key>诊断类型</key>
+	<string>Diagnostics Type</string>
+	<key>自动化规则：{0}</key>
+	<string>Automation rule: {0}</string>
+	<key>电池电量低于 {0}%</key>
+	<string>Battery below {0}%</string>
+	<key>低电量模式已开启</key>
+	<string>Low Power Mode enabled</string>
+	<key>低电量模式已关闭</key>
+	<string>Low Power Mode disabled</string>
+	<key>{0} 在前台时</key>
+	<string>{0} in foreground</string>
+	<key>CPU 负载高于 {0}%</key>
+	<string>CPU load above {0}%</string>
+	<key>发系统通知</key>
+	<string>Send system notification</string>
+	<key>执行定时命令</key>
+	<string>Run scheduled command</string>
+	<key>停止开发者工具服务</key>
+	<string>Stop developer tool service</string>
+	<key>启动开发者工具服务</key>
+	<string>Start developer tool service</string>
+	<key>打开链接</key>
+	<string>Open URL</string>
+	<key>外接显示器时保持常亮</key>
+	<string>Keep display awake with external display</string>
+	<key>低电量时提醒</key>
+	<string>Low battery reminder</string>
+	<key>高负载时调整优先级</key>
+	<string>Adjust priorities under high load</string>
+	<key>接入电源时阻止磁盘休眠</key>
+	<string>Prevent disk sleep on AC power</string>
+	<key>PostgreSQL 原生扩展（自动编译 libpq 与 OpenSSL）</key>
+	<string>PostgreSQL native extension (builds libpq and OpenSSL automatically)</string>
+	<key>SOAP 协议支持（依赖 libxml2）</key>
+	<string>SOAP protocol support (requires libxml2)</string>
+	<key>日历转换</key>
+	<string>Calendar conversion</string>
+	<key>共享内存操作</key>
+	<string>Shared memory operations</string>
+	<key>System V 消息队列</key>
+	<string>System V message queues</string>
+	<key>System V 信号量</key>
+	<string>System V semaphores</string>
+	<key>System V 共享内存</key>
+	<string>System V shared memory</string>
+	<key>源码构建脚本需要 Python 3（终端运行 python3 --version 检查）</key>
+	<string>Source build scripts require Python 3 (check with python3 --version in Terminal)</string>
+	<key>需要本机已安装 Go 工具链（go 命令）作为源码构建环境</key>
+	<string>Requires a local Go toolchain (go command) for source builds</string>
+	<key>需要本机已安装 Rust 工具链（cargo 与 rustc）</key>
+	<string>Requires a local Rust toolchain (cargo and rustc)</string>
+	<key>需要本机已安装 Node.js 工具链（node 与 npm）</key>
+	<string>Requires a local Node.js toolchain (node and npm)</string>
+	<key>需要本机已安装 Zig 编译器</key>
+	<string>Requires a local Zig compiler</string>
+	<key>需要本机已安装 PHP 运行时来执行源码脚本</key>
+	<string>Requires a local PHP runtime to run source scripts</string>
+	<key>需要本机已安装 .NET SDK 来构建 .NET 源码</key>
+	<string>Requires a local .NET SDK to build .NET source</string>
+	<key>未安装：需要先安装 {0}</key>
+	<string>Not installed: install {0} first</string>
 </dict>
 </plist>

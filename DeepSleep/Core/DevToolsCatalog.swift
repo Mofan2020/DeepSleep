@@ -85,19 +85,42 @@ public final class DevToolsCatalog: @unchecked Sendable {
         return nil
     }
 
-    /// 合并用户刷新过的目录与内置目录：种类与顺序跟内置目录走；同一种类优先
-    /// 用户的那份（刷新出的新版本），但用户那份没有版本时退回内置的。
+    /// 合并用户刷新过的目录与内置目录：种类与顺序跟内置目录走；同一种类里按版本取并集，
+    /// 用户那份的版本优先（保留刷新出的新版本），内置目录里其余历史版本继续保留，
+    /// 避免旧用户目录把版本列表缩回只剩几个。
     public static func mergedEntries(user: [DevToolCatalogEntry],
                                      bundled: [DevToolCatalogEntry]) -> [DevToolCatalogEntry] {
         var userByKind: [DevToolKind: DevToolCatalogEntry] = [:]
         for entry in user { userByKind[entry.kind] = entry }
         var merged: [DevToolCatalogEntry] = []
         for entry in bundled {
-            if let cached = userByKind[entry.kind], !cached.releases.isEmpty {
-                merged.append(cached)
-            } else {
+            guard let cached = userByKind[entry.kind], !cached.releases.isEmpty else {
                 merged.append(entry)
+                continue
             }
+            let cachedByVersion = Dictionary(uniqueKeysWithValues: cached.releases.map { ($0.version, $0) })
+            let bundledVersions = Set(entry.releases.map(\.version))
+            let userOnly = cached.releases.filter { !bundledVersions.contains($0.version) }
+            let base = entry.releases.map { bundledRelease -> DevToolRelease in
+                guard let cachedRelease = cachedByVersion[bundledRelease.version] else {
+                    return bundledRelease
+                }
+                // 同版本时保留用户刷新出的方案，同时补回内置目录里该版本缺失的
+                // 源码编译方案（老刷新器生成的条目只有预编译方案）。
+                var options = cachedRelease.options
+                for option in bundledRelease.options where !options.contains(where: {
+                    $0.method == option.method && $0.fileName == option.fileName
+                }) {
+                    if option.method == .sourceBuild && options.contains(where: { $0.method == .sourceBuild }) {
+                        continue
+                    }
+                    options.append(option)
+                }
+                return DevToolRelease(version: bundledRelease.version,
+                                      channelLabel: cachedRelease.channelLabel ?? bundledRelease.channelLabel,
+                                      options: options)
+            }
+            merged.append(DevToolCatalogEntry(kind: entry.kind, releases: userOnly + base))
         }
         // 内置目录里没有、用户目录里多出来的旧种类不保留（它已经没有对应的安装器）。
         return merged

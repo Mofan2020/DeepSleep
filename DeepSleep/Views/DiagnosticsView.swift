@@ -687,3 +687,61 @@ final class LiveDiagnosticReportProvider: DiagnosticFocusReportProvider {
         return report
     }
 }
+
+// MARK: - 诊断与修复（设备诊断 + 开发者工具诊断）
+
+/// 维护分组下的「诊断与修复」入口：用分段控件在设备体检与开发者工具诊断之间切换，
+/// 两个页面都保留各自的数据流与修复确认流程。设备诊断已从工具箱移除，开发者工具里
+/// 的旧诊断页签也已移除，统一收到这里。
+struct DiagnosticsHubView: View {
+
+    enum DiagnosticsTab: String, CaseIterable, Identifiable {
+        case device
+        case developer
+
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .device:    return L10n.t("设备诊断")
+            case .developer: return L10n.t("开发者工具")
+            }
+        }
+
+        var symbol: String {
+            switch self {
+            case .device:    return "stethoscope"
+            case .developer: return "wrench.and.screwdriver"
+            }
+        }
+    }
+
+    @State private var tab: DiagnosticsTab = .device
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Picker(L10n.t("诊断类型"), selection: $tab) {
+                    ForEach(DiagnosticsTab.allCases) { item in
+                        Label(item.title, systemImage: item.symbol).tag(item)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+            }
+            .padding(.horizontal, DS.Space.xl)
+            .padding(.vertical, DS.Space.md)
+            .background(.bar)
+
+            Divider()
+
+            switch tab {
+            case .device:
+                DiagnosticsView()
+            case .developer:
+                DevToolsDiagnosticsView()
+            }
+        }
+        .background(Color(nsColor: .windowBackgroundColor))
+    }
+}

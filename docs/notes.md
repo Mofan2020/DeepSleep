@@ -10,9 +10,10 @@
 - 运行日志：应用日志落盘到 `~/Library/Application Support/DeepSleep/logs/app.log`，重启读回、按条数与天数裁剪；开发者工具、DDNS、Mini Uptime、证书中心、备份中心的成败都写进同一条日志。
 - 启动恢复：DDNS 循环、证书续期循环、Mini Uptime 监控与本机 WebUI 在应用启动时恢复，不依赖打开页面；Mini Uptime 的故障通知与 WebUI 实时状态源也在启动时接好。
 - UI 规范：换新期规则与设计令牌见 `docs/ui-spec-2026-refresh.md`；新增用户可见文案必须同时补 `Resources/en.lproj` 与 `Resources/zh-Hans.lproj`，并跑 `python3 scripts/check-l10n.py`。
-- 开发者工具新增「诊断与修复」页：检查目录权限、软件包、服务配置（含配置漂移）、端口占用、残留服务进程、root 遗留文件、站点证书与 hosts/DNS；确认弹窗中可逐项勾选要执行的修复，只修选中的几项。
+- 维护分组新增「诊断与修复」（`DiagnosticsHubView`）：合并原工具箱「设备诊断」与开发者工具「诊断与修复」两个页签，前者全面体检硬件/系统/配置，后者检查目录权限、软件包、服务配置（含配置漂移）、端口占用、残留服务进程、root 遗留文件、站点证书与 hosts/DNS 并可逐项确认修复；设备诊断已从工具箱移除，开发者工具不再有诊断页签。
+- 开发者工具删除「端口与进程」页面（`DevPortsView` 与 `.devPorts` 路由），查端口与进程使用工具箱的 lsof 或服务页。
 - 更新页改为三档更新渠道（正式版 / 预发布 / 每日构建 nightly），旧「只装正式版」开关迁移为渠道设置；nightly 取 main 分支最近一次成功的 push 构建 artifact（`DeepSleep-nightly`），经 nightly.link 下载。2026-12-31 起 nightly 版本号改为 `NYYYYMMDD_X`（界面显示 `vNYYYYMMDD_X`），由 Actions 按 UTC 日期与当天序号分配，应用按版本号比较是否需要更新；下载按运行 id 取对应那一次构建。
-- 软件包页改为 ServBay 风格左右分栏（分类 + 状态点 + 详情/可用版本）；新增 Git、Composer、ImageMagick、SQLite、WP-CLI 五类命令行工具（目录扩到 22 种）。
+- 软件包页改为 ServBay 风格左右分栏（分类 + 状态点 + 详情/可用版本）；目录现有 32 种软件包、272 个版本；每一种、每一个版本都提供源码编译选项，预编译包在多数版本上可用。
 - 新增「部署」页：WordPress / Typecho 一键部署（自动建库、写配置、建站点），Hexo 项目接入（识别、生成、本地预览、Git 推送）。
 - 「代码签名」改为多分区「签名管理」：代码签名、签名身份（含 .p12 导入）、文档签名（.p7s/.p7m）、邮件签名（S/MIME）、验签。
 - 工具箱新增 TrustMe：把 DeepSleep 的签名证书与本地 CA 加入用户 / 系统信任，扫描 DeepSleep 钥匙串条目的 ACL 并一键串行请求授权。
@@ -874,3 +875,32 @@ t= 28.9 HIDIdleTime=   35.51
 - 根因：`UpdateManager.fetch` 用 `URLSession.AsyncBytes` 逐字节循环，10 MB 包下载被逐字节 async 开销拖到数分钟；进度通过独立 `Task` 派发到主线程，下载结束切到校验或就绪后，迟到的 100% 回调把 `phase` 覆盖回 `.downloading(progress: 1.0)` 并停住。主下载地址抛 `URLError` 时原 `catch` 只捕获 `UpdateError`，备用地址不会触发。
 - 改动：`fetch` 改用 `URLSessionDownloadTask` + `URLSessionDownloadDelegate` 桥接 async，下载进度由 delegate 回调；`UpdateFlow.acceptedDownloadProgress` 只接受同一版本且仍处于 downloading 阶段的进度，`applyDownloadProgress` 用它挡住迟到回调；主地址除取消外的任何错误都回退备用地址。
 - 验证：真实请求 nightly.link 下载 10,541,034 字节，38.1 秒、228 次进度回调、末值 1.0；`test-update-flow` 新增 3 项；`run-all-tests.sh` 5811 项断言通过、0 脚本失败；`check-l10n.py` 缺译 0；`check-docs.py` 一致；Debug 构建成功。
+
+## 2027-01-02 · 软件包源码编译、诊断合并与自动化升级
+
+### 软件包目录与源码编译
+
+- 目录从 32 种 / 142 个版本扩到 32 种 / 272 个版本；所有版本、所有种类都带 `sourceBuild` 选项，其中 229 个版本同时有预编译（或 pythonVenv）方案。`DevToolsCatalog.mergedEntries` 改为按版本取并集并补回缺失的源码方案，旧用户目录不会把版本列表缩回去。
+- `DevToolsSourceBuilder.plan` 为全部 32 种软件包生成源码编译计划（Go 类用 `go build`，Rust 类用 `cargo build --release`，CMake 类用自动编译的 CMake，Node/Python/PostgreSQL/Redis/dnsmasq/Git 等走 configure/make，Bun 走 zig，pnpm 用 npm，Composer/WP-CLI/acme.sh 复制源码并生成包装脚本，PHP 走已有 plan）；依赖工具链按种类在相关性要求里列出（Go、Rust、Node.js、Python 3、Zig、PHP、.NET SDK），找不到时标未安装。
+- `DevBuildCommand` 新增 `workingDirectory`，安装器执行命令时按它解析相对可执行文件与工作目录；`plan` 与 `DevToolsInstaller`/`DevToolsService`/`devtools_install` 控制接口支持 `sourceArguments` / `source_arguments` 自定义编译参数；PHP 里不带 `-` 的词自动展开为 `--enable-<名称>`。
+- PHP 扩展从 18 扩到 25：新增 pgsql、soap、calendar、shmop、sysvmsg、sysvsem、sysvshm；pgsql 与 pdo_pgsql 一样自动带 libpq 与 OpenSSL，soap 使用系统 libxml2。
+- UI：卸载软件包前弹 `confirmationDialog` 确认；线路/源码编译弹窗整体放进 `ScrollView`，底部按钮固定；PHP 扩展列表不再套内层限高滚动，新增「自定义编译参数」输入框。
+- 测试：`test-devtools-catalog` 增加「版本总数 ≥ 200」与「每个版本都有源码编译」断言，更新 Node/MLX 方法断言；`test-devtools-source-php` 扩到 25 项；`test-devtools-catalog-refresh` 的 mlx 合并上限期望改为 4。
+
+### 侧边栏与诊断
+
+- 侧边栏保持每组最多 4 项：系统组加入「活动」（4 项）；维护组为「诊断与修复、备份、更新、卸载」；开发者工具子页面去掉「端口与进程」与「诊断与修复」。
+- 删除 `DevPortsView` 与 `.devPorts` 枚举/路由；工具箱移除 `ToolboxTool.deviceDiagnostics`（旧持久化布局解码时自动丢弃）；新增 `DiagnosticsHubView` 分段切换设备诊断与开发者工具诊断。
+
+### 自动化
+
+- `RuleTrigger` 新增 batteryBelow(percent:)、lowPowerMode(enabled:)、externalDisplay(connected:)、frontmostApp(bundleIdentifier:displayName:)、cpuLoadAbove(percent:)；CPU 负载用 1 分钟 load average 除以活动核心数折算，电池电量用 IOPS 读取（无电池返回 nil、规则不成立）。
+- `AutomationRule` 新增可选动作字段 actionNotify、actionSleepNow、actionOpenURL、actionScheduledCommandID、actionDevToolServiceID、actionDevToolServiceOperation（均为可选，老存档可解码）；引擎在「未满足→满足」边沿执行：发系统通知、调用 ScheduledCommand.runNow（异步启动进程，不阻塞主线程）、启动/停止 DevToolsService 安装实例、调用 SleepController.sleepNow、打开 URL/应用路径；原有邮件与智能调度动作保留。
+- 规则编辑器改为菜单式条件选择并整体可滚动，动作区可勾选保持项、邮件、智能调度与一次性动作；允许只配置一次性动作而不选保持状态；新增 4 个模板（外接显示器保持常亮、低电量提醒、高负载调整优先级、接入电源阻止磁盘休眠）。弹出选服务/定时命令的下拉框在列表为空时给出提示。
+- 补齐 69 条中英文案（`check-l10n.py` 缺译 0）。
+
+### 验证与未验证
+
+- `xcodebuild -project DeepSleep.xcodeproj -scheme DeepSleep -configuration Debug CODE_SIGNING_ALLOWED=NO build`：BUILD SUCCEEDED。
+- `bash scripts/run-all-tests.sh`：5819 项断言通过，0 个脚本失败；`python3 scripts/check-l10n.py` 缺译 0、占位符 0；`python3 scripts/check-docs.py` 一致。
+- 未验证：界面里卸载确认框、可滚动源码编译弹窗、诊断分段的实际点击；32 种软件包里仅 PHP 18 扩展编译做过真实完整编译，新增 7 个 PHP 扩展与其它 27 种源码 plan 未逐一真实编译（需本机工具链且耗时很长）；自动化新触发器与动作在真机上的端到端触发（系统通知、立即睡眠、服务启停、定时命令、打开链接）未逐项点击验证。

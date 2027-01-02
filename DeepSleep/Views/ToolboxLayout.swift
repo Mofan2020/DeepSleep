@@ -36,8 +36,6 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
     case lsof
     /// Shell 配置：读写 .zshrc / .zprofile 等启动文件。
     case shellConfig
-    /// 设备诊断：对本机做一次全面体检，产出分组报告与处理建议。
-    case deviceDiagnostics
     /// WOL：扫描局域网设备，向选定设备发送唤醒魔术包。
     case wakeOnLAN
     /// 智能进程调度：按三层规则自动调整进程优先级。
@@ -69,7 +67,7 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
             return .system
         case .wakeOnLAN, .miniUptime, .networkTools, .ddns:
             return .network
-        case .imageUpscale, .deviceDiagnostics, .processScheduling:
+        case .imageUpscale, .processScheduling:
             return .optimize
         case .aiKeepAlive, .hermesWeb:
             return .automation
@@ -88,7 +86,6 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .codeSign:       return L10n.t("签名管理")
         case .lsof:           return L10n.t("lsof 查询")
         case .shellConfig:    return L10n.t("Shell 配置")
-        case .deviceDiagnostics: return L10n.t("设备诊断")
         case .wakeOnLAN:      return L10n.t("网络唤醒")
         case .processScheduling: return L10n.t("智能进程调度")
         case .plistEditor:    return L10n.t("Plist 编辑器")
@@ -115,7 +112,6 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .codeSign:       return L10n.t("检查代码签名并用证书重签；同时支持文档签名、邮件签名与验签。")
         case .lsof:           return L10n.t("查端口或文件被哪个进程占用，支持按端口、PID、路径查询。")
         case .shellConfig:    return L10n.t("编辑 .zshrc / .zprofile 等启动文件，保存前语法检查并自动备份。")
-        case .deviceDiagnostics: return L10n.t("按症状做针对性排查，也能一键全量体检，每项都有结论和处理建议。")
         case .wakeOnLAN:      return L10n.t("扫描局域网设备，向选定设备发送 WOL 魔术包（需对方开启网络唤醒）。")
         case .processScheduling: return L10n.t("三层规则自动调整进程优先级：持续负载才降权，空闲恢复基准值。")
         case .plistEditor:    return L10n.t("树形浏览 plist，逐键解释含义，可可视化修改与保存。")
@@ -142,7 +138,6 @@ enum ToolboxTool: String, CaseIterable, Identifiable, Hashable {
         case .codeSign:       return "checkmark.seal"
         case .lsof:           return "network"
         case .shellConfig:    return "terminal"
-        case .deviceDiagnostics: return "stethoscope"
         case .wakeOnLAN:      return "bolt.horizontal.circle"
         case .processScheduling: return "speedometer"
         case .plistEditor:    return "list.bullet.rectangle"

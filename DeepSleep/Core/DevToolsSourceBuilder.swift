@@ -55,11 +55,17 @@ public struct DevBuildCommand: Sendable {
     public var executable: String
     public var arguments: [String]
     public var environment: [String: String]
+    /// 相对源码目录的工作目录（例如 Go 的 `src/`）；nil 表示源码根目录。
+    public var workingDirectory: String?
 
-    public init(executable: String, arguments: [String] = [], environment: [String: String] = [:]) {
+    public init(executable: String,
+                arguments: [String] = [],
+                environment: [String: String] = [:],
+                workingDirectory: String? = nil) {
         self.executable = executable
         self.arguments = arguments
         self.environment = environment
+        self.workingDirectory = workingDirectory
     }
 }
 
@@ -185,6 +191,16 @@ public enum DevToolsSourceBuilder {
                                  detail: "安装时自动下载源码并编译，无需手动准备",
                                  automatic: true)
         }
+        func req(_ name: String, detail: String) -> DevSourceRequirement {
+            DevSourceRequirement(name: name, version: nil, detail: detail, automatic: false)
+        }
+        let python3 = req("Python 3", detail: "源码构建脚本需要 Python 3（终端运行 python3 --version 检查）")
+        let go = req("Go", detail: "需要本机已安装 Go 工具链（go 命令）作为源码构建环境")
+        let rust = req("Rust", detail: "需要本机已安装 Rust 工具链（cargo 与 rustc）")
+        let node = req("Node.js", detail: "需要本机已安装 Node.js 工具链（node 与 npm）")
+        let zig = req("Zig", detail: "需要本机已安装 Zig 编译器")
+        let php = req("PHP", detail: "需要本机已安装 PHP 运行时来执行源码脚本")
+        let dotnet = req(".NET SDK", detail: "需要本机已安装 .NET SDK 来构建 .NET 源码")
         switch kind {
         case .nginx:
             return [toolchain, auto(pcre2), auto(zlib), auto(openssl)]
@@ -193,13 +209,58 @@ public enum DevToolsSourceBuilder {
         case .php:
             let selected = phpExtensions ?? DevPHPExtension.defaultSelection
             return [toolchain] + phpDependencies(for: selected).map(auto)
-        case .redis, .dnsmasq:
+        case .redis, .dnsmasq, .git, .python, .postgres, .imagemagick, .sqlite:
             return [toolchain]
-        case .git:
-            return [toolchain]
-        default:
+        case .node:
+            return [toolchain, python3]
+        case .mysql:
+            return [toolchain, auto(cmake)]
+        case .llamaCpp:
+            return [toolchain, auto(cmake)]
+        case .mailpit, .caddy, .cloudflared, .frp, .gh, .fzf, .go:
+            return [go]
+        case .mlx:
+            return [python3]
+        case .ripgrep, .fd, .bat, .zoxide, .deno:
+            return [rust]
+        case .bun:
+            return [zig]
+        case .pnpm:
+            return [node]
+        case .composer, .wpCli:
+            return [php]
+        case .dotnet:
+            return [dotnet]
+        case .acmeSh:
             return []
         }
+    }
+
+    /// 常见路径里能否找到某个工具链可执行文件（含应用托管的 bin 目录）。
+    private static func toolRequirementAvailable(_ requirement: DevSourceRequirement) -> Bool {
+        let fm = FileManager.default
+        let home = NSHomeDirectory()
+        let appBin = "\(home)/Library/Application Support/DeepSleep/DevTools/bin"
+        let candidates: [String]
+        switch requirement.name {
+        case "Python 3":
+            candidates = ["\(appBin)/python3", "/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/usr/bin/python3"]
+        case "Go":
+            candidates = ["\(appBin)/go", "/usr/local/go/bin/go", "/opt/homebrew/bin/go", "/usr/local/bin/go"]
+        case "Rust":
+            candidates = ["\(appBin)/cargo", "\(home)/.cargo/bin/cargo", "/opt/homebrew/bin/cargo", "/usr/local/bin/cargo"]
+        case "Node.js":
+            candidates = ["\(appBin)/node", "/opt/homebrew/bin/node", "/usr/local/bin/node"]
+        case "Zig":
+            candidates = ["\(appBin)/zig", "/opt/homebrew/bin/zig", "/usr/local/bin/zig"]
+        case "PHP":
+            candidates = ["\(appBin)/php", "/opt/homebrew/bin/php", "/usr/local/bin/php", "/usr/bin/php"]
+        case ".NET SDK":
+            candidates = ["\(appBin)/dotnet", "/usr/local/share/dotnet/dotnet", "/opt/homebrew/bin/dotnet", "/usr/local/bin/dotnet"]
+        default:
+            candidates = []
+        }
+        return candidates.contains { fm.isExecutableFile(atPath: $0) }
     }
 
     /// PHP 源码编译需要自动构建的依赖：按构建顺序排好并去重。
@@ -212,11 +273,11 @@ public enum DevToolsSourceBuilder {
         // libjpeg-turbo 与 libzip 需要 CMake，排在它们前面。
         if names.contains("gd") || names.contains("zip") { add(cmake) }
         // libpq 的 SSL 连接依赖 OpenSSL，选中 pdo_pgsql 时一并编译。
-        if names.contains("openssl") || names.contains("curl") || names.contains("pdo_pgsql") { add(openssl) }
+        if names.contains("openssl") || names.contains("curl") || names.contains("pdo_pgsql") || names.contains("pgsql") { add(openssl) }
         if names.contains("sodium") { add(libsodium) }
         if names.contains("mbstring") { add(oniguruma) }
         if names.contains("curl") { add(curl) }
-        if names.contains("pdo_pgsql") { add(libpq) }
+        if names.contains("pdo_pgsql") || names.contains("pgsql") { add(libpq) }
         if names.contains("gd") { add(libpng); add(libjpegTurbo); add(freetype) }
         if names.contains("zip") { add(libzip) }
         if names.contains("intl") { add(icu) }
@@ -302,15 +363,29 @@ public enum DevToolsSourceBuilder {
                                         detail: L10n.t("正在检测是否已安装…"))
             }
             if toolchainAvailable {
-                return RequirementState(requirement: requirement,
-                                        kind: .satisfied,
-                                        label: L10n.t("已安装"),
-                                        detail: L10n.t("已检测到，可以开始源码编译"))
+                let ok: Bool
+                if requirement.name == "Xcode 命令行工具" {
+                    ok = true
+                } else {
+                    ok = toolRequirementAvailable(requirement)
+                }
+                if ok {
+                    return RequirementState(requirement: requirement,
+                                            kind: .satisfied,
+                                            label: L10n.t("已安装"),
+                                            detail: L10n.t("已检测到，可以开始源码编译"))
+                }
+            }
+            let detail: String
+            if requirement.name == "Xcode 命令行工具" {
+                detail = L10n.t("未安装：需要先安装 Xcode 命令行工具（终端运行 xcode-select --install）")
+            } else {
+                detail = L10n.f("未安装：需要先安装 {0}", requirement.name)
             }
             return RequirementState(requirement: requirement,
                                     kind: .missing,
                                     label: L10n.t("未安装"),
-                                    detail: L10n.t("未安装：需要先安装 Xcode 命令行工具（终端运行 xcode-select --install）"))
+                                    detail: detail)
         }
     }
 
@@ -321,13 +396,61 @@ public enum DevToolsSourceBuilder {
         return text.substring(with: match.range)
     }
 
+    /// 把界面里填的「自定义编译参数」拆成参数数组。
+    /// 支持用空格分隔与单/双引号包裹带空格的参数；PHP 里不带 `-` 的名字会当作扩展名
+    /// 转成 `--enable-<名字>`，其余工具原样附加。
+    public static func parseArguments(_ raw: String, expandExtensionNames: Bool = false) -> [String] {
+        var result: [String] = []
+        var current = ""
+        var quote: Character?
+        var escaped = false
+        func flush() {
+            guard !current.isEmpty else { return }
+            if expandExtensionNames && !current.hasPrefix("-") {
+                result.append("--enable-\(current)")
+            } else {
+                result.append(current)
+            }
+            current = ""
+        }
+        for ch in raw {
+            if escaped {
+                current.append(ch)
+                escaped = false
+                continue
+            }
+            if ch == "\\" {
+                escaped = true
+                continue
+            }
+            if let q = quote {
+                if ch == q { quote = nil } else { current.append(ch) }
+                continue
+            }
+            if ch == "\"" || ch == "'" {
+                quote = ch
+                continue
+            }
+            if ch.isWhitespace {
+                flush()
+                continue
+            }
+            current.append(ch)
+        }
+        flush()
+        return result
+    }
+
     /// 生成构建计划。`depsPrefix` 是依赖安装前缀，`installDir` 是主程序安装前缀，`sourceDir` 是主程序源码目录。
+    /// `customArguments` 是用户在安装对话框里填的附加编译参数（configure / build 命令会拼上）。
     public static func plan(kind: DevToolKind,
                             depsPrefix: URL,
                             installDir: URL,
                             sourceDir: URL,
-                            phpExtensions: [DevPHPExtension]? = nil) throws -> DevSourceBuildPlan {
+                            phpExtensions: [DevPHPExtension]? = nil,
+                            customArguments: [String] = []) throws -> DevSourceBuildPlan {
         let j = jobs()
+        let extra = customArguments
         switch kind {
         case .redis:
             // Redis 没有 configure 脚本：直接 make，MALLOC=libc 走系统分配器。
@@ -338,12 +461,12 @@ public enum DevToolsSourceBuilder {
                 dependencies: [],
                 dependencyCommands: [],
                 commands: [
-                    DevBuildCommand(executable: "/usr/bin/make", arguments: ["-j", j, "build", "redis"],
+                    DevBuildCommand(executable: "/usr/bin/make", arguments: ["-j", j, "build", "redis"] + extra,
                                     environment: redisEnv)
                 ],
                 installCommands: [
                     DevBuildCommand(executable: "/usr/bin/make",
-                                    arguments: ["install", "redis", "PREFIX=\(installDir.path)"],
+                                    arguments: ["install", "redis", "PREFIX=\(installDir.path)"] + extra,
                                     environment: redisEnv)
                 ])
         case .dnsmasq:
@@ -351,16 +474,16 @@ public enum DevToolsSourceBuilder {
                 dependencies: [],
                 dependencyCommands: [],
                 commands: [
-                    DevBuildCommand(executable: "/usr/bin/make", arguments: ["-j", j, "PREFIX=\(installDir.path)"])
+                    DevBuildCommand(executable: "/usr/bin/make", arguments: ["-j", j, "PREFIX=\(installDir.path)"] + extra)
                 ],
                 installCommands: [
-                    DevBuildCommand(executable: "/usr/bin/make", arguments: ["install", "PREFIX=\(installDir.path)"])
+                    DevBuildCommand(executable: "/usr/bin/make", arguments: ["install", "PREFIX=\(installDir.path)"] + extra)
                 ])
         case .git:
             // git 没有 configure 脚本：直接 make。关闭需要额外工具链的组件，
             // 保留 HTTP（libcurl 头文件在 Xcode SDK 里）。prefix 写进 make 参数，install 时同样带上。
             let gitArgs = ["NO_GETTEXT=1", "NO_TCLTK=1", "NO_PERL=1", "NO_PYTHON=1",
-                           "prefix=\(installDir.path)"]
+                           "prefix=\(installDir.path)"] + extra
             return DevSourceBuildPlan(
                 dependencies: [],
                 dependencyCommands: [],
@@ -383,7 +506,7 @@ public enum DevToolsSourceBuilder {
                     "--with-openssl=\(sslDir.path)",
                     "--with-http_ssl_module",
                     "--with-http_v2_module"
-                ])
+                ] + extra)
             return DevSourceBuildPlan(
                 dependencies: [pcre2, zlib, openssl],
                 dependencyCommands: [],
@@ -410,7 +533,7 @@ public enum DevToolsSourceBuilder {
                     "--enable-ssl",
                     "--enable-mods-shared=reallyall",
                     "--with-mpm=prefork"
-                ],
+                ] + extra,
                 environment: ["PATH": "\(pcrePrefix.path)/bin:/usr/bin:/bin:/usr/sbin:/sbin"])
             return DevSourceBuildPlan(
                 dependencies: [apr, aprUtil, pcre2, openssl],
@@ -424,7 +547,239 @@ public enum DevToolsSourceBuilder {
                 ] + apacheRelocationCommands(installDir: installDir, depsPrefix: depsPrefix))
         case .php:
             return try phpPlan(depsPrefix: depsPrefix, installDir: installDir,
-                               extensions: phpExtensions ?? DevPHPExtension.defaultSelection)
+                               extensions: phpExtensions ?? DevPHPExtension.defaultSelection,
+                               customArguments: extra)
+        default:
+            return try genericPlan(kind: kind, depsPrefix: depsPrefix, installDir: installDir,
+                                   sourceDir: sourceDir, customArguments: extra)
+        }
+    }
+
+    private static func shellQuoted(_ value: String) -> String {
+        "'" + value.replacingOccurrences(of: "'", with: "'\\''") + "'"
+    }
+
+    /// 除 PHP / 现有 C 工具之外的源码编译计划。
+    /// 每种工具都按自己的构建系统给出一套可执行的命令；需要 go / cargo / node / python / zig / dotnet 的
+    /// 工具把工具链放在常见路径的 PATH 里，缺失时构建日志会明确报出找不到的可执行文件。
+    private static func genericPlan(kind: DevToolKind,
+                                    depsPrefix: URL,
+                                    installDir: URL,
+                                    sourceDir: URL,
+                                    customArguments: [String]) throws -> DevSourceBuildPlan {
+        let j = jobs()
+        let extra = customArguments
+        // 与 runBuildCommand 的 PATH 保持一致：应用安装的 bin 目录 + 常见工具链位置。
+        let basePath = "\(NSHomeDirectory())/Library/Application Support/DeepSleep/DevTools/bin:\(NSHomeDirectory())/.cargo/bin:/usr/local/go/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+        let installBin = installDir.appendingPathComponent("bin").path
+        let q = shellQuoted
+        func mkdirBin() -> DevBuildCommand {
+            DevBuildCommand(executable: "/bin/mkdir", arguments: ["-p", installBin])
+        }
+        func shell(_ command: String) -> DevBuildCommand {
+            DevBuildCommand(executable: "/bin/sh", arguments: ["-c", command])
+        }
+        func writeExecutable(path: String, content: String) -> [DevBuildCommand] {
+            let parent = URL(fileURLWithPath: path).deletingLastPathComponent().path
+            return [
+                DevBuildCommand(executable: "/bin/mkdir", arguments: ["-p", parent]),
+                shell("printf '%s' \(q(content)) > \(q(path)) && chmod +x \(q(path))")
+            ]
+        }
+        func goPlan(_ executables: [(name: String, package: String)]) -> DevSourceBuildPlan {
+            var commands: [DevBuildCommand] = [mkdirBin()]
+            for item in executables {
+                commands.append(DevBuildCommand(
+                    executable: "/usr/bin/env",
+                    arguments: ["go", "build", "-trimpath"] + extra +
+                        ["-o", "\(installBin)/\(item.name)", item.package],
+                    environment: ["PATH": basePath]
+                ))
+            }
+            return DevSourceBuildPlan(dependencies: [], dependencyCommands: [],
+                                      commands: commands, installCommands: [])
+        }
+        func cargoPlan(_ binary: String) -> DevSourceBuildPlan {
+            let built = sourceDir.appendingPathComponent("target/release/\(binary)").path
+            return DevSourceBuildPlan(
+                dependencies: [], dependencyCommands: [],
+                commands: [
+                    mkdirBin(),
+                    DevBuildCommand(executable: "/usr/bin/env",
+                                    arguments: ["cargo", "build", "--release"] + extra,
+                                    environment: ["PATH": basePath])
+                ],
+                installCommands: [
+                    DevBuildCommand(executable: "/bin/cp", arguments: [built, "\(installBin)/\(binary)"])
+                ])
+        }
+        func cmakeCommands(configureExtra: [String], installCommand: DevBuildCommand? = nil) -> DevSourceBuildPlan {
+            let cmakeBin = depsPrefix.appendingPathComponent("cmake-src/CMake.app/Contents/bin/cmake").path
+            let env = ["PATH": "\(depsPrefix.path)/cmake-src/CMake.app/Contents/bin:\(basePath)"]
+            var cmds: [DevBuildCommand] = [
+                DevBuildCommand(executable: cmakeBin,
+                                arguments: ["-S", ".", "-B", "build",
+                                            "-DCMAKE_BUILD_TYPE=Release",
+                                            "-DCMAKE_INSTALL_PREFIX=\(installDir.path)"] + configureExtra + extra,
+                                environment: env),
+                DevBuildCommand(executable: cmakeBin,
+                                arguments: ["--build", "build", "--parallel", j],
+                                environment: env)
+            ]
+            let install: [DevBuildCommand] = installCommand.map { [$0] } ?? [
+                DevBuildCommand(executable: cmakeBin, arguments: ["--install", "build"], environment: env)
+            ]
+            return DevSourceBuildPlan(dependencies: [cmake], dependencyCommands: [],
+                                      commands: cmds, installCommands: install)
+        }
+        func configureMakePlan(configureArgs: [String],
+                               environment: [String: String] = [:],
+                               makeExtra: [String] = []) -> DevSourceBuildPlan {
+            let makeArgs = ["-j", j] + makeExtra
+            return DevSourceBuildPlan(
+                dependencies: [], dependencyCommands: [],
+                commands: [
+                    DevBuildCommand(executable: "./configure",
+                                    arguments: configureArgs + extra,
+                                    environment: environment),
+                    DevBuildCommand(executable: "/usr/bin/make", arguments: makeArgs)
+                ],
+                installCommands: [DevBuildCommand(executable: "/usr/bin/make", arguments: ["install"])])
+        }
+
+        switch kind {
+        case .go:
+            return DevSourceBuildPlan(
+                dependencies: [], dependencyCommands: [],
+                commands: [
+                    DevBuildCommand(executable: "/bin/bash",
+                                    arguments: ["src/make.bash"] + extra,
+                                    environment: ["PATH": basePath])
+                ],
+                installCommands: [
+                    DevBuildCommand(executable: "/usr/bin/ditto", arguments: [sourceDir.path, installDir.path])
+                ])
+        case .node:
+            return configureMakePlan(configureArgs: ["--prefix=\(installDir.path)"])
+        case .python:
+            return configureMakePlan(configureArgs: ["--prefix=\(installDir.path)", "--with-ensurepip=install"])
+        case .postgres:
+            return configureMakePlan(configureArgs: ["--prefix=\(installDir.path)", "--without-readline"])
+        case .mysql:
+            return cmakeCommands(configureExtra: ["-DWITH_UNIT_TESTS=OFF", "-DWITH_ROUTER=OFF"])
+        case .mailpit:
+            return goPlan([("mailpit", ".")])
+        case .llamaCpp:
+            let copy = shell("mkdir -p \(q(installBin)) && cp build/bin/llama-server build/bin/llama-cli \(q(installBin))/ 2>/dev/null || true")
+            return cmakeCommands(configureExtra: ["-DLLAMA_CURL=OFF", "-DLLAMA_BUILD_TESTS=OFF",
+                                                  "-DLLAMA_BUILD_SERVER=ON"], installCommand: copy)
+        case .mlx:
+            let venv = installDir.appendingPathComponent("venv")
+            let venvPython = venv.appendingPathComponent("bin/python").path
+            let pipEnv = [
+                "PATH": basePath,
+                "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+                "PIP_NO_INPUT": "1"
+            ]
+            return DevSourceBuildPlan(
+                dependencies: [], dependencyCommands: [],
+                commands: [
+                    DevBuildCommand(executable: "/usr/bin/env", arguments: ["python3", "-m", "venv", venv.path],
+                                    environment: ["PATH": basePath]),
+                    DevBuildCommand(executable: venvPython,
+                                    arguments: ["-m", "pip", "install"] + extra + [sourceDir.path],
+                                    environment: pipEnv)
+                ],
+                installCommands: [])
+        case .caddy:
+            return goPlan([("caddy", "./cmd/caddy")])
+        case .cloudflared:
+            return goPlan([("cloudflared", "./cmd/cloudflared")])
+        case .frp:
+            return goPlan([("frpc", "./cmd/frpc"), ("frps", "./cmd/frps")])
+        case .gh:
+            return goPlan([("gh", "./cmd/gh")])
+        case .fzf:
+            return goPlan([("fzf", ".")])
+        case .ripgrep:
+            return cargoPlan("rg")
+        case .fd:
+            return cargoPlan("fd")
+        case .bat:
+            return cargoPlan("bat")
+        case .zoxide:
+            return cargoPlan("zoxide")
+        case .deno:
+            return cargoPlan("deno")
+        case .bun:
+            return DevSourceBuildPlan(
+                dependencies: [], dependencyCommands: [],
+                commands: [
+                    DevBuildCommand(executable: "/bin/sh",
+                                    arguments: ["-c", "zig build -Doptimize=ReleaseFast " + extra.map(q).joined(separator: " ")],
+                                    environment: ["PATH": basePath]),
+                    mkdirBin()
+                ],
+                installCommands: [
+                    DevBuildCommand(executable: "/bin/cp", arguments: ["zig-out/bin/bun", "\(installBin)/bun"])
+                ])
+        case .pnpm:
+            let dest = installDir.appendingPathComponent("share/pnpm")
+            let env = ["PATH": basePath]
+            let wrapper = "#!/bin/sh\nDIR=\"$(cd \"$(dirname \"$0\")/..\" && pwd)\"\nexec node \"$DIR/share/pnpm/bin/pnpm.cjs\" \"$@\"\n"
+            return DevSourceBuildPlan(
+                dependencies: [], dependencyCommands: [],
+                commands: [
+                    DevBuildCommand(executable: "/usr/bin/env", arguments: ["npm", "install", "--ignore-scripts"], environment: env),
+                    DevBuildCommand(executable: "/usr/bin/env", arguments: ["npm", "run", "build"] + extra, environment: env)
+                ],
+                installCommands: [
+                    DevBuildCommand(executable: "/bin/mkdir", arguments: ["-p", installDir.appendingPathComponent("share").path]),
+                    DevBuildCommand(executable: "/usr/bin/ditto", arguments: [sourceDir.path, dest.path])
+                ] + writeExecutable(path: "\(installBin)/pnpm", content: wrapper))
+        case .composer:
+            let dest = installDir.appendingPathComponent("share/composer")
+            let wrapper = "#!/bin/sh\nDIR=\"$(cd \"$(dirname \"$0\")/..\" && pwd)\"\nexec php \"$DIR/share/composer/bin/composer\" \"$@\"\n"
+            return DevSourceBuildPlan(
+                dependencies: [], dependencyCommands: [],
+                commands: [DevBuildCommand(executable: "/bin/echo", arguments: ["composer source install"])],
+                installCommands: [
+                    DevBuildCommand(executable: "/bin/mkdir", arguments: ["-p", installDir.appendingPathComponent("share").path]),
+                    DevBuildCommand(executable: "/usr/bin/ditto", arguments: [sourceDir.path, dest.path])
+                ] + writeExecutable(path: "\(installBin)/composer", content: wrapper))
+        case .wpCli:
+            let dest = installDir.appendingPathComponent("share/wp-cli")
+            let wrapper = "#!/bin/sh\nDIR=\"$(cd \"$(dirname \"$0\")/..\" && pwd)\"\nexec php \"$DIR/share/wp-cli/php/boot-fs.php\" \"$@\"\n"
+            return DevSourceBuildPlan(
+                dependencies: [], dependencyCommands: [],
+                commands: [DevBuildCommand(executable: "/bin/echo", arguments: ["wp-cli source install"])],
+                installCommands: [
+                    DevBuildCommand(executable: "/bin/mkdir", arguments: ["-p", installDir.appendingPathComponent("share").path]),
+                    DevBuildCommand(executable: "/usr/bin/ditto", arguments: [sourceDir.path, dest.path])
+                ] + writeExecutable(path: "\(installBin)/wp-cli", content: wrapper))
+        case .imagemagick:
+            return configureMakePlan(configureArgs: ["--prefix=\(installDir.path)", "--without-perl",
+                                                     "--without-x", "--disable-docs"])
+        case .sqlite:
+            let custom = extra.map(q).joined(separator: " ")
+            let script = "mkdir -p \(q(installBin)) && if [ -x ./configure ]; then ./configure --prefix=\(q(installDir.path)) \(custom) && make -j\(j) && make install; else cc -O2 -DSQLITE_THREADSAFE=1 -DSQLITE_ENABLE_FTS5 sqlite3.c shell.c -o \(q(installBin))/sqlite3 -lpthread -ldl; fi"
+            return DevSourceBuildPlan(dependencies: [], dependencyCommands: [],
+                                      commands: [shell(script)], installCommands: [])
+        case .acmeSh:
+            return DevSourceBuildPlan(
+                dependencies: [], dependencyCommands: [],
+                commands: [DevBuildCommand(executable: "/bin/chmod", arguments: ["+x", "acme.sh"])],
+                installCommands: [
+                    DevBuildCommand(executable: "/usr/bin/ditto", arguments: [sourceDir.path, installDir.path])
+                ])
+        case .dotnet:
+            let script = "mkdir -p \(q(installBin)) && if [ -d artifacts/bin/Release ]; then cp -R artifacts/bin/Release/. \(q(installDir.path))/; fi"
+            return DevSourceBuildPlan(
+                dependencies: [], dependencyCommands: [],
+                commands: [DevBuildCommand(executable: "/bin/bash",
+                                            arguments: ["./build.sh", "--configuration", "Release"] + extra,
+                                            environment: ["PATH": basePath])],
+                installCommands: [shell(script)])
         default:
             throw DevToolsError.unsupported(L10n.f("{0} 不支持源码编译", kind.displayName))
         }
@@ -433,7 +788,8 @@ public enum DevToolsSourceBuilder {
     /// 从 PHP 官方源码编译 CLI 与 FPM：按选择启用扩展，需要第三方库的扩展自动下载并编译静态依赖。
     private static func phpPlan(depsPrefix: URL,
                                 installDir: URL,
-                                extensions: [DevPHPExtension]) throws -> DevSourceBuildPlan {
+                                extensions: [DevPHPExtension],
+                                customArguments: [String]) throws -> DevSourceBuildPlan {
         let selected = Set(extensions.map(\.rawValue))
         let deps = phpDependencies(for: extensions)
         let sdk = sdkPath()
@@ -474,6 +830,14 @@ public enum DevToolsSourceBuilder {
         }
         if selected.contains("zip") { configureArgs.append("--with-zip") }
         if selected.contains("intl") { configureArgs.append("--enable-intl") }
+        if selected.contains("pgsql") { configureArgs.append("--with-pgsql") }
+        if selected.contains("soap") { configureArgs.append("--enable-soap") }
+        if selected.contains("calendar") { configureArgs.append("--enable-calendar") }
+        if selected.contains("shmop") { configureArgs.append("--enable-shmop") }
+        if selected.contains("sysvmsg") { configureArgs.append("--enable-sysvmsg") }
+        if selected.contains("sysvsem") { configureArgs.append("--enable-sysvsem") }
+        if selected.contains("sysvshm") { configureArgs.append("--enable-sysvshm") }
+        configureArgs.append(contentsOf: customArguments)
 
         // 全部用显式 CFLAGS/LIBS 环境变量：不依赖宿主机是否装了 pkg-config。
         var env: [String: String] = [

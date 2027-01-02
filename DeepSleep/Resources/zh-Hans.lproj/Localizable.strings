@@ -8954,5 +8954,143 @@ Top 3：%@</string>
 	<string>ZIP 压缩包读写（自动编译 libzip）</string>
 	<key>国际化与本地化（自动编译 ICU）</key>
 	<string>国际化与本地化（自动编译 ICU）</string>
+	<key>电池电量低</key>
+	<string>电池电量低</string>
+	<key>外接显示器</key>
+	<string>外接显示器</string>
+	<key>应用在前台</key>
+	<string>应用在前台</string>
+	<key>CPU 负载高</key>
+	<string>CPU 负载高</string>
+	<key>一次性动作（触发时执行）</key>
+	<string>一次性动作（触发时执行）</string>
+	<key>触发时发系统通知</key>
+	<string>触发时发系统通知</string>
+	<key>规则从未满足变为满足时，弹出一条 macOS 通知。</key>
+	<string>规则从未满足变为满足时，弹出一条 macOS 通知。</string>
+	<key>触发时立即睡眠</key>
+	<string>触发时立即睡眠</string>
+	<key>会先释放 Deep Sleep 持有的保持状态，再让 Mac 进入睡眠。需要助手已就绪。</key>
+	<string>会先释放 Deep Sleep 持有的保持状态，再让 Mac 进入睡眠。需要助手已就绪。</string>
+	<key>触发时立即执行一条定时命令</key>
+	<string>触发时立即执行一条定时命令</string>
+	<key>还没有定时命令，先在页面下方「定时命令」里新建一条。</key>
+	<string>还没有定时命令，先在页面下方「定时命令」里新建一条。</string>
+	<key>定时命令</key>
+	<string>定时命令</string>
+	<key>触发时启动或停止开发者工具服务</key>
+	<string>触发时启动或停止开发者工具服务</string>
+	<key>还没有安装开发者工具软件包，先在「开发者工具 → 软件包」安装。</key>
+	<string>还没有安装开发者工具软件包，先在「开发者工具 → 软件包」安装。</string>
+	<key>打开链接或应用路径</key>
+	<string>打开链接或应用路径</string>
+	<key>例如：https://example.com</key>
+	<string>例如：https://example.com</string>
+	<key>电量低于</key>
+	<string>电量低于</string>
+	<key>使用内置电池的 Mac 才有电量读数；插着电源时也可能触发。</key>
+	<string>使用内置电池的 Mac 才有电量读数；插着电源时也可能触发。</string>
+	<key>低电量模式已开启时</key>
+	<string>低电量模式已开启时</string>
+	<key>低电量模式已关闭时</key>
+	<string>低电量模式已关闭时</string>
+	<key>连接外接显示器时</key>
+	<string>连接外接显示器时</string>
+	<key>未连接外接显示器时</key>
+	<string>未连接外接显示器时</string>
+	<key>规则在选中的应用处于前台（当前获得焦点）时成立。</key>
+	<string>规则在选中的应用处于前台（当前获得焦点）时成立。</string>
+	<key>负载高于</key>
+	<string>负载高于</string>
+	<key>按 1 分钟平均负载除以实际 CPU 核心数估算；高负载持续期间规则保持成立。</key>
+	<string>按 1 分钟平均负载除以实际 CPU 核心数估算；高负载持续期间规则保持成立。</string>
+	<key>低电量提醒</key>
+	<string>低电量提醒</string>
+	<key>低电量模式规则</key>
+	<string>低电量模式规则</string>
+	<key>外接显示器规则</key>
+	<string>外接显示器规则</string>
+	<key>前台应用规则</key>
+	<string>前台应用规则</string>
+	<key>高负载规则</key>
+	<string>高负载规则</string>
+	<key>诊断 体检 修复 硬件 开发者 权限 端口 网络 hosts nginx 证书 日志</key>
+	<string>诊断 体检 修复 硬件 开发者 权限 端口 网络 hosts nginx 证书 日志</string>
+	<key>卸载软件包</key>
+	<string>卸载软件包</string>
+	<key>将删除 {0} {1} 的安装目录与配置，其他版本不受影响。</key>
+	<string>将删除 {0} {1} 的安装目录与配置，其他版本不受影响。</string>
+	<key>自定义编译参数</key>
+	<string>自定义编译参数</string>
+	<key>用空格分隔；不带 -- 的名称会作为扩展名自动加上 --enable-，其余参数原样追加到 configure。例如：soap calendar --with-foo=/path</key>
+	<string>用空格分隔；不带 -- 的名称会作为扩展名自动加上 --enable-，其余参数原样追加到 configure。例如：soap calendar --with-foo=/path</string>
+	<key>用空格分隔，参数会追加到 configure 或构建命令。支持单双引号包裹带空格的值。</key>
+	<string>用空格分隔，参数会追加到 configure 或构建命令。支持单双引号包裹带空格的值。</string>
+	<key>可选，例如：soap calendar --with-foo=/path</key>
+	<string>可选，例如：soap calendar --with-foo=/path</string>
+	<key>选择要编译进 PHP 的扩展；需要第三方库的扩展会自动下载并编译依赖。列表之外的扩展可以在下方「自定义编译参数」里直接填写名称。</key>
+	<string>选择要编译进 PHP 的扩展；需要第三方库的扩展会自动下载并编译依赖。列表之外的扩展可以在下方「自定义编译参数」里直接填写名称。</string>
+	<key>诊断类型</key>
+	<string>诊断类型</string>
+	<key>自动化规则：{0}</key>
+	<string>自动化规则：{0}</string>
+	<key>电池电量低于 {0}%</key>
+	<string>电池电量低于 {0}%</string>
+	<key>低电量模式已开启</key>
+	<string>低电量模式已开启</string>
+	<key>低电量模式已关闭</key>
+	<string>低电量模式已关闭</string>
+	<key>{0} 在前台时</key>
+	<string>{0} 在前台时</string>
+	<key>CPU 负载高于 {0}%</key>
+	<string>CPU 负载高于 {0}%</string>
+	<key>发系统通知</key>
+	<string>发系统通知</string>
+	<key>执行定时命令</key>
+	<string>执行定时命令</string>
+	<key>停止开发者工具服务</key>
+	<string>停止开发者工具服务</string>
+	<key>启动开发者工具服务</key>
+	<string>启动开发者工具服务</string>
+	<key>打开链接</key>
+	<string>打开链接</string>
+	<key>外接显示器时保持常亮</key>
+	<string>外接显示器时保持常亮</string>
+	<key>低电量时提醒</key>
+	<string>低电量时提醒</string>
+	<key>高负载时调整优先级</key>
+	<string>高负载时调整优先级</string>
+	<key>接入电源时阻止磁盘休眠</key>
+	<string>接入电源时阻止磁盘休眠</string>
+	<key>PostgreSQL 原生扩展（自动编译 libpq 与 OpenSSL）</key>
+	<string>PostgreSQL 原生扩展（自动编译 libpq 与 OpenSSL）</string>
+	<key>SOAP 协议支持（依赖 libxml2）</key>
+	<string>SOAP 协议支持（依赖 libxml2）</string>
+	<key>日历转换</key>
+	<string>日历转换</string>
+	<key>共享内存操作</key>
+	<string>共享内存操作</string>
+	<key>System V 消息队列</key>
+	<string>System V 消息队列</string>
+	<key>System V 信号量</key>
+	<string>System V 信号量</string>
+	<key>System V 共享内存</key>
+	<string>System V 共享内存</string>
+	<key>源码构建脚本需要 Python 3（终端运行 python3 --version 检查）</key>
+	<string>源码构建脚本需要 Python 3（终端运行 python3 --version 检查）</string>
+	<key>需要本机已安装 Go 工具链（go 命令）作为源码构建环境</key>
+	<string>需要本机已安装 Go 工具链（go 命令）作为源码构建环境</string>
+	<key>需要本机已安装 Rust 工具链（cargo 与 rustc）</key>
+	<string>需要本机已安装 Rust 工具链（cargo 与 rustc）</string>
+	<key>需要本机已安装 Node.js 工具链（node 与 npm）</key>
+	<string>需要本机已安装 Node.js 工具链（node 与 npm）</string>
+	<key>需要本机已安装 Zig 编译器</key>
+	<string>需要本机已安装 Zig 编译器</string>
+	<key>需要本机已安装 PHP 运行时来执行源码脚本</key>
+	<string>需要本机已安装 PHP 运行时来执行源码脚本</string>
+	<key>需要本机已安装 .NET SDK 来构建 .NET 源码</key>
+	<string>需要本机已安装 .NET SDK 来构建 .NET 源码</string>
+	<key>未安装：需要先安装 {0}</key>
+	<string>未安装：需要先安装 {0}</string>
 </dict>
 </plist>

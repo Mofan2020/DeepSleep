@@ -29,14 +29,21 @@ struct DevToolsSourcePHPTests {
         let install = root.appendingPathComponent("install", isDirectory: true)
         let source = root.appendingPathComponent("src", isDirectory: true)
 
-        check("扩展清单覆盖 18 项",
-              DevPHPExtension.allCases.count == 18
+        check("扩展清单覆盖 25 项",
+              DevPHPExtension.allCases.count == 25
                 && DevPHPExtension.allCases.contains(.sodium)
                 && DevPHPExtension.allCases.contains(.pdoMysql)
                 && DevPHPExtension.allCases.contains(.pdoPgsql)
+                && DevPHPExtension.allCases.contains(.pgsql)
                 && DevPHPExtension.allCases.contains(.gd)
                 && DevPHPExtension.allCases.contains(.zip)
                 && DevPHPExtension.allCases.contains(.intl)
+                && DevPHPExtension.allCases.contains(.soap)
+                && DevPHPExtension.allCases.contains(.calendar)
+                && DevPHPExtension.allCases.contains(.shmop)
+                && DevPHPExtension.allCases.contains(.sysvmsg)
+                && DevPHPExtension.allCases.contains(.sysvsem)
+                && DevPHPExtension.allCases.contains(.sysvshm)
                 && DevPHPExtension(rawValue: "pdo_sqlite") == .pdoSqlite)
         check("默认勾选全部扩展",
               DevPHPExtension.defaultSelection.count == DevPHPExtension.allCases.count)
@@ -232,6 +239,33 @@ struct DevToolsSourcePHPTests {
                 && fullReq.contains("libpng") && fullReq.contains("libjpeg-turbo")
                 && fullReq.contains("freetype") && fullReq.contains("libzip")
                 && fullReq.contains("icu"))
+
+        // 自定义编译参数：PHP 裸扩展名转 --enable-，其余原样；所有软件包都有源码计划。
+        check("自定义参数解析（PHP 扩展名展开）",
+              DevToolsSourceBuilder.parseArguments("soap calendar --with-foo=/path", expandExtensionNames: true)
+                == ["--enable-soap", "--enable-calendar", "--with-foo=/path"])
+        check("自定义参数解析（其它工具原样）",
+              DevToolsSourceBuilder.parseArguments("--with-x=1 \"a b\"", expandExtensionNames: false)
+                == ["--with-x=1", "a b"])
+        let customPlan = try DevToolsSourceBuilder.plan(kind: .php, depsPrefix: deps,
+                                                        installDir: install, sourceDir: source,
+                                                        phpExtensions: [], customArguments: ["--enable-soap"])
+        let configureLine = customPlan.commands.first?.arguments.joined(separator: " ") ?? ""
+        check("PHP 自定义参数进入 configure", configureLine.contains("--enable-soap"))
+        var planFailures: [String] = []
+        for kind in DevToolKind.allCases {
+            do {
+                let p = try DevToolsSourceBuilder.plan(kind: kind, depsPrefix: deps,
+                                                       installDir: install, sourceDir: source)
+                if p.commands.isEmpty && p.installCommands.isEmpty {
+                    planFailures.append("\(kind.rawValue): 空计划")
+                }
+            } catch {
+                planFailures.append("\(kind.rawValue): \(error)")
+            }
+        }
+        check("所有软件包都能生成源码编译计划", planFailures.isEmpty,
+              planFailures.prefix(3).joined(separator: "，"))
 
         print("—— 通过 \(passed)，失败 \(failed) ——")
         if failed > 0 { exit(1) }
