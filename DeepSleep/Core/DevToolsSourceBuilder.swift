@@ -105,6 +105,65 @@ public enum DevToolsSourceBuilder {
                DevDownloadURL(channel: .chinaMirror, url: "https://mirrors.tuna.tsinghua.edu.cn/apache/apr/apr-util-1.6.6.tar.bz2")],
         sha256: "aa77dd25f036731b7246abbfbebe6cc813b42799b62c874bc82bd4e1f90f2918")
 
+    private static let libsodium = DevSourceDependency(
+        name: "libsodium", fileName: "libsodium-1.0.23.tar.gz", archive: .tarGz,
+        urls: [DevDownloadURL(channel: .official,
+                              url: "https://github.com/jedisct1/libsodium/releases/download/1.0.23-RELEASE/libsodium-1.0.23.tar.gz")],
+        sha256: "7a43b97568d3a6b6dbfe1ccef8f13a7a0a04d8ec06499c0353014d5bfe47adf4")
+
+    private static let oniguruma = DevSourceDependency(
+        name: "oniguruma", fileName: "onig-6.9.10.tar.gz", archive: .tarGz,
+        urls: [DevDownloadURL(channel: .official,
+                              url: "https://github.com/kkos/oniguruma/releases/download/v6.9.10/onig-6.9.10.tar.gz")],
+        sha256: "2a5cfc5ae259e4e97f86b68dfffc152cdaffe94e2060b770cb827238d769fc05")
+
+    private static let curl = DevSourceDependency(
+        name: "curl", fileName: "curl-8.17.0.tar.gz", archive: .tarGz,
+        urls: [DevDownloadURL(channel: .official, url: "https://curl.se/download/curl-8.17.0.tar.gz")],
+        sha256: "e8e74cdeefe5fb78b3ae6e90cd542babf788fa9480029cfcee6fd9ced42b7910")
+
+    private static let cmake = DevSourceDependency(
+        name: "cmake", fileName: "cmake-4.1.2-macos-universal.tar.gz", archive: .tarGz,
+        urls: [DevDownloadURL(channel: .official,
+                              url: "https://github.com/Kitware/CMake/releases/download/v4.1.2/cmake-4.1.2-macos-universal.tar.gz")],
+        sha256: "3be85f5b999e327b1ac7d804cbc9acd767059e9f603c42ec2765f6ab68fbd367")
+
+    private static let libpq = DevSourceDependency(
+        name: "libpq", fileName: "postgresql-17.6.tar.bz2", archive: .tarBz2,
+        urls: [DevDownloadURL(channel: .official,
+                              url: "https://ftp.postgresql.org/pub/source/v17.6/postgresql-17.6.tar.bz2")],
+        sha256: "e0630a3600aea27511715563259ec2111cd5f4353a4b040e0be827f94cd7a8b0")
+
+    private static let libpng = DevSourceDependency(
+        name: "libpng", fileName: "libpng-1.6.47.tar.gz", archive: .tarGz,
+        urls: [DevDownloadURL(channel: .official,
+                              url: "https://downloads.sourceforge.net/project/libpng/libpng16/1.6.47/libpng-1.6.47.tar.gz")],
+        sha256: "084115c62fe023e3d88cd78764a4d8e89763985ee4b4a085825f7a00d85eafbb")
+
+    private static let libjpegTurbo = DevSourceDependency(
+        name: "libjpeg-turbo", fileName: "libjpeg-turbo-3.0.4.tar.gz", archive: .tarGz,
+        urls: [DevDownloadURL(channel: .official,
+                              url: "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.0.4/libjpeg-turbo-3.0.4.tar.gz")],
+        sha256: "99130559e7d62e8d695f2c0eaeef912c5828d5b84a0537dcb24c9678c9d5b76b")
+
+    private static let freetype = DevSourceDependency(
+        name: "freetype", fileName: "freetype-2.13.3.tar.xz", archive: .tarXz,
+        urls: [DevDownloadURL(channel: .official,
+                              url: "https://download.savannah.gnu.org/releases/freetype/freetype-2.13.3.tar.xz")],
+        sha256: "0550350666d427c74daeb85d5ac7bb353acba5f76956395995311a9c6f063289")
+
+    private static let libzip = DevSourceDependency(
+        name: "libzip", fileName: "libzip-1.11.4.tar.xz", archive: .tarXz,
+        urls: [DevDownloadURL(channel: .official,
+                              url: "https://libzip.org/download/libzip-1.11.4.tar.xz")],
+        sha256: "8a247f57d1e3e6f6d11413b12a6f28a9d388de110adc0ec608d893180ed7097b")
+
+    private static let icu = DevSourceDependency(
+        name: "icu", fileName: "icu4c-78.1-sources.tgz", archive: .tarGz,
+        urls: [DevDownloadURL(channel: .official,
+                              url: "https://github.com/unicode-org/icu/releases/download/release-78.1/icu4c-78.1-sources.tgz")],
+        sha256: "6217f58ca39b23127605cfc6c7e0d3475fe4b0d63157011383d716cb41617886")
+
     private static func jobs() -> String {
         let cores = ProcessInfo.processInfo.activeProcessorCount
         return String(max(1, min(cores, 8)))
@@ -112,7 +171,8 @@ public enum DevToolsSourceBuilder {
 
     /// 源码编译的依赖说明：哪些要用户自己准备（系统工具链），哪些由安装器自动下载并编译。
     /// 界面在「源码编译」入口旁逐条展示，让用户装之前就知道自己是否满足要求。
-    public static func sourceRequirements(for kind: DevToolKind) -> [DevSourceRequirement] {
+    public static func sourceRequirements(for kind: DevToolKind,
+                                          phpExtensions: [DevPHPExtension]? = nil) -> [DevSourceRequirement] {
         let toolchain = DevSourceRequirement(
             name: "Xcode 命令行工具",
             version: nil,
@@ -130,6 +190,9 @@ public enum DevToolsSourceBuilder {
             return [toolchain, auto(pcre2), auto(zlib), auto(openssl)]
         case .apache:
             return [toolchain, auto(apr), auto(aprUtil), auto(pcre2), auto(openssl)]
+        case .php:
+            let selected = phpExtensions ?? DevPHPExtension.defaultSelection
+            return [toolchain] + phpDependencies(for: selected).map(auto)
         case .redis, .dnsmasq:
             return [toolchain]
         case .git:
@@ -137,6 +200,47 @@ public enum DevToolsSourceBuilder {
         default:
             return []
         }
+    }
+
+    /// PHP 源码编译需要自动构建的依赖：按构建顺序排好并去重。
+    private static func phpDependencies(for selected: [DevPHPExtension]) -> [DevSourceDependency] {
+        let names = Set(selected.map(\.rawValue))
+        var deps: [DevSourceDependency] = [zlib]
+        func add(_ dep: DevSourceDependency) {
+            if !deps.contains(where: { $0.name == dep.name }) { deps.append(dep) }
+        }
+        // libjpeg-turbo 与 libzip 需要 CMake，排在它们前面。
+        if names.contains("gd") || names.contains("zip") { add(cmake) }
+        // libpq 的 SSL 连接依赖 OpenSSL，选中 pdo_pgsql 时一并编译。
+        if names.contains("openssl") || names.contains("curl") || names.contains("pdo_pgsql") { add(openssl) }
+        if names.contains("sodium") { add(libsodium) }
+        if names.contains("mbstring") { add(oniguruma) }
+        if names.contains("curl") { add(curl) }
+        if names.contains("pdo_pgsql") { add(libpq) }
+        if names.contains("gd") { add(libpng); add(libjpegTurbo); add(freetype) }
+        if names.contains("zip") { add(libzip) }
+        if names.contains("intl") { add(icu) }
+        return deps
+    }
+
+    /// 当前 Xcode SDK 路径：PHP 的 libxml2、iconv 与 sqlite3 用系统自带的头文件和库。
+    private static func sdkPath() -> String {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/xcrun")
+        process.arguments = ["--sdk", "macosx", "--show-sdk-path"]
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        process.standardError = Pipe()
+        do {
+            try process.run()
+        } catch {
+            return "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
+        }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        let path = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !path.isEmpty { return path }
+        return "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
     }
 
     /// 同步检测 Xcode 命令行工具是否可用（xcode-select -p 指向的目录存在且 make/clang 可执行）。
@@ -182,8 +286,9 @@ public enum DevToolsSourceBuilder {
     }
 
     public static func requirementStates(for kind: DevToolKind,
-                                         toolchainAvailable: Bool?) -> [RequirementState] {
-        sourceRequirements(for: kind).map { requirement in
+                                         toolchainAvailable: Bool?,
+                                         phpExtensions: [DevPHPExtension]? = nil) -> [RequirementState] {
+        sourceRequirements(for: kind, phpExtensions: phpExtensions).map { requirement in
             if requirement.automatic {
                 return RequirementState(requirement: requirement,
                                         kind: .automatic,
@@ -220,7 +325,8 @@ public enum DevToolsSourceBuilder {
     public static func plan(kind: DevToolKind,
                             depsPrefix: URL,
                             installDir: URL,
-                            sourceDir: URL) throws -> DevSourceBuildPlan {
+                            sourceDir: URL,
+                            phpExtensions: [DevPHPExtension]? = nil) throws -> DevSourceBuildPlan {
         let j = jobs()
         switch kind {
         case .redis:
@@ -316,9 +422,109 @@ public enum DevToolsSourceBuilder {
                 installCommands: [
                     DevBuildCommand(executable: "/usr/bin/make", arguments: ["install"])
                 ] + apacheRelocationCommands(installDir: installDir, depsPrefix: depsPrefix))
+        case .php:
+            return try phpPlan(depsPrefix: depsPrefix, installDir: installDir,
+                               extensions: phpExtensions ?? DevPHPExtension.defaultSelection)
         default:
             throw DevToolsError.unsupported(L10n.f("{0} 不支持源码编译", kind.displayName))
         }
+    }
+
+    /// 从 PHP 官方源码编译 CLI 与 FPM：按选择启用扩展，需要第三方库的扩展自动下载并编译静态依赖。
+    private static func phpPlan(depsPrefix: URL,
+                                installDir: URL,
+                                extensions: [DevPHPExtension]) throws -> DevSourceBuildPlan {
+        let selected = Set(extensions.map(\.rawValue))
+        let deps = phpDependencies(for: extensions)
+        let sdk = sdkPath()
+        let depsPath = depsPrefix.path
+
+        var configureArgs: [String] = [
+            "--prefix=\(installDir.path)",
+            "--with-config-file-path=\(installDir.path)/etc",
+            "--with-config-file-scan-dir=\(installDir.path)/etc/conf.d",
+            "--disable-cgi",
+            "--enable-fpm",
+            "--with-iconv=\(sdk)/usr",
+            "--with-zlib=\(depsPath)/zlib",
+            "--without-pear"
+        ]
+        if !selected.contains("sqlite3") { configureArgs.append("--without-sqlite3") }
+        if !selected.contains("pdo_sqlite") { configureArgs.append("--without-pdo-sqlite") }
+        if !selected.contains("fileinfo") { configureArgs.append("--disable-fileinfo") }
+        if selected.contains("sodium") { configureArgs.append("--with-sodium=\(depsPath)/libsodium") }
+        if selected.contains("openssl") { configureArgs.append("--with-openssl=\(depsPath)/openssl") }
+        if selected.contains("curl") { configureArgs.append("--with-curl=\(depsPath)/curl") }
+        if selected.contains("mbstring") { configureArgs.append("--enable-mbstring") }
+        if selected.contains("pdo_mysql") || selected.contains("mysqli") {
+            configureArgs.append("--enable-mysqlnd")
+        }
+        if selected.contains("pdo_mysql") { configureArgs.append("--with-pdo-mysql=mysqlnd") }
+        if selected.contains("mysqli") { configureArgs.append("--with-mysqli=mysqlnd") }
+        if selected.contains("pdo_pgsql") { configureArgs.append("--with-pdo-pgsql") }
+        if selected.contains("bcmath") { configureArgs.append("--enable-bcmath") }
+        if selected.contains("exif") { configureArgs.append("--enable-exif") }
+        if selected.contains("ftp") { configureArgs.append("--enable-ftp") }
+        if selected.contains("pcntl") { configureArgs.append("--enable-pcntl") }
+        if selected.contains("sockets") { configureArgs.append("--enable-sockets") }
+        if selected.contains("gd") {
+            configureArgs.append("--enable-gd")
+            configureArgs.append("--with-jpeg")
+            configureArgs.append("--with-freetype")
+        }
+        if selected.contains("zip") { configureArgs.append("--with-zip") }
+        if selected.contains("intl") { configureArgs.append("--enable-intl") }
+
+        // 全部用显式 CFLAGS/LIBS 环境变量：不依赖宿主机是否装了 pkg-config。
+        var env: [String: String] = [
+            "LIBXML_CFLAGS": "-I\(sdk)/usr/include/libxml2",
+            "LIBXML_LIBS": "-lxml2",
+            "SQLITE_CFLAGS": "-I\(sdk)/usr/include",
+            "SQLITE_LIBS": "-lsqlite3",
+            "ZLIB_CFLAGS": "-I\(depsPath)/zlib/include",
+            "ZLIB_LIBS": "-L\(depsPath)/zlib/lib -lz",
+            "LIBSODIUM_CFLAGS": "-I\(depsPath)/libsodium/include",
+            "LIBSODIUM_LIBS": "-L\(depsPath)/libsodium/lib -lsodium",
+            "OPENSSL_CFLAGS": "-I\(depsPath)/openssl/include",
+            "OPENSSL_LIBS": "-L\(depsPath)/openssl/lib -lssl -lcrypto",
+            "ONIG_CFLAGS": "-I\(depsPath)/oniguruma/include",
+            "ONIG_LIBS": "-L\(depsPath)/oniguruma/lib -lonig",
+            "CURL_CFLAGS": "-I\(depsPath)/curl/include",
+            "CURL_LIBS": "-L\(depsPath)/curl/lib -lcurl -L\(depsPath)/openssl/lib -lssl -lcrypto -L\(depsPath)/zlib/lib -lz",
+            "CURL_FEATURES": "SSL",
+            "PNG_CFLAGS": "-I\(depsPath)/libpng/include",
+            "PNG_LIBS": "-L\(depsPath)/libpng/lib -lpng16 -L\(depsPath)/zlib/lib -lz",
+            "JPEG_CFLAGS": "-I\(depsPath)/libjpeg-turbo/include",
+            "JPEG_LIBS": "-L\(depsPath)/libjpeg-turbo/lib -ljpeg",
+            "FREETYPE2_CFLAGS": "-I\(depsPath)/freetype/include/freetype2",
+            "FREETYPE2_LIBS": "-L\(depsPath)/freetype/lib -lfreetype -L\(depsPath)/zlib/lib -lz",
+            "LIBZIP_CFLAGS": "-I\(depsPath)/libzip/include",
+            "LIBZIP_LIBS": "-L\(depsPath)/libzip/lib -lzip -L\(depsPath)/zlib/lib -lz",
+            "ICU_CFLAGS": "-I\(depsPath)/icu/include",
+            "ICU_LIBS": "-L\(depsPath)/icu/lib -licui18n -licuio -licuuc -licudata",
+            "PGSQL_CFLAGS": "-I\(depsPath)/libpq/include",
+            "PGSQL_LIBS": "-L\(depsPath)/libpq/lib -lpq -lpgcommon -lpgport -L\(depsPath)/openssl/lib -lssl -lcrypto -lm",
+            // libcurl 的 macOS 网络初始化用到 CoreFoundation/SystemConfiguration/Security；
+            // -framework 不能写在 CURL_LIBS 里（PHP 的宏会丢掉），放进 LDFLAGS 全局传给链接器。
+            "LDFLAGS": "-framework CoreFoundation -framework SystemConfiguration -framework Security",
+            "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"
+        ]
+        // intl 的 configure 会用 pkg-config 探测 ICU 版本决定 C++ 标准；链接参数已经由 ICU_CFLAGS/ICU_LIBS 提供，
+        // 这里只让那个版本探测返回成功，避免没有 pkg-config 的机器落到 C++11。
+        if selected.contains("intl") { env["PKG_CONFIG"] = "/usr/bin/true" }
+        let j = jobs()
+        let copyConfig = "mkdir -p '\(installDir.path)/etc' '\(installDir.path)/bin' && cp php.ini-development '\(installDir.path)/etc/php.ini' && if [ -f '\(installDir.path)/sbin/php-fpm' ]; then cp '\(installDir.path)/sbin/php-fpm' '\(installDir.path)/bin/php-fpm'; fi"
+        return DevSourceBuildPlan(
+            dependencies: deps,
+            dependencyCommands: [],
+            commands: [
+                DevBuildCommand(executable: "./configure", arguments: configureArgs, environment: env),
+                DevBuildCommand(executable: "/usr/bin/make", arguments: ["-j", j])
+            ],
+            installCommands: [
+                DevBuildCommand(executable: "/usr/bin/make", arguments: ["install"]),
+                DevBuildCommand(executable: "/bin/sh", arguments: ["-c", copyConfig])
+            ])
     }
 
     /// Apache 安装后把 APR / APR-UTIL 的动态库搬进安装目录的 lib/ 并改写依赖路径。
@@ -354,6 +560,42 @@ public enum DevToolsSourceBuilder {
     /// 依赖的 autotools 配置命令（除 OpenSSL 外都是 ./configure && make install）。
     public static func dependencyCommands(for dependency: DevSourceDependency, prefix: URL) -> [DevBuildCommand] {
         let j = jobs()
+        if dependency.name == "zlib" {
+            // zlib 只安装静态库：PHP 直接链接 libz.a，不需要把 dylib 带进临时前缀。
+            let copy = "mkdir -p '\(prefix.path)/include' '\(prefix.path)/lib' && cp zlib.h zconf.h '\(prefix.path)/include/' && cp libz.a '\(prefix.path)/lib/'"
+            return [
+                DevBuildCommand(executable: "./configure", arguments: ["--prefix=\(prefix.path)"]),
+                DevBuildCommand(executable: "/usr/bin/make", arguments: ["-j", j, "libz.a"]),
+                DevBuildCommand(executable: "/bin/sh", arguments: ["-c", copy])
+            ]
+        }
+        if dependency.name == "libsodium" || dependency.name == "oniguruma" {
+            return [
+                DevBuildCommand(executable: "./configure",
+                                arguments: ["--prefix=\(prefix.path)", "--disable-shared", "--enable-static"]),
+                DevBuildCommand(executable: "/usr/bin/make", arguments: ["-j", j]),
+                DevBuildCommand(executable: "/usr/bin/make", arguments: ["install"])
+            ]
+        }
+        if dependency.name == "curl" {
+            // libcurl 静态构建，依赖前面已经编好的 OpenSSL 与 zlib，避免 PHP 留下 dylib 依赖。
+            let deps = prefix.deletingLastPathComponent()
+            return [
+                DevBuildCommand(executable: "./configure", arguments: [
+                    "--prefix=\(prefix.path)",
+                    "--disable-shared",
+                    "--enable-static",
+                    "--with-openssl=\(deps.path)/openssl",
+                    "--with-zlib=\(deps.path)/zlib",
+                    "--without-libpsl", "--without-brotli", "--without-zstd",
+                    "--without-nghttp2", "--without-libidn2", "--without-librtmp",
+                    "--without-libssh2", "--without-gssapi",
+                    "--disable-ldap", "--disable-ldaps", "--disable-manual", "--disable-docs"
+                ]),
+                DevBuildCommand(executable: "/usr/bin/make", arguments: ["-j", j]),
+                DevBuildCommand(executable: "/usr/bin/make", arguments: ["install"])
+            ]
+        }
         if dependency.name == "openssl" {
             // 只构建静态库：Apache 的 mod_ssl 要把它链接进 .so，动态库会带着
             // build/deps 的临时路径，安装目录搬走后就加载不到了。
@@ -364,6 +606,159 @@ public enum DevToolsSourceBuilder {
                                             "--openssldir=\(prefix.path)/ssl"]),
                 DevBuildCommand(executable: "/usr/bin/make", arguments: ["-j", j]),
                 DevBuildCommand(executable: "/usr/bin/make", arguments: ["install_sw"])
+            ]
+        }
+        func shellQuoted(_ value: String) -> String {
+            "'" + value.replacingOccurrences(of: "'", with: "'\\''") + "'"
+        }
+        if dependency.name == "cmake" {
+            let deps = prefix.deletingLastPathComponent()
+            let cmake = deps.appendingPathComponent("cmake-src/CMake.app/Contents/bin/cmake").path
+            return [DevBuildCommand(executable: "/bin/sh", arguments: ["-c", "test -x \(shellQuoted(cmake))"])]
+        }
+        if dependency.name == "libjpeg-turbo" {
+            let deps = prefix.deletingLastPathComponent()
+            let cmake = deps.appendingPathComponent("cmake-src/CMake.app/Contents/bin/cmake").path
+            return [
+                DevBuildCommand(executable: cmake, arguments: [
+                    "-S", ".", "-B", "build",
+                    "-DCMAKE_INSTALL_PREFIX=\(prefix.path)",
+                    "-DCMAKE_BUILD_TYPE=Release",
+                    "-DENABLE_SHARED=OFF", "-DENABLE_STATIC=ON",
+                    "-DWITH_TURBOJPEG=OFF", "-DWITH_JAVA=OFF"
+                ]),
+                DevBuildCommand(executable: cmake, arguments: ["--build", "build", "--parallel", j]),
+                DevBuildCommand(executable: cmake, arguments: ["--install", "build"])
+            ]
+        }
+        if dependency.name == "libpng" {
+            let deps = prefix.deletingLastPathComponent()
+            let zlib = deps.appendingPathComponent("zlib").path
+            let env = ["CPPFLAGS": "-I\(zlib)/include", "LDFLAGS": "-L\(zlib)/lib"]
+            return [
+                DevBuildCommand(executable: "./configure",
+                                arguments: ["--prefix=\(prefix.path)", "--disable-shared", "--enable-static"],
+                                environment: env),
+                DevBuildCommand(executable: "/usr/bin/make", arguments: ["-j", j]),
+                DevBuildCommand(executable: "/usr/bin/make", arguments: ["install"])
+            ]
+        }
+        if dependency.name == "freetype" {
+            let deps = prefix.deletingLastPathComponent()
+            let zlib = deps.appendingPathComponent("zlib").path
+            let env = ["CPPFLAGS": "-I\(zlib)/include", "LDFLAGS": "-L\(zlib)/lib"]
+            return [
+                DevBuildCommand(executable: "./configure", arguments: [
+                    "--prefix=\(prefix.path)", "--disable-shared", "--enable-static",
+                    "--without-bzip2", "--without-png", "--without-harfbuzz", "--without-brotli"
+                ], environment: env),
+                DevBuildCommand(executable: "/usr/bin/make", arguments: ["-j", j]),
+                DevBuildCommand(executable: "/usr/bin/make", arguments: ["install"])
+            ]
+        }
+        if dependency.name == "libzip" {
+            let deps = prefix.deletingLastPathComponent()
+            let cmake = deps.appendingPathComponent("cmake-src/CMake.app/Contents/bin/cmake").path
+            let zlib = deps.appendingPathComponent("zlib").path
+            return [
+                DevBuildCommand(executable: cmake, arguments: [
+                    "-S", ".", "-B", "build",
+                    "-DCMAKE_INSTALL_PREFIX=\(prefix.path)",
+                    "-DCMAKE_BUILD_TYPE=Release",
+                    "-DBUILD_SHARED_LIBS=OFF",
+                    "-DENABLE_COMMONCRYPTO_ENCRYPTION=ON",
+                    "-DENABLE_GNUTLS=OFF", "-DENABLE_MBEDTLS=OFF", "-DENABLE_OPENSSL=OFF",
+                    "-DENABLE_BZIP2=OFF", "-DENABLE_LZMA=OFF", "-DENABLE_ZSTD=OFF",
+                    "-DBUILD_TOOLS=OFF", "-DBUILD_REGRESS=OFF", "-DBUILD_EXAMPLES=OFF",
+                    "-DBUILD_DOC=OFF", "-DENABLE_DTRACE=OFF",
+                    "-DZLIB_ROOT=\(zlib)",
+                    "-DZLIB_LIBRARY=\(zlib)/lib/libz.a",
+                    "-DZLIB_INCLUDE_DIR=\(zlib)/include"
+                ]),
+                DevBuildCommand(executable: cmake, arguments: ["--build", "build", "--parallel", j]),
+                DevBuildCommand(executable: cmake, arguments: ["--install", "build"])
+            ]
+        }
+        if dependency.name == "icu" {
+            // ICU 的源码目录是 source/；configure 和 make 都要在它里面运行。
+            return [
+                DevBuildCommand(executable: "/bin/sh", arguments: [
+                    "-c", "cd source && ./configure --prefix=\(shellQuoted(prefix.path)) --disable-shared --enable-static --disable-samples --disable-tests --disable-extras --disable-dyload"
+                ]),
+                DevBuildCommand(executable: "/bin/sh", arguments: [
+                    "-c", "cd source && /usr/bin/make -j\(j)"
+                ]),
+                DevBuildCommand(executable: "/bin/sh", arguments: [
+                    "-c", "cd source && /usr/bin/make install"
+                ])
+            ]
+        }
+        if dependency.name == "libpq" {
+            // PostgreSQL 的完整构建需要 bison 3；只编 libpq 时绕开解析器生成，
+            // 用仓库自带的 Perl 脚本生成客户端编译需要的几个头文件。
+            let deps = prefix.deletingLastPathComponent()
+            let openssl = deps.appendingPathComponent("openssl").path
+            return [
+                DevBuildCommand(executable: "./configure", arguments: [
+                    "--prefix=\(prefix.path)",
+                    "--without-readline", "--without-zlib", "--without-icu",
+                    "--without-ldap", "--without-bonjour",
+                    "--with-openssl",
+                    "--with-includes=\(openssl)/include",
+                    "--with-libraries=\(openssl)/lib"
+                ]),
+                DevBuildCommand(executable: "/usr/bin/make", arguments: [
+                    "-C", "src/backend/utils", "errcodes.h", "NO_GENERATED_HEADERS=1"
+                ]),
+                DevBuildCommand(executable: "/bin/cp", arguments: [
+                    "src/backend/utils/errcodes.h", "src/include/utils/errcodes.h"
+                ]),
+                DevBuildCommand(executable: "/usr/bin/make", arguments: [
+                    "-C", "src/backend", "submake-catalog-headers", "submake-nodes-headers", "submake-utils-headers", "-j", j
+                ]),
+                DevBuildCommand(executable: "/usr/bin/make", arguments: [
+                    "-C", "src/backend/utils/activity", "wait_event_types.h"
+                ]),
+                DevBuildCommand(executable: "/bin/cp", arguments: [
+                    "src/backend/utils/activity/wait_event_types.h", "src/include/utils/wait_event_types.h"
+                ]),
+                DevBuildCommand(executable: "/usr/bin/make", arguments: [
+                    "-C", "src/backend/storage/lmgr", "lwlocknames.h"
+                ]),
+                DevBuildCommand(executable: "/bin/cp", arguments: [
+                    "src/backend/storage/lmgr/lwlocknames.h", "src/include/storage/lwlocknames.h"
+                ]),
+                DevBuildCommand(executable: "/usr/bin/make", arguments: [
+                    "-C", "src/common", "libpgcommon_shlib.a", "-j", j
+                ]),
+                DevBuildCommand(executable: "/usr/bin/make", arguments: [
+                    "-C", "src/port", "libpgport_shlib.a", "-j", j
+                ]),
+                DevBuildCommand(executable: "/usr/bin/make", arguments: [
+                    "-C", "src/interfaces/libpq", "libpq.a", "NO_GENERATED_HEADERS=1", "-j", j
+                ]),
+                DevBuildCommand(executable: "/bin/mkdir", arguments: [
+                    "-p", "\(prefix.path)/include/libpq", "\(prefix.path)/lib"
+                ]),
+                DevBuildCommand(executable: "/bin/cp", arguments: [
+                    "src/interfaces/libpq/libpq-fe.h",
+                    "src/interfaces/libpq/libpq-events.h",
+                    "src/include/postgres_ext.h",
+                    "src/include/pg_config_ext.h",
+                    "\(prefix.path)/include/"
+                ]),
+                DevBuildCommand(executable: "/bin/cp", arguments: [
+                    "src/include/libpq/libpq-fs.h", "\(prefix.path)/include/libpq/"
+                ]),
+                DevBuildCommand(executable: "/bin/cp", arguments: [
+                    "src/interfaces/libpq/libpq.a", "\(prefix.path)/lib/libpq.a"
+                ]),
+                DevBuildCommand(executable: "/bin/cp", arguments: [
+                    "src/common/libpgcommon_shlib.a", "\(prefix.path)/lib/libpgcommon.a"
+                ]),
+                DevBuildCommand(executable: "/bin/cp", arguments: [
+                    "src/port/libpgport_shlib.a", "\(prefix.path)/lib/libpgport.a"
+                ])
             ]
         }
         var configureArgs = ["--prefix=\(prefix.path)"]

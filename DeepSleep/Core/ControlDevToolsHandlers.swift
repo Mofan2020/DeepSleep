@@ -116,6 +116,10 @@ extension ControlRouter {
             let version = try params.reqString("version")
             let method = try controlDevInstallMethod(params)
             let routeURL = params.optString("preferred_route_url").flatMap { URL(string: $0) }
+            let phpExtensions = try controlDevPHPExtensions(params)
+            if phpExtensions != nil && kind != .php {
+                throw ControlError.invalidParams("extensions 只适用于 php")
+            }
             let service = DevToolsService.shared
             guard service.catalog.release(kind: kind, version: version) != nil else {
                 throw ControlError.invalidParams("目录里没有 \(kind.rawValue) 的版本 \(version)，先用 devtools_catalog 查看可用版本")
@@ -123,16 +127,21 @@ extension ControlRouter {
             if service.isInstalled(kind: kind, version: version) {
                 throw ControlError.unsupported("\(kind.rawValue) \(version) 已经安装")
             }
-            let task = service.startInstall(kind: kind, version: version, method: method, preferredRouteURL: routeURL)
+            let task = service.startInstall(kind: kind, version: version, method: method,
+                                            preferredRouteURL: routeURL, phpExtensions: phpExtensions)
             guard task != nil else {
                 throw ControlError.failed("没有开始安装（可能同一个版本正在安装，或者不支持这种安装方式）")
             }
-            return .object([
+            var payload: [String: JSONValue] = [
                 "started": .bool(true),
                 "kind": .string(kind.rawValue),
                 "version": .string(version),
                 "method": .string(method.rawValue)
-            ])
+            ]
+            if let phpExtensions {
+                payload["extensions"] = .array(phpExtensions.map { .string($0.rawValue) })
+            }
+            return .object(payload)
         }
 
         register("devtools_install_progress") { params in
@@ -426,6 +435,22 @@ func controlDevInstallMethod(_ params: JSONValue) throws -> DevInstallMethod {
         throw ControlError.invalidParams("method 只能是 prebuilt / sourceBuild / pythonVenv")
     }
     return method
+}
+
+/// PHP 源码编译的扩展选择；不传时用默认选择，传空数组表示不启用额外扩展。
+func controlDevPHPExtensions(_ params: JSONValue) throws -> [DevPHPExtension]? {
+    guard let raw = params["extensions"], let array = raw.arrayValue else { return nil }
+    var result: [DevPHPExtension] = []
+    for item in array {
+        guard let name = item.stringValue else {
+            throw ControlError.invalidParams("extensions 必须是扩展名字符串数组")
+        }
+        guard let ext = DevPHPExtension(rawValue: name) else {
+            throw ControlError.invalidParams("未知的 PHP 扩展：\(name)（可用：\(DevPHPExtension.allCases.map(\.rawValue).joined(separator: "、"))）")
+        }
+        if !result.contains(ext) { result.append(ext) }
+    }
+    return result
 }
 
 @MainActor

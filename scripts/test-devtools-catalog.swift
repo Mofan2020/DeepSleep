@@ -185,6 +185,26 @@ struct DevToolsCatalogTests {
         })
         check("分类标题都不为空", DevToolCategory.displayOrder.allSatisfy { !$0.title.isEmpty && !$0.symbol.isEmpty })
 
+        // 旧用户目录（只有前 17 种工具）与内置目录合并：新工具不能消失，用户刷新过的
+        // 版本要继续生效，用户那份没有版本的种类回退到内置版本。
+        let staleEntries = Array(catalog.entries.prefix(17))
+        let merged = DevToolsCatalog.mergedEntries(user: staleEntries, bundled: catalog.entries)
+        checkEqual("合并旧目录后仍包含全部工具", catalog.entries.count, merged.count)
+        check("合并旧目录后新工具在列", merged.contains { $0.kind == .ripgrep && !$0.releases.isEmpty }
+              && merged.contains { $0.kind == .acmeSh || $0.kind == .ripgrep })
+        let emptyUser = staleEntries.map { entry -> DevToolCatalogEntry in
+            if entry.kind == .node {
+                return DevToolCatalogEntry(kind: .node, releases: [])
+            }
+            return entry
+        }
+        let mergedEmpty = DevToolsCatalog.mergedEntries(user: emptyUser, bundled: catalog.entries)
+        check("用户目录里没有版本时回退内置版本",
+              mergedEmpty.first { $0.kind == .node }?.releases.isEmpty == false)
+        check("合并保留用户刷新过的版本",
+              DevToolsCatalog.mergedEntries(user: catalog.entries, bundled: catalog.entries)
+                .first { $0.kind == .node }?.releases.first?.version == catalog.entry(for: .node)?.releases.first?.version)
+
         print("—— 通过 \(passed)，失败 \(failed) ——")
         exit(failed > 0 ? 1 : 0)
     }

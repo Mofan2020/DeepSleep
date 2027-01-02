@@ -1385,11 +1385,11 @@
               "arch": "arm64",
               "fileName": "php-8.5.8-cli-macos-aarch64.tar.gz",
               "archive": "tarGz",
-              "sizeBytes": 15106458,
+              "sizeBytes": 37744016,
               "urls": [
                 {
                   "channel": "official",
-                  "url": "https://dl.static-php.dev/static-php-cli/common/php-8.5.8-cli-macos-aarch64.tar.gz"
+                  "url": "https://dl.static-php.dev/static-php-cli/bulk/php-8.5.8-cli-macos-aarch64.tar.gz"
                 }
               ],
               "stripRoot": true,
@@ -1398,16 +1398,32 @@
                 {
                   "fileName": "php-8.5.8-fpm-macos-aarch64.tar.gz",
                   "archive": "tarGz",
-                  "sizeBytes": 15129320,
+                  "sizeBytes": 37773295,
                   "urls": [
                     {
                       "channel": "official",
-                      "url": "https://dl.static-php.dev/static-php-cli/common/php-8.5.8-fpm-macos-aarch64.tar.gz"
+                      "url": "https://dl.static-php.dev/static-php-cli/bulk/php-8.5.8-fpm-macos-aarch64.tar.gz"
                     }
                   ],
                   "stripRoot": true
                 }
               ]
+            },
+            {
+              "method": "sourceBuild",
+              "arch": "arm64",
+              "fileName": "php-8.5.8.tar.xz",
+              "archive": "tarXz",
+              "sizeBytes": 14410156,
+              "sha256": "58910198d19e873048fe87cdfe16bc790025417ede3d1651bfa1c4b533d573f2",
+              "urls": [
+                {
+                  "channel": "official",
+                  "url": "https://www.php.net/distributions/php-8.5.8.tar.xz"
+                }
+              ],
+              "stripRoot": true,
+              "normalizeExecutables": true
             }
           ]
         },
@@ -1419,11 +1435,11 @@
               "arch": "arm64",
               "fileName": "php-8.5.7-cli-macos-aarch64.tar.gz",
               "archive": "tarGz",
-              "sizeBytes": 15103302,
+              "sizeBytes": 37742477,
               "urls": [
                 {
                   "channel": "official",
-                  "url": "https://dl.static-php.dev/static-php-cli/common/php-8.5.7-cli-macos-aarch64.tar.gz"
+                  "url": "https://dl.static-php.dev/static-php-cli/bulk/php-8.5.7-cli-macos-aarch64.tar.gz"
                 }
               ],
               "stripRoot": true,
@@ -1432,11 +1448,11 @@
                 {
                   "fileName": "php-8.5.7-fpm-macos-aarch64.tar.gz",
                   "archive": "tarGz",
-                  "sizeBytes": 15127728,
+                  "sizeBytes": 37768875,
                   "urls": [
                     {
                       "channel": "official",
-                      "url": "https://dl.static-php.dev/static-php-cli/common/php-8.5.7-fpm-macos-aarch64.tar.gz"
+                      "url": "https://dl.static-php.dev/static-php-cli/bulk/php-8.5.7-fpm-macos-aarch64.tar.gz"
                     }
                   ],
                   "stripRoot": true
@@ -1453,11 +1469,11 @@
               "arch": "arm64",
               "fileName": "php-8.4.23-cli-macos-aarch64.tar.gz",
               "archive": "tarGz",
-              "sizeBytes": 14435029,
+              "sizeBytes": 36179860,
               "urls": [
                 {
                   "channel": "official",
-                  "url": "https://dl.static-php.dev/static-php-cli/common/php-8.4.23-cli-macos-aarch64.tar.gz"
+                  "url": "https://dl.static-php.dev/static-php-cli/bulk/php-8.4.23-cli-macos-aarch64.tar.gz"
                 }
               ],
               "stripRoot": true,
@@ -1466,11 +1482,11 @@
                 {
                   "fileName": "php-8.4.23-fpm-macos-aarch64.tar.gz",
                   "archive": "tarGz",
-                  "sizeBytes": 14457789,
+                  "sizeBytes": 36200205,
                   "urls": [
                     {
                       "channel": "official",
-                      "url": "https://dl.static-php.dev/static-php-cli/common/php-8.4.23-fpm-macos-aarch64.tar.gz"
+                      "url": "https://dl.static-php.dev/static-php-cli/bulk/php-8.4.23-fpm-macos-aarch64.tar.gz"
                     }
                   ],
                   "stripRoot": true
@@ -2251,6 +2267,42 @@
               "stripRoot": true,
               "normalizeExecutables": true,
               "sha256": "f43e590fdba241a84b4414fce7d81dba0dce74fd03a4e58ce27f9598940d9483"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "acme-sh",
+      "releases": [
+        {
+          "version": "3.1.8",
+          "options": [
+            {
+              "method": "prebuilt",
+              "fileName": "acme.sh-3.1.8.tar.gz",
+              "archive": "tarGz",
+              "urls": [
+                {
+                  "channel": "official",
+                  "url": "https://github.com/acmesh-official/acme.sh/archive/refs/tags/v3.1.8.tar.gz"
+                },
+                {
+                  "channel": "githubProxy",
+                  "url": "https://gh-proxy.com/https://github.com/acmesh-official/acme.sh/archive/refs/tags/v3.1.8.tar.gz"
+                },
+                {
+                  "channel": "githubProxy",
+                  "url": "https://hk.gh-proxy.com/https://github.com/acmesh-official/acme.sh/archive/refs/tags/v3.1.8.tar.gz"
+                },
+                {
+                  "channel": "githubProxy",
+                  "url": "https://ghproxy.xyz/https://github.com/acmesh-official/acme.sh/archive/refs/tags/v3.1.8.tar.gz"
+                }
+              ],
+              "stripRoot": true,
+              "normalizeExecutables": false,
+              "binaryHint": "acme.sh"
             }
           ]
         }

@@ -535,7 +535,7 @@ public enum DevToolsLaunchPlans {
                 readiness: .immediate)
 
         case .node, .go, .dotnet, .python, .git, .composer, .imagemagick, .sqlite, .wpCli,
-             .deno, .bun, .pnpm, .gh, .ripgrep, .fd, .bat, .zoxide, .fzf:
+             .deno, .bun, .pnpm, .gh, .ripgrep, .fd, .bat, .zoxide, .fzf, .acmeSh:
             throw DevToolsError.unsupported(L10n.f("{0} 不是常驻服务", installation.kind.displayName))
         }
     }

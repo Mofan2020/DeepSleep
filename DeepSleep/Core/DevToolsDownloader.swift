@@ -189,21 +189,26 @@ public final class DevToolsDownloader: @unchecked Sendable {
     private let chunkSize: Int64
     private let maxConcurrency: Int
     private let segmentedThreshold: Int64
+    private let sdm: (any DevSDMDownloading)?
 
     /// - Parameters:
     ///   - chunkSize: 分段下载的单块大小，默认 4MB。
     ///   - maxConcurrency: 同时下载的分块数，默认 4。
     ///   - segmentedThreshold: 文件大于这个字节数且服务器支持 Range 才分段，默认 16MB。
+    ///   - sdm: SuperDownloadManager 多线程下载；默认 nil 表示只用内置下载器，
+    ///     生产代码由 DevToolsService 传入 `SDMDownloadService.shared`。
     public init(transport: any DevHTTPFileTransport = URLSessionDevTransport(),
                 selector: DevRouteSelector? = nil,
                 chunkSize: Int64 = 4 * 1024 * 1024,
                 maxConcurrency: Int = 4,
-                segmentedThreshold: Int64 = 16 * 1024 * 1024) {
+                segmentedThreshold: Int64 = 16 * 1024 * 1024,
+                sdm: (any DevSDMDownloading)? = nil) {
         self.transport = transport
         self.selector = selector ?? DevRouteSelector(transport: transport)
         self.chunkSize = chunkSize
         self.maxConcurrency = max(1, maxConcurrency)
         self.segmentedThreshold = segmentedThreshold
+        self.sdm = sdm
     }
 
     public var routeSelector: DevRouteSelector { selector }
@@ -254,6 +259,38 @@ public final class DevToolsDownloader: @unchecked Sendable {
         }
 
         var lastError: Error = DevToolsError.downloadFailed(L10n.t("所有线路都失败了"))
+        // 先走 SDM 多线程下载（集成在应用里、默认启用）。SDM 只有在连续失败
+        // 两次后才回退到内置下载器；SDM 不可用（没装 / 拉不起来）时直接走内置。
+        if let sdm, let primary = ordered.first {
+            let available = await sdm.isAvailable()
+            if available {
+                for attempt in 0..<2 {
+                    if Task.isCancelled { throw DevToolsError.cancelled }
+                    do {
+                        try await sdm.download(url: primary.url, label: primary.label,
+                                               channel: primary.channel,
+                                               destination: destination, progress: progress)
+                        try verifyDownloadedFile(destination,
+                                                 expectedSize: part.sizeBytes,
+                                                 sha256: part.sha256,
+                                                 md5: part.md5)
+                        await selector.recordSuccess(url: primary.url.absoluteString)
+                        return primary
+                    } catch is CancellationError {
+                        try? FileManager.default.removeItem(at: destination)
+                        throw DevToolsError.cancelled
+                    } catch let error as DevToolsError where error == .cancelled {
+                        try? FileManager.default.removeItem(at: destination)
+                        throw error
+                    } catch {
+                        lastError = error
+                        try? FileManager.default.removeItem(at: destination)
+                        if Task.isCancelled { throw DevToolsError.cancelled }
+                        _ = attempt
+                    }
+                }
+            }
+        }
         for candidate in ordered {
             if Task.isCancelled { throw DevToolsError.cancelled }
             do {
@@ -321,35 +358,43 @@ public final class DevToolsDownloader: @unchecked Sendable {
             throw DevToolsError.cancelled
         }
 
-        // 校验大小
-        if let total {
-            let size = (try? manager.attributesOfItem(atPath: destination.path)[.size] as? NSNumber)?.int64Value ?? 0
-            if total > 0, size != total {
-                try? manager.removeItem(at: destination)
-                throw DevToolsError.downloadFailed(
-                    L10n.f("文件大小不符：期望 {0} 字节，实际 {1} 字节", total, size)
-                )
-            }
-        }
-        // 校验 SHA-256（有就优先用）
-        if let expected = option.sha256?.lowercased(), !expected.isEmpty {
-            let actual = try DevToolsFileHasher.sha256Hex(of: destination)
-            if actual != expected {
-                try? manager.removeItem(at: destination)
-                throw DevToolsError.checksumMismatch(expected: expected, actual: actual)
-            }
-        } else if let expectedMD5 = option.md5?.lowercased(), !expectedMD5.isEmpty {
-            let actual = try DevToolsFileHasher.md5Hex(of: destination)
-            if actual != expectedMD5 {
-                try? manager.removeItem(at: destination)
-                throw DevToolsError.checksumMismatch(expected: "md5:" + expectedMD5, actual: "md5:" + actual)
-            }
-        }
+        // 校验大小与摘要（SDM 与内置下载共用同一套校验）。
+        try verifyDownloadedFile(destination, expectedSize: total,
+                                 sha256: option.sha256, md5: option.md5)
         _ = started
         try? manager.removeItem(at: partial)
         if Task.isCancelled {
             try? manager.removeItem(at: destination)
             throw DevToolsError.cancelled
+        }
+    }
+
+    private func verifyDownloadedFile(_ destination: URL,
+                                      expectedSize: Int64?,
+                                      sha256: String?,
+                                      md5: String?) throws {
+        let manager = FileManager.default
+        if let expectedSize, expectedSize > 0 {
+            let size = (try? manager.attributesOfItem(atPath: destination.path)[.size] as? NSNumber)?.int64Value ?? 0
+            if size != expectedSize {
+                try? manager.removeItem(at: destination)
+                throw DevToolsError.downloadFailed(
+                    L10n.f("文件大小不符：期望 {0} 字节，实际 {1} 字节", expectedSize, size)
+                )
+            }
+        }
+        if let expected = sha256?.lowercased(), !expected.isEmpty {
+            let actual = try DevToolsFileHasher.sha256Hex(of: destination)
+            if actual != expected {
+                try? manager.removeItem(at: destination)
+                throw DevToolsError.checksumMismatch(expected: expected, actual: actual)
+            }
+        } else if let expectedMD5 = md5?.lowercased(), !expectedMD5.isEmpty {
+            let actual = try DevToolsFileHasher.md5Hex(of: destination)
+            if actual != expectedMD5 {
+                try? manager.removeItem(at: destination)
+                throw DevToolsError.checksumMismatch(expected: "md5:" + expectedMD5, actual: "md5:" + actual)
+            }
         }
     }
 

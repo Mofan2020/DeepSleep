@@ -9226,5 +9226,87 @@ Top 3: %@</string>
 	<string>Update available</string>
 	<key>在左侧「更新」显示红点，等待手动下载</key>
 	<string>A red dot is shown next to "Updates" in the sidebar; waiting for manual download</string>
+	<key>活动</key>
+	<string>Activity</string>
+	<key>活动 日志 外部 运行日志 服务日志 构建日志 activity log</key>
+	<string>activity log external app log service log build log</string>
+	<key>支持 Deep Sleep</key>
+	<string>Support Deep Sleep</string>
+	<key>爱发电赞助二维码</key>
+	<string>Afdian sponsor QR code</string>
+	<key>如果觉得 DeepSleep 帮到你的话，能否赞助一下？</key>
+	<string>If Deep Sleep has been helpful, would you consider supporting it?</string>
+	<key>请我喝一杯咖啡，支持我继续创作。</key>
+	<string>Buy me a coffee and support my work.</string>
+	<key>在爱发电赞助</key>
+	<string>Sponsor on Afdian</string>
+	<key>ACME 自动化证书签发脚本（Let's Encrypt 等）</key>
+	<string>ACME automated certificate issuance script (Let's Encrypt and others)</string>
+	<key>SDM 的 api.token 不存在或过短</key>
+	<string>SDM's api.token is missing or too short</string>
+	<key>SDM 地址不合法</key>
+	<string>Invalid SDM address</string>
+	<key>SDM 返回了非 HTTP 响应</key>
+	<string>SDM returned a non-HTTP response</string>
+	<key>SDM 拒绝了访问：API token 不匹配</key>
+	<string>SDM denied access: API token mismatch</string>
+	<key>SDM 返回了无法解析的响应</key>
+	<string>SDM returned an unreadable response</string>
+	<key>SDM 调用 {0} 失败：{1}</key>
+	<string>SDM call {0} failed: {1}</string>
+	<key>连不上 SDM 后端：{0}</key>
+	<string>Could not reach the SDM backend: {0}</string>
+	<key>SDM 没能创建下载任务</key>
+	<string>SDM could not create the download task</string>
+	<key>SDM 任务已从列表里消失</key>
+	<string>The SDM task disappeared from the list</string>
+	<key>SDM 显示已完成，但目标文件不存在</key>
+	<string>SDM reported completion, but the target file is missing</string>
+	<key>SDM 任务状态：{0}</key>
+	<string>SDM task state: {0}</string>
+	<key>SDM 下载失败：{0}</key>
+	<string>SDM download failed: {0}</string>
+	<key>加密与签名（自动编译 libsodium）</key>
+	<string>Encryption and signing (builds libsodium automatically)</string>
+	<key>TLS、哈希与证书（自动编译 OpenSSL）</key>
+	<string>TLS, hashing, and certificates (builds OpenSSL automatically)</string>
+	<key>HTTP 与 HTTPS 请求（自动编译 libcurl）</key>
+	<string>HTTP and HTTPS requests (builds libcurl automatically)</string>
+	<key>多字节字符串（自动编译 Oniguruma）</key>
+	<string>Multibyte strings (builds Oniguruma automatically)</string>
+	<key>MySQL 的 PDO 驱动（mysqlnd）</key>
+	<string>PDO driver for MySQL (mysqlnd)</string>
+	<key>MySQLi 接口（mysqlnd）</key>
+	<string>MySQLi interface (mysqlnd)</string>
+	<key>SQLite3 数据库</key>
+	<string>SQLite3 database</string>
+	<key>SQLite 的 PDO 驱动</key>
+	<string>PDO driver for SQLite</string>
+	<key>按内容识别文件类型</key>
+	<string>Detect file types from contents</string>
+	<key>任意精度数学运算</key>
+	<string>Arbitrary precision math</string>
+	<key>读取图片 EXIF 元数据</key>
+	<string>Read image EXIF metadata</string>
+	<key>FTP 客户端支持</key>
+	<string>FTP client support</string>
+	<key>Unix 进程控制</key>
+	<string>Unix process control</string>
+	<key>底层套接字接口</key>
+	<string>Low-level socket interface</string>
+	<key>选择要编译进 PHP 的扩展；需要第三方库的扩展会自动下载并编译依赖。</key>
+	<string>Choose the extensions to compile into PHP. Extensions with third-party libraries download and build those dependencies automatically.</string>
+	<key>extensions 只适用于 php</key>
+	<string>extensions only applies to php</string>
+	<key>extensions 必须是扩展名字符串数组</key>
+	<string>extensions must be an array of extension names</string>
+	<key>PostgreSQL 的 PDO 驱动（自动编译 libpq 与 OpenSSL）</key>
+	<string>PostgreSQL PDO driver (libpq and OpenSSL compiled automatically)</string>
+	<key>图像处理（自动编译 libpng、libjpeg-turbo 与 FreeType）</key>
+	<string>Image processing (libpng, libjpeg-turbo and FreeType compiled automatically)</string>
+	<key>ZIP 压缩包读写（自动编译 libzip）</key>
+	<string>ZIP archive read/write (libzip compiled automatically)</string>
+	<key>国际化与本地化（自动编译 ICU）</key>
+	<string>Internationalization and localization (ICU compiled automatically)</string>
 </dict>
 </plist>

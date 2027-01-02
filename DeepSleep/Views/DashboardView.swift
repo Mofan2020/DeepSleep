@@ -39,8 +39,10 @@ struct DashboardView: View {
     /// 工具箱里置顶的工具。用户随时能改置顶，所以每次仪表盘出现时
     /// 重新读一次布局，不缓存。
     @State private var pinnedTools: [ToolboxTool] = DashboardView.loadPinnedTools()
-    /// 可用宽度：宽屏 / 全屏时把保持项与系统指标排成更多列，不把卡片拉成超宽条。
+    /// 可用宽度：宽屏 / 全屏时把卡片排成两列，不把单张卡拉成超宽条。
     @State private var availableWidth: CGFloat = 760
+    /// 保持项卡片自己的宽度：卡片在宽屏上只占半列，列数要按卡片内部宽度算。
+    @State private var assertionWidth: CGFloat = 560
     /// 用户排好的卡片顺序与显隐。默认全显示、按 DashboardCardKind.allCases 顺序。
     @State private var layout: DashboardLayout = DashboardLayoutStore.load()
     @State private var showingLayoutEditor = false
@@ -50,8 +52,11 @@ struct DashboardView: View {
             StatusHeroCard()
                 .environmentObject(controller)
 
-            ForEach(layout.visibleCards) { card in
-                dashboardCard(card)
+            LazyVGrid(columns: cardColumns, alignment: .leading, spacing: DS.Space.lg) {
+                ForEach(layout.visibleCards) { card in
+                    dashboardCard(card)
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                }
             }
         }
         .onGeometryChange(for: CGFloat.self) { proxy in
@@ -157,6 +162,20 @@ struct DashboardView: View {
         ToolboxStore.load().pinned.compactMap { ToolboxTool(rawValue: $0) }
     }
 
+    // MARK: - 卡片栅格
+
+    /// 卡片列数：普通窗口单列，宽窗口 / 全屏两列并排。
+    ///
+    /// 全屏时详情列有一千两百多点，单张卡铺满整行会变成一条很空的长条；
+    /// 两列之后每张卡回到六百点上下，内部的三格指标也不用被扯开。
+    private var cardColumns: [GridItem] {
+        let count = availableWidth >= 1000 ? 2 : 1
+        return Array(
+            repeating: GridItem(.flexible(), spacing: DS.Space.lg, alignment: .top),
+            count: count
+        )
+    }
+
     // MARK: - 保持清醒（四项）
 
     /// 四项保持能力的两列网格。
@@ -177,12 +196,17 @@ struct DashboardView: View {
                         .environmentObject(controller)
                 }
             }
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.width
+            } action: { width in
+                assertionWidth = width
+            }
         }
     }
 
-    /// 保持项列数：普通窗口两列，宽窗口 / 全屏四列并排，每张卡不被拉得过宽。
+    /// 保持项列数：按卡片内部宽度算，普通宽度两列，卡片够宽（单列铺满大屏时）四列并排。
     private var assertionColumns: [GridItem] {
-        let count = availableWidth >= 1100 ? 4 : 2
+        let count = assertionWidth >= 900 ? 4 : 2
         return Array(repeating: GridItem(.flexible(), spacing: DS.Space.md), count: count)
     }
 

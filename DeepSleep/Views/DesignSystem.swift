@@ -123,6 +123,9 @@ enum DS {
         /// 「应用无响应」提示面板里的图标边长。
         static let alertIconSize: CGFloat = 40
 
+        /// 更新页底部赞助二维码的边长。
+        static let donationQRCodeSize: CGFloat = 128
+
         /// 「应用无响应」提示面板的宽度。
         ///
         /// 面板是固定宽度的（宿主视图也按这个宽度约束），所以这个数

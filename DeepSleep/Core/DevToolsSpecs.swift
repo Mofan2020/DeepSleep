@@ -276,7 +276,7 @@ public enum DevToolSpec {
                                defaultValue: .int(1000))
             ])
         case .node, .go, .dotnet, .python, .git, .composer, .imagemagick, .sqlite, .wpCli,
-             .deno, .bun, .pnpm, .gh, .ripgrep, .fd, .bat, .zoxide, .fzf:
+             .deno, .bun, .pnpm, .gh, .ripgrep, .fd, .bat, .zoxide, .fzf, .acmeSh:
             return DevConfigSchema(fields: [])
         }
     }
@@ -301,6 +301,7 @@ public enum DevToolSpec {
         case .dnsmasq:     return ["sbin/dnsmasq", "bin/dnsmasq", "dnsmasq"]
         case .node, .go, .dotnet, .python, .git, .composer, .imagemagick, .sqlite, .wpCli: return []
         case .deno, .bun, .pnpm, .gh, .ripgrep, .fd, .bat, .zoxide, .fzf: return []
+        case .acmeSh: return []
         }
     }
 
@@ -342,7 +343,8 @@ public enum DevToolSpec {
         case .fd:          return ["bin/fd"]
         case .bat:         return ["bin/bat"]
         case .zoxide:      return ["bin/zoxide"]
-        case .fzf:            return ["bin/fzf"]
+        case .fzf:         return ["bin/fzf"]
+        case .acmeSh:      return ["acme.sh"]
         }
     }
 
@@ -408,9 +410,48 @@ public enum DevToolSpec {
         case .php:
             return []
         case .node, .go, .dotnet, .python, .git, .composer, .imagemagick, .sqlite, .wpCli,
-             .deno, .bun, .pnpm, .gh, .ripgrep, .fd, .bat, .zoxide, .fzf:
+             .deno, .bun, .pnpm, .gh, .ripgrep, .fd, .bat, .zoxide, .fzf, .acmeSh:
             return []
         }
+    }
+
+    // MARK: - PHP 命令行默认配置
+
+    /// 自带的 PHP CLI 默认 php.ini。宿主的 /usr/local/etc/php/php.ini 可能含有已弃用的
+    /// 指令，读它会每次在 stderr 打印告警；所以 PHP 命令经包装脚本固定读这里（或
+    /// Deep Sleep 为服务生成的配置），绝不落到宿主的默认配置路径。
+    public static func defaultPHPIni() -> String {
+        """
+        ; Deep Sleep 为 PHP 命令行生成的默认配置
+        ; 不读取宿主 /usr/local/etc/php/php.ini，避免带入已弃用的指令。
+        memory_limit = 256M
+        max_execution_time = 0
+        error_reporting = E_ALL
+        display_errors = On
+        display_startup_errors = Off
+        log_errors = On
+        date.timezone = Asia/Shanghai
+        default_charset = "UTF-8"
+        expose_php = Off
+
+        """
+    }
+
+    /// DevTools/bin/php 的包装脚本：优先用 PHP 服务生成的那份 php.ini，没有时用安装
+    /// 目录里的默认配置；清空 PHP_INI_SCAN_DIR，不加载宿主的 conf.d。
+    public static func phpCLIWrapperScript(installDirectory: URL, configDirectory: URL) -> String {
+        let serviceIni = configDirectory.appendingPathComponent("php.ini").path
+        let defaultIni = installDirectory.appendingPathComponent("etc/php.ini").path
+        let binary = installDirectory.appendingPathComponent("bin/php").path
+        return """
+        #!/bin/sh
+        # DEEPSLEEP_PHP_WRAPPER
+        # Deep Sleep 生成的 PHP 命令包装：固定读取 Deep Sleep 自己的 php.ini。
+        CONFIG="\(serviceIni)"
+        [ -f "$CONFIG" ] || CONFIG="\(defaultIni)"
+        PHP_INI_SCAN_DIR="" exec "\(binary)" -c "$CONFIG" "$@"
+
+        """
     }
 
     private static func resolveBinary(named candidates: [String], in directory: URL) -> URL? {

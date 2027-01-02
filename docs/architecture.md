@@ -203,7 +203,7 @@ auditSleepDisabled()     核对 disablesleep 是否还是用户要的值
 
 ### 3.4 外部活动观测
 
-「外部活动」页回答两个不同的问题，用的是两套机制。
+「外部活动」页回答两个不同的问题，用的是两套机制。外部活动、开发者工具服务日志与应用运行日志在界面上合并到「维护 → 活动」页的三个页签（`ActivityView`），旧路由 `.external` / `.log` / `.devLogs` 仍然能直接落到对应页签。
 
 **谁在阻止休眠** —— `IOPMCopyAssertionsByProcess()` 直接向内核取当前所有电源断言，
 按进程分组，标出是「阻止系统睡眠」还是「仅阻止屏幕睡眠」，并显示断言原因字符串。
@@ -328,7 +328,7 @@ Deep Sleep 自己的断言也会列出并标记「本应用」，方便对照。
 
 | 位置 | 存储 | 清理方式 |
 | --- | --- | --- |
-| 应用「运行日志」页 | 内存，不写磁盘 | 按**条数**（默认 500，可调 50–5000）+ 按**天数**（默认 7，可调 0–365）双重裁剪 |
+| 活动页的「运行日志」页签（`ActivityView`） | 内存，不写磁盘 | 按**条数**（默认 500，可调 50–5000）+ 按**天数**（默认 7，可调 0–365）双重裁剪 |
 | 助手日志 `HelperConstants.logPath` | 文件 | 按天归档为 `.log.YYYY-MM-DD`；单日超 512 KB 保留尾部；超过 7 天的归档自动删除 |
 
 **两个维度都要**，因为失效方式不同：只限条数时，一台安静运行的机器会把几个月前的日志一直留着；
@@ -408,6 +408,10 @@ starting ──(准备动作做完：写 disablesleep、装事件监听)──�
 | `DeepSleep/Core/SleepController.swift` | 核心状态机：意图合并、对账、日志、CLI 状态输出 | 全项目最核心的文件，改动前先读本节 3.1–3.3 |
 | `DeepSleep/Core/PowerWatcher.swift` | 电源事件监听（睡前拦截 + 唤醒后对账） | 拦截窗口里有兜底超时，别去掉 |
 | `DeepSleep/Core/PowerActivityMonitor.swift` | 外部活动：断言持有者、设置改动、抢控制权程序 | 抢控制权检测宁可漏报不误报 |
+| `DeepSleep/Views/ActivityView.swift` | 活动页：外部活动、服务日志、运行日志三个页签 | 侧边栏维护组只放一个「活动」入口；旧路由映射到页签 |
+| `DeepSleep/Core/SDMDownloadService.swift` | SuperDownloadManager 多线程下载：本机 HTTP API、任务轮询、取消与清理 | 内置下载器与 SDM 共用同一套大小与摘要校验；SDM 连续失败两次才回退内置下载 |
+| `DeepSleep/Core/DevPHPExtensions.swift` | PHP 源码编译的可选扩展清单与说明 | 预编译版本不受影响；扩展对应的库由 `DevToolsSourceBuilder` 自动编译 |
+| `DeepSleepCLI/` | 独立的 `deepsleep` 命令行工具，嵌入 `Contents/MacOS/deepsleep` | 复用 `ControlProtocol` 与 `DeepSleepMCP/ControlCatalog.swift`，方法数与控制路由保持一致 |
 | `DeepSleep/Core/AutomationRule.swift` / `AutomationEngine.swift` | 自动化规则模型与求值 | 规则只表达意图，不直接操作断言 |
 | `DeepSleep/Core/QuickQuit.swift` | 快速退出引擎：目标名单、解析、双路执行、演练 | app 侧与助手侧**各自独立算一遍**，不合并两边的猜测 |
 | `DeepSleep/Core/AudioControlModels.swift` | 音频控制的纯逻辑：增益曲线、clamp、同 bundleID 合并、存储键 | 增益**上限必须锁在 1.0** —— 放大会削波；改语义要同步 `scripts/test-audio-control.swift` |
@@ -484,6 +488,9 @@ Bundle ID：`com.skyc8266.deepsleep`。
 为什么不能只靠 `open -a "Deep Sleep" --args ...`：那条路只在**首次启动**时生效
 （macOS 单实例行为，见 [gotchas.md](gotchas.md) 第 9 条）。URL 每次都能送到正在运行的那个实例，
 这也是 URL 通道存在的主要理由。
+
+独立的 `deepsleep` 命令行（`DeepSleepCLI/`，嵌在 `Contents/MacOS/deepsleep`）通过控制协议连接正在运行的应用，
+覆盖 MCP 暴露的全部控制方法：`methods` / `describe` 可列出与查看参数，`call` 可直接调用控制目录里的任意方法。
 
 ### Intent 的三条实现约定
 

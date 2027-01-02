@@ -2,7 +2,7 @@
 //  DevToolsCatalog.swift
 //  Deep Sleep
 //
-//  内置软件包目录：从打包进应用的 `devtools-catalog.json` 读取 17 种工具的
+//  内置软件包目录：从打包进应用的 `devtools-catalog.json` 读取全部工具的
 //  版本、下载地址（官方 / 国内镜像 / GitHub 加速）、校验值与安装方式。
 //
 //  这份目录是「已验证可下载」的快照；不联网也能安装。设置里可以以后再刷新。
@@ -50,13 +50,25 @@ public final class DevToolsCatalog: @unchecked Sendable {
             return catalog
         }
         // 刷新过的目录只对真正的 .app 生效；测试二进制（不在 .app 里）不该读到本机用户数据。
-        if Bundle.main.bundleURL.pathExtension == "app" {
+        if Bundle.main.bundleURL.pathExtension == "app",
+           let bundled = bundledCatalog() {
             let userURL = userCatalogURL()
             if FileManager.default.fileExists(atPath: userURL.path),
-               let catalog = try? load(from: userURL) {
-                return catalog
+               let user = try? load(from: userURL) {
+                // 用户目录可能是旧版本写的：新版新增的工具不在里面，只信它会让新工具
+                // 一个版本都看不到。以打包目录为准补齐缺失的种类，同一种类优先用户
+                // 刷新过的版本（如果它没有版本就退回内置的）。
+                return DevToolsCatalog(entries: mergedEntries(user: user.entries, bundled: bundled.entries),
+                                       sourceDescription: userURL.path)
             }
+            return bundled
         }
+        if let bundled = bundledCatalog() { return bundled }
+        return DevToolsCatalog(entries: [], sourceDescription: L10n.t("目录缺失"))
+    }
+
+    /// 打包进应用的目录（.app 资源或源码树相对路径）。
+    private static func bundledCatalog() -> DevToolsCatalog? {
         if let url = Bundle.main.url(forResource: bundledResourceName, withExtension: "json"),
            let catalog = try? load(from: url) {
             return catalog
@@ -70,7 +82,25 @@ public final class DevToolsCatalog: @unchecked Sendable {
         for url in candidates where FileManager.default.fileExists(atPath: url.path) {
             if let catalog = try? load(from: url) { return catalog }
         }
-        return DevToolsCatalog(entries: [], sourceDescription: L10n.t("目录缺失"))
+        return nil
+    }
+
+    /// 合并用户刷新过的目录与内置目录：种类与顺序跟内置目录走；同一种类优先
+    /// 用户的那份（刷新出的新版本），但用户那份没有版本时退回内置的。
+    public static func mergedEntries(user: [DevToolCatalogEntry],
+                                     bundled: [DevToolCatalogEntry]) -> [DevToolCatalogEntry] {
+        var userByKind: [DevToolKind: DevToolCatalogEntry] = [:]
+        for entry in user { userByKind[entry.kind] = entry }
+        var merged: [DevToolCatalogEntry] = []
+        for entry in bundled {
+            if let cached = userByKind[entry.kind], !cached.releases.isEmpty {
+                merged.append(cached)
+            } else {
+                merged.append(entry)
+            }
+        }
+        // 内置目录里没有、用户目录里多出来的旧种类不保留（它已经没有对应的安装器）。
+        return merged
     }
 
     public static let shared: DevToolsCatalog = DevToolsCatalog.loadBundled()

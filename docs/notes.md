@@ -839,3 +839,32 @@ t= 28.9 HIDIdleTime=   35.51
 - `python3 scripts/check-l10n.py`：缺译 0、占位符 0、空值 0、未真正翻译 0（多余旧 key 58，退出 0）；`python3 scripts/check-docs.py` 全部一致。
 - 未验证：真实窗口里的侧边栏红点与「下载更新」按钮、实际下载更新流程（不连网自动测试只覆盖纯逻辑）；已安装的特权助手需要重新安装/更新后才能带上 SIGPIPE 与进程接管修复，直接监听 80/443 的真实启动与助手重启后的接管需要用户在真机上复测。
 - 2027-01-01 将版本号升到 2.0.1（build 34），README 两份、release-notes.md（v2.0.1 - Beta）与 docs/release.md 同步，打 tag v2.0.1 发布预发布；正式版待用户实测确认。
+
+## 2027-01-02 · 活动页、独立 CLI、软件包目录合并、SDM 与 PHP 源码编译
+
+### 界面与 CLI
+
+- 总览改为卡片级栅格：外层 `LazyVGrid` 按可用宽度 ≥1000 分两列，卡片内部的保持项网格按卡片宽度 ≥900 分四列（`DashboardView.swift`），避免全屏时单张卡片横向过宽。
+- 侧边栏「维护」组新增「活动」页（`ActivityView.swift`）：外部活动、服务日志（开发者工具日志）、应用运行日志合在三个页签里；侧边栏「维护」组保持 4 项，旧路由 `.external` / `.log` / `.devLogs` 仍然映射到对应页签；`.devLogs` 从开发者工具子页面移除。
+- 更新页底部新增赞助卡片与二维码（`DonationQRCode.swift`，地址 `https://ifdian.net/a/skyc8266`，`DS.Metric.donationQRCodeSize` 128）。
+- 新增独立命令行工具 `DeepSleepCLI/`，产物 `Contents/MacOS/deepsleep`：面向人的命令 60+ 个，覆盖控制目录 288 个方法里的 178 个；`methods`、`describe`、`call` 覆盖其余全部方法。复用 `ControlProtocol` 与 `DeepSleepMCP/ControlCatalog.swift`，方法数随控制路由同步；全局选项 `--json`、`--app`、`--timeout`、`--no-launch`。
+
+### 软件包目录与 SDM
+
+- 根因：用户目录 `~/Library/Application Support/DeepSleep/DevTools/catalog.json` 是旧版写出的 17 种工具目录，原 `DevToolsCatalog.loadBundled()` 一旦读到用户目录就整份替代打包目录，导致新增工具无版本、无法安装。改为 `mergedEntries(user:bundled:)`：以打包目录的全部工具为准补齐缺失种类，同种优先用户刷新过的版本，用户条目空版本时回退打包条目。
+- 新增 acme.sh 软件包（GitHub tag 源码包，3.1.8，CLI 工具不常驻服务）；打包目录扩到 32 种。
+- 新增 `SDMDownloadService`：直连 SuperDownloadManager 后端本机 HTTP API（127.0.0.1:7958，Bearer token 来自 `api.token`），后端未运行时拉起已安装的 `sdmd`，不依赖 PATH 上的 `sdm`。`DevToolsDownloader` 默认先走 SDM，连续失败两次才回退内置下载器；SDM 结果与内置下载共用大小、SHA-256 / MD5 校验；下载任务完成后从 SDM 列表移除，失败或取消时连同文件清理。不提供使用 SDM 的开关。
+- 验证：真实本机 SDM 服务下载本地 HTTP 服务上的文件，字节数一致；`scripts/test-devtools-download.swift` 53 项通过（含 SDM 优先、两次失败回退、校验失败计数、SDM 不可用直接走内置）。
+
+### PHP
+
+- PHP 预编译包从 static-php.dev `common` 构建切到 `bulk` 构建（含 sodium、pdo_pgsql 等；六个包的 `sizeBytes` 按 HEAD 重新写入）；`DevTools/bin/php` 改为包装脚本，固定 `-c` 指向 DeepSleep 自己的 php.ini（服务生成的配置优先，否则安装目录 `etc/php.ini`）并清空 `PHP_INI_SCAN_DIR`，不再读取宿主 `/usr/local/etc/php/php.ini`；默认 php.ini 不含 `session.sid_length` / `session.sid_bits_per_character`。
+- PHP 8.5.8 增加 `sourceBuild` 目录项：从 php.net 源码编译 CLI 与 FPM。`DevPHPExtensions` 提供 18 个可选扩展（sodium、openssl、curl、mbstring、pdo_mysql、pdo_pgsql、mysqli、sqlite3、pdo_sqlite、fileinfo、bcmath、exif、ftp、pcntl、sockets、gd、zip、intl）；`DevToolsSourceBuilder` 按选择生成 configure 参数，并自动编译 zlib、OpenSSL、libsodium、Oniguruma、libcurl、libpq、libpng、libjpeg-turbo、FreeType、libzip、ICU 与 CMake（CMake 是 macOS 上构建 libjpeg-turbo/libzip 的工具）等静态依赖；系统自带头文件用于 libxml2、iconv、sqlite3；`LDFLAGS` 带 CoreFoundation / SystemConfiguration / Security 供静态 libcurl 链接。界面路线选择弹窗里提供扩展勾选，控制接口 `devtools_install` 支持 `extensions` 字符串数组。PHP 版本目录刷新时也附带 `sourceBuild` 选项。
+- 补充（同一轮后续）：pdo_pgsql、gd、zip、intl 已全部纳入自定义扩展，源码编译不再有缺失项。pdo_pgsql 自动带 OpenSSL 并用 `NO_GENERATED_HEADERS=1` 只生成 libpq 所需头文件，绕开 PostgreSQL 完整构建对 bison 3 的依赖；gd 自动编译 libpng、libjpeg-turbo、FreeType（libjpeg-turbo 用 CMake 静态构建）；zip 自动编译 libzip（CommonCrypto 加密，CMake 静态构建）；intl 自动编译 ICU 78.1 静态库（`ICU_LIBS` 含 `-licuio`，`PKG_CONFIG=/usr/bin/true` 仅用于让 configure 的 ICU 版本探测选到 C++17）。`sdkPath()` 改用 `xcrun --sdk macosx --show-sdk-path`，避免默认 SDK 路径缺少 unicode 头文件。
+- 验证：`scripts/test-devtools-source-php.swift` 33 项通过；`run-all-tests.sh` 5808 项断言全通过；用完整默认 18 个扩展的 configure 参数与依赖环境在 `/tmp` 实际编译出 `php` 与 `php-fpm`，18 个扩展全部 `extension_loaded` 为 true，`gd_info()` 含 PNG/JPEG/FreeType 支持，ZipArchive 可创建并读回文件，`IntlDateFormatter` 可用，PDO 驱动含 pgsql 与 mysql，`otool -L` 只剩系统库与系统框架。
+
+### 验证与未验证
+
+- `xcodebuild -project DeepSleep.xcodeproj -scheme DeepSleep -configuration Debug CODE_SIGNING_ALLOWED=NO build`：BUILD SUCCEEDED。
+- 全量 `bash scripts/run-all-tests.sh`：5797 项断言通过，0 个脚本失败；`check-l10n.py` 缺译 0；`check-docs.py` 全部一致。
+- 未验证：真实界面里活动页三个页签、PHP 扩展选择弹窗、二维码显示；PHP 源码编译走完整安装器（含 SDM 下载源码包）与 FPM 服务启动；预编译 bulk 包替换后在已安装环境里的重新安装与 `php --ini` 实际输出。测试期间 `spc doctor` 在 Homebrew 安装了 pkgconf 与 re2c（最终实现未使用 spc）。

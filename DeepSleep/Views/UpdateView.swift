@@ -37,6 +37,66 @@ struct UpdateView: View {
         VStack(alignment: .leading, spacing: DS.Space.lg) {
             applicationCard
             helperCard
+            donationCard
+        }
+    }
+
+    // MARK: - 赞助
+
+    /// 页面底部的赞助入口：二维码与链接共用同一个地址常量。
+    private var donationCard: some View {
+        SectionCard(
+            title: L10n.t("支持 Deep Sleep"),
+            symbol: "heart.fill",
+            accent: .pink
+        ) {
+            HStack(alignment: .center, spacing: DS.Space.lg) {
+                if let qr = DonationQRCode.image {
+                    Image(nsImage: qr)
+                        .interpolation(.none)
+                        .resizable()
+                        .frame(width: DS.Metric.donationQRCodeSize,
+                               height: DS.Metric.donationQRCodeSize)
+                        .padding(DS.Space.sm)
+                        .background(
+                            Color.white,
+                            in: RoundedRectangle(cornerRadius: DS.Radius.chip, style: .continuous)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: DS.Radius.chip, style: .continuous)
+                                .strokeBorder(DS.Tone.hairline)
+                        )
+                        .accessibilityLabel(L10n.t("爱发电赞助二维码"))
+                }
+
+                VStack(alignment: .leading, spacing: DS.Space.sm) {
+                    Text(L10n.t("如果觉得 DeepSleep 帮到你的话，能否赞助一下？"))
+                        .font(.body.weight(.medium))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(L10n.t("请我喝一杯咖啡，支持我继续创作。"))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    if let url = URL(string: DonationQRCode.urlString) {
+                        HStack(spacing: DS.Space.sm) {
+                            Link(destination: url) {
+                                Label(L10n.t("在爱发电赞助"), systemImage: "arrow.up.right.square")
+                            }
+                            .buttonStyle(.bordered)
+
+                            Text(DonationQRCode.urlString)
+                                .font(.caption.monospaced())
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                                .textSelection(.enabled)
+                        }
+                    }
+                }
+
+                Spacer(minLength: 0)
+            }
         }
     }
 

@@ -8872,5 +8872,87 @@ Top 3：%@</string>
 	<string>有新版本可用</string>
 	<key>在左侧「更新」显示红点，等待手动下载</key>
 	<string>在左侧「更新」显示红点，等待手动下载</string>
+	<key>活动</key>
+	<string>活动</string>
+	<key>活动 日志 外部 运行日志 服务日志 构建日志 activity log</key>
+	<string>活动 日志 外部 运行日志 服务日志 构建日志 activity log</string>
+	<key>支持 Deep Sleep</key>
+	<string>支持 Deep Sleep</string>
+	<key>爱发电赞助二维码</key>
+	<string>爱发电赞助二维码</string>
+	<key>如果觉得 DeepSleep 帮到你的话，能否赞助一下？</key>
+	<string>如果觉得 DeepSleep 帮到你的话，能否赞助一下？</string>
+	<key>请我喝一杯咖啡，支持我继续创作。</key>
+	<string>请我喝一杯咖啡，支持我继续创作。</string>
+	<key>在爱发电赞助</key>
+	<string>在爱发电赞助</string>
+	<key>ACME 自动化证书签发脚本（Let's Encrypt 等）</key>
+	<string>ACME 自动化证书签发脚本（Let's Encrypt 等）</string>
+	<key>SDM 的 api.token 不存在或过短</key>
+	<string>SDM 的 api.token 不存在或过短</string>
+	<key>SDM 地址不合法</key>
+	<string>SDM 地址不合法</string>
+	<key>SDM 返回了非 HTTP 响应</key>
+	<string>SDM 返回了非 HTTP 响应</string>
+	<key>SDM 拒绝了访问：API token 不匹配</key>
+	<string>SDM 拒绝了访问：API token 不匹配</string>
+	<key>SDM 返回了无法解析的响应</key>
+	<string>SDM 返回了无法解析的响应</string>
+	<key>SDM 调用 {0} 失败：{1}</key>
+	<string>SDM 调用 {0} 失败：{1}</string>
+	<key>连不上 SDM 后端：{0}</key>
+	<string>连不上 SDM 后端：{0}</string>
+	<key>SDM 没能创建下载任务</key>
+	<string>SDM 没能创建下载任务</string>
+	<key>SDM 任务已从列表里消失</key>
+	<string>SDM 任务已从列表里消失</string>
+	<key>SDM 显示已完成，但目标文件不存在</key>
+	<string>SDM 显示已完成，但目标文件不存在</string>
+	<key>SDM 任务状态：{0}</key>
+	<string>SDM 任务状态：{0}</string>
+	<key>SDM 下载失败：{0}</key>
+	<string>SDM 下载失败：{0}</string>
+	<key>加密与签名（自动编译 libsodium）</key>
+	<string>加密与签名（自动编译 libsodium）</string>
+	<key>TLS、哈希与证书（自动编译 OpenSSL）</key>
+	<string>TLS、哈希与证书（自动编译 OpenSSL）</string>
+	<key>HTTP 与 HTTPS 请求（自动编译 libcurl）</key>
+	<string>HTTP 与 HTTPS 请求（自动编译 libcurl）</string>
+	<key>多字节字符串（自动编译 Oniguruma）</key>
+	<string>多字节字符串（自动编译 Oniguruma）</string>
+	<key>MySQL 的 PDO 驱动（mysqlnd）</key>
+	<string>MySQL 的 PDO 驱动（mysqlnd）</string>
+	<key>MySQLi 接口（mysqlnd）</key>
+	<string>MySQLi 接口（mysqlnd）</string>
+	<key>SQLite3 数据库</key>
+	<string>SQLite3 数据库</string>
+	<key>SQLite 的 PDO 驱动</key>
+	<string>SQLite 的 PDO 驱动</string>
+	<key>按内容识别文件类型</key>
+	<string>按内容识别文件类型</string>
+	<key>任意精度数学运算</key>
+	<string>任意精度数学运算</string>
+	<key>读取图片 EXIF 元数据</key>
+	<string>读取图片 EXIF 元数据</string>
+	<key>FTP 客户端支持</key>
+	<string>FTP 客户端支持</string>
+	<key>Unix 进程控制</key>
+	<string>Unix 进程控制</string>
+	<key>底层套接字接口</key>
+	<string>底层套接字接口</string>
+	<key>选择要编译进 PHP 的扩展；需要第三方库的扩展会自动下载并编译依赖。</key>
+	<string>选择要编译进 PHP 的扩展；需要第三方库的扩展会自动下载并编译依赖。</string>
+	<key>extensions 只适用于 php</key>
+	<string>extensions 只适用于 php</string>
+	<key>extensions 必须是扩展名字符串数组</key>
+	<string>extensions 必须是扩展名字符串数组</string>
+	<key>PostgreSQL 的 PDO 驱动（自动编译 libpq 与 OpenSSL）</key>
+	<string>PostgreSQL 的 PDO 驱动（自动编译 libpq 与 OpenSSL）</string>
+	<key>图像处理（自动编译 libpng、libjpeg-turbo 与 FreeType）</key>
+	<string>图像处理（自动编译 libpng、libjpeg-turbo 与 FreeType）</string>
+	<key>ZIP 压缩包读写（自动编译 libzip）</key>
+	<string>ZIP 压缩包读写（自动编译 libzip）</string>
+	<key>国际化与本地化（自动编译 ICU）</key>
+	<string>国际化与本地化（自动编译 ICU）</string>
 </dict>
 </plist>

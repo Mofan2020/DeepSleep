@@ -91,6 +91,7 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
     case bat
     case zoxide
     case fzf
+    case acmeSh = "acme-sh"
 
     public var id: String { rawValue }
 
@@ -127,6 +128,7 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .bat:         return "bat"
         case .zoxide:      return "zoxide"
         case .fzf:         return "fzf"
+        case .acmeSh:      return "acme.sh"
         }
     }
 
@@ -147,7 +149,7 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .dnsmasq:
             return .dns
         case .git, .composer, .imagemagick, .sqlite, .wpCli,
-             .deno, .bun, .pnpm, .gh, .ripgrep, .fd, .bat, .zoxide, .fzf:
+             .deno, .bun, .pnpm, .gh, .ripgrep, .fd, .bat, .zoxide, .fzf, .acmeSh:
             return .cli
         }
     }
@@ -185,6 +187,7 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .bat:         return "doc.text"
         case .zoxide:      return "location.north.line"
         case .fzf:         return "list.bullet"
+        case .acmeSh:      return "lock.shield"
         }
     }
 
@@ -221,6 +224,7 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .bat:         return L10n.t("带语法高亮的 cat 替代品")
         case .zoxide:      return L10n.t("更聪明的 cd 替代品")
         case .fzf:         return L10n.t("命令行模糊查找器")
+        case .acmeSh:      return L10n.t("ACME 自动化证书签发脚本（Let's Encrypt 等）")
         }
     }
 
@@ -257,6 +261,7 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .bat:         return "https://github.com/sharkdp/bat"
         case .zoxide:      return "https://github.com/ajeetdsouza/zoxide"
         case .fzf:         return "https://github.com/junegunn/fzf"
+        case .acmeSh:      return "https://github.com/acmesh-official/acme.sh"
         }
     }
 
@@ -268,7 +273,7 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
     public var hasService: Bool {
         switch self {
         case .node, .go, .dotnet, .python, .git, .composer, .imagemagick, .sqlite, .wpCli,
-             .deno, .bun, .pnpm, .gh, .ripgrep, .fd, .bat, .zoxide, .fzf:
+             .deno, .bun, .pnpm, .gh, .ripgrep, .fd, .bat, .zoxide, .fzf, .acmeSh:
             return false
         default:
             return true
@@ -291,6 +296,7 @@ public enum DevToolKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .php:         return 9000
         case .node, .go, .dotnet, .python, .git, .composer, .imagemagick, .sqlite, .wpCli: return nil
         case .deno, .bun, .pnpm, .gh, .ripgrep, .fd, .bat, .zoxide, .fzf: return nil
+        case .acmeSh:      return nil
         case .redis:       return 6379
         case .dnsmasq:     return 5353
         }

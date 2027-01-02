@@ -25,9 +25,11 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case schedule
     /// 快速退出：一键结束选定应用及其子进程。
     case quickQuit
-    /// 外部活动：谁在阻止休眠、谁在改电源设置。
+    /// 外部活动：谁在阻止休眠、谁在改电源设置。收在「活动」页的页签里。
     case external
     case log
+    /// 活动：外部活动、开发者服务日志与应用运行日志的统一入口。
+    case activity
     /// 更新：应用自身与特权助手的版本维护。
     case update
     /// 备份：备份 / 恢复应用设置、证书、开发者工具、网站与数据库。
@@ -123,6 +125,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .quickQuit:      return L10n.t("快速退出")
         case .external:       return L10n.t("外部活动")
         case .log:            return L10n.t("运行日志")
+        case .activity:       return L10n.t("活动")
         case .update:         return L10n.t("更新")
         case .backup:         return L10n.t("备份")
         case .systemMonitor:  return L10n.t("系统监控")
@@ -180,6 +183,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .quickQuit:      return "bolt.slash"
         case .external:       return "person.2"
         case .log:            return "doc.text"
+        case .activity:       return "clock.arrow.circlepath"
         case .update:         return "arrow.down.circle"
         case .backup:         return "archivebox"
         case .systemMonitor:  return "waveform.path.ecg"
@@ -238,6 +242,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .quickQuit:      return L10n.t("结束 强杀 退出 进程 kill")
         case .external:       return L10n.t("阻止 抢占 外部 活动 断言")
         case .log:            return L10n.t("日志 log 输出")
+        case .activity:       return L10n.t("活动 日志 外部 运行日志 服务日志 构建日志 activity log")
         case .update:         return L10n.t("版本 升级 检查 更新")
         case .backup:         return L10n.t("备份 恢复 导入 导出 定时 自动清理 数据库 网页 设置 证书 开发者工具")
         case .systemMonitor:  return L10n.t("cpu 内存 ram 负载 进程 监控 温度")
@@ -310,9 +315,9 @@ extension ContentView {
         SidebarGroup(id: "awake", title: L10n.t("保持清醒"), items: [.control, .power]),
         SidebarGroup(id: "schedule", title: L10n.t("计划"), items: [.schedule, .automation, .serverMode]),
         SidebarGroup(id: "thermal", title: L10n.t("散热"), items: [.thermal, .fan, .alertRules]),
-        SidebarGroup(id: "system", title: L10n.t("系统"), items: [.systemMonitor, .hangDetection, .external, .quickQuit]),
+        SidebarGroup(id: "system", title: L10n.t("系统"), items: [.systemMonitor, .hangDetection, .quickQuit]),
         SidebarGroup(id: "tools", title: L10n.t("工具"), items: [.toolbox, .mcp, .devTools]),
-        SidebarGroup(id: "maintenance", title: L10n.t("维护"), items: [.backup, .update, .uninstall])
+        SidebarGroup(id: "maintenance", title: L10n.t("维护"), items: [.activity, .backup, .update, .uninstall])
     ]
 }
 
@@ -320,11 +325,20 @@ extension SidebarItem {
     /// 开发者工具的各个子页面。侧边栏只露出「开发者工具」一项，
     /// 选中任意子页面时侧边栏高亮的都是「开发者工具」那一行。
     static let devToolPages: [SidebarItem] = [
-        .devPackages, .devServices, .devSites, .devLogs, .devPorts, .devRuntime,
+        .devPackages, .devServices, .devSites, .devPorts, .devRuntime,
         .devDeploy, .devTunnel, .devDatabases, .devData, .devDiagnostics
     ]
 
     var isDevToolPage: Bool { Self.devToolPages.contains(self) }
+
+    /// 活动页（含旧的「外部活动」「运行日志」「服务日志」路由）在详情列里自带
+    /// 滚动容器与页签外壳，不再由 ContentView 在外面套 ScrollView。
+    var isActivityPage: Bool {
+        switch self {
+        case .activity, .external, .log, .devLogs: return true
+        default: return false
+        }
+    }
 }
 
 // MARK: - 主窗口
@@ -470,6 +484,9 @@ struct ContentView: View {
         Group {
             if selection == .devTools || selection.isDevToolPage {
                 DevToolsHubView(page: devToolsPage)
+            } else if selection.isActivityPage {
+                ActivityView(initialTab: activityTab)
+                    .id(selection)
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: DS.Space.lg) {
@@ -508,6 +525,15 @@ struct ContentView: View {
         )
     }
 
+    /// 活动页当前页签。旧路由落到对应页签，从侧边栏进默认看外部活动。
+    private var activityTab: ActivityTab {
+        switch selection {
+        case .log: return .appLog
+        case .devLogs: return .devLogs
+        default: return .external
+        }
+    }
+
     /// 当前页是不是「从工具箱进来的工具页」。
     private var showsBackToToolbox: Bool {
         switch selection {
@@ -535,6 +561,7 @@ struct ContentView: View {
         case .quickQuit:      QuickQuitView()
         case .external:       ExternalActivityView()
         case .log:            LogView()
+        case .activity:       ActivityView(initialTab: .external)
         case .update:         UpdateView()
         case .backup:         BackupView()
         case .systemMonitor:  MonitoringView()

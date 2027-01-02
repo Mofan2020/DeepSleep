@@ -442,9 +442,133 @@ struct DevToolsDownloadTests {
             .filter { $0.hasPrefix(".parts-") }
         check("分段取消清理分块临时目录", leftovers.isEmpty, "\(leftovers)")
 
+        // MARK: SDM 多线程下载集成
+
+        // 1) SDM 可用时优先走 SDM，成功后不再碰内置传输。
+        let sdmURL = "https://sdm.example/file.bin"
+        let sdmData = payload(1024)
+        let sdmFakeTransport = FakeTransport()
+        sdmFakeTransport.set(sdmURL, .init(payload: Data(), supportsRanges: false,
+                                           probe: DevRouteProbeResult(ok: true, latencyMs: 5, statusCode: 206)))
+        let sdmOption = DevInstallOption(method: .prebuilt, arch: .arm64,
+                                         fileName: "file.bin", archive: .raw,
+                                         sizeBytes: Int64(sdmData.count),
+                                         sha256: sha256Hex(sdmData),
+                                         urls: [DevDownloadURL(channel: .official, url: sdmURL)])
+        let sdmDest = tempRoot.appendingPathComponent("sdm-file.bin")
+        let sdmOK = FakeSDM(available: true, outcomes: [.data(sdmData)])
+        let sdmDownloader = DevToolsDownloader(transport: sdmFakeTransport, sdm: sdmOK)
+        _ = try? await sdmDownloader.download(option: sdmOption, destination: sdmDest, policy: .officialOnly)
+        check("SDM 可用时走 SDM 下载", sdmOK.attempts == 1 && FileManager.default.contents(atPath: sdmDest.path) == sdmData)
+        check("SDM 成功后不再使用内置传输", sdmFakeTransport.fileCalls.isEmpty && sdmFakeTransport.rangeCalls.isEmpty)
+
+        // 2) SDM 连续失败两次才回退到内置下载器。
+        let sdmFallbackURL = "https://sdm.example/fallback.bin"
+        let fallbackData = payload(1400)
+        let sdmFallbackTransport = FakeTransport()
+        sdmFallbackTransport.set(sdmFallbackURL, .init(payload: fallbackData, supportsRanges: false,
+                                                       probe: DevRouteProbeResult(ok: true, latencyMs: 5, statusCode: 206)))
+        let sdmFallbackOption = DevInstallOption(method: .prebuilt, arch: .arm64,
+                                                 fileName: "fallback.bin", archive: .raw,
+                                                 sizeBytes: Int64(fallbackData.count),
+                                                 sha256: sha256Hex(fallbackData),
+                                                 urls: [DevDownloadURL(channel: .official, url: sdmFallbackURL)])
+        let sdmFallbackDest = tempRoot.appendingPathComponent("sdm-fallback.bin")
+        let sdmFailTwice = FakeSDM(available: true, outcomes: [.fail("第一次失败"), .fail("第二次失败")])
+        let sdmFallbackDownloader = DevToolsDownloader(transport: sdmFallbackTransport, sdm: sdmFailTwice)
+        _ = try? await sdmFallbackDownloader.download(option: sdmFallbackOption,
+                                                      destination: sdmFallbackDest, policy: .officialOnly)
+        check("SDM 连续失败两次后才回退", sdmFailTwice.attempts == 2)
+        check("回退后内置下载器完成下载",
+              FileManager.default.contents(atPath: sdmFallbackDest.path) == fallbackData
+                && !sdmFallbackTransport.fileCalls.isEmpty)
+
+        // 3) SDM 下载的文件校验不过也算失败，两次后回退。
+        let sdmBadURL = "https://sdm.example/bad-checksum.bin"
+        let goodData = payload(900)
+        let badData = payload(901)
+        let sdmBadTransport = FakeTransport()
+        sdmBadTransport.set(sdmBadURL, .init(payload: goodData, supportsRanges: false,
+                                             probe: DevRouteProbeResult(ok: true, latencyMs: 5, statusCode: 206)))
+        let sdmBadOption = DevInstallOption(method: .prebuilt, arch: .arm64,
+                                            fileName: "bad-checksum.bin", archive: .raw,
+                                            sizeBytes: Int64(goodData.count),
+                                            sha256: sha256Hex(goodData),
+                                            urls: [DevDownloadURL(channel: .official, url: sdmBadURL)])
+        let sdmBadDest = tempRoot.appendingPathComponent("sdm-bad-checksum.bin")
+        let sdmBad = FakeSDM(available: true, outcomes: [.data(badData), .data(badData)])
+        let sdmBadDownloader = DevToolsDownloader(transport: sdmBadTransport, sdm: sdmBad)
+        _ = try? await sdmBadDownloader.download(option: sdmBadOption, destination: sdmBadDest, policy: .officialOnly)
+        check("SDM 文件校验不过按失败计数并回退", sdmBad.attempts == 2
+                && FileManager.default.contents(atPath: sdmBadDest.path) == goodData)
+
+        // 4) SDM 不可用时直接走内置下载器，不调用 SDM。
+        let sdmOffURL = "https://sdm.example/off.bin"
+        let offData = payload(600)
+        let sdmOffTransport = FakeTransport()
+        sdmOffTransport.set(sdmOffURL, .init(payload: offData, supportsRanges: false,
+                                             probe: DevRouteProbeResult(ok: true, latencyMs: 5, statusCode: 206)))
+        let sdmOffOption = DevInstallOption(method: .prebuilt, arch: .arm64,
+                                            fileName: "off.bin", archive: .raw,
+                                            sizeBytes: Int64(offData.count),
+                                            sha256: sha256Hex(offData),
+                                            urls: [DevDownloadURL(channel: .official, url: sdmOffURL)])
+        let sdmOffDest = tempRoot.appendingPathComponent("sdm-off.bin")
+        let sdmOff = FakeSDM(available: false, outcomes: [])
+        let sdmOffDownloader = DevToolsDownloader(transport: sdmOffTransport, sdm: sdmOff)
+        _ = try? await sdmOffDownloader.download(option: sdmOffOption, destination: sdmOffDest, policy: .officialOnly)
+        check("SDM 不可用时直接走内置下载器", sdmOff.attempts == 0 && sdmOff.availableChecks >= 1
+                && FileManager.default.contents(atPath: sdmOffDest.path) == offData)
+
         print("—— 通过 \(passed)，失败 \(failed) ——")
         if failed > 0 { exit(1) }
     }
 }
 
 private let uSmallLine = "https://a.example/small.tar.gz"
+
+// MARK: - 假 SDM
+
+private enum FakeSDMOutcome {
+    case data(Data)
+    case fail(String)
+}
+
+private final class FakeSDM: DevSDMDownloading, @unchecked Sendable {
+    private let lock = NSLock()
+    private let available: Bool
+    private var outcomes: [FakeSDMOutcome]
+    private(set) var attempts = 0
+    private(set) var availableChecks = 0
+
+    init(available: Bool, outcomes: [FakeSDMOutcome]) {
+        self.available = available
+        self.outcomes = outcomes
+    }
+
+    func isAvailable() async -> Bool {
+        lock.lock(); availableChecks += 1; lock.unlock()
+        return available
+    }
+
+    func download(url: URL,
+                  label: String,
+                  channel: DevDownloadChannel,
+                  destination: URL,
+                  progress: (@Sendable (DevDownloadProgress) -> Void)?) async throws {
+        lock.lock()
+        attempts += 1
+        let outcome: FakeSDMOutcome = outcomes.isEmpty ? .fail("没有更多结果") : outcomes.removeFirst()
+        lock.unlock()
+        switch outcome {
+        case .fail(let message):
+            throw DevToolsError.downloadFailed(message)
+        case .data(let data):
+            try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(),
+                                                    withIntermediateDirectories: true)
+            try data.write(to: destination)
+            progress?(DevDownloadProgress(routeLabel: "SDM · \(label)", channel: channel,
+                                          bytesReceived: Int64(data.count), totalBytes: Int64(data.count)))
+        }
+    }
+}

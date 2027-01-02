@@ -85,7 +85,6 @@ struct DevToolsHubView: View {
         switch page {
         case .devServices:    DevToolsServicesView()
         case .devSites:       DevToolsSitesView()
-        case .devLogs:        DevLogsView()
         case .devPorts:       DevPortsView()
         case .devRuntime:     DevRuntimeView()
         case .devDeploy:      DevDeployView()

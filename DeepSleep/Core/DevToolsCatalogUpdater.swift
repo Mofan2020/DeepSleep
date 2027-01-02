@@ -229,6 +229,7 @@ public final class DevToolsCatalogUpdater: @unchecked Sendable {
         case .bat:         return try await refreshGitHubPattern(template: template, repo: "sharkdp/bat", stripV: true)
         case .zoxide:      return try await refreshGitHubPattern(template: template, repo: "ajeetdsouza/zoxide", stripV: true)
         case .fzf:         return try await refreshGitHubPattern(template: template, repo: "junegunn/fzf", stripV: true)
+        case .acmeSh:      return try await refreshAcmeSh(template: template)
         }
     }
 
@@ -748,7 +749,7 @@ public final class DevToolsCatalogUpdater: @unchecked Sendable {
     // MARK: - PHP（static-php.dev）
 
     private func refreshPHP(template: DevToolRelease) async throws -> [DevToolRelease] {
-        let html = try await text("https://dl.static-php.dev/static-php-cli/common/")
+        let html = try await text("https://dl.static-php.dev/static-php-cli/bulk/")
         let regex = try NSRegularExpression(pattern: "php-([0-9]+(?:\\.[0-9]+)+)-(cli|fpm)-macos-aarch64\\.tar\\.gz")
         let ns = html as NSString
         var available: [String: Set<String>] = [:]
@@ -763,8 +764,8 @@ public final class DevToolsCatalogUpdater: @unchecked Sendable {
         let built = try await concurrentlyThrowing(ordered) { version -> DevToolRelease in
             let cliName = "php-\(version)-cli-macos-aarch64.tar.gz"
             let fpmName = "php-\(version)-fpm-macos-aarch64.tar.gz"
-            let cliURL = "https://dl.static-php.dev/static-php-cli/common/\(cliName)"
-            let fpmURL = "https://dl.static-php.dev/static-php-cli/common/\(fpmName)"
+            let cliURL = "https://dl.static-php.dev/static-php-cli/bulk/\(cliName)"
+            let fpmURL = "https://dl.static-php.dev/static-php-cli/bulk/\(fpmName)"
             async let cliHead = self.headLength(cliURL)
             async let fpmHead = self.headLength(fpmURL)
             let (cliSize, fpmSize) = await (cliHead, fpmHead)
@@ -777,7 +778,16 @@ public final class DevToolsCatalogUpdater: @unchecked Sendable {
                                         stripRoot: true)]
             let cloned = self.cloneOption(option, fileName: cliName, sizeBytes: .some(cliSize),
                                           sha256: .some(nil), urls: urls, extraParts: extra)
-            return DevToolRelease(version: version, channelLabel: nil, options: [cloned])
+            // 同时保留源码编译入口：从 php.net 官方源码包编译，可自选扩展。
+            let sourceName = "php-\(version).tar.xz"
+            let sourceURL = "https://www.php.net/distributions/\(sourceName)"
+            let sourceSize = await self.headLength(sourceURL)
+            let sourceOption = DevInstallOption(
+                method: .sourceBuild, arch: .arm64, fileName: sourceName,
+                archive: .tarXz, sizeBytes: sourceSize, sha256: nil,
+                urls: [DevDownloadURL(channel: .official, url: sourceURL)],
+                stripRoot: true, normalizeExecutables: true)
+            return DevToolRelease(version: version, channelLabel: nil, options: [cloned, sourceOption])
         }
         return built
     }
@@ -1018,5 +1028,37 @@ public final class DevToolsCatalogUpdater: @unchecked Sendable {
             result.append(DevToolRelease(version: version, channelLabel: nil, options: [cloned]))
         }
         return result
+    }
+
+    // MARK: - acme.sh
+
+    /// acme.sh 的 Release 不带资产，版本来自仓库标签，下载地址是标签的源码归档。
+    private func refreshAcmeSh(template: DevToolRelease) async throws -> [DevToolRelease] {
+        let payload = try await json("https://api.github.com/repos/acmesh-official/acme.sh/tags?per_page=30",
+                                     headers: ["Accept": "application/vnd.github+json"])
+        let tags = payload as? [[String: Any]] ?? []
+        var versions: [String] = []
+        for tag in tags {
+            guard let name = tag["name"] as? String else { continue }
+            let version = name.hasPrefix("v") ? String(name.dropFirst()) : name
+            let parts = version.split(separator: ".")
+            guard parts.count == 3, parts.allSatisfy({ Int($0) != nil }) else { continue }
+            versions.append(version)
+        }
+        guard let option = template.options.first else { return [] }
+        let picked = latestPerMinorLine(versions, limit: 4)
+        let built = try await concurrentlyThrowing(picked) { version -> DevToolRelease in
+            let fileName = "acme.sh-\(version).tar.gz"
+            let url = "https://github.com/acmesh-official/acme.sh/archive/refs/tags/v\(version).tar.gz"
+            let size = await self.headLength("https://codeload.github.com/acmesh-official/acme.sh/tar.gz/refs/tags/v\(version)")
+            let urls = self.retargetURLs(option.urls, templateFileName: option.fileName,
+                                         templateVersion: template.version, newFileName: fileName,
+                                         newVersion: version, newOfficial: url)
+            return DevToolRelease(version: version, channelLabel: nil,
+                                  options: [self.cloneOption(option, fileName: fileName,
+                                                             sizeBytes: .some(size), sha256: .some(nil),
+                                                             urls: urls)])
+        }
+        return built
     }
 }

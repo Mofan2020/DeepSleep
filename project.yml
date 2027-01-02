@@ -65,6 +65,25 @@ targets:
         SKIP_INSTALL: "YES"
         GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) MCP_BUILD=1"
 
+  # 命令行客户端（随应用放在 Contents/MacOS/deepsleep）。把常用命令翻译成控制
+  # 接口调用，其余控制方法按 MCP 工具清单直通；与 deepsleep-mcp 共用同一份
+  # 协议、socket 与方法目录。
+  DeepSleepCLI:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Shared/ControlProtocol.swift
+      - path: Shared/UnixSocket.swift
+      - path: Shared/L10n.swift
+      - path: DeepSleepMCP/ControlCatalog.swift
+      - path: DeepSleepCLI
+    settings:
+      base:
+        PRODUCT_NAME: deepsleep
+        PRODUCT_BUNDLE_IDENTIFIER: com.skyc8266.deepsleep.cli
+        SKIP_INSTALL: "YES"
+        GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) CLI_BUILD=1"
+
   DeepSleep:
     type: application
     platform: macOS
@@ -118,6 +137,9 @@ targets:
       - target: DeepSleepMCP
         embed: false
         codeSign: false
+      - target: DeepSleepCLI
+        embed: false
+        codeSign: false
     postBuildScripts:
       - name: Embed MCP Server
         basedOnDependencyAnalysis: false
@@ -137,6 +159,24 @@ targets:
           cp -f "${SRC}" "${DEST}/deepsleep-mcp"
           chmod 755 "${DEST}/deepsleep-mcp"
           echo "embedded mcp server: ${DEST}/deepsleep-mcp"
+      - name: Embed CLI
+        basedOnDependencyAnalysis: false
+        script: |
+          set -euo pipefail
+          DEST="${BUILT_PRODUCTS_DIR}/${CONTENTS_FOLDER_PATH}/MacOS"
+          mkdir -p "${DEST}"
+          SRC=""
+          for cand in "${BUILT_PRODUCTS_DIR}/deepsleep" \
+                      "${BUILT_PRODUCTS_DIR}/${CONFIGURATION}/deepsleep"; do
+            if [ -f "${cand}" ]; then SRC="${cand}"; break; fi
+          done
+          if [ -z "${SRC}" ]; then
+            echo "error: deepsleep cli binary not found in ${BUILT_PRODUCTS_DIR}" >&2
+            exit 1
+          fi
+          cp -f "${SRC}" "${DEST}/deepsleep"
+          chmod 755 "${DEST}/deepsleep"
+          echo "embedded cli: ${DEST}/deepsleep"
       - name: Embed Privileged Helper
         basedOnDependencyAnalysis: false
         script: |

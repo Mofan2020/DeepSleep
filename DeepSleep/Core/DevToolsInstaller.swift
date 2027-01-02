@@ -50,7 +50,7 @@ public final class DevToolsInstaller {
     private let catalog: DevToolsCatalog
 
     public init(paths: DevToolsPaths,
-                downloader: DevToolsDownloader = DevToolsDownloader(),
+                downloader: DevToolsDownloader = DevToolsDownloader(sdm: SDMDownloadService.shared),
                 catalog: DevToolsCatalog = .shared) {
         self.paths = paths
         self.downloader = downloader
@@ -76,6 +76,7 @@ public final class DevToolsInstaller {
                         customProxyPrefix: String? = nil,
                         preferredRouteURL: URL? = nil,
                         pythonExecutable: URL? = nil,
+                        phpExtensions: [DevPHPExtension]? = nil,
                         progress: ProgressHandler? = nil) async throws -> DevInstallation {
         try checkCancelled()
         try paths.ensureDirectories()
@@ -94,7 +95,8 @@ public final class DevToolsInstaller {
         case .sourceBuild:
             try await installFromSource(kind: kind, version: version, option: option, staging: staging,
                                         policy: policy, customProxyPrefix: customProxyPrefix,
-                                        preferredRouteURL: preferredRouteURL, progress: progress)
+                                        preferredRouteURL: preferredRouteURL,
+                                        phpExtensions: phpExtensions, progress: progress)
         case .pythonVenv:
             try await installPythonVenv(kind: kind, version: version, staging: staging,
                                         pythonExecutable: pythonExecutable, progress: progress)
@@ -256,6 +258,7 @@ public final class DevToolsInstaller {
                                    policy: DevDownloadPolicy,
                                    customProxyPrefix: String?,
                                    preferredRouteURL: URL? = nil,
+                                   phpExtensions: [DevPHPExtension]? = nil,
                                    progress: ProgressHandler?) async throws {
         guard FileManager.default.isExecutableFile(atPath: "/usr/bin/xcrun") else {
             throw DevToolsError.missingXcode
@@ -307,7 +310,9 @@ public final class DevToolsInstaller {
         let depsPrefix = buildRoot.appendingPathComponent("deps", isDirectory: true)
         try manager.createDirectory(at: depsPrefix, withIntermediateDirectories: true)
 
-        let plan = try DevToolsSourceBuilder.plan(kind: kind, depsPrefix: depsPrefix, installDir: installRoot, sourceDir: sourceDir)
+        let plan = try DevToolsSourceBuilder.plan(kind: kind, depsPrefix: depsPrefix,
+                                                  installDir: installRoot, sourceDir: sourceDir,
+                                                  phpExtensions: phpExtensions)
 
         // 2. 依赖
         let depsAreSourcesOnly = (kind == .nginx)

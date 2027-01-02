@@ -224,8 +224,12 @@ struct DashboardLayoutTest {
         }
         Counters.check(cappedPages.isEmpty,
                        "没有页面再用 pageLayout(maxWidth:) 固定宽度（发现 \(cappedPages)）")
-        Counters.checkContains(dashboard, "availableWidth >= 1100 ? 4 : 2",
-                               "宽屏时保持项网格从两列变四列")
+        Counters.checkContains(dashboard, "LazyVGrid(columns: cardColumns",
+                               "总览卡片走栅格排布")
+        Counters.checkContains(dashboard, "availableWidth >= 1000 ? 2 : 1",
+                               "宽屏时总览卡片从单列变两列")
+        Counters.checkContains(dashboard, "assertionWidth >= 900 ? 4 : 2",
+                               "保持项网格按卡片自身宽度从两列变四列")
         Counters.checkContains(load("DeepSleep/Views/DashboardSystemCards.swift"),
                                "availableWidth >= 1000 ? 4 : 2",
                                "宽屏时系统指标从 2×2 变一行四列")

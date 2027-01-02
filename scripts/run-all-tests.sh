@@ -431,6 +431,7 @@ build_and_run "devtools-download" /tmp/t_devtools_download \
     DeepSleep/Core/DevPortTermination.swift \
     DeepSleep/Core/DevToolsRoutes.swift \
     DeepSleep/Core/DevToolsDownloader.swift \
+    DeepSleep/Core/SDMDownloadService.swift \
     scripts/test-devtools-download.swift
 
 # 目录布局、存档读写、解压与布局归一化（临时目录）。
@@ -483,6 +484,14 @@ build_and_run "devtools-catalog" /tmp/t_devtools_catalog \
     DeepSleep/Core/DevToolsManagedBlocks.swift \
     scripts/test-devtools-catalog.swift
 
+# PHP 源码编译计划：扩展选择、依赖顺序与 configure 参数（纯计划检查）。
+build_and_run "devtools-source-php" /tmp/t_devtools_source_php \
+    DeepSleep/Core/DevToolsModels.swift \
+    DeepSleep/Core/DevPortTermination.swift \
+    DeepSleep/Core/DevPHPExtensions.swift \
+    DeepSleep/Core/DevToolsSourceBuilder.swift \
+    scripts/test-devtools-source-php.swift
+
 # 站点配置生成：Nginx / Caddy / Apache 的静态、PHP、反代、重定向、CORS、
 # 重写规则、手动配置与旧存档兼容（纯字符串生成，不起进程）。
 build_and_run "devtools-sites" /tmp/t_devtools_sites \
@@ -504,6 +513,7 @@ build_and_run "devtools-adminer" /tmp/t_devtools_adminer \
     DeepSleep/Core/DevPortTermination.swift \
     DeepSleep/Core/DevToolsRoutes.swift \
     DeepSleep/Core/DevToolsDownloader.swift \
+    DeepSleep/Core/SDMDownloadService.swift \
     DeepSleep/Core/DevToolsPaths.swift \
     DeepSleep/Core/DevToolsConfig.swift \
     DeepSleep/Core/DevToolsArchive.swift \
@@ -545,6 +555,20 @@ build_and_run "control-catalog" /tmp/t_control_catalog \
     Shared/ControlProtocol.swift \
     DeepSleepMCP/ControlCatalog.swift \
     scripts/test-control-catalog.swift
+
+# 命令行客户端：全局选项、常用命令映射、方法直通、输出格式与 socket 往返。
+build_and_run "cli" /tmp/t_cli \
+    Shared/ControlProtocol.swift \
+    Shared/UnixSocket.swift \
+    DeepSleepMCP/ControlCatalog.swift \
+    DeepSleepCLI/CLICore.swift \
+    DeepSleepCLI/CLIClient.swift \
+    scripts/test-cli.swift
+
+# 更新页赞助二维码：地址常量、图像生成、整数倍放大与扫码还原。
+build_and_run "donation-qr" /tmp/t_donation_qr \
+    DeepSleep/Views/DonationQRCode.swift \
+    scripts/test-donation-qr.swift
 
 # 本地控制服务的 socket 往返：权限、分帧、失败响应、连续连接、stop 清理。
 build_and_run "control-server" /tmp/t_control_server \

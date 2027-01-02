@@ -103,7 +103,7 @@ public final class DevToolsService: ObservableObject {
     public init(paths: DevToolsPaths = .default(),
                 store: DevToolsArchiveStoring? = nil,
                 catalog: DevToolsCatalog = .shared,
-                downloader: DevToolsDownloader = DevToolsDownloader(),
+                downloader: DevToolsDownloader = DevToolsDownloader(sdm: SDMDownloadService.shared),
                 databaseCredentialStore: DevDatabaseCredentialStoring = DevDatabaseKeychainStore(),
                 databaseAuthorizer: DevDatabaseAuthorizer? = nil) {
         self.paths = paths
@@ -344,13 +344,15 @@ public final class DevToolsService: ObservableObject {
         installingKeys.insert(key)
         cancellingKeys.remove(key)
         await performInstall(kind: kind, version: version, method: method,
-                             preferredRouteURL: preferredRouteURL, key: key)
+                             preferredRouteURL: preferredRouteURL,
+                             phpExtensions: nil, key: key)
     }
 
     /// 从界面启动安装并把 Task 记录在服务里，便于之后取消。
     @discardableResult
     public func startInstall(kind: DevToolKind, version: String, method: DevInstallMethod,
-                             preferredRouteURL: URL? = nil) -> Task<Void, Never>? {
+                             preferredRouteURL: URL? = nil,
+                             phpExtensions: [DevPHPExtension]? = nil) -> Task<Void, Never>? {
         let key = installKey(kind, version)
         guard !installingKeys.contains(key), !isInstalled(kind: kind, version: version) else { return nil }
         installingKeys.insert(key)
@@ -358,7 +360,8 @@ public final class DevToolsService: ObservableObject {
         let task = Task { [weak self] in
             guard let self else { return }
             await self.performInstall(kind: kind, version: version, method: method,
-                                      preferredRouteURL: preferredRouteURL, key: key)
+                                      preferredRouteURL: preferredRouteURL,
+                                      phpExtensions: phpExtensions, key: key)
         }
         installTasks[key] = task
         return task
@@ -374,7 +377,8 @@ public final class DevToolsService: ObservableObject {
     }
 
     private func performInstall(kind: DevToolKind, version: String, method: DevInstallMethod,
-                                preferredRouteURL: URL?, key: String) async {
+                                preferredRouteURL: URL?, phpExtensions: [DevPHPExtension]?,
+                                key: String) async {
         defer {
             installingKeys.remove(key)
             cancellingKeys.remove(key)
@@ -402,7 +406,8 @@ public final class DevToolsService: ObservableObject {
                 policy: settings.downloadPolicy,
                 customProxyPrefix: settings.customGitHubProxyPrefix.isEmpty ? nil : settings.customGitHubProxyPrefix,
                 preferredRouteURL: preferredRouteURL,
-                pythonExecutable: pythonURL
+                pythonExecutable: pythonURL,
+                phpExtensions: phpExtensions
             ) { [weak self] progress in
                 Task { @MainActor [weak self] in
                     guard let self, self.installingKeys.contains(key),
@@ -504,16 +509,26 @@ public final class DevToolsService: ObservableObject {
         let fm = FileManager.default
         try? paths.ensureDirectories()
         let bin = paths.binDirectory
-        // 只删除我们自己创建的软链接，不碰真实文件。
+        // 只删除我们自己创建的软链接，不碰真实文件；PHP 的 bin/php 是包装脚本，
+        // 即使不是软链接也归我们管（带固定标记的才删）。
         if let entries = try? fm.contentsOfDirectory(at: bin, includingPropertiesForKeys: nil) {
             for entry in entries {
                 let isLink = (try? entry.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) ?? false
-                if isLink { try? fm.removeItem(at: entry) }
+                if isLink { try? fm.removeItem(at: entry); continue }
+                if entry.lastPathComponent == "php",
+                   let contents = try? String(contentsOf: entry, encoding: .utf8),
+                   contents.contains("DEEPSLEEP_PHP_WRAPPER") {
+                    try? fm.removeItem(at: entry)
+                }
             }
         }
         for kind in DevToolKind.allCases {
             guard let latest = installedInstallations(of: kind).first else { continue }
             let installDir = paths.installationDirectory(for: latest)
+            if kind == .php {
+                writePHPCliWrapper(installDirectory: installDir, version: latest.version)
+                continue
+            }
             for relative in DevToolSpec.exposedBinaries(for: kind) {
                 let source = installDir.appendingPathComponent(relative)
                 guard fm.fileExists(atPath: source.path) else { continue }
@@ -522,6 +537,26 @@ public final class DevToolsService: ObservableObject {
                 try? fm.createSymbolicLink(at: link, withDestinationURL: source)
             }
         }
+    }
+
+    /// PHP CLI 的包装脚本与默认 php.ini：让 `DevTools/bin/php` 读 Deep Sleep 自己的
+    /// 配置，不落到宿主 /usr/local/etc/php/php.ini（那里的旧指令会在每次调用时刷告警）。
+    private func writePHPCliWrapper(installDirectory: URL, version: String) {
+        let fm = FileManager.default
+        let etc = installDirectory.appendingPathComponent("etc", isDirectory: true)
+        let defaultIni = etc.appendingPathComponent("php.ini")
+        try? fm.createDirectory(at: etc, withIntermediateDirectories: true)
+        if !fm.fileExists(atPath: defaultIni.path) {
+            try? DevToolSpec.defaultPHPIni().write(to: defaultIni, atomically: true, encoding: .utf8)
+        }
+        let binary = installDirectory.appendingPathComponent("bin/php")
+        guard fm.isExecutableFile(atPath: binary.path) else { return }
+        let configDir = paths.configDirectory(kind: .php, version: version)
+        let wrapper = paths.binDirectory.appendingPathComponent("php")
+        try? DevToolSpec.phpCLIWrapperScript(installDirectory: installDirectory,
+                                             configDirectory: configDir)
+            .write(to: wrapper, atomically: true, encoding: .utf8)
+        try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wrapper.path)
     }
 
     // MARK: 日志

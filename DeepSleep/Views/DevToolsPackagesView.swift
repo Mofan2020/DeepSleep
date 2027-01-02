@@ -106,10 +106,11 @@ struct DevToolsPackagesView: View {
             DevToolsSettingsSheet(service: service)
         }
         .sheet(item: $routeChoice) { choice in
-            DownloadRouteSheet(service: service, kind: choice.kind, version: choice.version, method: choice.method) { url in
+            DownloadRouteSheet(service: service, kind: choice.kind, version: choice.version, method: choice.method) { url, extensions in
                 Task { @MainActor in
                     _ = service.startInstall(kind: choice.kind, version: choice.version,
-                                             method: choice.method, preferredRouteURL: url)
+                                             method: choice.method, preferredRouteURL: url,
+                                             phpExtensions: choice.kind == .php && choice.method == .sourceBuild ? extensions : nil)
                 }
             }
         }
@@ -734,13 +735,18 @@ struct DownloadRouteSheet: View {
     let kind: DevToolKind
     let version: String
     let method: DevInstallMethod
-    let onConfirm: (URL?) -> Void
+    let onConfirm: (URL?, [DevPHPExtension]) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var routes: [DevRouteCandidate] = []
     @State private var selectedURL: URL?
     @State private var loading = true
     @State private var toolchainAvailable: Bool?
+    @State private var selectedExtensions: Set<DevPHPExtension> = Set(DevPHPExtension.defaultSelection)
+
+    private var orderedExtensions: [DevPHPExtension] {
+        DevPHPExtension.allCases.filter { selectedExtensions.contains($0) }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -779,6 +785,7 @@ struct DownloadRouteSheet: View {
 
             if method == .sourceBuild {
                 sourceRequirementsSection
+                phpExtensionsSection
             }
 
             HStack {
@@ -786,7 +793,7 @@ struct DownloadRouteSheet: View {
                 Button(L10n.t("取消")) { dismiss() }
                     .keyboardShortcut(.cancelAction)
                 Button(L10n.t("开始安装")) {
-                    if let selectedURL { onConfirm(selectedURL) }
+                    if let selectedURL { onConfirm(selectedURL, orderedExtensions) }
                     dismiss()
                 }
                 .keyboardShortcut(.defaultAction)
@@ -842,7 +849,8 @@ struct DownloadRouteSheet: View {
 
     private var sourceRequirementsSection: some View {
         let states = DevToolsSourceBuilder.requirementStates(for: kind,
-                                                            toolchainAvailable: toolchainAvailable)
+                                                            toolchainAvailable: toolchainAvailable,
+                                                            phpExtensions: kind == .php ? orderedExtensions : nil)
         return VStack(alignment: .leading, spacing: 6) {
             Divider()
             Text(L10n.t("源码编译依赖"))
@@ -867,6 +875,46 @@ struct DownloadRouteSheet: View {
                     .font(.caption)
                     .foregroundStyle(.red)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var phpExtensionsSection: some View {
+        if kind == .php && method == .sourceBuild {
+            Divider()
+            VStack(alignment: .leading, spacing: 6) {
+                Text(L10n.t("PHP 扩展"))
+                    .font(.callout.weight(.medium))
+                Text(L10n.t("选择要编译进 PHP 的扩展；需要第三方库的扩展会自动下载并编译依赖。"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                ScrollView {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 240), spacing: 8, alignment: .leading)],
+                              alignment: .leading, spacing: 6) {
+                        ForEach(DevPHPExtension.allCases) { ext in
+                            Toggle(isOn: Binding(
+                                get: { selectedExtensions.contains(ext) },
+                                set: { on in
+                                    if on { selectedExtensions.insert(ext) } else { selectedExtensions.remove(ext) }
+                                }
+                            )) {
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(ext.title)
+                                        .font(.caption.weight(.medium))
+                                    Text(ext.detail)
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                            .toggleStyle(.checkbox)
+                        }
+                    }
+                    .padding(.vertical, 2)
+                }
+                .frame(maxHeight: 190)
             }
         }
     }
