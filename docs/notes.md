@@ -868,3 +868,9 @@ t= 28.9 HIDIdleTime=   35.51
 - `xcodebuild -project DeepSleep.xcodeproj -scheme DeepSleep -configuration Debug CODE_SIGNING_ALLOWED=NO build`：BUILD SUCCEEDED。
 - 全量 `bash scripts/run-all-tests.sh`：5797 项断言通过，0 个脚本失败；`check-l10n.py` 缺译 0；`check-docs.py` 全部一致。
 - 未验证：真实界面里活动页三个页签、PHP 扩展选择弹窗、二维码显示；PHP 源码编译走完整安装器（含 SDM 下载源码包）与 FPM 服务启动；预编译 bulk 包替换后在已安装环境里的重新安装与 `php --ini` 实际输出。测试期间 `spc doctor` 在 Homebrew 安装了 pkgconf 与 re2c（最终实现未使用 spc）。
+
+## 2027-01-02 · nightly 更新卡在 100%
+
+- 根因：`UpdateManager.fetch` 用 `URLSession.AsyncBytes` 逐字节循环，10 MB 包下载被逐字节 async 开销拖到数分钟；进度通过独立 `Task` 派发到主线程，下载结束切到校验或就绪后，迟到的 100% 回调把 `phase` 覆盖回 `.downloading(progress: 1.0)` 并停住。主下载地址抛 `URLError` 时原 `catch` 只捕获 `UpdateError`，备用地址不会触发。
+- 改动：`fetch` 改用 `URLSessionDownloadTask` + `URLSessionDownloadDelegate` 桥接 async，下载进度由 delegate 回调；`UpdateFlow.acceptedDownloadProgress` 只接受同一版本且仍处于 downloading 阶段的进度，`applyDownloadProgress` 用它挡住迟到回调；主地址除取消外的任何错误都回退备用地址。
+- 验证：真实请求 nightly.link 下载 10,541,034 字节，38.1 秒、228 次进度回调、末值 1.0；`test-update-flow` 新增 3 项；`run-all-tests.sh` 5811 项断言通过、0 脚本失败；`check-l10n.py` 缺译 0；`check-docs.py` 一致；Debug 构建成功。

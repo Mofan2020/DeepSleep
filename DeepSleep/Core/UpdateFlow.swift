@@ -75,6 +75,17 @@ public enum UpdateFlow {
             : .install(version: version)
     }
 
+    /// 下载进度回调是异步派发到主线程的，到达时下载阶段可能已经进入校验或就绪。
+    /// 只有当前仍处于同一版本的下载阶段时接受这个进度，避免迟到的 100% 回调
+    /// 把「正在校验 / 已就绪」覆盖回「正在下载 100%」并永久停在那里。
+    public static func acceptedDownloadProgress(isDownloading: Bool,
+                                                 downloadingVersion: String?,
+                                                 incomingVersion: String,
+                                                 progress: Double) -> Double? {
+        guard isDownloading, downloadingVersion == incomingVersion else { return nil }
+        return min(1, max(0, progress))
+    }
+
     // MARK: - 提权
 
     /// 用什么方式替换应用。

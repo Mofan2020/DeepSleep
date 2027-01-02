@@ -102,6 +102,27 @@ struct UpdateFlowTests {
         check("关着「装之前先问我一句」→ 直接装",
               UpdateFlow.action(afterVerification: "1.11.1", asksBeforeInstalling: false)
                 == .install(version: "1.11.1"))
+
+        // 下载进度回调是异步派发到主线程的：迟到的 100% 不能覆盖「正在校验 / 已就绪」。
+        check("下载阶段的同版本进度照常接受并夹在 0 到 1",
+              UpdateFlow.acceptedDownloadProgress(isDownloading: true,
+                                                  downloadingVersion: "vN20270102_1",
+                                                  incomingVersion: "vN20270102_1",
+                                                  progress: 0.42) == 0.42
+                && UpdateFlow.acceptedDownloadProgress(isDownloading: true,
+                                                       downloadingVersion: "vN20270102_1",
+                                                       incomingVersion: "vN20270102_1",
+                                                       progress: 1.4) == 1.0)
+        check("已经进入校验或就绪后拒绝迟到的下载进度",
+              UpdateFlow.acceptedDownloadProgress(isDownloading: false,
+                                                  downloadingVersion: nil,
+                                                  incomingVersion: "vN20270102_1",
+                                                  progress: 1.0) == nil)
+        check("不同版本的下载进度不能改动当前版本的状态",
+              UpdateFlow.acceptedDownloadProgress(isDownloading: true,
+                                                  downloadingVersion: "vN20270102_1",
+                                                  incomingVersion: "vN20270102_2",
+                                                  progress: 0.5) == nil)
     }
 
     // MARK: - 提权

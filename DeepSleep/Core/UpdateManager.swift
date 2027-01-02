@@ -428,17 +428,23 @@ final class UpdateManager: ObservableObject {
                 atPath: work, withIntermediateDirectories: true)
 
             // 1) 下载 zip（带进度）；nightly 主地址失败时换备用地址再试一次
-            let progressHandler: (Double) -> Void = { progress in
+            let progressHandler: (Double) -> Void = { [weak self] progress in
+                guard let self else { return }
                 Task { @MainActor in
-                    self.phase = .downloading(version: release.version, progress: progress)
+                    self.applyDownloadProgress(progress, version: release.version)
                 }
             }
             let zipData: Data
             do {
                 zipData = try await fetch(release.downloadURL, onProgress: progressHandler)
-            } catch let primary as UpdateError {
-                guard let fallback = release.fallbackDownloadURL else { throw primary }
-                updateLog("nightly 主下载地址失败（\(primary.errorDescription ?? "未知")），改用备用地址")
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch let error as URLError where error.code == .cancelled {
+                throw error
+            } catch {
+                guard let fallback = release.fallbackDownloadURL else { throw error }
+                let reason = (error as? UpdateError)?.errorDescription ?? error.localizedDescription
+                updateLog("nightly 主下载地址失败（\(reason)），改用备用地址")
                 zipData = try await fetch(fallback, onProgress: progressHandler)
             }
             guard zipData.count > 0 else { throw UpdateError.emptyDownload }
@@ -548,6 +554,23 @@ final class UpdateManager: ObservableObject {
             prepared = nil
             throw error
         }
+    }
+
+    /// 实际写回下载进度：只在 phase 仍是同一版本的 downloading 时生效。
+    private func applyDownloadProgress(_ progress: Double, version: String) {
+        var isDownloading = false
+        var downloadingVersion: String?
+        if case .downloading(let current, _) = phase {
+            isDownloading = true
+            downloadingVersion = current
+        }
+        guard let accepted = UpdateFlow.acceptedDownloadProgress(
+            isDownloading: isDownloading,
+            downloadingVersion: downloadingVersion,
+            incomingVersion: version,
+            progress: progress
+        ) else { return }
+        phase = .downloading(version: version, progress: accepted)
     }
 
     func discardPreparedUpdate() {
@@ -1043,9 +1066,11 @@ final class UpdateManager: ObservableObject {
         try await fetch(url, onProgress: { _ in })
     }
 
-    /// 带进度的下载：每收到 chunk 回调 `onProgress(0.0–1.0)`。
-    /// chunk 累计成单一 Data 返回 —— SHA-256 校验时一次性 hash 整个文件，
-    /// 比「边下边 hash」简单得多；下载几百 MB 不构成瓶颈。
+    /// 带进度的下载：经典 URLSessionDownloadTask + delegate，而不是 AsyncBytes。
+    ///
+    /// 之前用 AsyncBytes 逐字节循环，10 MB 的 nightly 包要跑几分钟；
+    /// macOS 27 的 async `download(for:delegate:)` 又不回调进度代理方法，
+    /// 所以这里自己用 delegate 桥接成 async，进度和临时文件都靠系统下载任务。
     private func fetch(_ url: URL, onProgress: @escaping (Double) -> Void) async throws -> Data {
         var request = URLRequest(url: url)
         // GitHub API / 资产下载都要求带 User-Agent。
@@ -1058,32 +1083,9 @@ final class UpdateManager: ObservableObject {
             request.timeoutInterval = 5 * 60
         }
 
-        let (asyncBytes, response) = try await URLSession.shared.bytes(for: request)
-        guard let http = response as? HTTPURLResponse else {
-            throw UpdateError.network("没有收到 HTTP 响应")
-        }
-        guard (200..<300).contains(http.statusCode) else {
-            throw UpdateError.network("HTTP \(http.statusCode)")
-        }
-
-        let expected = http.expectedContentLength
-        var data = Data()
-        data.reserveCapacity(expected > 0 ? Int(expected) : 0)
-        var lastReportedProgress: Double = 0
-        for try await byte in asyncBytes {
-            data.append(byte)
-            if expected > 0 {
-                let progress = Double(data.count) / Double(expected)
-                // 节流：变化 ≥ 1% 才上报，避免每字节更新一次 phase 触发 UI 重绘。
-                if progress - lastReportedProgress >= 0.01 || progress >= 1.0 {
-                    lastReportedProgress = progress
-                    onProgress(progress)
-                }
-            }
-        }
-        if expected > 0 {
-            onProgress(1.0)
-        }
+        let download = UpdateDownloadTask(request: request, onProgress: onProgress)
+        let data = try await download.start()
+        onProgress(1.0)
         return data
     }
 
@@ -1170,6 +1172,107 @@ final class UpdateManager: ObservableObject {
             case .malformedRelease: return true   // GitHub 临时返回脏数据也算
             default: return false
             }
+        }
+    }
+}
+
+/// 一次下载任务：用经典 URLSessionDownloadTask 加 delegate 接收进度，
+/// 再用 continuation 桥接成 async/await。
+/// 不直接用 async `download(for:delegate:)`：该 API 不回调进度代理方法，
+/// 下载期间界面收不到任何百分比。
+private final class UpdateDownloadTask: NSObject,
+                                       URLSessionDownloadDelegate,
+                                       @unchecked Sendable {
+    private let onProgress: (Double) -> Void
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<Data, Error>?
+    private var session: URLSession?
+    private var task: URLSessionDownloadTask?
+    private var finished = false
+
+    init(request: URLRequest, onProgress: @escaping (Double) -> Void) {
+        self.onProgress = onProgress
+        super.init()
+        let configuration = URLSessionConfiguration.default
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        let session = URLSession(configuration: configuration,
+                                 delegate: self,
+                                 delegateQueue: nil)
+        self.session = session
+        self.task = session.downloadTask(with: request)
+    }
+
+    func start() async throws -> Data {
+        try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                lock.lock()
+                if finished {
+                    lock.unlock()
+                    continuation.resume(throwing: URLError(.cancelled))
+                    return
+                }
+                self.continuation = continuation
+                let task = self.task
+                lock.unlock()
+                task?.resume()
+            }
+        } onCancel: { [weak self] in
+            self?.task?.cancel()
+        }
+    }
+
+    private func finish(_ result: Result<Data, Error>) {
+        lock.lock()
+        if finished {
+            lock.unlock()
+            return
+        }
+        finished = true
+        let continuation = self.continuation
+        self.continuation = nil
+        let session = self.session
+        self.session = nil
+        lock.unlock()
+        session?.finishTasksAndInvalidate()
+        continuation?.resume(with: result)
+    }
+
+    func urlSession(_ session: URLSession,
+                    downloadTask: URLSessionDownloadTask,
+                    didWriteData bytesWritten: Int64,
+                    totalBytesWritten: Int64,
+                    totalBytesExpectedToWrite: Int64) {
+        guard totalBytesExpectedToWrite > 0 else { return }
+        onProgress(Double(totalBytesWritten) / Double(totalBytesExpectedToWrite))
+    }
+
+    func urlSession(_ session: URLSession,
+                    downloadTask: URLSessionDownloadTask,
+                    didFinishDownloadingTo location: URL) {
+        guard let http = downloadTask.response as? HTTPURLResponse else {
+            finish(.failure(UpdateManager.UpdateError.network("没有收到 HTTP 响应")))
+            return
+        }
+        guard (200..<300).contains(http.statusCode) else {
+            finish(.failure(UpdateManager.UpdateError.network("HTTP \(http.statusCode)")))
+            return
+        }
+        do {
+            let data = try Data(contentsOf: location)
+            finish(.success(data))
+        } catch {
+            finish(.failure(error))
+        }
+    }
+
+    func urlSession(_ session: URLSession,
+                    task: URLSessionTask,
+                    didCompleteWithError error: Error?) {
+        if let error {
+            finish(.failure(error))
+        } else {
+            // 正常完成时 didFinishDownloadingTo 已经交出数据；走到这里说明响应没有产出文件。
+            finish(.failure(UpdateManager.UpdateError.emptyDownload))
         }
     }
 }
